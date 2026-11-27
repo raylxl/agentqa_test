@@ -570,12 +570,11 @@ class UiSession {
     let row = rows.nth(index);
     if (!await row.isVisible().catch(() => false)) {
       const before = await rows.count().catch(() => 0);
-      const heading = layer.locator('.title:visible').filter({ hasText: /^\s*价格明细\s*$/ }).first();
-      const section = heading.locator('xpath=ancestor::*[.//table or .//tbody][1]');
-      const plusIcon = section.locator('svg.range-action-icon:visible').first();
+      const previousRow = rows.nth(index - 1);
+      const plusIcon = previousRow.locator('svg.range-action-icon:visible').first();
       if (!await plusIcon.isVisible().catch(() => false)) {
-        const sectionHtml = await section.evaluate(node => node.outerHTML.slice(0, 2500)).catch(() => '价格明细区块不可读');
-        throw new UiBlocked(`新增第${index + 1}段`, 'svg.range-action-icon', `价格明细区块未发现加号图标；区块=${compact(sectionHtml, 1000)}`, 'ui-control');
+        const rowHtml = await previousRow.evaluate(node => node.outerHTML.slice(0, 2500)).catch(() => '上一价格段不可读');
+        throw new UiBlocked(`新增第${index + 1}段`, 'svg.range-action-icon', `第${index}段未发现追加图标；行=${compact(rowHtml, 1000)}`, 'ui-control');
       }
       await this.act(tc, `新增第${index + 1}段`, 'click', plusIcon, null);
       await rows.nth(index).waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
@@ -681,8 +680,12 @@ class UiSession {
     return matches[0];
   }
 
-  close() {
-    if (this.port) cdpPool.removeLock(this.port);
+  async close() {
+    try {
+      if (this.browser) await this.browser.close();
+    } finally {
+      if (this.port) cdpPool.removeLock(this.port);
+    }
   }
 }
 
@@ -908,7 +911,7 @@ async function executeConcurrencyCase(session, spec, matrix) {
     const passed = finalStates.length <= 1 && conflictSeen;
     return result(passed ? 'PASS' : 'FAIL', passed ? '两个独占页面并发状态动作仅一个生效' : '并发状态动作未出现单一最终状态及冲突提示', session, { outcomes, after, finalStates, peer_port: peer.port });
   } finally {
-    peer.close();
+    await peer.close();
   }
 }
 
@@ -1062,7 +1065,7 @@ async function main() {
     ledger.append({ event: 'run_end', end_kind: 'fatal', reason: compact(error.stack || error.message), processed, total: selected.length, stats, batch_prefix: prefix });
     throw error;
   } finally {
-    session.close();
+    await session.close();
   }
 }
 
