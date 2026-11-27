@@ -26,6 +26,7 @@ const ONLY_TC = argValue('--tc');
 const AFTER_TC = argValue('--after');
 const ONLY_CHAPTER = (argValue('--chapter') || '').toUpperCase();
 const CASE_TIMEOUT_MS = 300000;
+const IO_FILE_DIR = process.env.PP_IO_FILE_DIR || '';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function argValue(name) {
@@ -232,7 +233,7 @@ class UiSession {
     const names = await items.allTextContents();
     let item = items.filter({ hasText: new RegExp(`^\\s*${escapeRegex(target)}\\s*$`) }).first();
     if (!await item.count()) item = this.page.locator(`.org-name[title="${target}"]:visible`).first().locator('xpath=ancestor::*[@role="menuitem"][1]');
-    if (!await item.count()) item = items.filter({ hasText: /^\\s*总部\\s*$/ }).first();
+    if (!await item.count() && target === '总部') item = items.filter({ hasText: /^\\s*总部\\s*$/ }).first();
     if (!await item.count()) throw new UiBlocked(step, '[role="menuitem"] .org-name', `机构下拉未找到“${target}”；可见项=${compact(names.join(','))}`, 'environment');
     const selectedName = compact(await item.innerText());
     await item.click();
@@ -533,25 +534,70 @@ class UiSession {
     throw new UiBlocked('驳回前查询并选择未审核数据', '.el-table__body-wrapper tbody tr', `前缀 ${prefix} 的可见结果中没有“未审核”行`);
   }
 
-  async exportThroughUi(tc) {
-    const button = this.frame.locator('button:visible').filter({ hasText: /^\s*导出\s*$/ }).first();
-    if (!await button.isVisible().catch(() => false)) throw new UiBlocked('UI导出基线文件', '导出按钮', '导出按钮不可见');
-    const downloadPromise = this.page.waitForEvent('download', { timeout: 120000 });
-    await this.act(tc, 'UI导出基线文件', 'click', button, null);
-    const confirm = this.frame.locator('.el-dialog:visible button, .el-message-box:visible button').filter({ hasText: /确认|确定/ }).first();
-    if (await confirm.isVisible().catch(() => false)) await confirm.click();
-    let download;
-    try {
-      download = await downloadPromise;
-    } catch (_) {
-      throw new UiBlocked('等待UI真实下载', 'Playwright download事件', '点击导出后120秒内未产生浏览器下载；禁止用接口或伪造文件替代', 'timeout');
+  async exportButton(tc) {
+    const buttons = this.frame.locator('button:visible').filter({ hasText: /^\s*导出\s*$/ });
+    const candidates = [];
+    for (let index = 0; index < await buttons.count(); index += 1) {
+      const button = buttons.nth(index);
+      if (!await button.isVisible().catch(() => false) || await button.isDisabled().catch(() => true)) continue;
+      const context = await button.evaluate(node => {
+        const dialog = node.closest('.el-dialog, .el-drawer, [role="dialog"]');
+        const parent = node.closest('.el-card, form, section, [class*="toolbar"], [class*="operation"]') || node.parentElement;
+        return { dialog: Boolean(dialog), context: String(parent?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 500), top: node.getBoundingClientRect().top };
+      });
+      const score = (context.dialog ? -100 : 0) + (/新增|导入|删除|审核/.test(context.context) ? 20 : 0)
+        + (/报价编码|报价名称|查询/.test(context.context) ? 10 : 0) - context.top / 10000;
+      candidates.push({ index, score, ...context });
     }
+    if (!candidates.length) throw new UiBlocked('定位平台价格导出入口', 'button文本=导出', '未找到可见且可用的导出按钮；已检查页面全部同名按钮', 'ui-control');
+    candidates.sort((left, right) => right.score - left.score);
+    this.ledger.action(tc, '校准平台价格导出入口', 'probe', { candidates, selected_index: candidates[0].index });
+    return buttons.nth(candidates[0].index);
+  }
+
+  async saveDownload(tc, download, label) {
     const suggested = safeName(download.suggestedFilename() || `${tc}.xlsx`);
-    const file = path.join(this.ledger.downloadDir, `${safeName(tc)}_baseline_${suggested}`);
+    const file = path.join(this.ledger.downloadDir, `${safeName(tc)}_${safeName(label)}_${suggested}`);
     await download.saveAs(file);
     if (!fs.existsSync(file) || fs.statSync(file).size === 0) throw new UiBlocked('保存UI下载文件', file, '浏览器下载文件为空');
-    this.ledger.action(tc, '保存UI真实下载', 'download', { file, bytes: fs.statSync(file).size });
+    this.ledger.action(tc, '保存UI真实下载', 'download', { file, bytes: fs.statSync(file).size, source: label });
     return file;
+  }
+
+  async downloadFromTaskCenter(tc, timeoutMs = 120000) {
+    const deadline = Date.now() + timeoutMs;
+    const entry = this.page.locator('button:visible, a:visible, [role="button"]:visible').filter({ hasText: /任务中心|下载中心|导出任务/ }).first();
+    if (!await entry.isVisible().catch(() => false)) throw new UiBlocked('探测异步导出最终文件出口', '任务中心/下载中心/导出任务', '导出确认后未直接下载，页面也没有可见的任务中心、下载中心或导出任务入口', 'capability');
+    await this.act(tc, '打开异步任务中心', 'click', entry, null);
+    while (Date.now() < deadline) {
+      const scope = this.page.locator('.el-dialog:visible, .el-drawer:visible, body').last();
+      const task = scope.locator('tr:visible, .el-table__row:visible, [class*="task"]:visible').filter({ hasText: /导出|平台价格/ }).first();
+      if (await task.isVisible().catch(() => false)) {
+        const text = compact(await task.innerText().catch(() => ''), 2000);
+        if (/失败|异常/.test(text)) throw new UiBlocked('等待异步导出任务', text, '任务中心显示导出失败', 'product');
+        const control = task.locator('button:visible, a:visible, [role="button"]:visible').filter({ hasText: /下载|获取文件/ }).first();
+        if (await control.isVisible().catch(() => false) && !await control.isDisabled().catch(() => true)) {
+          const event = this.page.waitForEvent('download', { timeout: 30000 });
+          await this.act(tc, '从任务中心下载导出结果', 'click', control, null);
+          return this.saveDownload(tc, await event, 'task-center');
+        }
+      }
+      const refresh = scope.locator('button:visible, [role="button"]:visible').filter({ hasText: /刷新/ }).first();
+      if (await refresh.isVisible().catch(() => false)) await refresh.click().catch(() => {});
+      await sleep(2000);
+    }
+    throw new UiBlocked('等待异步导出最终文件', '任务中心下载按钮', `${timeoutMs}ms内任务中心未出现可下载的最终文件`, 'timeout');
+  }
+
+  async exportThroughUi(tc) {
+    const button = await this.exportButton(tc);
+    const downloadPromise = this.page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+    await this.act(tc, '提交UI导出', 'click', button, null);
+    const confirm = this.frame.locator('.el-dialog:visible button, .el-message-box:visible button').filter({ hasText: /确认|确定/ }).first();
+    if (await confirm.isVisible().catch(() => false)) await this.act(tc, '确认UI导出', 'click', confirm, null);
+    const download = await downloadPromise;
+    if (download) return this.saveDownload(tc, download, 'direct');
+    return this.downloadFromTaskCenter(tc);
   }
 
   mutateSpreadsheet(tc, source, recipe) {
@@ -588,6 +634,36 @@ class UiSession {
     await input.setInputFiles(file);
     this.ledger.action(tc, '选择导入副本', 'setInputFiles', { control: 'input[type=file]', file });
     await this.act(tc, '提交UI导入', 'click', dialog.locator('button').filter({ hasText: /确定|导入/ }), null);
+  }
+
+  async importOutcome(tc, expectErrorFile) {
+    await sleep(1200);
+    const visible = compact((await this.page.locator('.el-message:visible, .el-notification:visible, .el-message-box:visible, .el-dialog:visible').allTextContents().catch(() => [])).join(' | '), 4000);
+    const errorDownload = this.page.locator('button:visible, a:visible, [role="button"]:visible').filter({ hasText: /下载.*错误|错误.*下载|错误文件/ }).first();
+    let errorFile = null;
+    if (await errorDownload.isVisible().catch(() => false)) {
+      const event = this.page.waitForEvent('download', { timeout: 30000 }).catch(() => null);
+      await this.act(tc, '下载导入错误文件', 'click', errorDownload, null);
+      const download = await event;
+      if (download) errorFile = await this.saveDownload(tc, download, 'import-error');
+    }
+    if (expectErrorFile && !errorFile) throw new UiBlocked('取得导入错误文件', '错误文件下载入口', `导入后未出现可下载错误文件；页面反馈=${visible || '空'}`, 'product');
+    return { visible, errorFile };
+  }
+
+  async asyncExportCapabilities(tc) {
+    const entry = this.page.locator('button:visible, a:visible, [role="button"]:visible').filter({ hasText: /任务中心|下载中心|导出任务/ }).first();
+    if (!await entry.isVisible().catch(() => false)) return { taskCenter: false, pause: false, resume: false, download: false };
+    await this.act(tc, '探测异步导出任务中心', 'click', entry, null);
+    const scope = this.page.locator('.el-dialog:visible, .el-drawer:visible, body').last();
+    const capability = {
+      taskCenter: true,
+      pause: await scope.getByText(/暂停/, { exact: false }).first().isVisible().catch(() => false),
+      resume: await scope.getByText(/恢复|继续/, { exact: false }).first().isVisible().catch(() => false),
+      download: await scope.getByText(/下载|获取文件/, { exact: false }).first().isVisible().catch(() => false),
+    };
+    this.ledger.action(tc, '异步导出能力探测', 'probe', capability);
+    return capability;
   }
 
   async cleanupExactPrefix(tc, prefix) {
@@ -844,11 +920,19 @@ class UiSession {
   }
 
   async selectNamedStatuses(tc, requirements) {
+    const prefix = requirements[0].name.replace(/_\d+$/, '');
+    const rows = await this.queryByNameUi(tc, prefix);
+    const available = [];
+    for (let index = 0; index < await rows.count(); index += 1) {
+      const row = rows.nth(index);
+      const cells = (await row.locator('td').allTextContents()).map(value => compact(value));
+      available.push({ row, cells, text: compact(cells.join(' | ')) });
+    }
     const selected = [];
     for (const { name, status } of requirements) {
-      const matches = (await this.exactRows(tc, name)).filter(item => !status || item.text.includes(status));
+      const matches = available.filter(item => item.cells.some(value => value === name) && (!status || item.text.includes(status)));
       if (matches.length !== 1) {
-        throw new UiBlocked('选择固定批量前置数据', `${name}/${status || '*'}`, `固定前置应有1条，实际${matches.length}条；请按用例数据配方准备后重跑`, 'test-data');
+        throw new UiBlocked('选择固定批量前置数据', `${name}/${status || '*'}`, `固定前置应有1条，实际${matches.length}条；当前查询结果=${available.map(item => item.text).join(' || ') || '空'}；请按用例数据配方准备后重跑`, 'test-data');
       }
       await this.act(tc, `选择批量数据:${name}`, 'click', matches[0].row.locator('.el-checkbox__input, input[type=checkbox]').first(), null);
       selected.push({ name, status, before: matches[0].text });
@@ -943,6 +1027,32 @@ function prerequisiteName(matrix, spec = null) {
   return staNumber ? `TESTSTA_PRICE_${staNumber[1]}` : null;
 }
 
+function ioFixture(tc, matrix) {
+  const fileNo = (matrix.precondition.match(/FILE-(\d+)/) || [])[1];
+  if (!fileNo) throw new UiBlocked('解析IO导入文件', tc, '用例前置未声明 FILE 编号', 'test-data');
+  if (!IO_FILE_DIR) throw new UiBlocked('定位IO导入文件', 'PP_IO_FILE_DIR', `请通过 PP_IO_FILE_DIR 提供 FILE-${fileNo} 所在目录`, 'test-data');
+  const matches = fs.readdirSync(IO_FILE_DIR).filter(name => new RegExp(`^FILE[-_]?0*${Number(fileNo)}(?:\\D|$)`, 'i').test(name));
+  if (matches.length !== 1) throw new UiBlocked('定位IO导入文件', IO_FILE_DIR, `FILE-${fileNo} 应唯一匹配一个文件，实际=${matches.join(',') || '空'}`, 'test-data');
+  return path.join(IO_FILE_DIR, matches[0]);
+}
+
+function spreadsheetRows(file) {
+  let XLSX;
+  try { XLSX = require('xlsx'); } catch (_) {
+    throw new UiBlocked('读取IO表格证据', 'xlsx依赖', '缺少 xlsx Node 依赖，无法核对上传文件或错误文件内容', 'capability');
+  }
+  const workbook = XLSX.readFile(file, { cellDates: false });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
+}
+
+function quoteNamesFromRows(rows) {
+  if (!rows.length) return [];
+  const header = rows[0].map(value => compact(value));
+  const index = header.findIndex(value => value === '报价名称' || value === '名称');
+  return index < 0 ? [] : uniq(rows.slice(1).map(row => compact(row[index])).filter(Boolean));
+}
+
 function staBatchRequirements(tc) {
   const names = index => `TESTSTA_PRICE_${tc.slice(-2)}_${index}`;
   if (tc === 'TC-STA-11') return [1, 2, 3].map(index => ({ name: names(index), status: '未审核' }));
@@ -962,6 +1072,30 @@ const SPECIFIC_BLOCKED = new Map([
   ['TC-STA-06', '矩阵明确要求待转测故障注入，页面无已确认入口'],
   ['TC-STA-10', '要求编辑人与审核人两个独立账号，未配置审核账号端口'],
   ['TC-STA-36', '要求检查外部计费事件E1/E2，平台价格页面不提供该事件入口'],
+]);
+
+const SEC_SINGLE_ACCOUNT_CASES = new Set(['TC-SEC-17', 'TC-SEC-18', 'TC-SEC-19', 'TC-SEC-20']);
+const SEC_MULTI_ACCOUNT_BLOCKS = new Map([
+  ['TC-SEC-01', '需要仓A账号与总部账号，对照平台价格列表授权集合'],
+  ['TC-SEC-02', '需要仓A账号与总部账号，对照操作仓授权集合'],
+  ['TC-SEC-03', '需要仓A账号与总部账号，执行结算流向四格权限对照'],
+  ['TC-SEC-04', '需要仓A账号与总部账号，对照业务仓为空的列表及详情'],
+  ['TC-SEC-05', '需要仓A账号与总部账号，对照操作仓为空的列表及详情'],
+  ['TC-SEC-06', '需要仓A账号与总部账号，在组合查询路径对照条件集合与权限集合'],
+  ['TC-SEC-07', '需要仓A账号与总部账号，在报价编码完整值及片段查询路径对照'],
+  ['TC-SEC-08', '需要仓A账号与总部账号，并提供P14真实详情页面路径'],
+  ['TC-SEC-09', '需要仓A账号与总部账号，并提供P15当前及历史版本详情页面路径'],
+  ['TC-SEC-10', '需要仓A账号与总部账号，并提供P16修改记录及历史详情页面路径'],
+  ['TC-SEC-11', '需要仓A、仓B、总部三个账号及机构树调整管理页面'],
+  ['TC-SEC-12', '需要仓A、总部账号及机构树新增下级管理页面'],
+  ['TC-SEC-13', '需要仓A、总部账号及机构树移出下级管理页面'],
+  ['TC-SEC-14', '需要仓A账号与总部账号，在页面查询及浏览器下载路径对照导出文件'],
+  ['TC-SEC-15', '需要总部提交账号与仓A下载账号，并提供真实任务列表、详情和下载页面路径'],
+  ['TC-SEC-16', '需要仓A账号与总部账号，仅通过平台价格页面查询、分页和排序路径对照'],
+  ['TC-SEC-21', '需要普通仓与总部账号，并通过平台价格导入弹窗及真实任务页面对照'],
+  ['TC-SEC-22', '需要无菜单权限总部账号与有菜单权限总部账号，并提供七类写操作页面路径'],
+  ['TC-SEC-23', '覆盖七类写操作及导入任务集合，需独立普通仓/总部账号与对应页面路径'],
+  ['TC-SEC-24', '覆盖会话切换后的七类写操作及导入任务集合，需已校准机构切换和任务页面路径'],
 ]);
 
 function concreteUnsupported(strategy, matrix) {
@@ -1038,10 +1172,28 @@ async function executeNewCase(session, spec, matrix, prefix) {
 }
 
 async function executeStaCase(session, spec, matrix) {
-  const name = prerequisiteName(matrix);
-  if (!name) throw new UiBlocked('解析STA前置数据', spec.tc, `矩阵中未解析到精确报价名称: ${matrix.precondition}`);
-  const before = await session.listSnapshot(spec.tc, name);
   const text = `${matrix.uiSteps} ${matrix.uiExpected}`;
+  const batchRequirements = staBatchRequirements(spec.tc);
+  if (batchRequirements) {
+    if (spec.tc === 'TC-STA-14') {
+      throw new UiBlocked('准备批量审核版本冲突数据', batchRequirements.map(item => item.name).join(','), '固定前置要求3条未审核报价，且提交前其中1条须被另一会话更新版本；请按P06配方准备该并发时序数据后重跑', 'test-data');
+    }
+    const selected = await session.selectNamedStatuses(spec.tc, batchRequirements);
+    const action = spec.tc === 'TC-STA-13' ? '审核驳回' : spec.tc === 'TC-STA-24' ? '删除' : '审核通过';
+    const message = await session.toolbarAction(spec.tc, action);
+    const after = {};
+    for (const item of batchRequirements) after[item.name] = await session.listSnapshot(spec.tc, item.name);
+    const expectBlocked = ['TC-STA-12', 'TC-STA-13', 'TC-STA-24'].includes(spec.tc);
+    const unchanged = selected.every(item => after[item.name].some(row => row.includes(item.status)));
+    const allApproved = batchRequirements.every(item => after[item.name].some(row => row.includes('审核通过')));
+    const passed = expectBlocked ? unchanged && Boolean(message) : allApproved;
+    return result(passed ? 'PASS' : 'FAIL', passed ? `批量${action}${expectBlocked ? '被UI整批阻断且状态未变' : '成功且三条均已更新'}` : `批量${action}结果不符合用例`, session, { selected, after, message });
+  }
+
+  const name = prerequisiteName(matrix, spec);
+  if (!name) throw new UiBlocked('解析STA前置数据', spec.tc, `未能从矩阵或TC编号确定固定报价名称: ${matrix.precondition}`, 'test-data');
+  const before = await session.listSnapshot(spec.tc, name);
+  if (!before.length) throw new UiBlocked('核对STA固定前置数据', name, `页面未找到固定前置报价 ${name}；请按矩阵数据配方准备后重跑`, 'test-data');
   if (/审核通过/.test(matrix.uiSteps) && !/编辑|修改记录/.test(matrix.uiSteps)) {
     await session.selectExact(spec.tc, name, '未审核');
     const message = await session.toolbarAction(spec.tc, '审核通过');
@@ -1068,22 +1220,189 @@ async function executeStaCase(session, spec, matrix) {
   if (/复制/.test(text)) {
     await session.rowAction(spec.tc, name, '复制');
     const layer = session.visibleLayer();
-    if (!await layer.isVisible().catch(() => false)) throw new UiBlocked('打开复制表单', name, '复制后未出现表单');
-    if (/保存复制/.test(matrix.uiSteps)) await session.submitForm(spec.tc, layer);
-    return result('PASS', '已通过精确行操作打开复制表单并按矩阵提交', session, { before, screenshot: await session.screenshot(spec.tc, 'copy') });
+    if (!await layer.isVisible().catch(() => false)) throw new UiBlocked('打开复制表单', name, '复制后未出现表单', 'ui-control');
+    let message = '';
+    if (/保存复制|直接保存|不修改.*保存/.test(matrix.uiSteps)) message = await session.submitForm(spec.tc, layer);
+    const after = await session.listSnapshot(spec.tc, name);
+    if (spec.tc === 'TC-STA-17') {
+      const passed = Boolean(message) && after.length === before.length;
+      return result(passed ? 'PASS' : 'FAIL', passed ? '复制页直接保存被重复校验阻断且原报价集合未变' : '复制重复校验未出现可见提示或集合发生变化', session, { before, after, message });
+    }
+    return result('PASS', '已通过精确行操作打开复制表单并按矩阵提交', session, { before, after, message, screenshot: await session.screenshot(spec.tc, 'copy') });
   }
   if (/编辑|修改记录|历史版本|版本详情/.test(text)) {
     const action = /修改记录|历史版本|版本详情/.test(matrix.uiSteps) ? '修改记录' : '编辑';
     await session.rowAction(spec.tc, name, action);
     const layer = session.visibleLayer();
+    let message = '';
     if (/保存/.test(matrix.uiSteps) && await layer.isVisible().catch(() => false)) {
       if (/失效日期/.test(matrix.uiSteps)) await session.fillLabel(spec.tc, '失效日期', (matrix.uiSteps.match(/20\d{2}-\d{2}-\d{2}/) || ['2027-04-30'])[0], layer);
-      await session.submitForm(spec.tc, layer);
+      if (spec.tc === 'TC-STA-39') await session.fillDetail(spec.tc, 0, { unit: '', min: '' }, layer);
+      if (spec.tc === 'TC-STA-41') {
+        const inputs = session.detailRows(layer).first().locator('input:visible');
+        const minimum = Number(await inputs.nth(2).inputValue());
+        if (!Number.isFinite(minimum)) throw new UiBlocked('读取最低收费固定前置', name, `价格明细最低收费不是有效数字：${await inputs.nth(2).inputValue()}`, 'test-data');
+        await session.fillDetail(spec.tc, 0, { max: String(minimum - 1) }, layer);
+      }
+      message = await session.submitForm(spec.tc, layer);
     }
     const after = await session.listSnapshot(spec.tc, name);
-    return result('PASS', `已通过精确行操作执行${action}并核对列表集合`, session, { before, after, screenshot: await session.screenshot(spec.tc, action) });
+    if (['TC-STA-39', 'TC-STA-41'].includes(spec.tc)) {
+      const passed = Boolean(message) && sameSet(before, after);
+      return result(passed ? 'PASS' : 'FAIL', passed ? '编辑副本非法明细被UI阻断且报价集合未变' : '非法明细保存未出现可见提示或报价集合发生变化', session, { before, after, message });
+    }
+    return result('PASS', `已通过精确行操作执行${action}并核对列表集合`, session, { before, after, message, screenshot: await session.screenshot(spec.tc, action) });
   }
   throw new UiBlocked('执行STA专属步骤', spec.tc, `尚未校准该TC的专属动作: ${matrix.uiSteps}`);
+}
+
+async function fillSecValidForm(session, tc, layer, name) {
+  await session.fillLabel(tc, '报价名称', name, layer);
+  await session.selectLabel(tc, '费用名称', '流量管理费', layer);
+  await session.selectLabel(tc, '结算流向', '总部收业务仓', layer);
+  await session.fillDates(tc, '2026-12-01', '2027-12-31', layer);
+  await session.fillDetail(tc, 0, { start: '0', end: '10', unit: '1' }, layer);
+}
+
+function secEnv(name, tc, description) {
+  const value = compact(process.env[name] || '');
+  if (!value) throw new UiBlocked(`准备${tc}专用数据`, name, `未配置${name}（${description}），禁止猜测或复用非独立数据`, 'test-data');
+  return value;
+}
+
+async function switchSecOrg(session, tc, organization, label) {
+  await session.switchOrgUi(organization);
+  await session.openMenu();
+  session.ledger.action(tc, `切换${label}机构并打开平台价格`, 'ui-navigation', { organization, url: MENU_URL });
+}
+
+async function secCreate(session, tc, name) {
+  const before = await session.listSnapshot(tc, name);
+  const layer = await session.openCreate(tc);
+  await fillSecValidForm(session, tc, layer, name);
+  const message = await session.submitForm(tc, layer);
+  const after = await session.listSnapshot(tc, name);
+  return { before, after, message };
+}
+
+async function secEdit(session, tc, sourceName, targetName) {
+  const sourceBefore = await session.listSnapshot(tc, sourceName);
+  const targetBefore = await session.listSnapshot(tc, targetName);
+  await session.rowAction(tc, sourceName, '编辑');
+  const layer = session.visibleLayer();
+  if (!await layer.isVisible().catch(() => false)) throw new UiBlocked('打开编辑表单', sourceName, '编辑后未出现可见表单', 'ui-control');
+  await session.fillLabel(tc, '报价名称', targetName, layer);
+  const message = await session.submitForm(tc, layer);
+  return {
+    sourceBefore,
+    targetBefore,
+    sourceAfter: await session.listSnapshot(tc, sourceName),
+    targetAfter: await session.listSnapshot(tc, targetName),
+    message,
+  };
+}
+
+async function secCopy(session, tc, sourceName, targetName) {
+  const sourceBefore = await session.listSnapshot(tc, sourceName);
+  const targetBefore = await session.listSnapshot(tc, targetName);
+  await session.rowAction(tc, sourceName, '复制');
+  const layer = session.visibleLayer();
+  if (!await layer.isVisible().catch(() => false)) throw new UiBlocked('打开复制表单', sourceName, '复制后未出现可见表单', 'ui-control');
+  await session.fillLabel(tc, '报价名称', targetName, layer);
+  const message = await session.submitForm(tc, layer);
+  return {
+    sourceBefore,
+    targetBefore,
+    sourceAfter: await session.listSnapshot(tc, sourceName),
+    targetAfter: await session.listSnapshot(tc, targetName),
+    message,
+  };
+}
+
+async function executeSecCase(session, spec, prefix) {
+  if (!SEC_SINGLE_ACCOUNT_CASES.has(spec.tc)) {
+    const requirement = SEC_MULTI_ACCOUNT_BLOCKS.get(spec.tc) || '该SEC用例需要未配置的独立账号或尚未校准的真实UI路径';
+    throw new UiBlocked('准备SEC账号与UI路径', spec.tc, `${requirement}；当前执行器不会以单账号或业务接口伪执行`, 'test-data');
+  }
+
+  const nonHqOrg = secEnv('PP_SEC_NON_HQ_ORG', spec.tc, '同一账号可切换且具备平台价格菜单权限的普通仓机构');
+  const hqOrg = process.env.PP_HEADQUARTERS_ORG || '总部';
+  await switchSecOrg(session, spec.tc, nonHqOrg, '非总部');
+
+  if (spec.tc === 'TC-SEC-17') {
+    const deniedName = `${prefix}_SEC17_DENIED`;
+    const denied = await secCreate(session, spec.tc, deniedName);
+    const deniedOk = denied.before.length === 0 && denied.after.length === 0 && Boolean(denied.message);
+    await switchSecOrg(session, spec.tc, hqOrg, '总部对照');
+    const allowedName = `${prefix}_SEC17_HQ`;
+    const allowed = await secCreate(session, spec.tc, allowedName);
+    const allowedOk = allowed.before.length === 0 && allowed.after.some(row => row.includes('未审核'));
+    const passed = deniedOk && allowedOk;
+    return result(passed ? 'PASS' : 'FAIL', passed ? '非总部UI保存被拦截且零新增，总部UI对照新增未审核报价' : '非总部零新增或总部新增对照不符合预期', session, { deniedName, denied, allowedName, allowed, screenshot: await session.screenshot(spec.tc, 'sec17-result') });
+  }
+
+  if (spec.tc === 'TC-SEC-18') {
+    const source = secEnv('PP_SEC_P20_NAME', spec.tc, '普通仓可见且可打开编辑/复制入口的P20报价名称');
+    const editName = `${prefix}_SEC18_DENIED_EDIT`;
+    const copyName = `${prefix}_SEC18_DENIED_COPY`;
+    const deniedEdit = await secEdit(session, spec.tc, source, editName);
+    const deniedCopy = await secCopy(session, spec.tc, source, copyName);
+    const deniedOk = sameSet(deniedEdit.sourceAfter, deniedEdit.sourceBefore) && sameSet(deniedEdit.targetAfter, deniedEdit.targetBefore)
+      && sameSet(deniedCopy.sourceAfter, deniedCopy.sourceBefore) && sameSet(deniedCopy.targetAfter, deniedCopy.targetBefore)
+      && Boolean(deniedEdit.message) && Boolean(deniedCopy.message);
+    await switchSecOrg(session, spec.tc, hqOrg, '总部对照');
+    const hqSource = secEnv('PP_SEC_HQ_P20_NAME', spec.tc, '总部编辑/复制对照专用报价名称');
+    const hqEditName = `${prefix}_SEC18_HQ_EDIT`;
+    const hqCopyName = `${prefix}_SEC18_HQ_COPY`;
+    const allowedEdit = await secEdit(session, spec.tc, hqSource, hqEditName);
+    const allowedCopy = await secCopy(session, spec.tc, hqEditName, hqCopyName);
+    const allowedOk = allowedEdit.targetAfter.length > allowedEdit.targetBefore.length && allowedCopy.targetAfter.length > allowedCopy.targetBefore.length;
+    const passed = deniedOk && allowedOk;
+    return result(passed ? 'PASS' : 'FAIL', passed ? '非总部编辑/复制均零变化，总部独立报价编辑/复制均生效' : '编辑/复制受限结果或总部对照不符合预期', session, { source, deniedEdit, deniedCopy, hqSource, allowedEdit, allowedCopy, screenshot: await session.screenshot(spec.tc, 'sec18-result') });
+  }
+
+  if (spec.tc === 'TC-SEC-19') {
+    const single = secEnv('PP_SEC_P21_NAME', spec.tc, '普通仓可见且符合删除状态的P21单删报价名称');
+    const batchNames = secEnv('PP_SEC_P21_BATCH_NAMES', spec.tc, '普通仓批量删除专用报价名称，逗号分隔').split(',').map(value => compact(value)).filter(Boolean);
+    if (batchNames.length < 2) throw new UiBlocked('准备TC-SEC-19批量数据', 'PP_SEC_P21_BATCH_NAMES', '至少需要两个逗号分隔的独立报价名称', 'test-data');
+    const before = Object.fromEntries(await Promise.all([single, ...batchNames].map(async name => [name, await session.listSnapshot(spec.tc, name)])));
+    await session.selectExact(spec.tc, single);
+    const singleMessage = await session.toolbarAction(spec.tc, '删除');
+    for (const name of batchNames) await session.selectExact(spec.tc, name);
+    const batchMessage = await session.toolbarAction(spec.tc, '删除');
+    const after = Object.fromEntries(await Promise.all([single, ...batchNames].map(async name => [name, await session.listSnapshot(spec.tc, name)])));
+    const deniedOk = [single, ...batchNames].every(name => sameSet(after[name], before[name])) && Boolean(singleMessage) && Boolean(batchMessage);
+    await switchSecOrg(session, spec.tc, hqOrg, '总部对照');
+    const hqName = secEnv('PP_SEC_HQ_P21_NAME', spec.tc, '总部删除对照专用报价名称');
+    const hqBefore = await session.listSnapshot(spec.tc, hqName);
+    await session.selectExact(spec.tc, hqName);
+    const hqMessage = await session.toolbarAction(spec.tc, '删除');
+    const hqAfter = await session.listSnapshot(spec.tc, hqName);
+    const passed = deniedOk && hqBefore.length > 0 && hqAfter.length < hqBefore.length;
+    return result(passed ? 'PASS' : 'FAIL', passed ? '非总部单条/批量删除集合均不变，总部独立报价删除生效' : '删除受限结果或总部对照不符合预期', session, { before, after, singleMessage, batchMessage, hqName, hqBefore, hqAfter, hqMessage, screenshot: await session.screenshot(spec.tc, 'sec19-result') });
+  }
+
+  const approveName = secEnv('PP_SEC_P22_NAME', spec.tc, '普通仓可见未审核P22报价名称');
+  const rejectName = secEnv('PP_SEC_P23_NAME', spec.tc, '普通仓可见未审核P23报价名称');
+  const deniedBefore = { approve: await session.listSnapshot(spec.tc, approveName), reject: await session.listSnapshot(spec.tc, rejectName) };
+  await session.selectExact(spec.tc, approveName, '未审核');
+  const approveMessage = await session.toolbarAction(spec.tc, '审核通过');
+  await session.selectExact(spec.tc, rejectName, '未审核');
+  const rejectMessage = await session.toolbarAction(spec.tc, '审核驳回');
+  const deniedAfter = { approve: await session.listSnapshot(spec.tc, approveName), reject: await session.listSnapshot(spec.tc, rejectName) };
+  const deniedOk = sameSet(deniedAfter.approve, deniedBefore.approve) && deniedAfter.approve.every(row => row.includes('未审核'))
+    && sameSet(deniedAfter.reject, deniedBefore.reject) && deniedAfter.reject.every(row => row.includes('未审核'))
+    && Boolean(approveMessage) && Boolean(rejectMessage);
+  await switchSecOrg(session, spec.tc, hqOrg, '总部对照');
+  const hqApprove = secEnv('PP_SEC_HQ_P22_NAME', spec.tc, '总部审核通过对照专用未审核报价名称');
+  const hqReject = secEnv('PP_SEC_HQ_P23_NAME', spec.tc, '总部审核驳回对照专用未审核报价名称');
+  await session.selectExact(spec.tc, hqApprove, '未审核');
+  const hqApproveMessage = await session.toolbarAction(spec.tc, '审核通过');
+  await session.selectExact(spec.tc, hqReject, '未审核');
+  const hqRejectMessage = await session.toolbarAction(spec.tc, '审核驳回');
+  const allowedAfter = { approve: await session.listSnapshot(spec.tc, hqApprove), reject: await session.listSnapshot(spec.tc, hqReject) };
+  const passed = deniedOk && allowedAfter.approve.some(row => row.includes('审核通过')) && allowedAfter.reject.some(row => row.includes('审核驳回'));
+  return result(passed ? 'PASS' : 'FAIL', passed ? '非总部审核通过/驳回状态均不变，总部独立报价状态按动作更新' : '审核受限结果或总部对照不符合预期', session, { deniedBefore, deniedAfter, approveMessage, rejectMessage, hqApprove, hqReject, allowedAfter, hqApproveMessage, hqRejectMessage, screenshot: await session.screenshot(spec.tc, 'sec20-result') });
 }
 
 async function openPeerSession(ledger, excludedPort) {
@@ -1101,12 +1420,42 @@ async function openPeerSession(ledger, excludedPort) {
 }
 
 async function executeConcurrencyCase(session, spec, matrix) {
-  const name = prerequisiteName(matrix);
-  if (!name) throw new UiBlocked('解析并发前置数据', spec.tc, '未解析到精确报价名称');
+  const name = prerequisiteName(matrix, spec);
+  if (!name) throw new UiBlocked('解析并发前置数据', spec.tc, '未能从矩阵或TC编号确定固定报价名称', 'test-data');
+  const prerequisite = await session.listSnapshot(spec.tc, name);
+  if (!prerequisite.some(row => row.includes('未审核'))) throw new UiBlocked('核对并发固定前置数据', name, `需要未审核报价 ${name}，页面当前结果=${prerequisite.join(' || ') || '空'}`, 'test-data');
   const peer = await openPeerSession(session.ledger, session.port);
   try {
     peer.beginCase();
+    if (spec.tc === 'TC-STA-14') {
+      const requirements = staBatchRequirements(spec.tc);
+      const selected = await session.selectNamedStatuses(spec.tc, requirements);
+      const conflictName = requirements[2].name;
+      await peer.rowAction(spec.tc, conflictName, '编辑', '未审核');
+      const conflictLayer = peer.visibleLayer();
+      await peer.fillLabel(spec.tc, '报价名称', `${conflictName}_UPDATED`, conflictLayer);
+      const updateMessage = await peer.submitForm(spec.tc, conflictLayer);
+      const auditMessage = await session.toolbarAction(spec.tc, '审核通过');
+      const after = {};
+      for (const item of requirements.slice(0, 2)) after[item.name] = await session.listSnapshot(spec.tc, item.name);
+      after[conflictName] = await session.listSnapshot(spec.tc, `${conflictName}_UPDATED`);
+      const allPending = requirements.slice(0, 2).every(item => after[item.name].some(row => row.includes('未审核')))
+        && after[conflictName].some(row => row.includes('未审核'));
+      const conflictSeen = /变更|版本|状态|失败|冲突/.test(auditMessage);
+      return result(allPending && conflictSeen ? 'PASS' : 'FAIL', allPending && conflictSeen ? '单条版本更新后批量审核被UI整体回滚' : '批量审核未显示版本冲突或出现部分审核', session, { selected, updateMessage, auditMessage, after, peer_port: peer.port });
+    }
     if (['TC-STA-26', 'TC-STA-27', 'TC-STA-28'].includes(spec.tc)) {
+      if (spec.tc === 'TC-STA-28') {
+        await peer.rowAction(spec.tc, name, '编辑', '未审核');
+        const staleLayer = peer.visibleLayer();
+        await session.selectExact(spec.tc, name, '未审核');
+        const auditMessage = await session.toolbarAction(spec.tc, '审核通过');
+        const staleMessage = await peer.submitForm(spec.tc, staleLayer);
+        const after = await session.listSnapshot(spec.tc, name);
+        const conflictSeen = /变更|版本|状态|失败|冲突|已审核/.test(staleMessage);
+        const passed = conflictSeen && after.some(row => row.includes('审核通过')) && !after.some(row => row.includes('未审核'));
+        return result(passed ? 'PASS' : 'FAIL', passed ? '审核通过后旧副本页面保存被UI版本校验阻断' : '旧副本保存未被阻断或最终状态异常', session, { auditMessage, staleMessage, after, peer_port: peer.port });
+      }
       await Promise.all([session.rowAction(spec.tc, name, '编辑'), peer.rowAction(spec.tc, name, '编辑')]);
       const layers = [session.visibleLayer(), peer.visibleLayer()];
       if (spec.tc === 'TC-STA-26') {
@@ -1394,6 +1743,7 @@ async function executeCase(session, spec, matrix, strategy, prefix) {
     if (strategy.family === 'ui-concurrency') return executeConcurrencyCase(session, spec, matrix);
     return executeStaCase(session, spec, matrix);
   }
+  if (chapterOf(spec.tc) === 'SEC') return executeSecCase(session, spec, prefix);
   if (strategy.family === 'ui-query') {
     session.frame = session.page.frames().find(frame => frame.url().includes('warehouse-menu/quote/platformPrice')) || session.frame;
     const body = session.frame.locator('body');
@@ -1477,16 +1827,60 @@ async function executeCase(session, spec, matrix, strategy, prefix) {
     return result('PASS', '已从UI查询结果中选择未审核数据并执行驳回', session, evidence);
   }
   if (strategy.family === 'ui-import') {
+    if (/^TC-IO-(?:1[1-8])$/.test(spec.tc)) {
+      const file = ioFixture(spec.tc, matrix);
+      const sourceRows = spreadsheetRows(file);
+      const names = quoteNamesFromRows(sourceRows);
+      await session.resetQuery(spec.tc);
+      const beforeTotal = await session.resultTotal();
+      const before = {};
+      for (const name of names) before[name] = await session.listSnapshot(spec.tc, name);
+      await session.uploadImportUi(spec.tc, file);
+      const expectErrorFile = !['TC-IO-17', 'TC-IO-18'].includes(spec.tc);
+      const outcome = await session.importOutcome(spec.tc, expectErrorFile);
+      const after = {};
+      for (const name of names) after[name] = await session.listSnapshot(spec.tc, name);
+      await session.resetQuery(spec.tc);
+      const afterTotal = await session.resultTotal();
+      const unchanged = names.every(name => sameSet(before[name], after[name]));
+      evidence = { upload_file: file, source_rows: Math.max(0, sourceRows.length - 1), quote_names: names, before_total: beforeTotal, after_total: afterTotal, before, after, visible_result: outcome.visible, error_file: outcome.errorFile, screenshot: await session.screenshot(spec.tc, 'import-result') };
+      if (outcome.errorFile) {
+        const errorRows = spreadsheetRows(outcome.errorFile);
+        evidence.error_rows = Math.max(0, errorRows.length - 1);
+        evidence.error_preview = errorRows.slice(0, 8);
+      }
+      if (spec.tc === 'TC-IO-17') {
+        const added = names.filter(name => after[name].length > before[name].length);
+        return result(added.length === names.length ? 'PASS' : 'FAIL', added.length === names.length ? '全空尾行文件已通过UI导入，非空报价均可见' : '导入后非空报价未全部新增', session, evidence);
+      }
+      if (spec.tc === 'TC-IO-18') {
+        const passed = /表头|模板|报价名称|名称/.test(outcome.visible) && !outcome.errorFile && unchanged;
+        return result(passed ? 'PASS' : 'FAIL', passed ? '页面明确提示表头/模板错误，未生成逐行错误文件且报价集合未变化' : '表头错误反馈、错误文件出口或零写入断言不符合预期', session, evidence);
+      }
+      const totalUnchanged = beforeTotal.total != null && afterTotal.total != null && beforeTotal.total === afterTotal.total;
+      const errorRowCountMatches = evidence.error_rows === evidence.source_rows;
+      const passed = Boolean(outcome.errorFile) && errorRowCountMatches && unchanged && totalUnchanged;
+      return result(passed ? 'PASS' : 'FAIL', passed ? '已取得UI错误文件，业务行数、文件内报价回查及页面总数均符合整文件回滚预期' : '错误文件行数或整文件零写入核验失败', session, evidence);
+    }
     const source = await session.exportThroughUi(spec.tc);
     const modified = session.mutateSpreadsheet(spec.tc, source, { name: `${prefix}_${spec.tc.replace(/-/g, '_')}` });
     await session.uploadImportUi(spec.tc, modified);
-    evidence = { exported_file: source, modified_copy: modified, screenshot: await session.screenshot(spec.tc, 'import-submitted') };
-    return result('PASS', '已完成总部UI导出、表格工具修改副本、UI上传提交；业务结果需按本TC可见文本继续判定', session, evidence);
+    const outcome = await session.importOutcome(spec.tc, false);
+    evidence = { exported_file: source, modified_copy: modified, visible_result: outcome.visible, error_file: outcome.errorFile, screenshot: await session.screenshot(spec.tc, 'import-submitted') };
+    return result('PASS', '已完成UI导出、表格副本修改、UI上传并采集可见结果', session, evidence);
   }
   if (strategy.family === 'ui-export' && ['TC-IO-21', 'TC-IO-22', 'TC-IO-23', 'TC-IO-24', 'TC-IO-25'].includes(spec.tc)) {
     evidence.exported_file = await session.exportThroughUi(spec.tc);
     evidence.screenshot = await session.screenshot(spec.tc, 'export-downloaded');
-    return result('PASS', 'UI导出触发浏览器真实下载并保存证据文件', session, evidence);
+    return result('PASS', 'UI导出已从直接下载或任务中心取得最终文件', session, evidence);
+  }
+  if (['TC-IO-26', 'TC-IO-27'].includes(spec.tc)) {
+    const capability = await session.asyncExportCapabilities(spec.tc);
+    const required = spec.tc === 'TC-IO-26' ? ['taskCenter', 'pause', 'resume', 'download'] : ['taskCenter', 'download'];
+    const missing = required.filter(name => !capability[name]);
+    if (missing.length) throw new UiBlocked('探测快照隔离执行能力', required.join(','), `${spec.tc} 缺少页面可见能力：${missing.join(',')}；探测结果=${JSON.stringify(capability)}`, 'capability');
+    if (spec.tc === 'TC-IO-27') throw new UiBlocked('建立两个异步导出任务的数据变化栅栏', 'C6/S0/S1测试数据及UI新增入口', '任务中心和最终下载出口已确认，但矩阵未提供可由UI精确构造的 C6、D01~D03 数据与提交间变化动作，禁止串行或任意数据替代', 'test-data');
+    throw new UiBlocked('执行暂停期间的数据变化', 'C5/S0测试数据及UI修改入口', '暂停、恢复及最终下载控件已确认，但矩阵未提供可由UI精确构造的 C5、C01~C04 数据，禁止任意环境数据替代快照断言', 'test-data');
   }
   throw concreteUnsupported(strategy, matrix);
 }
