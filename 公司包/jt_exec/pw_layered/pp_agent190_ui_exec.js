@@ -452,14 +452,44 @@ class UiSession {
   }
 
   async readPageRows() {
-    const headers = (await this.frame.locator('.el-table__header-wrapper th').allTextContents()).map(value => compact(value));
-    const rows = this.frame.locator('.el-table__body-wrapper tbody tr:visible');
-    const result = [];
-    for (let index = 0; index < await rows.count(); index += 1) {
-      const cells = (await rows.nth(index).locator('td').allTextContents()).map(value => compact(value));
-      result.push(Object.fromEntries(headers.map((header, cellIndex) => [header, cells[cellIndex] || ''])));
-    }
-    return result;
+    const snapshot = await this.frame.locator('.el-table:visible').first().evaluate(table => {
+      const clean = value => String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+      const headers = [...table.querySelectorAll('.el-table__header-wrapper th')].map(node => clean(node.innerText));
+      const rows = [...table.querySelectorAll('.el-table__body-wrapper tbody tr')]
+        .filter(node => node.getClientRects().length > 0)
+        .map(row => [...row.querySelectorAll('td')].map(cell => clean(cell.innerText)));
+      return { headers, rows };
+    });
+    return snapshot.rows.map(cells => Object.fromEntries(snapshot.headers.map((header, index) => [header, cells[index] || ''])));
+  }
+
+  async pendingBadgeSnapshot() {
+    const item = this.queryItem('auditStatus');
+    if (!await item.isVisible().catch(() => false)) throw new UiBlocked('读取未审核角标', '[dataindex="auditStatus"]', '审核状态控件不可见', 'ui-control');
+    await item.locator('.el-select__wrapper:visible, .el-input:visible, input:visible').first().click();
+    await sleep(400);
+    const option = this.page.locator('.el-select-dropdown__item:visible, [role="option"]:visible, .el-popper:visible li:visible').filter({ hasText: /未审核/ }).first();
+    if (!await option.isVisible().catch(() => false)) throw new UiBlocked('读取未审核角标', '未审核审核状态选项', '下拉中未找到“未审核”选项', 'ui-control');
+    const snapshot = await option.evaluate(node => ({
+      text: String(node.innerText || '').replace(/\s+/g, ' ').trim(),
+      badgeTexts: [...node.querySelectorAll('.el-badge__content, .el-badge, [class*="badge"]')]
+        .map(item => String(item.innerText || '').replace(/\s+/g, ' ').trim())
+        .filter(Boolean),
+    }));
+    await this.page.keyboard.press('Escape').catch(() => {});
+    const badge = snapshot.badgeTexts.find(value => /^(?:\d+|99\+)$/.test(value))
+      || (snapshot.text.match(/未审核\s*(99\+|\d+)\s*$/) || [])[1]
+      || '';
+    return { ...snapshot, badge };
+  }
+
+  async resultTotal() {
+    const pagerText = compact(await this.frame.locator('.el-pagination:visible').first().innerText().catch(() => ''));
+    const match = pagerText.match(/共\s*(\d+)\s*条/);
+    const visibleRows = await this.frame.locator('.el-table__body-wrapper tbody tr:visible').count();
+    const emptyText = compact(await this.frame.locator('.el-table__empty-text:visible, .el-empty:visible').first().innerText().catch(() => ''));
+    const total = match ? Number(match[1]) : visibleRows === 0 && emptyText ? 0 : null;
+    return { text: pagerText, total, visibleRows, emptyText };
   }
 
   async goToPage(tc, pageNumber) {
@@ -1206,6 +1236,49 @@ async function executeQueryCase(session, spec) {
     return result(passed ? 'PASS' : 'FAIL', passed ? '编辑覆盖后编码唯一且详情为V2' : '列表当前记录或详情版本不符合预期', session, { row: rowText, detail });
   }
 
+  if (['TC-QRY-19', 'TC-QRY-20', 'TC-QRY-21', 'TC-QRY-22'].includes(spec.tc)) {
+    const expectedTotals = { 'TC-QRY-19': 0, 'TC-QRY-20': 37, 'TC-QRY-21': 105, 'TC-QRY-22': 5 };
+    const expectedTotal = expectedTotals[spec.tc];
+    const badgeSnapshots = [];
+    const capture = async label => {
+      const badge = await session.pendingBadgeSnapshot();
+      badgeSnapshots.push({ label, ...badge });
+      return badge;
+    };
+    const initialBadge = await capture('刷新后');
+    await session.selectQueryOption(spec.tc, 'auditStatus', '未审核');
+    await session.submitQuery(spec.tc);
+    const totalSnapshot = await session.resultTotal();
+    if (totalSnapshot.total == null) {
+      return result('FAIL', '页面分页器未展示可解析的“共N条”，无法证明角标对应权限内未审核总数', session, { expectedTotal, totalSnapshot, badgeSnapshots });
+    }
+    if (totalSnapshot.total !== expectedTotal) {
+      throw new UiBlocked('核对未审核计数前置数据', '未审核筛选结果分页总数', `用例要求权限内未审核${expectedTotal}条，页面实读${totalSnapshot.total}条（${totalSnapshot.text || '分页总数文本为空'}）；请准备对应数量及权限范围数据后重跑`, 'test-data');
+    }
+    await session.resetQuery(spec.tc);
+
+    if (spec.tc === 'TC-QRY-20') {
+      await session.selectQueryOption(spec.tc, 'auditStatus', '未审核');
+      await session.submitQuery(spec.tc);
+      await session.goToPage(spec.tc, 2);
+      await capture('第2页');
+    } else if (spec.tc === 'TC-QRY-21') {
+      await session.selectQueryOption(spec.tc, 'costCode', '业务管理费');
+      await session.submitQuery(spec.tc);
+      await capture('费用筛选后');
+      await session.resetQuery(spec.tc);
+      await session.selectQueryOption(spec.tc, 'auditStatus', '审核通过');
+      await session.submitQuery(spec.tc);
+      await capture('审核通过筛选后');
+    } else if (spec.tc === 'TC-QRY-22') {
+      throw new UiBlocked('准备审核完成及权限变化阶段数据', '角标刷新阶段前置', `页面已确认初始权限内未审核为${totalSnapshot.total}条、角标=${initialBadge.badge || '无'}；当前执行器不能凭空完成“2条审核通过后剩3条、1条移出权限后剩2条”的外部机构权限调整，请准备阶段数据后重跑`, 'test-data');
+    }
+
+    const expectedBadge = expectedTotal === 0 ? '' : expectedTotal > 99 ? '99+' : String(expectedTotal);
+    const passed = badgeSnapshots.every(item => item.badge === expectedBadge);
+    return result(passed ? 'PASS' : 'FAIL', passed ? `未审核角标在各UI时点均为${expectedBadge || '不显示'}` : `未审核总数前置正确，但角标未按规则显示${expectedBadge || '空'}`, session, { expectedTotal, expectedBadge, totalSnapshot, badgeSnapshots });
+  }
+
   if (spec.tc === 'TC-QRY-23') {
     const expected = ['P04029003', 'P04029002', 'P04029001', 'P04029004'];
     const snapshots = [];
@@ -1229,9 +1302,13 @@ async function executeQueryCase(session, spec) {
     const secondPass = snapshots.slice(3).flatMap(item => item.rows);
     const codes = queryCodesFromRows(firstPass);
     const seq = firstPass.map(row => row['序号']);
+    const missingCodes = expectedCodes.filter(code => !codes.includes(code));
+    const unexpectedCodes = codes.filter(code => !expectedCodes.includes(code));
+    if (firstPass.length !== 25 || missingCodes.length || unexpectedCodes.length) {
+      throw new UiBlocked('核对分页前置数据', 'P04030*三页可见行快照', `要求25条编码P04030001~P04030025；页面实读${firstPass.length}行，缺失=${missingCodes.join(',') || '无'}，额外=${unexpectedCodes.join(',') || '无'}，实读编码=${codes.join(',') || '空'}`, 'test-data');
+    }
     const passed = codes.join(',') === expectedCodes.join(',') && seq.join(',') === expectedSeq.join(',') && JSON.stringify(firstPass) === JSON.stringify(secondPass);
-    if (firstPass.length !== 25) throw new UiBlocked('核对分页前置数据', 'P04030*', `三页合计应为25行，实际${firstPass.length}`, 'test-data');
-    return result(passed ? 'PASS' : 'FAIL', passed ? '25条跨页序号、边界和往返稳定性通过' : '分页编码、序号或往返稳定性异常', session, { codes, seq, snapshots });
+    return result(passed ? 'PASS' : 'FAIL', passed ? '25条跨页序号、边界和往返稳定性通过' : '25条前置齐全，但分页编码、序号或往返稳定性异常', session, { codes, seq, snapshots });
   }
 
   if (spec.tc === 'TC-QRY-25') {
