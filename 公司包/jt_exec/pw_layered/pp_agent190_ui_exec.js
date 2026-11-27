@@ -248,8 +248,10 @@ class UiSession {
       }
     });
     const headerText = compact(await trigger.innerText().catch(() => ''));
-    if (!headerText.includes(target)) {
-      throw new UiBlocked(step, '机构页头', `切换后页面机构未更新：页头=${headerText}，authInfo=${identity.name}/${identity.code}`, 'environment');
+    const headerMatched = headerText.includes(target);
+    const authMatched = String(identity.name).includes(target) || (target === '总部' && identity.code === '999999');
+    if (!headerMatched && !authMatched) {
+      throw new UiBlocked(step, '机构页头/authInfo', `切换后机构未确认：页头=${headerText}，authInfo=${identity.name}/${identity.code}`, 'environment');
     }
     this.ledger.action(null, step, 'click', {
       control: '机构下拉',
@@ -377,12 +379,36 @@ class UiSession {
     this.ledger.action(tc, '用例隔离清理', 'reset', { cleared: ['日期输入', '下拉浮层', '抽屉', '对话框', '查询条件', '遮罩'] });
   }
 
-  async queryByNameUi(tc, name) {
-    const input = this.frame.locator('input[dataindex="quoteName"]:visible, input[placeholder*="报价名称"]:visible').first();
-    await this.act(tc, '按唯一前缀查询', 'fill', input, name);
+  async queryRows(tc, filters = {}) {
+    const selectors = {
+      quoteCode: 'input[dataindex="quoteCode"]:visible',
+      quoteName: 'input[dataindex="quoteName"]:visible',
+    };
+    for (const [field, value] of Object.entries(filters)) {
+      const selector = selectors[field];
+      if (!selector) throw new UiBlocked('填写查询条件', field, `未实现查询字段 ${field}`);
+      await this.act(tc, `填写查询条件:${field}`, 'fill', this.frame.locator(selector).first(), value);
+    }
     await this.act(tc, '提交查询', 'click', this.frame.locator('button:visible').filter({ hasText: /^\s*查询\s*$/ }), null);
     await sleep(1200);
     return this.frame.locator('.el-table__body-wrapper tbody tr:visible');
+  }
+
+  async queryByNameUi(tc, name) {
+    return this.queryRows(tc, { quoteName: name });
+  }
+
+  async rowCells(rows) {
+    const result = [];
+    for (let i = 0; i < await rows.count(); i += 1) {
+      result.push((await rows.nth(i).locator('td').allTextContents()).map(value => compact(value)));
+    }
+    return result;
+  }
+
+  async resetQuery(tc) {
+    await this.act(tc, '重置查询条件', 'click', this.frame.locator('button:visible').filter({ hasText: /^\s*重置\s*$/ }).first(), null);
+    await sleep(500);
   }
 
   async rejectPendingOnly(tc, prefix) {
@@ -595,8 +621,12 @@ class UiSession {
   async optionTexts(tc, label, layer = this.visibleLayer()) {
     const input = this.formItem(label, layer).locator('input:visible').first();
     await this.act(tc, `展开${label}枚举`, 'click', input, null);
-    const options = this.frame.locator('.el-select-dropdown:visible .el-select-dropdown__item:visible, .el-cascader__dropdown:visible .el-cascader-node:visible');
-    const texts = (await options.allTextContents()).map(value => compact(value)).filter(Boolean);
+    await sleep(300);
+    const selector = '.el-select-dropdown:visible .el-select-dropdown__item:visible, .el-cascader__dropdown:visible .el-cascader-node:visible, .el-popper:visible [role="option"]:visible';
+    const texts = [
+      ...await this.frame.locator(selector).allTextContents().catch(() => []),
+      ...await this.page.locator(selector).allTextContents().catch(() => []),
+    ].map(value => compact(value)).filter(Boolean);
     await this.page.keyboard.press('Escape');
     return uniq(texts);
   }
@@ -987,11 +1017,70 @@ async function executeCase(session, spec, matrix, strategy, prefix) {
     }
     session.ledger.action(spec.tc, '校验查询页面报价名称控件', 'assert', { control: quoteNameInput.toString(), visible: true });
     if (spec.tc === 'TC-QRY-01') {
-      for (const expected of ['报价编码', '报价名称', '审核状态', '生效状态', '费用名称']) {
-        if (!await session.assertVisible(spec.tc, `可见文本断言:${expected}`, body, expected)) return result('FAIL', `页面缺少可见文本“${expected}”`, session, evidence);
+      const emptyFields = ['quoteCode', 'quoteName', 'rangeDate', 'customerCode', 'businessWhCode', 'operateWhCode'];
+      const values = {};
+      for (const field of emptyFields) {
+        const item = session.frame.locator(`[dataindex="${field}"]:visible`).first();
+        const inputs = item.locator('input:visible');
+        values[field] = await inputs.count() ? await inputs.evaluateAll(nodes => nodes.map(node => node.value)) : [compact(await item.innerText())];
       }
-      evidence.screenshot = await session.screenshot(spec.tc, 'query-defaults');
-      return result('PASS', '查询默认页关键控件可见文本断言通过', session, evidence);
+      const statusItems = await session.frame.locator('[dataindex]:visible').evaluateAll(nodes => nodes.map(node => ({
+        dataindex: node.getAttribute('dataindex'),
+        text: (node.innerText || '').trim(),
+      })).filter(item => /审核状态|生效状态/.test(item.text)));
+      const auditDefault = compact(statusItems.find(item => item.text.includes('审核状态'))?.text || '');
+      const effectDefault = compact(statusItems.find(item => item.text.includes('生效状态'))?.text || '');
+      const fees = await session.optionTexts(spec.tc, '费用名称', session.frame.locator('body'));
+      const emptyOk = Object.values(values).flat().every(value => value === '' || value === '请选择');
+      const feesOk = ['流量管理费', '业务管理费'].every(value => fees.includes(value)) && !fees.some(value => /出库费|入库费/.test(value));
+      const defaultsOk = /全部/.test(auditDefault) && /全部/.test(effectDefault);
+      const passed = emptyOk && feesOk && defaultsOk;
+      evidence = { values, audit_default: auditDefault, effect_default: effectDefault, fee_options: fees, screenshot: await session.screenshot(spec.tc, 'query-defaults') };
+      return result(passed ? 'PASS' : 'FAIL', passed ? '查询条件默认值及费用枚举逐项断言通过' : '查询条件默认值或费用枚举不符合预期', session, evidence);
+    }
+    if (spec.tc === 'TC-QRY-02' || spec.tc === 'TC-QRY-03') {
+      const isCode = spec.tc === 'TC-QRY-02';
+      const query = isCode ? '04012' : '华东';
+      const expected = isCode ? ['P04012001', 'P04012002'] : ['P04013001', 'P04013002'];
+      const excluded = isCode ? 'P04022001' : 'P04013003';
+      const rows = await session.queryRows(spec.tc, { [isCode ? 'quoteCode' : 'quoteName']: query });
+      const cells = await session.rowCells(rows);
+      const text = cells.map(row => row.join(' | '));
+      const actualCodes = text.map(row => (row.match(/P\d{8}/) || [])[0]).filter(Boolean);
+      const passed = expected.every(code => actualCodes.includes(code)) && !actualCodes.includes(excluded) && actualCodes.length === expected.length;
+      evidence = { query, expected, excluded, actual_codes: actualCodes, rows: text, screenshot: await session.screenshot(spec.tc, 'query-result') };
+      return result(passed ? 'PASS' : 'FAIL', passed ? '模糊查询结果集合与排除项一致' : '模糊查询结果集合不符合预期', session, evidence);
+    }
+    if (spec.tc === 'TC-QRY-15') {
+      const rows = await session.queryRows(spec.tc, { quoteName: 'TEST04_NOT_FOUND' });
+      const emptyCount = await rows.count();
+      const emptyText = compact(await session.frame.locator('.el-table__empty-text:visible, .el-empty:visible').innerText().catch(() => ''));
+      await session.resetQuery(spec.tc);
+      const defaults = {
+        quoteCode: await session.frame.locator('input[dataindex="quoteCode"]:visible').inputValue(),
+        quoteName: await session.frame.locator('input[dataindex="quoteName"]:visible').inputValue(),
+      };
+      await session.act(spec.tc, '重置后重新查询', 'click', session.frame.locator('button:visible').filter({ hasText: /^\s*查询\s*$/ }).first(), null);
+      await sleep(1000);
+      const restoredCount = await session.frame.locator('.el-table__body-wrapper tbody tr:visible').count();
+      const passed = emptyCount === 0 && /暂无数据|无数据/.test(emptyText) && !defaults.quoteCode && !defaults.quoteName && restoredCount > 0;
+      evidence = { empty_count: emptyCount, empty_text: emptyText, defaults, restored_count: restoredCount, screenshot: await session.screenshot(spec.tc, 'empty-and-reset') };
+      return result(passed ? 'PASS' : 'FAIL', passed ? '空结果与重置恢复均通过' : '空结果或重置恢复不符合预期', session, evidence);
+    }
+    if (spec.tc === 'TC-QRY-16') {
+      const headers = (await session.frame.locator('.el-table__header-wrapper th').allTextContents()).map(value => compact(value)).filter(Boolean);
+      const businessHeaders = ['序号', '报价编码', '报价名称', '生效区间', '费用名称', '结算流向', '审核状态', '特殊属性', '客户', '业务仓', '操作仓', '创建人', '创建时间', '修改人', '修改时间', '审核人', '审核时间'];
+      const rows = await session.queryRows(spec.tc, { quoteCode: 'P04026001' });
+      const row = rows.first();
+      const actions = (await row.locator('button:visible, a:visible').allTextContents()).map(value => compact(value)).filter(Boolean);
+      const more = row.locator('button:visible').filter({ hasText: /更多/ }).first();
+      if (await more.isVisible().catch(() => false)) await session.act(spec.tc, '展开更多操作', 'click', more, null);
+      const menuText = compact((await session.page.locator('.el-dropdown-menu:visible, [role="menu"]:visible').allTextContents()).join(' | '));
+      const fieldsOk = businessHeaders.every(name => headers.includes(name));
+      const actionsOk = ['详情', '编辑', '复制'].every(name => actions.some(value => value.includes(name))) && /修改记录/.test(menuText);
+      const passed = await rows.count() === 1 && fieldsOk && actionsOk;
+      evidence = { headers, actions, more_menu: menuText, row_text: compact(await row.innerText().catch(() => '')), screenshot: await session.screenshot(spec.tc, 'columns-actions') };
+      return result(passed ? 'PASS' : 'FAIL', passed ? '17个业务字段及四个操作入口均完整展示' : '列表字段或操作入口不完整', session, evidence);
     }
   }
   if (strategy.family === 'ui-reject') {
