@@ -510,12 +510,16 @@ class UiSession {
   async fillLabel(tc, label, value, layer = this.visibleLayer()) {
     const directSelectors = {
       报价名称: 'input[dataindex="quoteName"]:visible, input[placeholder="请输入报价名称"]:visible',
-      生效日期: '[dataindex="startDate"] input:visible, input[placeholder="生效日期"]:visible, input[placeholder="开始日期"]:visible',
-      失效日期: '[dataindex="endDate"] input:visible, input[placeholder="失效日期"]:visible, input[placeholder="结束日期"]:visible',
+      生效日期: 'input[dataindex="startDate"]:visible, [dataindex="startDate"] input:visible, input[placeholder="生效日期"]:visible, input[placeholder="开始日期"]:visible',
+      失效日期: 'input[dataindex="endDate"]:visible, [dataindex="endDate"] input:visible, input[placeholder="失效日期"]:visible, input[placeholder="结束日期"]:visible',
     };
     const input = directSelectors[label]
       ? layer.locator(directSelectors[label]).first()
       : this.formItem(label, layer).locator('input:visible, textarea:visible').first();
+    if (/日期$/.test(label)) {
+      const inputType = await input.getAttribute('type').catch(() => null);
+      if (inputType === 'number') throw new UiBlocked(`填写${label}`, directSelectors[label], `日期定位误命中数字输入框，拒绝写入 ${value}`, 'ui-control');
+    }
     await this.act(tc, `填写${label}`, 'fill', input, value == null ? '' : value);
     await input.press('Tab').catch(() => {});
     return input;
@@ -636,7 +640,9 @@ class UiSession {
     for (let i = 0; i < ordered.length; i += 1) {
       if (ordered[i] === undefined) continue;
       const input = inputs.nth(i);
-      await this.act(tc, `填写第${index + 1}段第${i + 1}列`, 'fill', input, ordered[i] == null ? '' : ordered[i]);
+      const rawValue = ordered[i];
+      const normalizedValue = rawValue == null || /^(?:空|为空|留空|null)$/i.test(String(rawValue).trim()) ? '' : rawValue;
+      await this.act(tc, `填写第${index + 1}段第${i + 1}列`, 'fill', input, normalizedValue);
       // The page commits the range endpoint on blur before the plus icon can add
       // the next segment. Use a real Tab event rather than a DOM-side mutation.
       await input.press('Tab').catch(() => {});
@@ -767,6 +773,11 @@ function parseFormPlan(spec, matrix, prefix) {
   };
   const segmentRe = /(?:第(\d)段|末段第(\d)段)?(?:填)?\s*([+\-０-９\d.,eE ]+)\s*(?:至|、结束重量(?:填)?)\s*([+\-０-９\d.,eE ]+)(?:、|，)?(?:单价(?:填)?\s*([^、，；\s]+))?(?:、|，)?(?:最低收费(?:填)?\s*([^、，；\s]+))?(?:、|，)?(?:最高收费(?:填)?\s*([^、，；\s]+))?/g;
   for (const match of text.matchAll(segmentRe)) {
+    const matchedText = match[0];
+    const looksLikePriceSegment = Boolean(match[1] || match[2] || match[5] || match[6] || match[7]
+      || /结束重量|单价|最低收费|最高收费/.test(matchedText));
+    const looksLikeDateRange = /^\s*20\d{2}-\d{2}-\d{2}\s*至\s*20\d{2}-\d{2}-\d{2}\s*$/.test(matchedText);
+    if (!looksLikePriceSegment || looksLikeDateRange) continue;
     const index = Number(match[1] || match[2] || plan.segments.length + 1) - 1;
     plan.segments[index] = { start: match[3].trim(), end: match[4].trim(), unit: match[5], min: match[6], max: match[7] };
   }
