@@ -838,9 +838,22 @@ class UiSession {
 
   async selectExact(tc, name, status = null, count = 1) {
     const matches = (await this.exactRows(tc, name)).filter(item => !status || item.text.includes(status));
-    if (matches.length < count) throw new UiBlocked('精确选择本轮数据', name, `精确匹配 ${name}/${status || '*'} 仅 ${matches.length} 条，需要 ${count} 条`);
+    if (matches.length < count) throw new UiBlocked('精确选择本轮数据', name, `固定前置 ${name}/${status || '*'} 仅 ${matches.length} 条，需要 ${count} 条`, 'test-data');
     for (const item of matches.slice(0, count)) await this.act(tc, `选择精确数据:${name}`, 'click', item.row.locator('.el-checkbox__input, input[type=checkbox]').first(), null);
     return matches;
+  }
+
+  async selectNamedStatuses(tc, requirements) {
+    const selected = [];
+    for (const { name, status } of requirements) {
+      const matches = (await this.exactRows(tc, name)).filter(item => !status || item.text.includes(status));
+      if (matches.length !== 1) {
+        throw new UiBlocked('选择固定批量前置数据', `${name}/${status || '*'}`, `固定前置应有1条，实际${matches.length}条；请按用例数据配方准备后重跑`, 'test-data');
+      }
+      await this.act(tc, `选择批量数据:${name}`, 'click', matches[0].row.locator('.el-checkbox__input, input[type=checkbox]').first(), null);
+      selected.push({ name, status, before: matches[0].text });
+    }
+    return selected;
   }
 
   async toolbarAction(tc, action, confirm = true) {
@@ -922,9 +935,26 @@ function parseFormPlan(spec, matrix, prefix) {
   return plan;
 }
 
-function prerequisiteName(matrix) {
+function prerequisiteName(matrix, spec = null) {
   const text = `${matrix.precondition} ${matrix.uiSteps}`;
-  return (text.match(/(TEST(?:STA|01)_[A-Z0-9_]+)/) || [])[1] || null;
+  const explicit = (text.match(/(TEST(?:STA|01)_[A-Z0-9_]+)/) || [])[1];
+  if (explicit) return explicit;
+  const staNumber = spec && /^TC-STA-(\d{2})$/.exec(spec.tc);
+  return staNumber ? `TESTSTA_PRICE_${staNumber[1]}` : null;
+}
+
+function staBatchRequirements(tc) {
+  const names = index => `TESTSTA_PRICE_${tc.slice(-2)}_${index}`;
+  if (tc === 'TC-STA-11') return [1, 2, 3].map(index => ({ name: names(index), status: '未审核' }));
+  if (tc === 'TC-STA-12') return ['未审核', '审核通过', '审核驳回'].map((status, index) => ({ name: names(index + 1), status }));
+  if (tc === 'TC-STA-13') return ['未审核', '未审核', '审核通过'].map((status, index) => ({ name: names(index + 1), status }));
+  if (tc === 'TC-STA-14') return [1, 2, 3].map(index => ({ name: names(index), status: '未审核' }));
+  if (tc === 'TC-STA-24') return [
+    { name: names(1), status: '未审核' },
+    { name: names(2), status: '未审核' },
+    { name: names(3), status: '审核通过' },
+  ];
+  return null;
 }
 
 const SPECIFIC_BLOCKED = new Map([
