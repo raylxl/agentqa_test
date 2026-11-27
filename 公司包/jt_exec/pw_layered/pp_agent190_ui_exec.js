@@ -394,6 +394,83 @@ class UiSession {
     return this.frame.locator('.el-table__body-wrapper tbody tr:visible');
   }
 
+  queryItem(dataindex) {
+    return this.frame.locator(`[dataindex="${dataindex}"]:visible`).first();
+  }
+
+  async selectQueryOption(tc, dataindex, option, options = {}) {
+    const item = this.queryItem(dataindex);
+    if (!await item.isVisible().catch(() => false)) throw new UiBlocked(`设置查询条件:${dataindex}`, `[dataindex="${dataindex}"]`, '查询控件不可见', 'ui-control');
+    const input = item.locator('input:visible').first();
+    const trigger = item.locator('.el-select__wrapper:visible, .el-input:visible').first();
+    await this.act(tc, `展开查询条件:${dataindex}`, 'click', await trigger.isVisible().catch(() => false) ? trigger : input, null);
+    if (options.query != null) await this.act(tc, `输入查询联想词:${dataindex}`, 'fill', input, options.query);
+    await sleep(700);
+    const visibleOptions = this.page.locator('.el-select-dropdown__item:visible, .el-cascader-node:visible, [role="option"]:visible, .el-popper:visible li:visible');
+    const optionTexts = (await visibleOptions.allTextContents().catch(() => [])).map(value => compact(value)).filter(Boolean);
+    const candidate = visibleOptions.filter({ hasText: new RegExp(escapeRegex(option)) }).first();
+    if (!await candidate.isVisible().catch(() => false)) {
+      throw new UiBlocked(`选择查询条件:${dataindex}`, '可见下拉选项', `未找到“${option}”；可见选项=${compact(optionTexts.join(' | '))}`, 'test-data');
+    }
+    await this.act(tc, `选择查询条件:${dataindex}:${option}`, 'click', candidate, null);
+    await sleep(250);
+    return optionTexts;
+  }
+
+  async fillQueryRange(tc, start, end) {
+    const item = this.queryItem('rangeDate');
+    const inputs = item.locator('input:visible');
+    if (await inputs.count() < 2) throw new UiBlocked('填写生效区间', '[dataindex="rangeDate"] input', '生效区间未发现两个可见日期输入框', 'ui-control');
+    await this.act(tc, '填写查询生效开始日期', 'fill', inputs.nth(0), start);
+    await inputs.nth(0).press('Tab').catch(() => {});
+    await this.act(tc, '填写查询生效结束日期', 'fill', inputs.nth(1), end);
+    await inputs.nth(1).press('Tab').catch(() => {});
+  }
+
+  async submitQuery(tc) {
+    await this.act(tc, '提交查询', 'click', this.frame.locator('button:visible').filter({ hasText: /^\s*查询\s*$/ }).first(), null);
+    await sleep(1000);
+    return this.frame.locator('.el-table__body-wrapper tbody tr:visible');
+  }
+
+  async visibleResultCodes() {
+    const rows = this.frame.locator('.el-table__body-wrapper tbody tr:visible');
+    const codes = [];
+    for (let index = 0; index < await rows.count(); index += 1) {
+      const code = (compact(await rows.nth(index).innerText()).match(/P\d{8}/) || [])[0];
+      if (code) codes.push(code);
+    }
+    return codes;
+  }
+
+  async requireCodes(tc, expected, context) {
+    const actual = await this.visibleResultCodes();
+    const missing = expected.filter(code => !actual.includes(code));
+    if (missing.length) throw new UiBlocked(context, '平台价格可见列表', `前置数据缺失：${missing.join(',')}；当前可见编码=${actual.join(',') || '空'}；页面新增无法指定报价编码或构造历史审计时间，禁止伪造前置`, 'test-data');
+    this.ledger.action(tc, context, 'assert-prerequisite', { expected, actual });
+    return actual;
+  }
+
+  async readPageRows() {
+    const headers = (await this.frame.locator('.el-table__header-wrapper th').allTextContents()).map(value => compact(value));
+    const rows = this.frame.locator('.el-table__body-wrapper tbody tr:visible');
+    const result = [];
+    for (let index = 0; index < await rows.count(); index += 1) {
+      const cells = (await rows.nth(index).locator('td').allTextContents()).map(value => compact(value));
+      result.push(Object.fromEntries(headers.map((header, cellIndex) => [header, cells[cellIndex] || ''])));
+    }
+    return result;
+  }
+
+  async goToPage(tc, pageNumber) {
+    const pager = this.frame.locator('.el-pagination:visible').first();
+    const page = pager.locator('.number:visible, button:visible').filter({ hasText: new RegExp(`^\\s*${pageNumber}\\s*$`) }).first();
+    if (!await page.isVisible().catch(() => false)) throw new UiBlocked(`切换第${pageNumber}页`, '.el-pagination', `分页器没有可见页码 ${pageNumber}`, 'test-data');
+    await this.act(tc, `切换第${pageNumber}页`, 'click', page, null);
+    await sleep(800);
+    return this.readPageRows();
+  }
+
   async queryByNameUi(tc, name) {
     return this.queryRows(tc, { quoteName: name });
   }
@@ -997,6 +1074,208 @@ async function executeConcurrencyCase(session, spec, matrix) {
   }
 }
 
+function queryCodesFromRows(rows) {
+  return rows.map(row => row['报价编码'] || Object.values(row).find(value => /^P\d{8}$/.test(value))).filter(Boolean);
+}
+
+async function assertQueryCodes(session, spec, expected, excluded = []) {
+  const actual = await session.visibleResultCodes();
+  const passed = sameSet(actual, expected) && excluded.every(code => !actual.includes(code));
+  session.assertions.push({ step: '查询结果编码集合', expected: expected.join(','), visibleText: actual.join(','), passed });
+  session.ledger.assertion(spec.tc, '查询结果编码集合', actual.join(','), passed, { expected: expected.join(','), excluded });
+  return { passed, actual };
+}
+
+async function executeQueryCase(session, spec) {
+  const prerequisiteCodes = {
+    'TC-QRY-04': ['P04014001', 'P04014002'],
+    'TC-QRY-05': ['P04015001', 'P04015002'],
+    'TC-QRY-06': ['P04016001', 'P04016002'],
+    'TC-QRY-07': ['P04017001', 'P04017002', 'P04017003'],
+    'TC-QRY-08': ['P04018001', 'P04018002', 'P04018003'],
+    'TC-QRY-09': ['P04019001', 'P04019002', 'P04019003'],
+    'TC-QRY-10': ['P04020001', 'P04020002', 'P04020003'],
+    'TC-QRY-11': ['P04021001', 'P04021002', 'P04021003', 'P04021004'],
+    'TC-QRY-12': ['P04022001', 'P04022002', 'P04022003', 'P04022004'],
+    'TC-QRY-13': ['P04023001', 'P04023002', 'P04023003'],
+    'TC-QRY-14': ['P04024001', 'P04024002', 'P04024003', 'P04024004'],
+    'TC-QRY-17': ['P04027001'],
+    'TC-QRY-18': ['P04028001'],
+    'TC-QRY-23': ['P04029001', 'P04029002', 'P04029003', 'P04029004'],
+    'TC-QRY-24': Array.from({ length: 25 }, (_, index) => `P040300${String(index + 1).padStart(2, '0')}`),
+    'TC-QRY-25': ['P04031001'],
+    'TC-QRY-26': ['P04032001'],
+  };
+  const missing = [];
+  for (const code of prerequisiteCodes[spec.tc] || []) {
+    await session.resetQuery(spec.tc);
+    const rows = await session.queryRows(spec.tc, { quoteCode: code });
+    const actual = await session.visibleResultCodes();
+    if (await rows.count() !== 1 || actual[0] !== code) missing.push({ code, count: await rows.count(), actual });
+  }
+  if (missing.length) {
+    throw new UiBlocked('逐编码核验QRY前置数据', '报价编码查询框/结果列表', `缺失或不唯一=${JSON.stringify(missing)}；页面新增不能指定报价编码，历史版本/创建时间也不能由当前UI补造`, 'test-data');
+  }
+  await session.resetQuery(spec.tc);
+
+  const cases = {
+    'TC-QRY-04': { variants: [['customerCode', 'C04001', 'TEST04A', ['P04014001']], ['customerCode', '客户乙', 'TEST04B', ['P04014002']]] },
+    'TC-QRY-05': { variants: [['businessWhCode', 'BW0401', 'W0401', ['P04015001']], ['businessWhCode', '华南仓', 'W0402', ['P04015002']]] },
+    'TC-QRY-06': { variants: [['operateWhCode', 'OW0401', 'O0401', ['P04016001']], ['operateWhCode', '广州仓', 'O0402', ['P04016002']]] },
+  };
+  if (cases[spec.tc]) {
+    const evidence = [];
+    for (const [field, query, option, expected] of cases[spec.tc].variants) {
+      await session.resetQuery(spec.tc);
+      const options = await session.selectQueryOption(spec.tc, field, option, { query });
+      if (!options.some(text => text.includes(option)) || !options.some(text => /[A-Z]+\d+/.test(text))) throw new UiBlocked('核对联想项编码与名称', field, `联想项未同时提供可辨识编码和名称：${options.join(' | ')}`, 'test-data');
+      await session.submitQuery(spec.tc);
+      const checked = await assertQueryCodes(session, spec, expected);
+      evidence.push({ query, option, options, actual: checked.actual });
+      if (!checked.passed) return result('FAIL', '联想查询结果集合不符合预期', session, { variants: evidence });
+    }
+    return result('PASS', '编码与名称联想均通过真实UI选择及结果集合断言', session, { variants: evidence });
+  }
+
+  const singleConditions = {
+    'TC-QRY-07': [
+      ['costCode', '流量管理费', ['P04017001']],
+      ['settFlow', '总部收操作仓', ['P04017003']],
+      ['specialAttributes', '贴单即发', ['P04017001', 'P04017003']],
+    ],
+    'TC-QRY-08': [['auditStatus', '未审核', ['P04018001']], ['auditStatus', '审核通过', ['P04018002']], ['auditStatus', '审核驳回', ['P04018003']], ['auditStatus', '全部', ['P04018001', 'P04018002', 'P04018003']]],
+    'TC-QRY-09': [['effectStatus', '未生效', ['P04019001']], ['effectStatus', '生效中', ['P04019002']], ['effectStatus', '已失效', ['P04019003']], ['effectStatus', '全部', ['P04019001', 'P04019002', 'P04019003']]],
+  };
+  if (singleConditions[spec.tc]) {
+    const evidence = [];
+    for (const [field, option, expected] of singleConditions[spec.tc]) {
+      await session.resetQuery(spec.tc);
+      await session.selectQueryOption(spec.tc, field, option);
+      await session.submitQuery(spec.tc);
+      const checked = await assertQueryCodes(session, spec, expected);
+      evidence.push({ field, option, actual: checked.actual });
+      if (!checked.passed) return result('FAIL', `${option}单条件查询集合不符合预期`, session, { variants: evidence });
+    }
+    return result('PASS', '各单条件查询结果集合均通过', session, { variants: evidence });
+  }
+
+  if (['TC-QRY-10', 'TC-QRY-11'].includes(spec.tc)) {
+    const boundary = spec.tc === 'TC-QRY-10'
+      ? { range: ['2027-02-08', '2027-02-20'], expected: ['P04020001', 'P04020002'], excluded: ['P04020003'] }
+      : { range: ['2027-02-10', '2027-02-20'], expected: ['P04021001', 'P04021002'], excluded: ['P04021003', 'P04021004'] };
+    await session.fillQueryRange(spec.tc, ...boundary.range);
+    await session.submitQuery(spec.tc);
+    const checked = await assertQueryCodes(session, spec, boundary.expected, boundary.excluded);
+    return result(checked.passed ? 'PASS' : 'FAIL', checked.passed ? '生效区间相交集合通过' : '生效区间相交集合不符合预期', session, { ...boundary, actual: checked.actual });
+  }
+
+  if (['TC-QRY-12', 'TC-QRY-13', 'TC-QRY-14'].includes(spec.tc)) {
+    if (spec.tc !== 'TC-QRY-13') await session.selectQueryOption(spec.tc, 'costCode', '业务管理费');
+    if (spec.tc === 'TC-QRY-12') {
+      await session.selectQueryOption(spec.tc, 'settFlow', '总部收业务仓');
+      await session.selectQueryOption(spec.tc, 'customerCode', 'TEST04A', { query: 'TEST04A' });
+      await session.fillQueryRange(spec.tc, '2027-02-15', '2027-02-20');
+    }
+    await session.selectQueryOption(spec.tc, 'auditStatus', '未审核');
+    if (spec.tc !== 'TC-QRY-12') await session.selectQueryOption(spec.tc, 'auditStatus', '审核驳回');
+    await session.submitQuery(spec.tc);
+    const expected = spec.tc === 'TC-QRY-12' ? ['P04022001'] : spec.tc === 'TC-QRY-13' ? ['P04023001', 'P04023002'] : ['P04024001', 'P04024002'];
+    const excluded = spec.tc === 'TC-QRY-12' ? ['P04022002', 'P04022003', 'P04022004'] : spec.tc === 'TC-QRY-13' ? ['P04023003'] : ['P04024003', 'P04024004'];
+    const checked = await assertQueryCodes(session, spec, expected, excluded);
+    return result(checked.passed ? 'PASS' : 'FAIL', checked.passed ? '查询条件 AND/OR 组合集合通过' : '查询条件 AND/OR 组合集合不符合预期', session, { expected, excluded, actual: checked.actual });
+  }
+
+  if (spec.tc === 'TC-QRY-17') {
+    const rows = await session.queryRows(spec.tc, { quoteCode: 'P04027001' });
+    if (await rows.count() !== 1) throw new UiBlocked('核对空值前置数据', 'P04027001', `精确编码结果应为1行，实际${await rows.count()}`, 'test-data');
+    const records = await session.readPageRows();
+    const row = records[0];
+    const emptyFields = ['特殊属性', '客户', '业务仓', '操作仓', '修改人', '修改时间', '审核人', '审核时间'];
+    const values = Object.fromEntries(emptyFields.map(field => [field, row[field]]));
+    const passed = emptyFields.every(field => row[field] === '') && row['报价编码'] === 'P04027001' && row['审核状态'].includes('未审核');
+    return result(passed ? 'PASS' : 'FAIL', passed ? '8个空值列保持为空且非空列正确' : '空值列出现占位值或非空列异常', session, { values, row });
+  }
+
+  if (spec.tc === 'TC-QRY-18') {
+    const rows = await session.queryRows(spec.tc, { quoteCode: 'P04028001' });
+    if (await rows.count() !== 1) throw new UiBlocked('核对版本覆盖前置数据', 'P04028001', `当前主记录应为1行，实际${await rows.count()}`, 'test-data');
+    const rowText = compact(await rows.first().innerText());
+    await session.rowAction(spec.tc, 'TEST04_PRICE_28_NEW', '详情');
+    const detail = compact(await session.visibleLayer().innerText().catch(() => ''));
+    const passed = rowText.includes('P04028001') && rowText.includes('TEST04_PRICE_28_NEW') && !rowText.includes('TEST04_PRICE_28_OLD') && /V2|版本\s*2/.test(detail);
+    return result(passed ? 'PASS' : 'FAIL', passed ? '编辑覆盖后编码唯一且详情为V2' : '列表当前记录或详情版本不符合预期', session, { row: rowText, detail });
+  }
+
+  if (spec.tc === 'TC-QRY-23') {
+    const expected = ['P04029003', 'P04029002', 'P04029001', 'P04029004'];
+    const snapshots = [];
+    for (let index = 0; index < 3; index += 1) {
+      await session.openMenu();
+      await session.queryRows(spec.tc, { quoteCode: 'P04029' });
+      snapshots.push(await session.visibleResultCodes());
+    }
+    const passed = snapshots.every(codes => sameSet(codes, expected) && codes.join(',') === expected.join(','));
+    if (snapshots.some(codes => expected.some(code => !codes.includes(code)))) throw new UiBlocked('核对排序前置数据', 'P04029*', `连续刷新可见编码=${JSON.stringify(snapshots)}`, 'test-data');
+    return result(passed ? 'PASS' : 'FAIL', passed ? '三次页面刷新排序稳定' : '默认排序或同秒次序漂移', session, { expected, snapshots });
+  }
+
+  if (spec.tc === 'TC-QRY-24') {
+    await session.queryRows(spec.tc, { quoteCode: 'P04030' });
+    const snapshots = [{ page: 1, rows: await session.readPageRows() }];
+    for (const page of [2, 3, 1, 2, 3]) snapshots.push({ page, rows: await session.goToPage(spec.tc, page) });
+    const expectedCodes = Array.from({ length: 25 }, (_, index) => `P040300${String(25 - index).padStart(2, '0')}`);
+    const expectedSeq = Array.from({ length: 25 }, (_, index) => String(index + 1));
+    const firstPass = snapshots.slice(0, 3).flatMap(item => item.rows);
+    const secondPass = snapshots.slice(3).flatMap(item => item.rows);
+    const codes = queryCodesFromRows(firstPass);
+    const seq = firstPass.map(row => row['序号']);
+    const passed = codes.join(',') === expectedCodes.join(',') && seq.join(',') === expectedSeq.join(',') && JSON.stringify(firstPass) === JSON.stringify(secondPass);
+    if (firstPass.length !== 25) throw new UiBlocked('核对分页前置数据', 'P04030*', `三页合计应为25行，实际${firstPass.length}`, 'test-data');
+    return result(passed ? 'PASS' : 'FAIL', passed ? '25条跨页序号、边界和往返稳定性通过' : '分页编码、序号或往返稳定性异常', session, { codes, seq, snapshots });
+  }
+
+  if (spec.tc === 'TC-QRY-25') {
+    const rows = await session.queryRows(spec.tc, { quoteCode: 'P04031001' });
+    if (await rows.count() !== 1) throw new UiBlocked('核对详情前置数据', 'P04031001', `精确编码结果应为1行，实际${await rows.count()}`, 'test-data');
+    await session.rowAction(spec.tc, 'TEST04_PRICE_31', '详情');
+    const detail = compact(await session.visibleLayer().innerText().catch(() => ''), 5000);
+    const expected = ['V3', 'TEST04_PRICE_31', '业务管理费', '总部收业务仓', 'TEST04A', 'W0401', '2027-02-01', '2027-03-31', '0', '10', '1.2500'];
+    const missing = expected.filter(value => !detail.includes(value));
+    return result(missing.length ? 'FAIL' : 'PASS', missing.length ? `详情当前快照缺少：${missing.join(',')}` : '详情当前版本完整快照逐项通过', session, { detail, expected, missing });
+  }
+
+  if (spec.tc === 'TC-QRY-26') {
+    const rows = await session.queryRows(spec.tc, { quoteCode: 'P04032001' });
+    if (await rows.count() !== 1) throw new UiBlocked('核对修改记录前置数据', 'P04032001', `精确编码结果应为1行，实际${await rows.count()}`, 'test-data');
+    const row = rows.first();
+    let historyButton = row.locator('button:visible, a:visible').filter({ hasText: /修改记录/ }).first();
+    if (!await historyButton.isVisible().catch(() => false)) {
+      await session.act(spec.tc, '展开行操作', 'click', row.locator('button:visible, .el-dropdown:visible').filter({ hasText: /更多|操作/ }).first(), null);
+      historyButton = session.page.locator('.el-dropdown-menu:visible li, .el-popper:visible li').filter({ hasText: /修改记录/ }).first();
+    }
+    await session.act(spec.tc, '行操作:修改记录', 'click', historyButton, null);
+    const layer = session.visibleLayer();
+    const history = compact(await layer.innerText().catch(() => ''), 8000);
+    const versionOrder = [...history.matchAll(/V[123]/g)].map(match => match[0]).filter((value, index, all) => all.indexOf(value) === index);
+    const required = ['特殊属性', '贴单即发', '失效日期', '2027-03-31', '2027-04-30', 'userB', 'auditorB', 'userC', 'auditorC'];
+    const missing = required.filter(value => !history.includes(value));
+    const versionRows = layer.locator('tr:visible').filter({ hasText: /V[12]/ });
+    if (await versionRows.count() < 2) throw new UiBlocked('打开历史版本详情', 'V2/V1记录行', `修改记录未提供V2、V1可见行；记录=${history}`, 'test-data');
+    const snapshots = {};
+    for (const version of ['V2', 'V1']) {
+      const record = layer.locator('tr:visible').filter({ hasText: version }).first();
+      const detailButton = record.locator('button:visible, a:visible').filter({ hasText: /详情/ }).first();
+      await session.act(spec.tc, `打开${version}历史详情`, 'click', detailButton, null);
+      const child = session.visibleLayer();
+      snapshots[version] = compact(await child.innerText().catch(() => ''), 5000);
+      await session.act(spec.tc, `关闭${version}历史详情`, 'click', child.locator('button:visible').filter({ hasText: /关闭|返回|取消/ }).last(), null);
+    }
+    const passed = versionOrder.join(',') === 'V3,V2,V1' && !missing.length && /贴单即发/.test(snapshots.V2) && snapshots.V1 !== snapshots.V2;
+    return result(passed ? 'PASS' : 'FAIL', passed ? '版本倒序、差异留痕及V1/V2历史快照通过' : '修改记录或历史快照不符合预期', session, { history, versionOrder, missing, snapshots });
+  }
+  throw new UiBlocked('执行QRY专属步骤', spec.tc, `未实现查询用例 ${spec.tc}`, 'implementation');
+}
+
 async function executeCase(session, spec, matrix, strategy, prefix) {
   session.beginCase();
   await session.resetResidue(spec.tc);
@@ -1082,6 +1361,7 @@ async function executeCase(session, spec, matrix, strategy, prefix) {
       evidence = { headers, actions, more_menu: menuText, row_text: compact(await row.innerText().catch(() => '')), screenshot: await session.screenshot(spec.tc, 'columns-actions') };
       return result(passed ? 'PASS' : 'FAIL', passed ? '17个业务字段及四个操作入口均完整展示' : '列表字段或操作入口不完整', session, evidence);
     }
+    return executeQueryCase(session, spec);
   }
   if (strategy.family === 'ui-reject') {
     const selected = await session.rejectPendingOnly(spec.tc, prefix);
