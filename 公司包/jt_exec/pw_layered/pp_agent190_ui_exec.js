@@ -276,13 +276,53 @@ class UiSession {
     this.responses = [];
   }
 
+  async dismissTransientUi(tc, step = '自动清理界面提示') {
+    // Keep the business form/drawer being tested. Only dismiss independent
+    // confirmation boxes and transient notifications that can intercept clicks.
+    const messageBoxes = this.page.locator('.el-message-box:visible, [role="alertdialog"]:visible');
+    for (let guard = 0; guard < 3; guard += 1) {
+      const box = messageBoxes.last();
+      if (!await box.isVisible().catch(() => false)) break;
+      let close = box.locator('button:visible').filter({ hasText: /关闭|取消|确定|确认|知道了/ }).last();
+      if (!await close.isVisible().catch(() => false)) close = box.locator('.el-message-box__headerbtn:visible, [aria-label*="关闭"]:visible').last();
+      if (await close.isVisible().catch(() => false)) await close.click({ force: true }).catch(() => {});
+      else await this.page.keyboard.press('Escape').catch(() => {});
+      await sleep(200);
+    }
+    // Element Plus messages and notifications are non-blocking. Let their
+    // auto-close timer run, but record their text for traceability.
+    const transient = this.page.locator('.el-message:visible, .el-notification:visible, [role="alert"]:visible');
+    const text = compact((await transient.allTextContents().catch(() => [])).join(' | '), 1000);
+    if (text) this.ledger.action(tc, step, 'dismiss-or-wait', { text, behavior: '等待自动关闭' });
+    for (let guard = 0; guard < 5; guard += 1) {
+      if (!await transient.first().isVisible().catch(() => false)) break;
+      await sleep(250);
+    }
+  }
+
   async act(tc, step, action, locator, value) {
     const control = locator.toString();
-    if (!await locator.first().isVisible().catch(() => false)) throw new UiBlocked(step, control, `控件不可见: ${control}`, 'ui-control');
-    if (action === 'click') await locator.first().click({ timeout: 10000 });
-    else if (action === 'fill') await locator.first().fill(String(value), { timeout: 10000 });
-    else if (action === 'check') await locator.first().check({ timeout: 10000 });
-    else throw new Error(`未知UI动作: ${action}`);
+    await this.dismissTransientUi(tc, `操作前清理提示:${step}`);
+    let visible = await locator.first().isVisible().catch(() => false);
+    if (!visible) {
+      await this.dismissTransientUi(tc, `重试前清理提示:${step}`);
+      visible = await locator.first().isVisible().catch(() => false);
+    }
+    if (!visible) throw new UiBlocked(step, control, `控件不可见: ${control}`, 'ui-control');
+    try {
+      if (action === 'click') await locator.first().click({ timeout: 10000 });
+      else if (action === 'fill') await locator.first().fill(String(value), { timeout: 10000 });
+      else if (action === 'check') await locator.first().check({ timeout: 10000 });
+      else throw new Error(`未知UI动作: ${action}`);
+    } catch (error) {
+      // A late confirmation box may appear between visibility and the real
+      // click. Dismiss it once and retry the same UI operation.
+      await this.dismissTransientUi(tc, `被弹框拦截后清理:${step}`);
+      if (action === 'click') await locator.first().click({ timeout: 10000 });
+      else if (action === 'fill') await locator.first().fill(String(value), { timeout: 10000 });
+      else if (action === 'check') await locator.first().check({ timeout: 10000 });
+      else throw error;
+    }
     const entry = { step, action, control, value: value == null ? null : String(value) };
     this.actions.push(entry);
     this.ledger.action(tc, step, action, entry);
@@ -306,6 +346,7 @@ class UiSession {
   }
 
   async resetResidue(tc) {
+    await this.dismissTransientUi(tc, '用例开始自动清理提示');
     const visibleLayers = () => this.page.locator('.el-dialog:visible, .el-drawer:visible, .el-message-box:visible, [role="dialog"]:visible');
     // Close child confirmation boxes and forms left open by validation failures.
     for (let guard = 0; guard < 8; guard += 1) {
