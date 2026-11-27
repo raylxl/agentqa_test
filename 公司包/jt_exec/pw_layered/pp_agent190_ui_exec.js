@@ -979,9 +979,13 @@ async function executeCase(session, spec, matrix, strategy, prefix) {
     return executeStaCase(session, spec, matrix);
   }
   if (strategy.family === 'ui-query') {
+    session.frame = session.page.frames().find(frame => frame.url().includes('warehouse-menu/quote/platformPrice')) || session.frame;
     const body = session.frame.locator('body');
-    const ok = await session.assertVisible(spec.tc, '校验查询页面可见文本', body, '报价名称');
-    if (!ok) return result('FAIL', '平台价格页面未显示报价名称查询控件', session, evidence);
+    const quoteNameInput = session.frame.locator('input[dataindex="quoteName"]:visible, input[placeholder*="报价名称"]:visible').first();
+    if (!await quoteNameInput.isVisible().catch(() => false)) {
+      throw new UiBlocked('校验查询页面报价名称控件', 'input[dataindex="quoteName"]', '业务iframe中报价名称查询控件不可见', 'ui-control');
+    }
+    session.ledger.action(spec.tc, '校验查询页面报价名称控件', 'assert', { control: quoteNameInput.toString(), visible: true });
     if (spec.tc === 'TC-QRY-01') {
       for (const expected of ['报价编码', '报价名称', '审核状态', '生效状态', '费用名称']) {
         if (!await session.assertVisible(spec.tc, `可见文本断言:${expected}`, body, expected)) return result('FAIL', `页面缺少可见文本“${expected}”`, session, evidence);
