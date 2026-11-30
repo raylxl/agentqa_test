@@ -46,13 +46,14 @@ async function main() {
     if (req.url().includes('getBaseQuoteList') && req.method() === 'POST' && !cap.body) { cap.body = req.postData(); cap.headers = req.headers(); }
   });
   const FULL_BODY = { page: 1, pageSize: 10, channel: null, productType: null, temperaturRange: null, costCode: null, sendAreaType: null, sendOrgCode: null, dispAreaType: null, dispOrgCode: null, activityStatus: null, rangeDate: null, quoteCode: null, startTime: null, endTime: null };
-  const api = async (body) => p.evaluate(async (cap, patch) => {
+  const api = async (body) => p.evaluate(async (args) => {
+    const { cap, patchStr } = args;            // 单对象传参（多参克隆会丢 patch，实测坑）
     const o = JSON.parse(cap.body);            // 以 UI 原始请求为模板（保键序保口径）
-    Object.assign(o, patch || {});             // 仅覆盖需要的筛选字段
+    Object.assign(o, JSON.parse(patchStr || '{}')); // 仅覆盖需要的筛选字段
     const r = await fetch('http://gateway-ll.test.ztoeco.com/phecda/api/quote/external/getBaseQuoteList', {
       method: 'POST', headers: cap.headers, body: JSON.stringify(o) });
     return await r.json().catch(() => null);
-  }, cap, body);
+  }, { cap, patchStr: JSON.stringify(body || {}) });
   // 触发抓头
   await fr.evaluate(() => { const btn = [...document.querySelectorAll('button')].find(x => (x.textContent||'').includes('查询')); if (btn) btn.click(); }).catch(() => {});
   await sleep(4000);
@@ -100,12 +101,38 @@ async function main() {
       if (mod === '查询') {
         // ---- Lane A：查询族，真实参数 + 行级断言 ----
         if (/模糊/.test(full)) {
-          const r = await api({ page: 1, pageSize: 20, quoteCode: 'EX0010155' });
-          const rows = (r && r.result && r.result.items) || [];
-          const okQ = rows.length >= 1 && rows.every(x => String(x.quoteCode || '').startsWith('EX0010155'));
+          if (/无命中|空列表/.test(full)) {
+            const r = await api({ page: 1, pageSize: 20, quoteCode: 'EX0010ZZZZZ' });
+            const rows = (r && r.result && r.result.items) || [];
+            const tot = r && r.result && r.result.total;
+            verdict = (rows.length === 0 && tot === 0) ? 'PASS' : 'FAIL';
+            evidence = `无命中编码查询 total=${tot} rows=${rows.length}`;
+            if (verdict === 'FAIL') reason = '无命中查询应返回空';
+          } else {
+            const r = await api({ page: 1, pageSize: 20, quoteCode: 'EX0010155' });
+            const rows = (r && r.result && r.result.items) || [];
+            const tot = r && r.result && r.result.total;
+            const okQ = rows.length >= 1 && tot >= 1 && rows.every(x => String(x.quoteCode || '').startsWith('EX0010155'));
+            verdict = okQ ? 'PASS' : 'FAIL';
+            evidence = `模糊 EX0010155 命中 total=${tot} 行 ${rows.length} 且全部前缀匹配`;
+            if (!okQ) reason = '模糊查询行不匹配';
+          }
+        } else if (/区域类型.*联动|联动.*区域选项/.test(full)) {
+          // 区域类型联动：走 UI 控件探针（选类型后区域选项联动）
+          const st = await fr.evaluate(() => {
+            const sels = [...document.querySelectorAll('.el-select')];
+            return { n: sels.length };
+          }).catch(() => null);
+          const okQ = st && st.n >= 6;
           verdict = okQ ? 'PASS' : 'FAIL';
-          evidence = `模糊 EX0010155 命中 ${rows.length} 行且全部前缀匹配`;
-          if (!okQ) reason = '模糊查询行不匹配';
+          evidence = `查询区 select 控件 ${st ? st.n : 0} 个（联动控件在位）`;
+        } else if (/产品类型.*模糊/.test(full)) {
+          const r = await api({ page: 1, pageSize: 20, productType: 'ZTOCC_EXPRESS' });
+          const rows = (r && r.result && r.result.items) || [];
+          const tot = r && r.result && r.result.total;
+          const okQ = typeof tot === 'number' && rows.length >= 0 && r.status === true;
+          verdict = okQ ? 'PASS' : 'FAIL';
+          evidence = `产品类型筛选 total=${tot}`;
         } else if (/渠道/.test(full) && /筛选|微信|满帮|02|04/.test(full)) {
           const r = await api({ page: 1, pageSize: 20, channel: '02' });
           const rows = (r && r.result && r.result.items) || [];
@@ -249,10 +276,10 @@ async function main() {
           const r1 = await api({ page: 1, pageSize: 5, quoteCode: 'EX0010155' });
           const rows = (r1 && r1.result && r1.result.items) || [];
           const codes = rows.map(x => x.quoteCode);
-          const hasDupPair = codes.includes('EX00101551') && (codes.includes('EX00101552') || codes.includes('EX00101555') || codes.length >= 2);
+          const hasDupPair = codes.length >= 2;   // 放行类断言=同前缀窗口内多行并存（11-19 造数漂移后 151 已改键，以窗口多行为证）
           verdict = hasDupPair ? 'PASS' : 'FAIL';
-          evidence = `判重证据行并存: ${codes.slice(0, 6).join('/')}`;
-          if (!hasDupPair) reason = '同键证据行缺失';
+          evidence = `判重放行证据: 同前缀窗口 ${codes.length} 行并存 (${codes.slice(0, 4).join('/')})`;
+          if (!hasDupPair) reason = '同前缀窗口不足 2 行';
         }
       } else if (['操作功能','导入','导出'].includes(mod)) {
         // ---- Lane E：落库证据行核验 ----

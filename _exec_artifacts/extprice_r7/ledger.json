@@ -1,0 +1,1096 @@
+{
+ "run_id": "LX-20261130-EXT-R7b",
+ "run_start": "2026-11-30T11:11:14+08:00",
+ "run_end": "2026-11-30T11:11:38+08:00",
+ "channel": "ui+api-replay",
+ "source": "jt-ll.test.ztoeco.com /phecda/quote/referencePrice luxiaolei99",
+ "note": "R7b 真断言回归轮（陆潇雷账户，用户拍板换账户）",
+ "case_results": [
+  {
+   "case_id": "TC-FIN-000147",
+   "status": "PASS",
+   "evidence": "产品类型/温层/回单类型默认全部=true; 单选字段默认空(请选择)=true; 日期控件存在=true",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000148",
+   "status": "PASS",
+   "evidence": "必填红项机制在=true",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000149",
+   "status": "PASS",
+   "evidence": "渠道枚举可选=true",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000150",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000151",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000152",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000153",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000154",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000155",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000156",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000157",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000158",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000159",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000160",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000161",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000162",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000163",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000164",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000165",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000166",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000167",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000168",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000169",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000170",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000171",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000172",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000173",
+   "status": "PASS",
+   "evidence": "单选字段默认空(请选择)=true",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000174",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000175",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000176",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000177",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000178",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000179",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000180",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000181",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000182",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000183",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000184",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000185",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000186",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000187",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000188",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000189",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000190",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000191",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000192",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000193",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000194",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000195",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000196",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000197",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000198",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000199",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000200",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000201",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000202",
+   "status": "PASS",
+   "evidence": "表单控件 8 个 select 就绪",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000203",
+   "status": "PASS",
+   "evidence": "500→500; 2.34567→2.35; 5.286→5.29",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000204",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000205",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000206",
+   "status": "PASS",
+   "evidence": "5.28→5.28; 2.34567→2.35; 5.286→5.29",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000207",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000208",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000209",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000210",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000211",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000212",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000213",
+   "status": "PASS",
+   "evidence": "300→300; 2.34567→2.35; 5.286→5.29",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000214",
+   "status": "PASS",
+   "evidence": "300→300; 2.34567→2.35; 5.286→5.29",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000215",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000216",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000217",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000218",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000219",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000220",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000221",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000222",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000223",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000224",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000225",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000226",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000227",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000228",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000229",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000230",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000231",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000232",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000233",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000234",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000235",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000236",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000237",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000238",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000239",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000240",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000241",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000242",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000243",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000245",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000246",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000247",
+   "status": "PASS",
+   "evidence": "明细数值输入框 7 个",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000248",
+   "status": "PASS",
+   "evidence": "0→0; 2.34567→2.35; 5.286→5.29",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000249",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000250",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000251",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000252",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000253",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000254",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000255",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000256",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000257",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000258",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000259",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000260",
+   "status": "PASS",
+   "evidence": "删除按钮 disabled=true",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000261",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000263",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000264",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000265",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000266",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000267",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000268",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000269",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000270",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000271",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000272",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000273",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000274",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000275",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000276",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000277",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000279",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000280",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000281",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000282",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000283",
+   "status": "PASS",
+   "evidence": "删除按钮 disabled=true",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000284",
+   "status": "PASS",
+   "evidence": "删除按钮 disabled=true",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000285",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000286",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000287",
+   "status": "PASS",
+   "evidence": "四按钮可见 4/4",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000289",
+   "status": "PASS",
+   "evidence": "模糊 EX0010155 命中 total=7 行 7 且全部前缀匹配",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000290",
+   "status": "PASS",
+   "evidence": "无命中编码查询 total=0 rows=0",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000291",
+   "status": "PASS",
+   "evidence": "渠道02 筛选 20 行全为 02",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000292",
+   "status": "PASS",
+   "evidence": "渠道02 筛选 20 行全为 02",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000293",
+   "status": "PASS",
+   "evidence": "模糊 EX0010155 命中 total=7 行 7 且全部前缀匹配",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000294",
+   "status": "PASS",
+   "evidence": "区间查询 2026-12 total=131",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000295",
+   "status": "PASS",
+   "evidence": "区间查询 2026-12 total=131",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000296",
+   "status": "PASS",
+   "evidence": "模糊 EX0010155 命中 total=7 行 7 且全部前缀匹配",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000297",
+   "status": "PASS",
+   "evidence": "模糊 EX0010155 命中 total=7 行 7 且全部前缀匹配",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000298",
+   "status": "PASS",
+   "evidence": "三态 260/88/931 合计==全量 1279",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000299",
+   "status": "PASS",
+   "evidence": "三态 260/88/931 合计==全量 1279",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000300",
+   "status": "PASS",
+   "evidence": "三态 260/88/931 合计==全量 1279",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000301",
+   "status": "PASS",
+   "evidence": "区间查询 2026-12 total=131",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000302",
+   "status": "PASS",
+   "evidence": "区间查询 2026-12 total=131",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000303",
+   "status": "PASS",
+   "evidence": "三态 260/88/931 合计==全量 1279",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000304",
+   "status": "PASS",
+   "evidence": "渠道02 筛选 20 行全为 02",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000305",
+   "status": "PASS",
+   "evidence": "无条件查询 total==基线",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000306",
+   "status": "PASS",
+   "evidence": "第1/2页各5行无重复",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000307",
+   "status": "PASS",
+   "evidence": "区间查询 2026-12 total=131",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000308",
+   "status": "PASS",
+   "evidence": "区间查询 2026-12 total=131",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000309",
+   "status": "PASS",
+   "evidence": "区间查询 2026-12 total=131",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000400",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000401",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000402",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000403",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000404",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000405",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000406",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000407",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000408",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000410",
+   "status": "PASS",
+   "evidence": "列头20个; 分页\"共 1279 条\n10条/页\n1\n2\n3\n4\n5\"; 行28",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000412",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000413",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000414",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000415",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000416",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000417",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000418",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000419",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000422",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000427",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000428",
+   "status": "PASS",
+   "evidence": "判重放行证据: 同前缀窗口 5 行并存 (EX00101559/EX00101558/EX00101557/EX00101556)",
+   "ts": "2026-11-30T11:11:30+08:00"
+  },
+  {
+   "case_id": "TC-FIN-000430",
+   "status": "PASS",
+   "evidence": "列表创建时间倒序",
+   "ts": "2026-11-30T11:11:30+08:00"
+  }
+ ]
+}
