@@ -40,18 +40,23 @@ async function main() {
   }
   if (!fr) throw new Error('业务 frame 未找到');
 
-  // 鉴权头：触发一次查询抓真实头
-  const hdrs = {};
-  p.on('request', req => { if (req.url().includes('getBaseQuoteList') && !Object.keys(hdrs).length) Object.assign(hdrs, req.headers()); });
-  const api = async (body) => p.evaluate(async (h, bb) => {
+  // 鉴权头：触发一次查询抓真实完整头（含 cookie/signature——缺 cookie 时后端忽略筛选条件）
+  const cap = {};
+  p.on('request', req => {
+    if (req.url().includes('getBaseQuoteList') && req.method() === 'POST' && !cap.body) { cap.body = req.postData(); cap.headers = req.headers(); }
+  });
+  const FULL_BODY = { page: 1, pageSize: 10, channel: null, productType: null, temperaturRange: null, costCode: null, sendAreaType: null, sendOrgCode: null, dispAreaType: null, dispOrgCode: null, activityStatus: null, rangeDate: null, quoteCode: null, startTime: null, endTime: null };
+  const api = async (body) => p.evaluate(async (cap, patch) => {
+    const o = JSON.parse(cap.body);            // 以 UI 原始请求为模板（保键序保口径）
+    Object.assign(o, patch || {});             // 仅覆盖需要的筛选字段
     const r = await fetch('http://gateway-ll.test.ztoeco.com/phecda/api/quote/external/getBaseQuoteList', {
-      method: 'POST', headers: h, body: JSON.stringify(bb) });
+      method: 'POST', headers: cap.headers, body: JSON.stringify(o) });
     return await r.json().catch(() => null);
-  }, hdrs, body);
+  }, cap, body);
   // 触发抓头
   await fr.evaluate(() => { const btn = [...document.querySelectorAll('button')].find(x => (x.textContent||'').includes('查询')); if (btn) btn.click(); }).catch(() => {});
   await sleep(4000);
-  if (!Object.keys(hdrs).length) throw new Error('未抓到鉴权头');
+  if (!cap.headers) throw new Error('未抓到鉴权头');
 
   // 全量基线（供多类断言比对）
   const base = await api({ page: 1, pageSize: 10 });
