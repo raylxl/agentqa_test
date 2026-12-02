@@ -154,12 +154,19 @@ def scene_of(method, title, expected):
         return "异常"
     return "功能"
 
+MANUAL_RX = re.compile(r'巴枪|真机|打印|语音播报|扫码硬件')
+API_RX = re.compile(r'OFC_[A-Z_0-9]+|checkPack/|接口码')
+
 def exec_of(cid, f):
-    """三态：TC-API→api；预期/判断依据含「转测校准」→manual_only（人工件）；其余 ui。"""
+    """四态：TC-API→api；含巴枪/真机/打印/语音等硬件交互→manual_only；
+    判断依据含接口码/网关路径→api_ui（UI 可跑但断言以接口为准）；其余 ui。"""
     if cid.startswith("TC-API"):
         return "api"
-    if "转测校准" in (f.get("预期结果", "") + f.get("判断依据", "")):
+    blob = (f.get("预期结果", "") + f.get("判断依据", "") + f.get("操作步骤", ""))
+    if "转测校准" in blob or MANUAL_RX.search(blob):
         return "manual_only"
+    if API_RX.search(f.get("判断依据", "")):
+        return "api_ui"
     return "ui"
 
 HEADERS = ["用例编号", "需求编号", "业务模块", "标题", "优先级", "关联风险", "执行集", "前置条件", "执行步骤", "预期结果",
@@ -167,9 +174,20 @@ HEADERS = ["用例编号", "需求编号", "业务模块", "标题", "优先级"
            "验证截图（不通过时必填）", "备注"]
 
 def load_riskmap(md_path):
-    """Load TC risk links and execution-set definitions from governance JSON."""
+    """Load TC risk links and execution-set definitions from governance JSON.
+
+    查找顺序对齐《总用例库建设规范 v1》库规二分层：治理正本随分章源放在
+    `{需求名}_分章/governance.json`，不在成册 md 旁复制同名副本。
+    """
     base = os.path.splitext(md_path)[0]
-    candidates = [base + '_治理.json', os.path.join(os.path.dirname(md_path), '治理.json')]
+    stem = os.path.basename(base)
+    d = os.path.dirname(md_path)
+    # 从成册名反推需求名：WMS按波次复核_标准测试用例_v1 -> WMS按波次复核
+    req = re.sub(r'_(标准测试用例|用例册|测试用例)(_v\d+)?$', '', stem)
+    candidates = [base + '_治理.json', os.path.join(d, '治理.json')]
+    for folder in (req + '_分章', stem + '_分章'):
+        candidates += [os.path.join(d, folder, 'governance.json'),
+                       os.path.join(d, folder, '治理.json')]
     for path in candidates:
         if os.path.exists(path):
             try:
@@ -323,7 +341,9 @@ def build(md_path, out_path, mode):
     for note in ("口径说明：①执行三列留空=设计/执行分离（交付物规范 §19），执行态由执行方回填（通过/不通过+原因+截图），",
                  "　内部执行记录仍以 UI 报告/证据链为正本；②PRE 为执行前数据准备，不计入用例总数；无 TC 附表不进（同 XMind 规则）；",
                  "　③场景类型=功能/边界/异常三态（测试方法+标题·预期负向关键词推断），原始方法见「测试方法」列；",
-                 "　④执行方式三态：TC-API→api；预期/判断依据含「转测校准」→manual_only（人工件）；其余 ui；⑤用例编号保留内部章前缀制（TC-XX-nn，全局唯一），",
+                 "　④执行方式四态：TC-API→api；预期/判断依据/步骤含巴枪·真机·打印·语音播报·扫码硬件或「转测校准」→manual_only（人工件）；"
+                 "判断依据含接口码/网关路径→api_ui（UI 可跑、断言以接口为准）；其余 ui；",
+                 "　⑤用例编号保留内部章前缀制（TC-XX-nn，全局唯一），",
                  "　与参考文件 TC_001 连号制等价可读；⑥列集=外部 14 列超集（+判断依据+测试方法），判断依据为内部溯源列禁丢。"):
         ws.cell(r, 1, note); r += 1
 
