@@ -11,6 +11,17 @@ description: 需求流水线总调度（跨段状态机）——读流水线台�
 
 **总用例库网关（2026-11-20 接入；2026-11-24 改为 agent 代理）**：统一入口 = `{paths.Agent本体}/tools/case_library.py`；代理会从 `paths.总用例库` 解析本机库根并转发命令。**硬约束：先把 `{paths.Agent本体}` 解析成 agent-company.json 里的绝对路径，再拼 `/tools/case_library.py` 执行；禁止把占位符原样交给 shell，也禁止缩写成 `total-case-library/case_library.py` 等库内相对路径——2026-11-20 实测相对路径会被判"网关本机不存在"而误降级。** 代理不存在、库根不存在、或输出 `ok=false` → 跳过查库并记一句 BLOCKED 到台账，不影响原流程（等同降级通用模式）。
 
+
+## ⛩ 宿主软闸（无 hooks 宿主必做·2026-12-02）
+
+> 细则=《宿主软闸工序包_v1.md》（Agent本体/宿主适配/；手艺包分发版在 05_宿主适配/）。ZCode 有自动闸时以自动闸为准；本技能不涉及的条目跳过。
+
+- **正本拦截**：改「组装正本」前确认不在白名单；只改分章源，改后跑组装校验（=block_master_edit）。
+- **改后重读**：改标准/配置/正本后重读受影响文件；重启级配置（cli/config.json、hooks、MCP）提醒用户重开会话（=reread_reminder）。
+- **拍板对账**：写报告/收尾前回查《呈报-拍板台账》与《当前余项清单》两节（=paiban_ledger_reminder）。
+- **记忆守护**：写 MEMORY.md 后跑 `memory_health_check.py --full`，红/黄当场处置（=memory_guard）。
+- **计时打点**：按《计时与时间线规范》记起止；无脚本宿主用对话内北京时间戳自记（=activity/turn 钩子）。
+
 ## 0.5 历史用例预判（进入②生成段前必做·2026-11-20 接入）
 
 派发 generator 之前，先用总库判"这条需求是否已有历史用例"，避免重复造轮子：

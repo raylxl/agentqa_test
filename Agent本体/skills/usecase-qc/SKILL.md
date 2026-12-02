@@ -9,6 +9,17 @@ description: 执行交付域独立质检官——与生产方（执行/回写/�
 
 读 `公司包/agent-company.json`（解析顺序：`AGENT_COMPANY_CONFIG` → 包根 `公司包/` → workspace `.zcode/`；机器级覆盖 `agent-company.local.json`；工具=`Agent本体/tools/agent_paths.py`）解析公司值；`{paths.X}`/`{standards.X}` 由该文件取值。**无该文件→降级通用模式**：机检基座降级=人工对账（Q1 逐条 grep 锚点/附B 逐行追问台账），正本=手艺包`01_标准\`（§13 出口尺/§14 四源）；禁凭旧记忆硬写公司路径。
 
+
+## ⛩ 宿主软闸（无 hooks 宿主必做·2026-12-02）
+
+> 细则=《宿主软闸工序包_v1.md》（Agent本体/宿主适配/；手艺包分发版在 05_宿主适配/）。ZCode 有自动闸时以自动闸为准；本技能不涉及的条目跳过。
+
+- **正本拦截**：改「组装正本」前确认不在白名单；只改分章源，改后跑组装校验（=block_master_edit）。
+- **改后重读**：改标准/配置/正本后重读受影响文件；重启级配置（cli/config.json、hooks、MCP）提醒用户重开会话（=reread_reminder）。
+- **拍板对账**：写报告/收尾前回查《呈报-拍板台账》与《当前余项清单》两节（=paiban_ledger_reminder）。
+- **记忆守护**：写 MEMORY.md 后跑 `memory_health_check.py --full`，红/黄当场处置（=memory_guard）。
+- **计时打点**：按《计时与时间线规范》记起止；无脚本宿主用对话内北京时间戳自记（=activity/turn 钩子）。
+
 ## ⏱ 计时打点（《计时与时间线规范》·2026-11-25 接入）
 
 ```bash

@@ -11,6 +11,17 @@ description: 用例文件历史版本归档——按公司 profile 的归档策�
 
 目标目录：如上配置解析（下称根目录），归集目标为公司 profile 指定的归档目录（默认 `archive` 子目录，台账文件名由 `archive_policy.ledger_name` 指定，默认 `archive-ledger.md`）。本技能只在用户明确要求归档后执行：dry-run 先展示计划；规则内的项经确认后移动并追加台账；规则外存疑项一律不动、列出请用户决定。
 
+
+## ⛩ 宿主软闸（无 hooks 宿主必做·2026-12-02）
+
+> 细则=《宿主软闸工序包_v1.md》（Agent本体/宿主适配/；手艺包分发版在 05_宿主适配/）。ZCode 有自动闸时以自动闸为准；本技能不涉及的条目跳过。
+
+- **正本拦截**：改「组装正本」前确认不在白名单；只改分章源，改后跑组装校验（=block_master_edit）。
+- **改后重读**：改标准/配置/正本后重读受影响文件；重启级配置（cli/config.json、hooks、MCP）提醒用户重开会话（=reread_reminder）。
+- **拍板对账**：写报告/收尾前回查《呈报-拍板台账》与《当前余项清单》两节（=paiban_ledger_reminder）。
+- **记忆守护**：写 MEMORY.md 后跑 `memory_health_check.py --full`，红/黄当场处置（=memory_guard）。
+- **计时打点**：按《计时与时间线规范》记起止；无脚本宿主用对话内北京时间戳自记（=activity/turn 钩子）。
+
 ## 执行流程
 
 1. dry-run 看计划（只打印，不动任何文件）——脚本在本技能 `scripts/` 目录内：

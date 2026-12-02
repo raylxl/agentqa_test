@@ -7,13 +7,14 @@ ZCode 只认固定运行位（workspace\\.zcode\\skills、用户目录 skills、
 
 用法：
   python rewire.py --status                 体检：三包定位/接线贯通/hook 路径/公司配置路径可达
+  python rewire.py --status --auto          体检并按宿主自检结果一并核对（~/.workbuddy 等存在即纳入）
+  python rewire.py --repair --auto          按接线表重建缺失/断开的联接；自动检测已装宿主；
+                                            并把 hooks 幂等写进 cli\config.json（新机器部署=解压后只跑这一条）
+  python rewire.py --repair --auto --adopt-existing
+                                            额外收编联接位上的实体目录（仅当内容与本体重合：先备份再改联接）
   python rewire.py --rename 公司包 新名      改名（agentqa_test 下的子目录名）：迁目录→重建受影响联接
                                             →改 hook 配置路径→改公司配置路径值→登记路径迁移别名→旧名留兼容联接
   python rewire.py --rename 公司包 新名 --dry-run  只打印改名计划（摘/建联接＋改写配置），不落盘
-  python rewire.py --repair                 按接线表重建缺失/断开的联接（不动目录），并把 hooks 七件
-                                            幂等写进 cli\config.json（新机器部署=解压后只跑这一条）
-                                            （2026-11-14 随 pack_for_colleague.py 立，补"第二实例"缺口；
-                                             后增 memory_guard 记忆索引守卫与 activity_trace 计时底账）
 
 说明：改 cli\\config.json 属重启级配置，执行后必须重开会话才生效（硬规则 8）。
 """
@@ -118,6 +119,64 @@ def make_junction(link, target):
                        capture_output=True)
     if r.returncode != 0:
         raise RuntimeError(f"建联接失败 {link} -> {target}: {r.stderr.decode('utf-8', 'replace')[:200]}")
+
+
+def _tree_signature(d):
+    """目录内容指纹：相对路径 → (size, md5)。跳过 __pycache__。"""
+    import hashlib
+    sig = {}
+    d = Path(d)
+    for root, dirs, files in os.walk(d):
+        dirs[:] = sorted(x for x in dirs if x != "__pycache__")
+        for f in sorted(files):
+            p = Path(root) / f
+            rel = str(p.relative_to(d)).replace("\\", "/")
+            try:
+                sig[rel] = (p.stat().st_size, hashlib.md5(p.read_bytes()).hexdigest())
+            except OSError:
+                sig[rel] = (0, "ERR")
+    return sig
+
+
+def adopt_real_dir(link, target):
+    """收编联接位上的实体目录：内容与本体完全一致 → 先备份再改联接；有差异 → 拒绝（防覆盖丢改动）。"""
+    import time
+    link, target = Path(link), Path(target)
+    if not (link.is_dir() and not is_junction(link)):
+        raise RuntimeError(f"不是可收编的实体目录：{link}")
+    if not target.is_dir():
+        raise RuntimeError(f"联接目标不存在：{target}")
+    try:
+        if os.path.samefile(link, target):
+            raise RuntimeError(
+                f"link 与 target 是同一目录（上层目录本身已是指向本体的联接），拒绝收编：{link}\n"
+                f"  处置：先拆上层目录级联接再按技能逐个建联接（rewire 标准模型）")
+    except OSError:
+        pass
+    a, b = _tree_signature(link), _tree_signature(target)
+    only_a = sorted(set(a) - set(b))
+    only_b = sorted(set(b) - set(a))
+    changed = sorted(k for k in set(a) & set(b) if a[k] != b[k])
+    if only_a or only_b or changed:
+        raise RuntimeError(
+            f"实体目录与本体不一致，拒绝收编（防丢改动）：{link}\n"
+            f"  实体独有 {len(only_a)} / 本体独有 {len(only_b)} / 内容不同 {len(changed)}；"
+            f"请先人工合并，或删除该目录后重试")
+    bak_root = link.parent / ("_adopted_backup_" + time.strftime("%Y%m%d_%H%M%S"))
+    bak_root.mkdir(parents=True, exist_ok=True)
+    dst = bak_root / link.name
+    os.rename(link, dst)
+    make_junction(link, target)
+    return dst
+
+
+def detected_hosts():
+    """宿主自检（--auto 用）：按宿主配置目录是否存在判定装了哪些。"""
+    home = Path(os.path.expanduser("~"))
+    return {"workbuddy": (home / ".workbuddy").is_dir(),
+            "claude": (home / ".claude").is_dir(),
+            "codex": (home / ".codex").is_dir(),
+            "codebuddy": (home / ".codebuddy").is_dir()}
 
 
 def hook_paths():
@@ -279,7 +338,7 @@ def status(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=Tr
     return 1 if red else 0
 
 
-def repair(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=True):
+def repair(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=True, adopt_existing=False):
     agent, company, _ = locate()
     for link, target, _n in wiring(agent, company, workbuddy, claude, codex, codebuddy, zcode):
         try:
@@ -287,8 +346,15 @@ def repair(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=Tr
         except OSError:
             ok = False
         if not ok:
-            make_junction(link, target)
-            print(f"  [修] {link} → {target}")
+            try:
+                make_junction(link, target)
+                print(f"  [修] {link} → {target}")
+            except RuntimeError:
+                if adopt_existing and Path(link).is_dir() and not is_junction(link):
+                    bak = adopt_real_dir(link, target)
+                    print(f"  [收编] {link} 实体目录与本体重合 → 备份 {bak} 后改联接")
+                else:
+                    raise
     if zcode:
         ensure_hooks(agent)
     if claude:
@@ -398,15 +464,26 @@ def main():
                     help="同时接入 Claude Code 宿主（.claude\\skills 联接技能 + settings.json 注入 hooks 七件，运行时行为属真机首验项）")
     ap.add_argument("--no-zcode", action="store_true",
                     help="不改 ZCode 运行位/hooks（非 ZCode 宿主选择时使用；仅接宿主参数指定的技能位）")
+    ap.add_argument("--auto", action="store_true",
+                    help="宿主自检：按 ~/.workbuddy ~/.claude ~/.codex ~/.codebuddy 是否存在自动启用对应接线档")
+    ap.add_argument("--adopt-existing", action="store_true",
+                    help="--repair 时收编联接位上的实体目录（内容与本体重合才收编：先备份再改联接；有差异拒绝）")
     ap.add_argument("--rename", nargs=2, metavar=("旧名", "新名"))
     ap.add_argument("--dry-run", action="store_true",
                     help="配合 --rename：仅打印改名计划（摘/建联接、改写配置），不落盘")
     a = ap.parse_args()
     if a.rename:
         sys.exit(rename(*a.rename, dry_run=a.dry_run))
+    if a.auto:
+        hosts = detected_hosts()
+        print("[auto] 宿主自检：" + ("、".join(k for k, v in hosts.items() if v) or "未发现已知宿主"))
+        a.workbuddy = a.workbuddy or hosts["workbuddy"]
+        a.claude = a.claude or hosts["claude"]
+        a.codex = a.codex or hosts["codex"]
+        a.codebuddy = a.codebuddy or hosts["codebuddy"]
     zcode = not a.no_zcode
     if a.repair:
-        sys.exit(repair(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode))
+        sys.exit(repair(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode, a.adopt_existing))
     sys.exit(status(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode))
 
 

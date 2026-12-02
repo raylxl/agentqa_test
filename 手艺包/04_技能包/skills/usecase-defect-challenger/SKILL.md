@@ -9,6 +9,17 @@ description: 提单前独立质疑方——"建议提单/呈报缺陷"落单前�
 
 读 workspace `.zcode/agent-company.json`（解析顺序：环境变量 `AGENT_COMPANY_CONFIG` → `<workspace>/.zcode/agent-company.json`；机器级覆盖=同目录 `agent-company.local.json`）（`integrations.defect_platform`＝缺陷平台适配器）；坑库正本路径取 `{standards.执行坑库}`。**无该文件→降级通用模式**（坑库位置由调用方给，缺则 D1 降为通用自问清单）。
 
+
+## ⛩ 宿主软闸（无 hooks 宿主必做·2026-12-02）
+
+> 细则=《宿主软闸工序包_v1.md》（Agent本体/宿主适配/；手艺包分发版在 05_宿主适配/）。ZCode 有自动闸时以自动闸为准；本技能不涉及的条目跳过。
+
+- **正本拦截**：改「组装正本」前确认不在白名单；只改分章源，改后跑组装校验（=block_master_edit）。
+- **改后重读**：改标准/配置/正本后重读受影响文件；重启级配置（cli/config.json、hooks、MCP）提醒用户重开会话（=reread_reminder）。
+- **拍板对账**：写报告/收尾前回查《呈报-拍板台账》与《当前余项清单》两节（=paiban_ledger_reminder）。
+- **记忆守护**：写 MEMORY.md 后跑 `memory_health_check.py --full`，红/黄当场处置（=memory_guard）。
+- **计时打点**：按《计时与时间线规范》记起止；无脚本宿主用对话内北京时间戳自记（=activity/turn 钩子）。
+
 ## ⏱ 计时打点（《计时与时间线规范》·2026-11-25 接入）
 
 ```bash
