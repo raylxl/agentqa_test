@@ -83,7 +83,7 @@ def wiring(agent, company, workbuddy=False, claude=False, codex=False, codebuddy
         if craft:
             w.append((WORKSPACE / "通用测试agent包", craft, "手艺包旧名兼容联接"))
     for flag, base, tag in ((workbuddy, Path(os.path.expanduser("~")) / ".workbuddy" / "skills", "WorkBuddy"),
-                            (claude, Path(os.path.expanduser("~")) / ".claude" / "skills", "Claude Code"),
+                            (claude, CLAUDE_HOME / "skills", "Claude Code"),
                             (codex, Path(os.path.expanduser("~")) / ".codex" / "skills", "Codex"),
                             (codebuddy, Path(os.path.expanduser("~")) / ".codebuddy" / "skills", "CodeBuddy")):
         if not flag:
@@ -255,7 +255,7 @@ def ensure_hooks(agent):
         print("  hooks 配置已齐，无改动")
 
 
-CLAUDE_HOME = Path(os.environ.get("CLAUDE_HOME") or (Path(os.path.expanduser("~")) / ".claude")).expanduser()
+CLAUDE_HOME = Path(os.environ.get("CLAUDE_CONFIG_DIR") or os.environ.get("CLAUDE_HOME") or (Path(os.path.expanduser("~")) / ".claude")).expanduser()
 CLAUDE_SETTINGS = CLAUDE_HOME / "settings.json"
 
 
