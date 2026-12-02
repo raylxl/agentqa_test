@@ -55,7 +55,7 @@ async function queryByName(name) {
 }
 
 async function setup() {
-  process.env.JT_ACCOUNT = 'luxiaolei99'; process.env.JT_SECRET = 'Zto@20211021'; process.env.JT_DISPLAY = '陆潇雷'; process.env.CHROME_NO_SANDBOX = '1';
+  require('./cred_loader.js').applyEnv('jt_login'); process.env.CHROME_NO_SANDBOX = '1';
   const { execSync } = require('child_process');
   try { execSync('pkill -f "remote-debugging-port=933[5678]"', { shell: '/bin/bash' }); } catch (e) {}
   await sleep(1500);

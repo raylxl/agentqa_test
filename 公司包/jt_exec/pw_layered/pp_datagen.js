@@ -11,8 +11,12 @@ const log = (...a) => console.log(...a);
 
 const MENU_URL = 'http://jt-ll.test.ztoeco.com/app/#/warehouse-menu/quote/platformPrice';
 const GW = 'http://gateway-ll.test.ztoeco.com';
-const ACCOUNT = 'luxiaolei99', SECRET = 'Zto@20211021';
-const LEDGER = '/Users/kimfang/WorkBuddy/ai测试agent/需求用例库/用例文件/平台价格分章/exec_ledger/ledger.jsonl';
+const _CRED = require('./cred_loader.js').account('jt_login');
+const ACCOUNT = _CRED.user, SECRET = _CRED.pass;
+// 2026-12-02：账本路径不再写死发起机——环境变量 PP_LEDGER 优先，其次按包位置反推工作区。
+const LEDGER = process.env.PP_LEDGER || path.join(
+  process.env.AGENT_WORKSPACE || path.resolve(__dirname, '../../../..'),
+  '需求用例库/用例文件/平台价格分章/exec_ledger/ledger.jsonl');
 
 let page, frame, browser, port;
 

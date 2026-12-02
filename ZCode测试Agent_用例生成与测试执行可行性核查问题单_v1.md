@@ -22,9 +22,9 @@
 | 角色 | 绝对路径 | 定位 |
 |---|---|---|
 | 分发包（本次「拿到的 agent」） | `D:\WorkBuddy-projects\Zcode_agent\测试agent_内部完整包_20261115_无凭证\` | 2026-11-15 20:33 由 `pack_for_colleague.py --mode internal` 生成，`无凭证`＋`瘦身` 快照 |
-| 原始正本工作区 | `D:/ZCodetest\` | 发起人本机运行位，ZCode 客户端工作区，仍在持续更新 |
+| 原始正本工作区 | `D:/tester/ZCodetest\` | 发起人本机运行位，ZCode 客户端工作区，仍在持续更新 |
 | ZCode 用户级运行位 | `C:\Users\wangzhijun\.zcode\cli\config.json`、`C:\Users\wangzhijun\.zcode\skills\`、`C:\Users\wangzhijun\.zcode\cli\hooks` | hooks 注册与 4 个环境技能联接 |
-| 流水线状态正本 | `D:/ZCodetest\需求流水线台账_v1.md` | 10 条需求线唯一状态正本 |
+| 流水线状态正本 | `D:/tester/ZCodetest\需求流水线台账_v1.md` | 10 条需求线唯一状态正本 |
 
 ### 1.3 判定分档
 
@@ -36,16 +36,16 @@
 
 ### 2.1 一句话结论
 
-**分发包本身不能直接开跑，但无需部署该包**：本机 `D:/ZCodetest` 即为全绿、带凭证、资产更全且仍在更新的原始正本；用例生成条件齐备，测试执行受计费 Mock／计费转测、待拍板项与开工双校验硬闸约束，不能无条件启动。
+**分发包本身不能直接开跑，但无需部署该包**：本机 `D:/tester/ZCodetest` 即为全绿、带凭证、资产更全且仍在更新的原始正本；用例生成条件齐备，测试执行受计费 Mock／计费转测、待拍板项与开工双校验硬闸约束，不能无条件启动。
 
 ### 2.2 四档可行性判定
 
 | 对象 | 用例生成 | 测试执行 | 判定依据 |
 |---|---|---|---|
 | 分发包（当前解压目录） | 不可直接 | 不可直接 | `rewire --status` 红 8 项；凭证 15 字段全空；Playwright 依赖缺失；瘦身排除资产 |
-| 本机正本 `D:/ZCodetest` | 条件齐备 | 受限（需清阻塞） | 接线全绿、凭证 15/15 已填、资产完整、台账为活档 |
+| 本机正本 `D:/tester/ZCodetest` | 条件齐备 | 受限（需清阻塞） | 接线全绿、凭证 15/15 已填、资产完整、台账为活档 |
 | WorkBuddy 当前会话 | 可产出，但不触发技能／hooks | 不建议 | 10 技能与 4 hooks 注册在 ZCode 运行位，WorkBuddy 会话不自动加载；门禁只能人工按标准对齐 |
-| ZCode 会话（打开 `D:/ZCodetest`） | 完整链路 | 完整链路（需先清阻塞） | junction ＋ hooks ＋ 公司配置全部生效 |
+| ZCode 会话（打开 `D:/tester/ZCodetest`） | 完整链路 | 完整链路（需先清阻塞） | junction ＋ hooks ＋ 公司配置全部生效 |
 
 ### 2.3 生成侧结论
 
@@ -85,7 +85,7 @@
 
 ### 3.2 接线体检（`rewire.py --status`）
 
-| 检查位 | 分发包 | 正本 `D:/ZCodetest` |
+| 检查位 | 分发包 | 正本 `D:/tester/ZCodetest` |
 |---|---|---|
 | `.zcode\skills` → `Agent本体\skills` | RED | OK |
 | `Agent本体\skills\devops-login` → `公司包\skills\devops-login` | RED | OK |
@@ -95,18 +95,18 @@
 | 用户级 `jingtian-tenant-switch` | RED | OK |
 | 用户级 `pm-center-login` | RED | OK |
 | `通用测试agent包` → `手艺包`（旧名兼容） | RED | OK |
-| 4 个 hook 脚本路径 | OK（指向 `D:/ZCodetest`，非本包） | OK |
-| 14 条 `paths.*` | OK（指向 `D:/ZCodetest`，非本包） | OK |
+| 4 个 hook 脚本路径 | OK（指向 `D:/tester/ZCodetest`，非本包） | OK |
+| 14 条 `paths.*` | OK（指向 `D:/tester/ZCodetest`，非本包） | OK |
 | **结论** | **红 8 项** | **全绿** |
 
-要点：分发包内 `param_check.py --check` 输出 `PASS —— 零信息丢失，配置路径全可达`（快照 48 值／现存字面量 0／配置值 104＋前缀 16），但该项只校验配置完整性，不校验 junction 是否建立；`paths.*` 显示为可达，是因为本机 `D:/ZCodetest` 正本存在，属路径命中而非本包可用。
+要点：分发包内 `param_check.py --check` 输出 `PASS —— 零信息丢失，配置路径全可达`（快照 48 值／现存字面量 0／配置值 104＋前缀 16），但该项只校验配置完整性，不校验 junction 是否建立；`paths.*` 显示为可达，是因为本机 `D:/tester/ZCodetest` 正本存在，属路径命中而非本包可用。
 
 ### 3.3 凭证与参数
 
 | 项 | 分发包 | 正本 |
 |---|---|---|
 | `公司包\agent-secrets.json` | 15 字段全空（`jt_login`／`jt_login_2`／`pm_login`／`db_pwqsdb` 四组），仅 `_说明` 有值 | 已填 15／空 0 |
-| `agent-company.json` `paths.*` | 14 条硬编码 `D:/ZCodetest/...` | 同值，本机命中 |
+| `agent-company.json` `paths.*` | 14 条硬编码 `D:/tester/ZCodetest/...` | 同值，本机命中 |
 | `~\.zcode\cli\config.json` | — | 顶层键 `mcp`／`hooks`，4 道 hook 已注册 |
 
 凭证字段值未读取、未复述，仅做空／非空判定。
@@ -129,16 +129,16 @@
 | Node / npm | v22.22.2 / 10.9.7（要求 Node 18+） |
 | `require('playwright')` 裸解析 | `MODULE_NOT_FOUND` |
 | 包内 `node_modules` | 0 处 |
-| 三级 fallback 第 2 级 `D:/ZCodetest\ai-test-bench\node_modules\playwright` | FOUND |
+| 三级 fallback 第 2 级 `D:/tester/ZCodetest\ai-test-bench\node_modules\playwright` | FOUND |
 | 其余探测路径 | MISS（WorkBuddy 内置路径／`AiTest\03_实测与调研\ai-test-bench`／`jt_chrome`） |
 
-结论：本机走 fallback 可用；若在无 `D:/ZCodetest` 的机器上部署分发包，需按部署说明在 `D:/ZCodetest\` 下执行 `npm i playwright`。
+结论：本机走 fallback 可用；若在无 `D:/tester/ZCodetest` 的机器上部署分发包，需按部署说明在 `D:/tester/ZCodetest\` 下执行 `npm i playwright`。
 
 ### 3.6 台账时效
 
 | 文件 | 修改时间 |
 |---|---|
-| `D:/ZCodetest\需求流水线台账_v1.md` | 2026-11-16 08:55:57 |
+| `D:/tester/ZCodetest\需求流水线台账_v1.md` | 2026-11-16 08:55:57 |
 | 分发包内 `需求流水线台账_v1.md` | 2026-11-15 20:33:44 |
 
 正本台账含分发包快照之后的新事件：拍板队列 #1② LOG19 审核链基线 v2（2026-11-16）、#2 仓内作业价格 OB-LX-013 翻案销账（G43④，2/2 通过）。
@@ -153,11 +153,11 @@
 
 | 编号 | 问题 | 性质 | 证据 | 影响 | 建议动作 | 验收口径 |
 |---|---|---|---|---|---|---|
-| P01 | 8 项 junction 全部未建立 | 部署前置 | §3.2 红 8 项 | ZCode 无法发现 10 个流程技能与 4 个环境技能，hooks 不生效 | 解压至 `D:\` 保持 `D:/ZCodetest` 同路径后执行 `rewire.py --repair`，重开会话 | `rewire --status` 结论全绿 |
+| P01 | 8 项 junction 全部未建立 | 部署前置 | §3.2 红 8 项 | ZCode 无法发现 10 个流程技能与 4 个环境技能，hooks 不生效 | 解压至 `D:\` 保持 `D:/tester/ZCodetest` 同路径后执行 `rewire.py --repair`，重开会话 | `rewire --status` 结论全绿 |
 | P02 | 凭证 15 字段为空骨架 | 设计约束（`--no-secrets`） | §3.3 | 5 个环境登录技能与 `api_channel` token 引导会因缺凭证 `exit 1` | 部署后填 `公司包\agent-secrets.json` 四组账号／DB | 登录冒烟「登录鲸天」起 9333 并自动登录 |
-| P03 | Playwright 裸解析失败、包内无 `node_modules` | 部署前置 | §3.5 | `pw_layered` 脚本回归与接口通道不可用 | 依赖三级 fallback，或在 `D:/ZCodetest\` 下 `npm i playwright` | `node lib/api_channel.js selftest` 18 项绿 |
+| P03 | Playwright 裸解析失败、包内无 `node_modules` | 部署前置 | §3.5 | `pw_layered` 脚本回归与接口通道不可用 | 依赖三级 fallback，或在 `D:/tester/ZCodetest\` 下 `npm i playwright` | `node lib/api_channel.js selftest` 18 项绿 |
 | P04 | 瘦身排除 20288／2162／5 文件及日志截图 | 设计约束（`瘦身:true`） | §3.4、`MANIFEST.json` | 无法复验历史执行证据链与横评场地 | 需要完整复刻时改用 `--full` 重打包 | `MANIFEST.json` 排除规则与实收文件一致 |
-| P05 | 台账为 11-15 20:33 快照，落后正本 | 设计约束（快照固有） | §3.6 | 按包内台账调度会漏掉 11-16 新增拍板项与销账 | 以 `D:/ZCodetest\需求流水线台账_v1.md` 为状态正本 | 调度前回查各册报告「余项清单」「拍板台账」两节校准 |
+| P05 | 台账为 11-15 20:33 快照，落后正本 | 设计约束（快照固有） | §3.6 | 按包内台账调度会漏掉 11-16 新增拍板项与销账 | 以 `D:/tester/ZCodetest\需求流水线台账_v1.md` 为状态正本 | 调度前回查各册报告「余项清单」「拍板台账」两节校准 |
 
 ### 4.B 用例生成侧
 
@@ -165,7 +165,7 @@
 |---|---|---|---|---|---|---|
 | P06 | 待生成的新需求文档入口缺失 | 流程前置 | 需求文档库顶层 1081 文件，其中 1017 份 `财务需求*` 为 2022~2026 考古源；16 份合并需求 | 无新需求则生成链无输入 | 投放新需求文档，按《00_标准体系索引》§二 先做角色自检与标准定位 | BRIEF 首行有族／租户／适用集定位结论 |
 | P07 | 答疑结束不自动放行生成 | 流程约束（既定规矩） | `requirement-qa-loop` 一问一停；答疑后只出规划摘要 | 若误判「设计用例就行」为放行信号，会越权生成 | 答疑结束输出《澄清理解 ＋ 用例规划摘要》并停住，等明确「开始生成」 | 生成动作发生在显式确认之后 |
-| P08 | WorkBuddy 会话不加载 ZCode 技能／hooks | 运行位约束 | §2.2；hooks 注册于 `~\.zcode\cli\config.json` | 双门禁、拍板停机点、正本直改拦截不自动生效 | 需要完整链路时改用 ZCode 打开 `D:/ZCodetest`；WorkBuddy 内产出须显式标注门禁为人工对齐 | 交付物中不出现「技能已自动执行」的表述 |
+| P08 | WorkBuddy 会话不加载 ZCode 技能／hooks | 运行位约束 | §2.2；hooks 注册于 `~\.zcode\cli\config.json` | 双门禁、拍板停机点、正本直改拦截不自动生效 | 需要完整链路时改用 ZCode 打开 `D:/tester/ZCodetest`；WorkBuddy 内产出须显式标注门禁为人工对齐 | 交付物中不出现「技能已自动执行」的表述 |
 
 ### 4.C 测试执行侧
 
@@ -184,7 +184,7 @@
 
 | 编号 | 问题 | 性质 | 证据 | 影响 | 建议动作 | 验收口径 |
 |---|---|---|---|---|---|---|
-| P17 | 分发包 `paths.*` 硬编码 `D:/ZCodetest/...` | 部署前置 | `agent-company.json` 14 条 paths | 换路径部署后路径不可达，机检按「路径迁移别名」换算 | 换路径时改 `paths` 并登记「旧路径→新路径」别名 | `param_check.py --check` 48 值 PASS |
+| P17 | 分发包 `paths.*` 硬编码 `D:/tester/ZCodetest/...` | 部署前置 | `agent-company.json` 14 条 paths | 换路径部署后路径不可达，机检按「路径迁移别名」换算 | 换路径时改 `paths` 并登记「旧路径→新路径」别名 | `param_check.py --check` 48 值 PASS |
 | P18 | ZCode 与 WorkBuddy 运行位不互通 | 运行位约束 | `.zcode\skills` vs WorkBuddy 用户级 skills；`~\.zcode\cli\config.json` hooks | 同一份本体在两类客户端下加载结果不同 | 明确本次流转使用哪类客户端，避免跨端假设 | 会话内能列出 10 技能与 4 hooks 即视为生效 |
 
 ### 4.E 用例生成与测试执行完整时间线侧（v1 增补）
@@ -246,7 +246,7 @@ python agentqa_test/Agent本体/tools/rewire.py --status
 # → 结论：红 8 项
 
 # 2 接线体检（正本目录内执行）
-cd "D:/ZCodetest"
+cd "D:/tester/ZCodetest"
 python agentqa_test/Agent本体/tools/rewire.py --status
 # → 结论：全绿（8 junction OK + 4 hooks OK + 14 paths OK）
 
@@ -260,10 +260,10 @@ python --version      # Python 3.13.14
 node --version        # v22.22.2
 npm --version         # 10.9.7
 node -e "require('playwright')"   # MODULE_NOT_FOUND
-# D:/ZCodetest/ai-test-bench/node_modules/playwright → FOUND
+# D:/tester/ZCodetest/ai-test-bench/node_modules/playwright → FOUND
 
 # 5 台账时效
-stat -c "%y %n" "D:/ZCodetest/需求流水线台账_v1.md" \
+stat -c "%y %n" "D:/tester/ZCodetest/需求流水线台账_v1.md" \
   "D:/WorkBuddy-projects/Zcode_agent/测试agent_内部完整包_20261115_无凭证/需求流水线台账_v1.md"
 # → 2026-11-16 08:55:57 / 2026-11-15 20:33:44
 
@@ -289,12 +289,12 @@ grep -cE '\| 2026-11-[0-9]{2} [0-9]{2}:[0-9]{2}' '需求流水线台账_v1.md'  
 
 ## §八 边界声明
 
-1. 本次核查全部为只读操作；未执行 `--repair`、未写 `config.json`、未填凭证、未改动 `D:/ZCodetest` 正本与分发包内任何文件。
+1. 本次核查全部为只读操作；未执行 `--repair`、未写 `config.json`、未填凭证、未改动 `D:/tester/ZCodetest` 正本与分发包内任何文件。
 2. 凭证只做空／非空判定，未读取、未复述任何字段值；`agent-secrets.json` 属公司包禁发清单，本文档不附其内容。
 3. 内部流转口径，保留完整绝对路径与内网相关路径；如需对外提交，须按 `generic_layer_check.py` ＋ 密钥扫描双机检裁剪。
-4. 台账状态引自 `D:/ZCodetest\需求流水线台账_v1.md` 活区与拍板队列，按台账规则「首次调度某线须回查该册测试报告两节校准」，本文档未做逐册报告复核。
+4. 台账状态引自 `D:/tester/ZCodetest\需求流水线台账_v1.md` 活区与拍板队列，按台账规则「首次调度某线须回查该册测试报告两节校准」，本文档未做逐册报告复核。
 5. 「问题」包含既定打包策略与流程规矩，已用「性质」列区分：P02／P04／P05 属打包设计约束，P07／P14 属既定流程纪律，P17 属部署前置；4.E 中 P21 含历史轮如实标注的既定纪律，P19／P20／P22~P26 为真实缺口或规范落地缺口；以上设计约束与纪律项均不是缺陷。
-6. 本次按流转要求在 v1 内直接追加 4.E 问题组与 §九 时间线专题，未另建 v2；追加部分同样为只读核查结论，未改动 `D:/ZCodetest` 正本与分发包内任何文件。
+6. 本次按流转要求在 v1 内直接追加 4.E 问题组与 §九 时间线专题，未另建 v2；追加部分同样为只读核查结论，未改动 `D:/tester/ZCodetest` 正本与分发包内任何文件。
 7. §九 的「现状可拼时间线」为按现有锚点拼接的证据视图，不等于规范意义的完整时间线；带「未计时／未逐轮计时」标记的历史轮未做任何推算填充，也未编造起止时刻。
 
 ---
@@ -326,7 +326,7 @@ grep -cE '\| 2026-11-[0-9]{2} [0-9]{2}:[0-9]{2}' '需求流水线台账_v1.md'  
 
 ### 9.3 现状可拼时间线（实测锚点，按时间排序）
 
-路径均相对 `D:/ZCodetest`；「精度」中「时刻级（人工）」指报告文字描述而非账本取数。
+路径均相对 `D:/tester/ZCodetest`；「精度」中「时刻级（人工）」指报告文字描述而非账本取数。
 
 | 时间锚点 | 侧别 | 事件 | 精度 | 证据 |
 |---|---|---|---|---|

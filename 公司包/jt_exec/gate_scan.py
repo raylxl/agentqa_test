@@ -8,13 +8,25 @@
 import io, os, re, sys, json, glob
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
-# 2026-11-23 Mac 真机修正：BASE 优先取 公司包/agent-company.json 的 paths.用例文件（跨机），
-# 取不到回落原 Windows 硬编码（发起机行为不变）；BOOKS 仅作兜底登记，实际扫目录内全部 *_测试报告_*.md
+# 2026-12-02：BASE 配置优先（AGENT_COMPANY_CONFIG → 公司包/agent-company.json，机器级 local 覆盖），
+# 取不到按包布局反推（jt_exec→公司包→agentqa_test→workspace），不再写死发起机路径；
+# 报告根不可达=红（防扫 0 份报告假绿）。BOOKS 仅作兜底登记，实际扫目录内全部 *_测试报告_*.md
 # （根治"登记名失效"反复红：报告升版改名后登记表滞后）。
-_BASE_DEFAULT = r'D:\ZCodetest\需求用例库\用例文件'
+_BASE_DEFAULT = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    '需求用例库', '用例文件')
 try:
-    _cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agent-company.json')
+    _cfg_path = os.environ.get('AGENT_COMPANY_CONFIG') or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '..', 'agent-company.json')
     _cfg = json.load(io.open(_cfg_path, encoding='utf-8'))
+    _local = os.path.join(os.path.dirname(_cfg_path), 'agent-company.local.json')
+    if os.path.isfile(_local):
+        _lc = json.load(io.open(_local, encoding='utf-8'))
+        for _k, _v in _lc.items():
+            if isinstance(_v, dict) and isinstance(_cfg.get(_k), dict):
+                _cfg.setdefault(_k, {}).update(_v)
+            else:
+                _cfg[_k] = _v
     BASE = _cfg.get('paths', {}).get('用例文件') or _BASE_DEFAULT
 except Exception:
     BASE = _BASE_DEFAULT
@@ -33,6 +45,9 @@ if os.name != 'nt' and (BASE.startswith('D:') or BASE.startswith('d:') or not os
             print(f'[i] 已将公司正本路径映射到本机：{BASE}')
             break
 BASE = os.path.normpath(BASE) if BASE != _BASE_DEFAULT else BASE
+if not os.path.isdir(BASE):
+    print(f'[红] 报告根不可达：{BASE}（配置 paths.用例文件 / 包布局反推均失败，禁扫 0 份假绿）')
+    sys.exit(1)
 _BOOKS_DEFAULT = [
     '财务需求2026_云仓_云仓账单_11.30_测试报告_v2.md',
     '财务需求2026_云仓_存储账单_11.30_测试报告_v2.md',

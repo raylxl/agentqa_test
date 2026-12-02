@@ -271,6 +271,12 @@ def union_ms(spans, t0, t1):
 
 # ───────── 落位 ─────────
 def company_cfg():
+    # 2026-12-02：统一走 agent_paths（AGENT_COMPANY_CONFIG → 包根/公司包 → workspace/.zcode → glob）
+    try:
+        import agent_paths
+        return agent_paths.config()
+    except Exception:
+        pass
     cands = [PACK_ROOT / "公司包" / "agent-company.json"] + sorted(PACK_ROOT.glob("*/agent-company.json"))
     for f in cands:
         try:
@@ -285,6 +291,13 @@ def timeline_dir(override=None):
     p = override or os.environ.get("TIMELINE_DIR")
     if p:
         return Path(p)
+    try:
+        import agent_paths
+        root = agent_paths.resolve("用例文件")
+        if root.is_dir():
+            return root / "计时"
+    except Exception:
+        pass
     cfg = company_cfg()
     base = (cfg.get("paths") or {}).get("用例文件")
     if base:
@@ -822,7 +835,7 @@ def selftest():
         log(D(10, 30), "turn_in"); log(D(10, 31), "post"); log(D(10, 40), "turn_out")
         sub("x1", "2026-11-25T02:35:00.000Z", "2026-11-25T02:55:00.000Z")      # 10:35~10:55 北京时间
         _NOW = D(11)
-        rc = cmd_end(args(id="示例需求", phase="generate", artifact="D:/x/示例需求_v1.md", evidence="assemble 全绿·100 条",
+        rc = cmd_end(args(id="示例需求", phase="generate", artifact="示例产物/示例需求_v1.md", evidence="assemble 全绿·100 条",
                           round="", run_id="", actor="", note="", dir=""))
         eq("端到端·end 退出码", rc, 0)
         eq("端到端·归并到既有 id", (tmp / "out" / "示例需求 11.30_timeline.jsonl").exists(), True)
@@ -835,7 +848,7 @@ def selftest():
         _NOW = D(14)
         cmd_begin(args(id="示例需求", phase="run", round="示例-R1", run_id="R1", actor="", note="", artifact="", dir=""))
         _NOW = D(14, 30)
-        cmd_end(args(id="示例需求", phase="run", artifact="D:/x/账本.jsonl", evidence="run_start/run_end 批次行",
+        cmd_end(args(id="示例需求", phase="run", artifact="示例产物/账本.jsonl", evidence="run_start/run_end 批次行",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("执行轮·墙钟", (ev[-1]["duration_kind"], ev[-1]["net_ms"]), ("wall", 30 * 60 * 1000))
@@ -850,7 +863,7 @@ def selftest():
         eq("自动收口·净耗时（只算到 16:05）", ev[-2]["net_ms"], 5 * 60 * 1000)
         _NOW = D(17, 3)
         log(D(17), "turn_in"); log(D(17, 1), "post"); log(D(17, 2), "turn_out")
-        cmd_end(args(id="示例需求", phase="qa", artifact="D:/x/理解说明.md", evidence="闭环表第2项",
+        cmd_end(args(id="示例需求", phase="qa", artifact="示例产物/理解说明.md", evidence="闭环表第2项",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("第2问·净耗时（回合 17:00~17:02；窗口外的子代理不计入来源）", (ev[-1]["net_ms"], set(ev[-1]["sources"].split("＋"))),
@@ -863,10 +876,10 @@ def selftest():
         cmd_begin(args(id="示例需求", phase="specgate", round="", run_id="", actor="", note="", artifact="", dir=""))
         log(D(19, 10), "turn_in"); log(D(19, 15), "turn_out")
         _NOW = D(19, 15)
-        cmd_end(args(id="示例需求", phase="specgate", artifact="D:/x/保真报告.md", evidence="红清单清零",
+        cmd_end(args(id="示例需求", phase="specgate", artifact="示例产物/保真报告.md", evidence="红清单清零",
                      round="", run_id="", actor="", note="", dir=""))
         _NOW = D(19, 16)
-        cmd_end(args(id="示例需求", phase="prep", artifact="D:/x/specs.json", evidence="阶段〇双绿",
+        cmd_end(args(id="示例需求", phase="prep", artifact="示例产物/specs.json", evidence="阶段〇双绿",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("嵌套扣除·准备段净耗时（证据 19:00~19:15 共 15 分钟 − 保真门 5 分钟）", ev[-1]["net_ms"], 10 * 60 * 1000)
@@ -876,7 +889,7 @@ def selftest():
         cmd_begin(args(id="示例需求", phase="qa", round="第3问", run_id="", actor="", note="", artifact="", dir=""))
         log(D(21, 0, 30), "post")
         _NOW = D(21, 2)
-        cmd_end(args(id="示例需求", phase="qa", artifact="D:/x/理解说明.md", evidence="闭环表第3项",
+        cmd_end(args(id="示例需求", phase="qa", artifact="示例产物/理解说明.md", evidence="闭环表第3项",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("孤立一次工具调用·至少 1 秒", ev[-1]["net_ms"], 1000)
@@ -884,7 +897,7 @@ def selftest():
         _NOW = D(22)
         cmd_begin(args(id="示例需求", phase="challenge", round="质疑轮1", run_id="", actor="", note="", artifact="", dir=""))
         _NOW = D(23)
-        cmd_end(args(id="示例需求", phase="challenge", artifact="D:/x/违例清单.md", evidence="违例清单 K 条",
+        cmd_end(args(id="示例需求", phase="challenge", artifact="示例产物/违例清单.md", evidence="违例清单 K 条",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("段内无底账·标 unknown 不按墙钟", (ev[-1]["duration_kind"], ev[-1].get("endKind"), ev[-1].get("net_ms")),
@@ -894,7 +907,7 @@ def selftest():
         _NOW = D(23)
         cmd_begin(args(id="示例需求", phase="deliver", round="", run_id="", actor="", note="", artifact="", dir=""))
         _NOW = D(23, 5)
-        cmd_end(args(id="示例需求", phase="deliver", artifact="D:/x/册.xlsx", evidence="三格式差异=0",
+        cmd_end(args(id="示例需求", phase="deliver", artifact="示例产物/册.xlsx", evidence="三格式差异=0",
                      round="", run_id="", actor="", note="", dir=""))
         os.environ["ZCODE_SESSION_ID"] = sid_full
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]

@@ -25,7 +25,7 @@ const queryByName = async (name) => { const r = await apiPost('/phecda/api/cwbms
 const mk = (name, o) => apiPost('/phecda/api/cwbms/quotePlatformFee/addOrUpdate', { quoteName: name, costCode: o.w || 'W70', settFlow: o.f || 370, specialAttributes: o.sa === undefined ? '1' : o.sa, customerCode: null, businessWhCode: null, operateWhCode: null, startDate: o.s, endDate: o.e, detailModel: 'TIER', quoteDetailList: [{ beginValue: 0, endValue: 999999.99, unitPrice: o.price || 1, minPrice: null, maxPrice: null }] });
 
 async function setup() {
-  process.env.JT_ACCOUNT = 'luxiaolei99'; process.env.JT_SECRET = 'Zto@20211021'; process.env.CHROME_NO_SANDBOX = '1';
+  require('./cred_loader.js').applyEnv('jt_login'); process.env.CHROME_NO_SANDBOX = '1';
   const { execSync } = require('child_process');
   try { execSync('pkill -f "remote-debugging-port=933[567]"', { shell: '/bin/bash' }); } catch (e) {}
   await sleep(1500);

@@ -100,8 +100,7 @@ async function switchOrg(page, targetName) {
 
 (async () => {
   batch('run_start', { note: 'R4a 修复批（PERM-07/08/12/13）' });
-  process.env.JT_ACCOUNT = 'luxiaolei99'; process.env.JT_SECRET = 'Zto@20211021'; process.env.JT_DISPLAY = '陆潇雷';
-  process.env.CHROME_NO_SANDBOX = '1';
+  require('./cred_loader.js').applyEnv('jt_login'); process.env.CHROME_NO_SANDBOX = '1';
   const { execSync } = require('child_process');
   try { execSync('pkill -f "remote-debugging-port=9335" 2>/dev/null; sleep 1', { shell: '/bin/bash' }); } catch (e) {}
   const c = await cdp.ensureExecPortExclusive({ prefer: [9335, 9336, 9337], purpose: '平台价格R4a修复', verbose: true });

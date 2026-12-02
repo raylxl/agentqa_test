@@ -6,7 +6,7 @@
 用法：
   python deploy_colleague.py                 # 以本件上溯两级为根（=解压根）
   python deploy_colleague.py --skip-rewire   # 跳过接线（试验场/无 ZCode 客户端机）
-  python deploy_colleague.py --force         # 允许在 D:\\ZCodetest 正本目录跑（防误用默认拦）
+  python deploy_colleague.py --force         # 允许在 D:\\tester\\ZCodetest 正本目录跑（防误用默认拦）
 
 步骤：定位根 → 防呆 → 占位骨架 → 路径换算(migrate_paths) → 文档通用化 → 接线(rewire --repair) → 校验(param_check) → 汇总
 """
@@ -239,7 +239,7 @@ def main():
     ap.add_argument("--host", help="非交互指定接入宿主（逗号分隔：zcode,workbuddy,claude,codex,codebuddy）")
     ap.add_argument("--no-zcode", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--skip-deps", action="store_true", help=argparse.SUPPRESS)
-    ap.add_argument("--force", action="store_true", help="允许在 D:\\ZCodetest 正本目录执行")
+    ap.add_argument("--force", action="store_true", help="允许在 D:\\tester\\ZCodetest 正本目录执行")
     ap.add_argument("--no-pull", action="store_true", help="克隆通道跳过 git pull（离线/刚克隆完）")
     args = ap.parse_args()
 
@@ -252,7 +252,7 @@ def main():
         red(f"目录结构不像同事包/克隆仓（{PKG} 不存在）——解压完整 zip 或完整克隆后再跑")
         sys.exit(1)
     if IS_CLONE and ROOT.resolve().as_posix().lower() == "/Users/kimfang/WorkBuddy/ai测试agent" and not args.force:
-        red("这是发起人正本机（D:\\ZCodetest）——克隆通道部署在此机禁跑（--force 才放行）")
+        red("这是发起人正本机（D:\\tester\\ZCodetest）——克隆通道部署在此机禁跑（--force 才放行）")
         sys.exit(1)
     print(f"  [OK ] 部署根 = {ROOT}" + ("〔git 克隆通道：三包根=克隆根〕" if IS_CLONE else "")
           + f"（部署器跟着目录走，装完别挪；挪了重跑 {LAUNCHER} 即可）")
@@ -342,7 +342,7 @@ def main():
         sys.exit(1)
     ok("内嵌路径已全量换算为本目录（原件备份在 _migrate_backup_*\\）")
 
-    # ── 4. 文档通用化（包内说明文档的 D:\ZCodetest 字样改为本目录，同事看到的就是自己的路径）──
+    # ── 4. 文档通用化（包内说明文档的 D:\tester\ZCodetest 字样改为本目录，同事看到的就是自己的路径）──
     print("── 文档通用化 ──")
     root_win = str(ROOT).replace("/", "\\")
     root_fwd = str(ROOT).replace("\\", "/")
@@ -364,9 +364,9 @@ def main():
         except Exception:
             continue
         if IS_MAC:
-            s2 = s.replace("D:\\ZCodetest", root_fwd).replace("/Users/kimfang/WorkBuddy/ai测试agent", root_fwd)
+            s2 = s.replace("D:\\tester\\ZCodetest", root_fwd).replace("/Users/kimfang/WorkBuddy/ai测试agent", root_fwd)
         else:
-            s2 = s.replace("D:\\ZCodetest", root_win).replace("/Users/kimfang/WorkBuddy/ai测试agent", root_fwd)
+            s2 = s.replace("D:\\tester\\ZCodetest", root_win).replace("/Users/kimfang/WorkBuddy/ai测试agent", root_fwd)
         if s2 != s:
             md.write_text(s2, encoding="utf-8")
             n += 1

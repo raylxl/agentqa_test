@@ -41,9 +41,7 @@ const SESSION_API = {
 };
 async function setup() {
   // luxiaolei99 全新会话（2026-11-26 11:34 用户提供总部账户；房耀华旧会话有弹窗态残留——新实例新会话已验证新增弹窗可开）
-  process.env.JT_ACCOUNT = 'luxiaolei99';
-  process.env.JT_SECRET = 'Zto@20211021';
-  process.env.JT_DISPLAY = '陆潇雷';
+  require('./cred_loader.js').applyEnv('jt_login');
   const { execSync } = require('child_process');
   try { execSync('pkill -f "remote-debugging-port=9335" 2>/dev/null; sleep 1', { shell: '/bin/bash' }); } catch (e) {}
   const c = await cdp.ensureExecPortExclusive({ prefer: [9335, 9336, 9337], purpose: '平台价格UI批-lux', verbose: true });

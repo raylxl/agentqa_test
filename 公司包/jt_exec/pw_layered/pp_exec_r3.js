@@ -34,8 +34,7 @@ async function setup() {
     const ins = await page.evaluate(() => [...document.querySelectorAll('input')].filter(el => el.offsetWidth).length).catch(() => 0);
     if (ins === 0) { await page.click('a.login-switch-link', { timeout: 10000 }); await sleep(2500); }
     for (let w = 0; w < 10; w++) { const cc = await page.locator('input[name="username"]').count().catch(() => 0); if (cc) break; await sleep(1000); }
-    await page.fill('input[name="username"]', 'luxiaolei99');
-    await page.fill('input[name="password"]', 'Zto@20211021');
+    await require('./cred_loader.js').fillLogin(page);
     await page.click('button.login-btn', { timeout: 10000 });
     for (let i = 0; i < 15; i++) { await sleep(2000); if (page.url().includes('jt-ll.test.ztoeco.com') && !page.url().includes('login')) { const t = await page.evaluate(() => document.body.innerText).catch(() => ''); if (t.includes('预发环境')) break; } }
   }

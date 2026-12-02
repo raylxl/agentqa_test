@@ -7,7 +7,7 @@ description: 执行判定独立质疑方（《执行质疑标准》B案技能化
 
 ## 0. 公司适配层（开工第 0 步）
 
-读 workspace `.zcode/agent-company.json` 解析公司值；`{paths.X}` 由该文件取值。**无该文件→降级通用模式**（本技能主输入=文件路径参数，天然通用；配置只用于定位计时打点工具与部署侧执行工具目录）。输入四件：
+读 workspace `.zcode/agent-company.json`（解析顺序：环境变量 `AGENT_COMPANY_CONFIG` → `<workspace>/.zcode/agent-company.json`；机器级覆盖=同目录 `agent-company.local.json`）解析公司值；`{paths.X}` 由该文件取值。**无该文件→降级通用模式**（本技能主输入=文件路径参数，天然通用；配置只用于定位计时打点工具与部署侧执行工具目录）。输入四件：
 - **账本**：执行结果 jsonl（同 TC 多轮取**末次**判定）
 - **规格**：机器规格 json（执行器实际吃的 specs；无规格文件时以账本 detail+证据件为准）
 - **证据件目录**：逐条证据 json（如报价/推单/计算流水/断言五层；缺证据=复核结论直接标"证据不足"）

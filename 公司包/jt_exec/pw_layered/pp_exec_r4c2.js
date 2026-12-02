@@ -23,7 +23,7 @@ const queryByName = async (name) => { const r = await apiPost('/phecda/api/cwbms
 
 (async () => {
   batch('run_start', { note: 'R4c 补判：REJ-02 B 行驳回+REJ-03 混勾拦截复验' });
-  process.env.JT_ACCOUNT = 'luxiaolei99'; process.env.JT_SECRET = 'Zto@20211021'; process.env.CHROME_NO_SANDBOX = '1';
+  require('./cred_loader.js').applyEnv('jt_login'); process.env.CHROME_NO_SANDBOX = '1';
   const { execSync } = require('child_process');
   try { execSync('pkill -f "remote-debugging-port=933[567]"', { shell: '/bin/bash' }); } catch (e) {}
   await sleep(1500);

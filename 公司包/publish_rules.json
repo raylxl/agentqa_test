@@ -521,7 +521,7 @@
    ],
    [
     "rep",
-    "`python D:/ZCodetest\\jt_chrome\\writeback_check.py",
+    "`python D:/tester/ZCodetest\\jt_chrome\\writeback_check.py",
     "`python {paths.执行工具}/writeback_check.py"
    ],
    [
@@ -550,7 +550,7 @@
    ],
    [
     "rep",
-    "\"artifact\":\"D:/ZCodetest/需求用例库/需求文档/…理解说明v3.md\"",
+    "\"artifact\":\"D:/tester/ZCodetest/需求用例库/需求文档/…理解说明v3.md\"",
     "\"artifact\":\"D:/your-workspace/需求文档/…理解说明v1.md\""
    ],
    [

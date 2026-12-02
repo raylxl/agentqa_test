@@ -15,6 +15,29 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 ledger_p, report_p = sys.argv[1], sys.argv[2]
 
 
+def _exec_roots():
+    """执行工具根（paths.执行工具 / jt_chrome）——2026-12-02 去硬编码；取不到按包布局兜底。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = here
+    for _ in range(6):
+        cand = os.path.join(d, 'Agent本体', 'tools', 'agent_paths.py')
+        if os.path.isfile(cand):
+            sys.path.insert(0, os.path.dirname(cand))
+            try:
+                import agent_paths
+                jt = str(agent_paths.resolve('执行工具'))
+                return [jt, os.path.join(jt, 'bill2_exec')]
+            except Exception:
+                break
+        nd = os.path.dirname(d)
+        if nd == d:
+            break
+        d = nd
+    ws = os.path.dirname(os.path.dirname(os.path.dirname(here)))  # jt_exec→公司包→agentqa_test→workspace
+    jt = os.path.join(ws, 'jt_chrome')
+    return [jt, os.path.join(jt, 'bill2_exec')]
+
+
 def load_ledger(p):
     ids = {}
     txt = io.open(p, encoding='utf-8').read()
@@ -85,7 +108,7 @@ else:
 tags = re.findall(r'final_([a-z]+)\.json', os.path.basename(ledger_p), re.I)
 tag = tags[0] if tags else None
 cands = re.findall(r'[^\s`，。；）)=]*复核结果[^\s`，。；）)=]*\.md', sec)   # 2026-11-20 Q2修正：右字符类补=号（含等号/冒号路径防截断——TY复核引用首例）
-roots = [os.path.dirname(os.path.abspath(report_p)), r'D:\ZCodetest\jt_chrome', r'D:\ZCodetest\jt_chrome\bill2_exec']
+roots = [os.path.dirname(os.path.abspath(report_p))] + _exec_roots()
 refs = set()
 for c0 in cands:
     c = c0.split('=')[-1]
@@ -98,7 +121,7 @@ for c0 in cands:
         elif os.path.exists(t):
             refs.add(t); break
 if not refs and tag:
-    hits = glob.glob(rf'D:\ZCodetest\jt_chrome\**\复核结果_{tag}_*.md', recursive=True)
+    hits = glob.glob(os.path.join(_exec_roots()[0], '**', f'复核结果_{tag}_*.md'), recursive=True)
     refs.update(h for h in hits if 'headerdamaged' not in h and '_bad' not in h)
 refs = sorted(refs)
 rows = 0

@@ -1,9 +1,9 @@
 /**
  * 导出任务页点第一行"下载"→抓文件→解析列头。
  */
-const { chromium } = require('D:/ZCodetest/aiagentqa_test/node_modules/playwright');
+const { chromium } = require('D:/tester/ZCodetest/aiagentqa_test/node_modules/playwright');
 const fs = require('fs'), path = require('path');
-const DL = 'D:/ZCodetest/aiagentqa_test/_exec_artifacts/downloads';
+const DL = 'D:/tester/ZCodetest/aiagentqa_test/_exec_artifacts/downloads';
 const PORT = 9335;
 
 (async () => {

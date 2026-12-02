@@ -64,9 +64,7 @@ function itemsOf(r) { const d = r && r.json && r.json.data; return d ? (d.items 
 
 /* ── 登录（luxiaolei99 直填 SSO 表单——R1-R3 同款） ── */
 async function loginAndSetup() {
-  process.env.JT_ACCOUNT = 'luxiaolei99';
-  process.env.JT_SECRET = 'Zto@20211021';
-  process.env.JT_DISPLAY = '陆潇雷';
+  require('./cred_loader.js').applyEnv('jt_login');
   process.env.CHROME_NO_SANDBOX = '1';
   const { execSync } = require('child_process');
   try { execSync('pkill -f "remote-debugging-port=9335" 2>/dev/null; sleep 1', { shell: '/bin/bash' }); } catch (e) {}

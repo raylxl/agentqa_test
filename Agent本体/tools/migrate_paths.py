@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """migrate_paths.py — 分发包换路径部署的一键路径换算（2026-11-16 立，配套部署说明 v2「仅同路径」改口）
 
-背景：jt_chrome 数百个执行脚本内嵌 D:\\ZCodetest 绝对路径，agent-company.json 的 paths/迁移别名同源；
+背景：jt_chrome 数百个执行脚本内嵌 D:\\tester\\ZCodetest 绝对路径，agent-company.json 的 paths/迁移别名同源；
 手工只改 14 条 paths 救不了脚本层 —— 本工具做全量换算。
 
 换路径部署三步（顺序执行）：
@@ -11,7 +11,7 @@
   ③ python ../公司包/param_check.py --check        # 机检应回全绿（迁移别名已登记，按别名换算）
 
 换算范围：agentqa_test + jt_chrome 下 .py/.js/.cjs/.ps1/.json/.sh/.bat 文本件中的三种写法
-  D:\\ZCodetest / /Users/kimfang/WorkBuddy/ai测试agent / D:\\\\ZCodetest（同形保留：正斜杠→正斜杠、反斜杠→反斜杠），
+  D:\\tester\\ZCodetest / /Users/kimfang/WorkBuddy/ai测试agent / D:\\\\tester\\\\ZCodetest（同形保留：正斜杠→正斜杠、反斜杠→反斜杠），
   并在 agent-company.json 的 路径迁移别名 登记 "/Users/kimfang/WorkBuddy/ai测试agent" → 新根。
 不碰：需求用例库/标准体系等文档资产（历史件保持原样，别名机制兜底显示）、agent-secrets.json（凭证红线）。
 已知边界：用户名类路径（C:\\Users\\<发起人>）不换算 —— 核心件已改动态解析，剩余两处 mem_*_1109.py
@@ -33,9 +33,9 @@ AGENT_ROOT = Path(__file__).resolve().parents[2]      # …\\agentqa_test
 WORKSPACE = AGENT_ROOT.parent                          # …\\（jt_chrome 所在层）
 SCAN_DIRS = [AGENT_ROOT, AGENT_ROOT / "公司包" / "jt_exec", WORKSPACE / "jt_chrome"]  # 新包内布局+旧布局兼容
 EXTS = {".py", ".js", ".cjs", ".mjs", ".ps1", ".json", ".sh", ".bat", ".command"}
-SKIP_NAMES = {"node_modules", "__pycache__", ".git", "dist", "locks", ".playwright-cli"}
+SKIP_NAMES = {"node_modules", "__pycache__", ".git", "dist", ".playwright-cli"}  # 2026-12-02：locks 不再跳过（换根需一并换算）
 SKIP_FILES = {"agent-secrets.json", "migrate_paths.py",   # 凭证红线；本工具自身（防自替换破坏别名登记）
-              "deploy_colleague.py"}                       # 部署器自身（内嵌 D:\ZCodetest 替换源串，被换即自我破坏——Mac 首验 R2 实锤）
+              "deploy_colleague.py"}                       # 部署器自身（内嵌 D:\tester\ZCodetest 替换源串，被换即自我破坏——Mac 首验 R2 实锤）
 OLD_FWD = "/Users/kimfang/WorkBuddy/ai测试agent"
 
 # ── 包内布局 v2（2026-11-17 用户拍板"解压后=agentqa_test+说明件"）──
@@ -44,15 +44,15 @@ OLD_FWD = "/Users/kimfang/WorkBuddy/ai测试agent"
 SHARED_LAYOUT = AGENT_ROOT / "pathfilter_layout.json"
 _LAYOUT_CFG = json.loads(SHARED_LAYOUT.read_text(encoding="utf-8"))
 LAYOUT_MAP = [tuple(pair) for pair in _LAYOUT_CFG["layout_map"]]
-_ROOT_FORMS = ["D:/ZCodetest", "D:\\ZCodetest", "D:\\\\ZCodetest", "d:/ZCodetest", "d:\\ZCodetest", "d:\\\\ZCodetest"]
+_ROOT_FORMS = ["D:/tester/ZCodetest", "D:\\tester\\ZCodetest", "D:\\\\tester\\\\ZCodetest", "D:/tester/ZCodetest", "D:\\tester\\ZCodetest", "d:\\\\tester\\\\ZCodetest"]
 # 三种字节形态（正/双反/单反）× 盘符大小写两种，替换后同形保留
 FORMS = [
     ("/Users/kimfang/WorkBuddy/ai测试agent", "{fwd}"),
-    ("D:\\\\ZCodetest", "{dbl}"),
-    ("D:\\ZCodetest", "{sgl}"),
-    ("d:/ZCodetest", "{fwd}"),
-    ("d:\\\\ZCodetest", "{dbl}"),
-    ("d:\\ZCodetest", "{sgl}"),
+    ("D:\\\\tester\\\\ZCodetest", "{dbl}"),
+    ("D:\\tester\\ZCodetest", "{sgl}"),
+    ("D:/tester/ZCodetest", "{fwd}"),
+    ("d:\\\\tester\\\\ZCodetest", "{dbl}"),
+    ("D:\\tester\\ZCodetest", "{sgl}"),
 ]
 
 

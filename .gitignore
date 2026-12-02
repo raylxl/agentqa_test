@@ -54,3 +54,6 @@ _exec_artifacts/downloads/
 公司包/jt_exec/pw_layered/apicap/
 公司包/jt_exec/pw_layered/ledger.jsonl
 公司包/jt_exec/pw_layered/last_summary.json
+# 2026-12-02：机器级路径覆盖与改造备份（本机专属，不进仓）
+agent-company.local.json
+_backup_*/

@@ -41,7 +41,7 @@ async function dlTask(task) {
 }
 
 async function setup() {
-  process.env.JT_ACCOUNT = 'luxiaolei99'; process.env.JT_SECRET = 'Zto@20211021'; process.env.CHROME_NO_SANDBOX = '1';
+  require('./cred_loader.js').applyEnv('jt_login'); process.env.CHROME_NO_SANDBOX = '1';
   const c = await cdp.ensureExecPortExclusive({ prefer: [9335, 9336, 9337], purpose: 'R4e续批', verbose: true });
   port = c.port;
   const { chromium } = require('playwright');
@@ -60,8 +60,7 @@ async function setup() {
     let ins = await page.evaluate(() => [...document.querySelectorAll('input')].filter(el => el.offsetWidth || el.offsetHeight).length).catch(() => 0);
     if (ins === 0) { await page.click('a.login-switch-link', { timeout: 10000 }).catch(() => {}); await sleep(2500); }
     for (let w = 0; w < 10; w++) { const cnt = await page.locator('input[name="username"]').count().catch(() => 0); if (cnt) break; await sleep(1000); }
-    await page.fill('input[name="username"]', 'luxiaolei99');
-    await page.fill('input[name="password"]', 'Zto@20211021');
+    await require('./cred_loader.js').fillLogin(page);
     await page.click('button.login-btn', { timeout: 10000 }).catch(() => {});
     for (let i = 0; i < 15; i++) { await sleep(2000); if (page.url().includes('jt-ll.test.ztoeco.com')) { const t = await page.evaluate(() => document.body.innerText).catch(() => ''); if (t.includes('预发环境')) { ok = true; break; } } }
   }

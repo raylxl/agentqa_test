@@ -7,7 +7,7 @@ description: 执行反馈闭环——含执行收尾后的 SYS/DEF/IMP/CHG 四�
 
 ## 0. 公司适配层（开工第 0 步·2026-11-13 参数化）
 
-读 workspace `公司包/agent-company.json` 解析公司值；下文 `{paths.X}`/`{standards.X}` 均由该文件取值。**无该文件→降级通用模式**：正本=手艺包`01_标准\`（§14 反馈闭环），writeback 台账/校验器机制降级为"拍板记录进报告附 B 台账"；禁凭旧记忆硬写公司路径。
+读 `公司包/agent-company.json`（解析顺序：`AGENT_COMPANY_CONFIG` → 包根 `公司包/` → workspace `.zcode/`；机器级覆盖 `agent-company.local.json`；工具=`Agent本体/tools/agent_paths.py`）解析公司值；下文 `{paths.X}`/`{standards.X}` 均由该文件取值。**无该文件→降级通用模式**：正本=手艺包`01_标准\`（§14 反馈闭环），writeback 台账/校验器机制降级为"拍板记录进报告附 B 台账"；禁凭旧记忆硬写公司路径。
 
 正本：`{paths.标准体系}\{standards.L6_闭环}`（具体内容修订版以《00_标准体系索引》及该文件修订记录为准）。本技能=呈报与修码工序编排；SYS/DEF/IMP/CHG 四载体语义以反馈闭环标准为唯一正本。
 

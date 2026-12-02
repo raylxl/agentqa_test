@@ -6,7 +6,7 @@ from pathlib import Path
 
 def company_config_view(src_bytes):
     cfg=json.loads(src_bytes.decode('utf-8'))
-    root='D:/ZCodetest'  # 占位；部署器 migrate_paths 会换到真实根
+    root='D:/tester/ZCodetest'  # 占位；部署器 migrate_paths 会换到真实根
     p=cfg['paths']
     p.update({
         '需求文档': f'{root}/需求用例库/需求文档',
@@ -35,8 +35,8 @@ def company_config_view(src_bytes):
     aliases=cfg.setdefault('路径迁移别名',{})
     # 分发视图不携带发起人用户目录别名；别名键值统一正斜杠，避免 Mac 迁移后混合分隔符。
     cfg['路径迁移别名']={k.replace('\\','/'):v.replace('\\','/') for k,v in aliases.items() if not k.replace('\\','/').lower().startswith('c:/users/')}
-    cfg['路径迁移别名']['D:/ZCodetest/jt_chrome']=p['执行工具']
-    cfg['路径迁移别名']['D:/ZCodetest/用例设计标准_我的定稿']=p['标准体系']
+    cfg['路径迁移别名']['D:/tester/ZCodetest/jt_chrome']=p['执行工具']
+    cfg['路径迁移别名']['D:/tester/ZCodetest/用例设计标准_我的定稿']=p['标准体系']
     return (json.dumps(cfg,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
 
 

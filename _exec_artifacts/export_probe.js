@@ -1,9 +1,9 @@
 /**
  * 导出通道实测：点导出→确认→观察下载/导出任务页→抓文件列头。
  */
-const { chromium } = require('D:/ZCodetest/aiagentqa_test/node_modules/playwright');
+const { chromium } = require('D:/tester/ZCodetest/aiagentqa_test/node_modules/playwright');
 const fs = require('fs');
-const DL = 'D:/ZCodetest/aiagentqa_test/_exec_artifacts/downloads';
+const DL = 'D:/tester/ZCodetest/aiagentqa_test/_exec_artifacts/downloads';
 const PORT = 9335;
 const URL = 'http://jt-ll.test.ztoeco.com/app/#/phecda/bill/refactoringCustomerBill';
 

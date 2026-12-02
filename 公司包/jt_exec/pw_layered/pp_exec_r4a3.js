@@ -26,7 +26,7 @@ async function apiPost(p, body) {
 
 (async () => {
   batch('run_start', { note: 'R4a 终批：PERM-13 复核修正+角标参数形态' });
-  process.env.JT_ACCOUNT = 'luxiaolei99'; process.env.JT_SECRET = 'Zto@20211021'; process.env.JT_DISPLAY = '陆潇雷'; process.env.CHROME_NO_SANDBOX = '1';
+  require('./cred_loader.js').applyEnv('jt_login'); process.env.CHROME_NO_SANDBOX = '1';
   const c = await cdp.ensureExecPortExclusive({ prefer: [9335, 9336, 9337], purpose: '平台价格R4a终批', verbose: true });
   const { chromium } = require('playwright');
   const browser = await chromium.connectOverCDP('http://127.0.0.1:' + c.port, { timeout: 10000 });

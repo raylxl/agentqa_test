@@ -13,6 +13,44 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 JOURNAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'locks_journal.jsonl')
 
 
+def _agent_paths():
+    """定位 Agent本体/tools/agent_paths.py（三包同级）；找不到返回 None（走包布局兜底）。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = here
+    for _ in range(6):
+        cand = os.path.join(d, 'Agent本体', 'tools', 'agent_paths.py')
+        if os.path.isfile(cand):
+            sys.path.insert(0, os.path.dirname(cand))
+            import agent_paths
+            return agent_paths
+        nd = os.path.dirname(d)
+        if nd == d:
+            break
+        d = nd
+    return None
+
+
+def _lock_dirs():
+    """扫描根：工作区（历史散锁）＋paths.用例文件（现行锁位）＋本脚本目录（兜底）。"""
+    dirs = []
+    ap = _agent_paths()
+    if ap:
+        try:
+            dirs += [str(ap.workspace_root()), str(ap.resolve('用例文件'))]
+        except Exception:
+            pass
+    if not dirs:
+        here = os.path.dirname(os.path.abspath(__file__))
+        ws = os.path.dirname(os.path.dirname(os.path.dirname(here)))  # jt_exec→公司包→agentqa_test→workspace
+        dirs = [ws, os.path.join(ws, '需求用例库', '用例文件')]
+    dirs.append(os.path.dirname(os.path.abspath(__file__)))
+    out, seen = [], set()
+    for d in dirs:
+        if d and d not in seen:
+            seen.add(d); out.append(d)
+    return out
+
+
 def lock_path(t): return t + '.lock'
 
 
@@ -63,8 +101,7 @@ def release(t, owner):
 
 
 def status():
-    dirs = [r'D:\ZCodetest', r'D:\ZCodetest\需求用例库\用例文件',
-            os.path.dirname(os.path.abspath(__file__))]
+    dirs = _lock_dirs()
     found = 0
     for d in dirs:
         for p in glob.glob(os.path.join(d, '*.lock')):

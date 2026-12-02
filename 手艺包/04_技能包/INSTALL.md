@@ -27,6 +27,9 @@
    - `usecase-orchestrator`（需求流水线总调度：验门/推进/停机卡）
    - `usecase-spec-gate`（规格保真门：开批前对机器规格做机检七检＋子代理六保真维度复核）
 2. 复制本目录 `agent-company.example.json` 到 `<你的workspace>/.zcode/agent-company.json`，按注释填你的公司值（**不填也能跑**：技能自动降级通用模式并提示你补配置；凭证一律不入此文件）。
+   - 路径解析顺序：环境变量 `AGENT_COMPANY_CONFIG`（指定别处的配置文件）→ `<workspace>/.zcode/agent-company.json`。
+   - 机器级覆盖：同目录放 `agent-company.local.json`，只写要改的 `paths`/`路径迁移别名` 键（同一份配置、不同机器不同目录，不改主配置）。
+   - 公司部署另带 `agentqa_test/Agent本体/tools/agent_paths.py --doctor`，可逐项打印解析值/来源/可达性。
 3. 复制 `../03_检查脚本/wordlist.example.json` 为你的公司词表（放在包外），填你们公司/系统专名；发版/外发任何文件前跑：
    `python generic_layer_check.py <目录> --config <你的词表>` 全绿才放行。
 

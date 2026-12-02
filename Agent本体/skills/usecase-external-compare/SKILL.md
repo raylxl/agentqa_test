@@ -7,7 +7,7 @@ description: 我方测试用例与 WB 等外部用例的对比四查+第五查�
 
 ## 0. 公司适配层（开工第 0 步·2026-11-13 参数化）
 
-读 workspace `公司包/agent-company.json` 解析公司值；下文 `{paths.X}`/`{standards.X}` 均由该文件取值；`WB`＝外部对比方标识（本文以 WB 为例，他团队按实际标识替换）。**无该文件→降级通用模式**：正本=手艺包`01_标准\`；禁凭旧记忆硬写公司路径。
+读 `公司包/agent-company.json`（解析顺序：`AGENT_COMPANY_CONFIG` → 包根 `公司包/` → workspace `.zcode/`；机器级覆盖 `agent-company.local.json`；工具=`Agent本体/tools/agent_paths.py`）解析公司值；下文 `{paths.X}`/`{standards.X}` 均由该文件取值；`WB`＝外部对比方标识（本文以 WB 为例，他团队按实际标识替换）。**无该文件→降级通用模式**：正本=手艺包`01_标准\`；禁凭旧记忆硬写公司路径。
 
 前提：我方成册已交付（`usecase-pipeline` 产物）。外部文件只读不动。
 

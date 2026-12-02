@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """路径 smudge/clean 过滤器（克隆通道·2026-11-19）：git 检出/入库双向换算根路径。
 配套部署器写入的本地 .gitattributes（* filter=agentpath）与 filter.agentpath 配置——
-**同事日常更新=纯 git pull**：远端新内容检出时自动把正本 D:/ZCodetest 换成本机根（smudge），
+**同事日常更新=纯 git pull**：远端新内容检出时自动把正本 D:/tester/ZCodetest 换成本机根（smudge），
 git 比较时自动换回（clean）→ 无本地改动、无 pull 冲突、无需再跑自举。
 本机根=~/.testagent_deploy.json 的 root；无登记（发起机/未自举克隆）=透传不改（不产生副作用）。
 字节级替换（二进制安全）；无命中=透传。正本路径一律正斜杠（2026-11-19 已全仓归一 58 处，
@@ -25,7 +25,7 @@ OLD = _OLD_TEXT.encode("utf-8")
 OLD_LOWER = _OLD_TEXT.lower().encode("ascii")
 
 # jt_chrome 前缀通用映射（配置键+正文引用一揽子；克隆布局=公司包/jt_exec 承载执行工具）。
-# 安全性：正本全仓唯一的直指目标串 "D:/ZCodetest/agentqa_test/公司包/jt_exec" 只存在于本文件
+# 安全性：正本全仓唯一的直指目标串 "D:/tester/ZCodetest/agentqa_test/公司包/jt_exec" 只存在于本文件
 # （自身被 .gitattributes 自豁免不过滤）→ clean 逆映射零误伤。MD转XMind/用例设计标准 两对
 # 因正本含直指串（paths.标准体系）禁做通用映射——其正文在克隆中指不存在目录，无害。
 # bytes 字面量禁中文 → str 定义、装载时 encode（2026-11-19 实证 SyntaxError）。
@@ -75,14 +75,14 @@ def selftest():
     root = b"E:/colleague-root"
     cases = [
         b"plain text",
-        b"D:/ZCodetest/agentqa_test/README.md",
-        b"D:/ZCodetest/jt_chrome/gate_scan.py",
+        b"D:/tester/ZCodetest/agentqa_test/README.md",
+        b"D:/tester/ZCodetest/jt_chrome/gate_scan.py",
     ]
     assert LAYOUT, "pathfilter_layout.json missing jt_chrome filter mapping"
     for original in cases:
         assert clean(smudge(original, root), root) == original, original
     expected = "E:/colleague-root/agentqa_test/公司包/jt_exec/x".encode("utf-8")
-    assert smudge(b"D:/ZCodetest/jt_chrome/x", root) == expected
+    assert smudge(b"D:/tester/ZCodetest/jt_chrome/x", root) == expected
     print("[OK] pathfilter smudge->clean roundtrip")
 
 

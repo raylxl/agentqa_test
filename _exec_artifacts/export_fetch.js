@@ -1,9 +1,9 @@
 /**
  * 从"离线导出任务已完成"弹窗点查看→进导出任务页→下载文件→列头。
  */
-const { chromium } = require('D:/ZCodetest/aiagentqa_test/node_modules/playwright');
+const { chromium } = require('D:/tester/ZCodetest/aiagentqa_test/node_modules/playwright');
 const fs = require('fs');
-const DL = 'D:/ZCodetest/aiagentqa_test/_exec_artifacts/downloads';
+const DL = 'D:/tester/ZCodetest/aiagentqa_test/_exec_artifacts/downloads';
 const PORT = 9335;
 
 (async () => {

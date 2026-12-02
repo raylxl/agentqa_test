@@ -7,6 +7,7 @@ param_check.py — 参数化改造护航校验器（快照一致性 + 配置可�
 不变量：改造零信息丢失——旧硬编码值要么仍在文件里，要么已迁入 agent-company.json 可解析。
 exit 1 = 红项存在。
 """
+import os
 import re
 import sys
 import json
@@ -20,14 +21,42 @@ except Exception:
 
 HERE = Path(__file__).resolve().parent
 SNAPSHOT = HERE / "param_snapshot.json"
-CONFIG = HERE / "agent-company.json"
+CONFIG = Path(os.environ.get("AGENT_COMPANY_CONFIG") or (HERE / "agent-company.json"))
+LOCAL_CONFIG = CONFIG.with_name("agent-company.local.json")
+
+
+def _load_cfg():
+    """公司配置（2026-12-02：AGENT_COMPANY_CONFIG 可覆盖；机器级 agent-company.local.json 覆盖 paths/别名）。"""
+    try:
+        cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    try:
+        local = json.loads(LOCAL_CONFIG.read_text(encoding="utf-8"))
+        for k, v in local.items():
+            if isinstance(v, dict) and isinstance(cfg.get(k), dict):
+                merged = dict(cfg[k]); merged.update(v); cfg[k] = merged
+            else:
+                cfg[k] = v
+    except (OSError, ValueError):
+        pass
+    return cfg
+
+
+def _retired_total_library_root():
+    """退役总库根从 路径迁移别名 取（不再写死发起人 Mac 路径）；取不到=空串，跳过该查项。"""
+    for k in (_load_cfg().get("路径迁移别名") or {}):
+        kk = str(k).replace("\\", "/")
+        if kk.lower().endswith("total-case-library"):
+            return kk
+    return ""
 
 
 def _target_base():
     """流程技能根的上级目录（2026-11-14 目录化重构）：优先公司配置 paths.技能根 的父目录；
     取不到则在同级各目录里找含 skills/usecase-orchestrator 者（目录改名免疫）；兜底 HERE。"""
     try:
-        root = json.loads(CONFIG.read_text(encoding="utf-8")).get("paths", {}).get("技能根")
+        root = _load_cfg().get("paths", {}).get("技能根")
         if root and Path(root).is_dir():
             return Path(root).parent
     except (OSError, ValueError):
@@ -41,7 +70,7 @@ def _target_base():
 BASE = _target_base()
 SKILL_DIR = BASE / "skills"
 TOTAL_LIBRARY_PROXY = BASE / "tools" / "case_library.py"
-RETIRED_TOTAL_LIBRARY_ROOT = "/Users/kimfang/WorkBuddy/总用例库设计方案/total-case-library"
+RETIRED_TOTAL_LIBRARY_ROOT = _retired_total_library_root()
 # 十个流程技能 + 三个组装族脚本 + 归档脚本
 TARGETS = {
     "skills/requirement-qa-loop/SKILL.md": None,
@@ -118,7 +147,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--snapshot", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--hardcode", action="store_true",
+                    help="附带跑 Agent本体/tools/hardcode_scan.py（白名单外绝对路径硬编码=红）")
     args = ap.parse_args()
+
+    if args.hardcode:
+        import subprocess
+        scanner = BASE / "tools" / "hardcode_scan.py"
+        if not scanner.exists():
+            print(f"[RED] 硬编码扫描器缺失：{scanner}"); sys.exit(1)
+        rc = subprocess.call([sys.executable, "-X", "utf8", str(scanner)])
+        if rc != 0:
+            sys.exit(1)
+        if not args.check:
+            return
 
     current = {}
     for rel in TARGETS:
@@ -137,7 +179,7 @@ def main():
     if not SNAPSHOT.exists():
         print("[RED] 无快照，先 --snapshot"); sys.exit(1)
     snap = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-    cfg = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
+    cfg = _load_cfg()
     cfg_vals, cfg_prefixes = flatten_config(cfg)
     alias = {norm(k): norm(v) for k, v in (cfg.get("路径迁移别名", {}) or {}).items()}
 
@@ -171,7 +213,7 @@ def main():
     stale_total_library = []
     for rel in TARGETS:
         p = BASE / rel
-        if p.exists() and RETIRED_TOTAL_LIBRARY_ROOT in p.read_text(encoding="utf-8", errors="replace"):
+        if RETIRED_TOTAL_LIBRARY_ROOT and p.exists() and RETIRED_TOTAL_LIBRARY_ROOT in p.read_text(encoding="utf-8", errors="replace"):
             stale_total_library.append(rel)
     if stale_total_library:
         for rel in stale_total_library:

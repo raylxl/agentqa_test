@@ -1,5 +1,6 @@
 {
   "_说明": "公司适配层配置模板（复制到你的 workspace 的 .zcode/ 目录，改名 agent-company.json）。通用技能从这里解析你的公司路径/命名/正本/环境/域词/白名单；不建此文件=技能按通用默认运行并提示配置。本文件不含任何账密——凭证放你自己的私有位置。",
+  "_路径解析说明": "解析顺序：环境变量 AGENT_COMPANY_CONFIG → <workspace>/.zcode/agent-company.json；机器级覆盖=同目录 agent-company.local.json（只写要改的 paths/别名键）。",
   "paths": {
     "需求文档": "你的workspace/需求文档",
     "用例文件": "你的workspace/用例文件",

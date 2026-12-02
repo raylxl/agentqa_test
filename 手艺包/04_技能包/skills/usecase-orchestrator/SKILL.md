@@ -7,7 +7,7 @@ description: 需求流水线总调度（跨段状态机）——读流水线台�
 
 ## 0. 公司适配层（开工第 0 步·2026-11-13 参数化）
 
-读 workspace `.zcode/agent-company.json` 解析公司值；`{paths.X}`/`{standards.X}`/`{环境.X}` 由该文件取值（台账路径/机检脚本/考古源均配置化）。**无该文件→降级通用模式**：台账=workspace`需求流水线台账.md`（无则建），考古源按目标系统可得资源裁剪；禁凭旧记忆硬写公司路径。
+读 workspace `.zcode/agent-company.json`（解析顺序：环境变量 `AGENT_COMPANY_CONFIG` → `<workspace>/.zcode/agent-company.json`；机器级覆盖=同目录 `agent-company.local.json`）解析公司值；`{paths.X}`/`{standards.X}`/`{环境.X}` 由该文件取值（台账路径/机检脚本/考古源均配置化）。**无该文件→降级通用模式**：台账=workspace`需求流水线台账.md`（无则建），考古源按目标系统可得资源裁剪；禁凭旧记忆硬写公司路径。
 
 ## 定位与分工（不造重叠的壳）
 

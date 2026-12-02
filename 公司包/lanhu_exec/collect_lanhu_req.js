@@ -17,7 +17,7 @@
  * 用法（池化任务式——经 jt_exec/pool_run.sh 租实例，端口自动传入）：
  *   POOL_START=9334 bash ../jt_exec/pool_run.sh collect_lanhu_req.js \
  *        --menu "拼多多平台发货费账单 7.14/10.27" \
- *        --outdir "D:/ZCodetest/需求用例库/需求文档" \
+ *        --outdir "<workspace>/需求用例库/需求文档" \
  *        --name "财务需求2026_快运_拼多多平台发货费账单 7.14-10.27_v3" \
  *        --url "https://lanhuapp.com/link/#/invite?sid=xxx"   # 蓝湖地址四层解析第①层（产品发的链接）
  *   # 仅前置分类（不采集，先看 doc-type 与预期产物）：

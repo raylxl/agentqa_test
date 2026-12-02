@@ -3,7 +3,7 @@
  * 连无头实例 9335，打开对客账单，采集客观证据（表头/列序/数据行/查询区/高亮/分页）。
  * 只读页面、不改数据。输出 JSON 到 stdout（含 EVID_START/EVID_END 包裹）。
  */
-const { chromium } = require('D:/ZCodetest/aiagentqa_test/node_modules/playwright');
+const { chromium } = require('D:/tester/ZCodetest/aiagentqa_test/node_modules/playwright');
 const PORT = 9335;
 const URL = 'http://jt-ll.test.ztoeco.com/app/#/phecda/bill/refactoringCustomerBill';
 

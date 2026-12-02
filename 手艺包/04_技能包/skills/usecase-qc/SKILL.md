@@ -7,7 +7,7 @@ description: 执行交付域独立质检官——与生产方（执行/回写/�
 
 ## 0. 公司适配层（开工第 0 步·2026-11-13 参数化）
 
-读 workspace `.zcode/agent-company.json` 解析公司值；`{paths.X}`/`{standards.X}` 由该文件取值。**无该文件→降级通用模式**：机检基座降级=人工对账（Q1 逐条 grep 锚点/附B 逐行追问台账），正本=通用测试agent包`01_标准\`（§13 出口尺/§14 四源）；禁凭旧记忆硬写公司路径。
+读 workspace `.zcode/agent-company.json`（解析顺序：环境变量 `AGENT_COMPANY_CONFIG` → `<workspace>/.zcode/agent-company.json`；机器级覆盖=同目录 `agent-company.local.json`）解析公司值；`{paths.X}`/`{standards.X}` 由该文件取值。**无该文件→降级通用模式**：机检基座降级=人工对账（Q1 逐条 grep 锚点/附B 逐行追问台账），正本=通用测试agent包`01_标准\`（§13 出口尺/§14 四源）；禁凭旧记忆硬写公司路径。
 
 ## ⏱ 计时打点（《计时与时间线规范》·2026-11-25 接入）
 

@@ -3,11 +3,11 @@
  * 连 9335,实时复查系统客观证据 → 按执行前分流规则逐条判定 → 写账本 JSON。
  * 纪律: 不现场改用例; PASS 必须有真实系统行为证据; 造数缺失/双账号缺失= BLOCKED; 转测校准= OBSERVE。
  */
-const { chromium } = require('D:/ZCodetest/aiagentqa_test/node_modules/playwright');
+const { chromium } = require('D:/tester/ZCodetest/aiagentqa_test/node_modules/playwright');
 const fs = require('fs');
 const PORT = 9335;
 const URL = 'http://jt-ll.test.ztoeco.com/app/#/phecda/bill/refactoringCustomerBill';
-const ART = 'D:/ZCodetest/aiagentqa_test/_exec_artifacts';
+const ART = 'D:/tester/ZCodetest/aiagentqa_test/_exec_artifacts';
 const now = () => new Date().toISOString().replace('Z', '+00:00');
 
 (async () => {

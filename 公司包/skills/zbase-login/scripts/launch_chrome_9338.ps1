@@ -3,13 +3,32 @@
 param([switch]$Visual)
 $ErrorActionPreference = 'Stop'
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Cands = @((Resolve-Path (Join-Path $ScriptDir '..\..\..\..\..')).Path, 'D:/ZCodetest')
-# G51 同款：经 junction/硬链接位调用时相对层级解析错位——优先取已有 .chrome-cdp-9338 的候选，
-# 其次取已跑过 Chrome CDP（有 .chrome-cdp）的候选，都无才退回第一个存在的候选（首跑建目录）。
-$Root = $Cands | Where-Object { Test-Path (Join-Path $_ '.chrome-cdp-9338') } | Select-Object -First 1
-if (-not $Root) { $Root = $Cands | Where-Object { Test-Path (Join-Path $_ '.chrome-cdp') } | Select-Object -First 1 }
-if (-not $Root) { $Root = $Cands | Where-Object { Test-Path $_ } | Select-Object -First 1 }
-if (-not $Root) { Write-Output '__FAILED__ 未找到部署根（候选：脚本相对层级 / D:/ZCodetest）'; exit 1 }
+# 2026-12-02：根解析不再写死发起机路径——AGENT_WORKSPACE → 上溯 marker/junction → 部署登记 → 报错
+function Resolve-AgentRoot([string]$StartDir) {
+  $cands = @()
+  foreach ($e in @($env:AGENT_WORKSPACE, $env:ZCODE_PROJECT_DIR, $env:CLAUDE_PROJECT_DIR)) { if ($e) { $cands += $e } }
+  $d = $StartDir
+  for ($i = 0; $i -lt 10 -and $d; $i++) {
+    $cands += $d
+    $item = Get-Item -LiteralPath $d -Force -ErrorAction SilentlyContinue
+    if ($item -and $item.LinkType -and $item.Target) {
+      $t = @($item.Target)[0]
+      if ($t) { $d = [IO.Path]::GetFullPath($t); continue }
+    }
+    $d = Split-Path -Parent $d
+  }
+  $reg = Join-Path $HOME '.testagent_deploy.json'
+  if (Test-Path $reg) {
+    try { $r = (Get-Content -Raw $reg | ConvertFrom-Json).root; if ($r) { $cands += $r } } catch { }
+  }
+  foreach ($c in $cands) {
+    if (-not $c) { continue }
+    if ((Test-Path (Join-Path $c 'agentqa_test')) -or (Test-Path (Join-Path $c '.chrome-cdp'))) { return $c }
+  }
+  return $null
+}
+$Root = Resolve-AgentRoot $ScriptDir
+if (-not $Root) { Write-Output '__FAILED__ 未找到工作区根（AGENT_WORKSPACE / 上溯 agentqa_test / 部署登记均无）'; exit 1 }
 $Profile = Join-Path $Root '.chrome-cdp-9338'
 if (-not (Test-Path $Profile)) { New-Item -ItemType Directory -Path $Profile | Out-Null }
 $Chrome = @('C:\Program Files\Google\Chrome\Application\chrome.exe', (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1

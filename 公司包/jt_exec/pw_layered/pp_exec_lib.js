@@ -29,11 +29,14 @@ const { ensureTenant } = require(path.join(J, 'pw_tenant.js'));
 const GW = 'http://gateway-ll.test.ztoeco.com';
 const SGW = 'http://sys-gw-ll.test.ztoeco.com';
 const MENU_URL = 'http://jt-ll.test.ztoeco.com/app/#/warehouse-menu/quote/platformPrice';
-const ACCOUNT = { user: 'luxiaolei99', pass: 'Zto@20211021', display: '陆潇雷' };
+const ACCOUNT = require('./cred_loader.js').account('jt_login');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ── 账本（含执行号自增） ── */
-const LEDGER = '/Users/kimfang/WorkBuddy/ai测试agent/需求用例库/用例文件/平台价格分章/exec_ledger/ledger.jsonl';
+// 2026-12-02：账本路径不再写死发起机——环境变量 PP_LEDGER 优先，其次按包位置反推工作区。
+const LEDGER = process.env.PP_LEDGER || path.join(
+  process.env.AGENT_WORKSPACE || path.resolve(__dirname, '../../../..'),
+  '需求用例库/用例文件/平台价格分章/exec_ledger/ledger.jsonl');
 const bjTs = () => new Date().toLocaleString('sv-SE').replace(' ', ' ');
 function _nextExecNo() {
   let n = 900;
