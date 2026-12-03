@@ -39,8 +39,13 @@ node scripts/zlog_query.js ztocc-phecda-quote-wbms-mq 1794923846 3
 
 结论：**两版 SKILL 的说法各自对各自输入成立**——短数字/日期片段必然爆炸，完整流水号精确；
 取证一律用完整流水号（或订单号），禁止拿纯数字短词当证据来源。
-另：本次实测发现 `scripts/zlog_query.js` 的**时间范围不生效**（传 7/90 天，`timeBar` 仍显示
-`~ 3 days ago`），已登记为独立问题，改动前查询结果只代表最近约 3 天。
+
+**时间窗口（2026-12-03 已修）**：旧脚本"传了天数不生效"（`timeBar` 恒为 `~ 3 days ago`），
+根因是 EUI 的触发器选择 + 点触发器关面板会把未提交的值 toggle 掉。现已改为
+`input+change+blur` 提交、Escape 关面板并重试确认、回显解析校验，输出新增
+`daysApplied` / `daysOk`（不等即 `WARN`，不再默默用错窗口）。实测：3 天→2,042 命中、
+7 天→4,559、10 天→**0**（平台相对窗口上限约 7 天，超限会被截断成空结果，脚本会再报一条 WARN）。
+跨更长周期请分段查，或改用 Absolute 区间。
 | 查任务/调度 | 代码日志字面量 | grep 仓内 `log.info/error` 挑特征词（如 `quoteSettlementBatchJob`） |
 | 查报错 | ERROR 类日志特征词 | sample 里 ERROR+堆栈可直接当缺陷证据引用 |
 
