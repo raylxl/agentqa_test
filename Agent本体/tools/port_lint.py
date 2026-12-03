@@ -101,6 +101,32 @@ def scan(root: Path) -> dict:
     }
 
 
+def check_partition(jt: Path) -> list[str]:
+    """端口段分区（2026-12-03 用户拍板）：92xx = 非 Chrome 宿主（WorkBuddy/Edge 等），93xx = Chrome 独占。
+
+    注册表里出现"93xx 归别人"或"92xx 归我们"都算红——否则又会出现 9336 被 Edge 占用那种撞车。
+    """
+    reg = jt / "port_registry.json"
+    if not reg.is_file():
+        return [f"缺少注册表：{reg}"]
+    try:
+        ports = json.loads(reg.read_text(encoding="utf-8")).get("ports", {})
+    except Exception as e:  # noqa: BLE001
+        return [f"注册表解析失败：{e}"]
+    reds = []
+    for k, v in ports.items():
+        try:
+            n = int(k)
+        except ValueError:
+            continue
+        owner = (v or {}).get("owner", "")
+        if n >= 9300 and owner == "other":
+            reds.append(f"{n} 落在 Chrome 段（93xx）但 owner=other")
+        if 9200 <= n < 9300 and owner != "other":
+            reds.append(f"{n} 落在非 Chrome 段（92xx）但 owner={owner!r}，应标 other")
+    return reds
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="port_lint", description="端口硬编码闸")
     ap.add_argument("--check", action="store_true")
@@ -130,6 +156,7 @@ def main(argv=None) -> int:
         reds = []
         if res["core_hits"]:
             reds.append(f"核心入口仍有硬编码：{res['core_hits']}")
+        reds += check_partition(JT)
         base = json.loads(BASELINE.read_text(encoding="utf-8")) if BASELINE.is_file() else None
         if base is None:
             reds.append("缺少基线文件（先 --write-baseline）")
