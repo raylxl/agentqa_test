@@ -362,6 +362,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="metrics_quality", description="质量度量可算集取数器")
     ap.add_argument("--write", action="store_true", help="生成 md + json")
     ap.add_argument("--check", action="store_true", help="校验快照无漂移")
+    ap.add_argument("--strict", action="store_true", help="配合 --check：账本单纯增长也算红（默认只告警）")
     ap.add_argument("--json", action="store_true", help="只打印 json")
     a = ap.parse_args(argv)
 
@@ -377,6 +378,17 @@ def main(argv=None) -> int:
         old = json.loads(json_path.read_text(encoding="utf-8"))
         cur = _strip_volatile(m)
         if _strip_volatile(old) != cur:
+            oi, ci = old.get("inputs", {}), cur.get("inputs", {})
+            append_only = (
+                oi.get("账本文件数") == ci.get("账本文件数")
+                and (ci.get("账本行数") or 0) > (oi.get("账本行数") or 0)
+                and oi.get("规格池文件数") == ci.get("规格池文件数")
+            )
+            if append_only and not a.strict:
+                print(f"[stale] 账本在增长：{oi.get('账本行数')} → {ci.get('账本行数')} 行（+"
+                      f"{(ci.get('账本行数') or 0) - (oi.get('账本行数') or 0)}），快照未重算。")
+                print("[stale] 这是执行中的正常状态（另一会话在写账本）；收尾跑 --write 固化，要严格失败加 --strict")
+                return 0
             old_m, new_m = old.get("metrics", {}), cur.get("metrics", {})
             for k in new_m:
                 if old_m.get(k) != new_m.get(k):

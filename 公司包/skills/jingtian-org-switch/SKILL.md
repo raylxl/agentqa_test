@@ -1,3 +1,8 @@
+---
+name: jingtian-org-switch
+description: 鲸天系统（jt-ll.test.ztoeco.com）内切换机构、查当前机构、列当前账号可切换的机构。当用户说"切换机构/换机构/切到XX机构/切回总部/看当前机构/列出鲸天机构"，或要在鲸天里以某个机构身份查菜单、看页面前需要先切机构时使用。走 Chrome 9333 实例（UI 拟人法优先，失败降级 changeOrg 接口）；前置依赖 jingtian-login 技能先登录，跨租户先切租户。
+---
+
 # Skill: jingtian-org-switch
 # 鲸天机构切换（Chrome 9333 · UI 拟人法优先）
 
