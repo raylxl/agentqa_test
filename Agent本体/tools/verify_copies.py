@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,12 +42,17 @@ ROLES = [
 def _stat_tree(p: Path) -> dict:
     files = [f for f in p.rglob("*") if f.is_file()]
     size = 0
+    recent = 0
+    cutoff = time.time() - 24 * 3600
     for f in files:
         try:
-            size += f.stat().st_size
+            st = f.stat()
         except OSError:
             continue          # 枚举与 stat 之间文件消失（下载中的 .crdownload 等），跳过不炸
-    return {"files": len(files), "bytes": size, "mb": round(size / 1048576, 1)}
+        size += st.st_size
+        if st.st_mtime > cutoff:
+            recent += 1
+    return {"files": len(files), "bytes": size, "mb": round(size / 1048576, 1), "recent24h": recent}
 
 
 def _fingerprint(p: Path, limit: int = 500) -> str:
@@ -87,7 +93,7 @@ def main(argv=None) -> int:
         info = _stat_tree(p) if exists else {"files": 0, "bytes": 0, "mb": 0}
         rows.append({
             "角色": r["role"], "路径": str(p), "存在": exists,
-            "文件数": info["files"], "体积MB": info["mb"],
+            "文件数": info["files"], "体积MB": info["mb"], "近24h变更": info.get("recent24h", 0),
             "指纹": _fingerprint(p) if exists else None,
             "比较集": {"tracked": "git 跟踪清单", "manifest": "pack 清单", "self": "自身 manifest"}[r["compare"]],
         })
@@ -105,7 +111,13 @@ def main(argv=None) -> int:
 
     # 2) 冷备份：角色不同 → 只报自身统计
     cold = by_role["冷备份"]
-    verdict_cold = "不可比（冷备份只读，比较对象是它自己的 manifest）" if cold["存在"] else "不存在"
+    if not cold["存在"]:
+        verdict_cold = "不存在"
+    elif cold.get("近24h变更", 0) > 0:
+        verdict_cold = (f"不可比 · **且已不是只读快照**：近 24h 有 {cold['近24h变更']} 个文件被改写/新增，"
+                        "不能当回退基线（要么冻结，要么改角色为'工作副本'）")
+    else:
+        verdict_cold = "不可比（冷备份只读，比较对象是它自己的 manifest）"
 
     if a.json:
         print(json.dumps({"copies": rows, "verdicts": [verdict_pack, verdict_cold], "problems": problems},
@@ -113,9 +125,10 @@ def main(argv=None) -> int:
         return 1 if (problems and a.strict) else 0
 
     print("副本角色清单")
-    print(f"{'角色':10} {'存在':4} {'文件数':>8} {'体积MB':>9}  路径")
+    print(f"{'角色':10} {'存在':4} {'文件数':>8} {'体积MB':>9} {'近24h':>6}  路径")
     for r in rows:
-        print(f"{r['角色']:10} {'有' if r['存在'] else '无':4} {r['文件数']:8d} {r['体积MB']:9.1f}  {r['路径']}")
+        print(f"{r['角色']:10} {'有' if r['存在'] else '无':4} {r['文件数']:8d} {r['体积MB']:9.1f} "
+              f"{r.get('近24h变更', 0):6d}  {r['路径']}")
     print("\n判定")
     print(f"  正本 vs 分发包快照：{verdict_pack}")
     print(f"  正本 vs 冷备份    ：{verdict_cold}")
