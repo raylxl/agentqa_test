@@ -28,7 +28,19 @@ node scripts/zlog_query.js ztocc-phecda-quote-wbms-mq 1794923846 3
 
 | 场景 | 关键字 | 说明 |
 | --- | --- | --- |
-| 查某单 | 订单号/运单号/**完整流水号** | ⚠纯数字短词会模糊命中爆炸（1794923846→2.6万条）；完整 wbmsEventConsumerId（含字母前缀）最准 |
+| 查某单 | **完整流水号**（`CUST-CS…-P1-OUTBOUND_COMPLETE-YYYYMMDD` 形态）＞订单号＞纯数字短词 | ⚠纯数字/日期片段会模糊命中爆炸；**实测见下** |
+
+**单号口径实测记录（2026-12-03，app=`ztocc-phecda-quote-wbms-mq`，3 天窗口，`tools\h1_calibration.py` 产出）**：
+
+| 输入类型 | 输入 | 命中 |
+| --- | --- | --- |
+| 数字片段 | `20261203` | **2,191** |
+| 完整流水号 | `CUST-CS20261203173402102-…-P1-OUTBOUND_COMPLETE-20261203` | **11** |
+
+结论：**两版 SKILL 的说法各自对各自输入成立**——短数字/日期片段必然爆炸，完整流水号精确；
+取证一律用完整流水号（或订单号），禁止拿纯数字短词当证据来源。
+另：本次实测发现 `scripts/zlog_query.js` 的**时间范围不生效**（传 7/90 天，`timeBar` 仍显示
+`~ 3 days ago`），已登记为独立问题，改动前查询结果只代表最近约 3 天。
 | 查任务/调度 | 代码日志字面量 | grep 仓内 `log.info/error` 挑特征词（如 `quoteSettlementBatchJob`） |
 | 查报错 | ERROR 类日志特征词 | sample 里 ERROR+堆栈可直接当缺陷证据引用 |
 

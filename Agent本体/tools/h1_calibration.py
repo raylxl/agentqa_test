@@ -45,11 +45,15 @@ def run_query(app: str, keyword: str, days: int) -> dict:
         return {"ok": False, "cmd": " ".join(cmd), "error": f"{type(e).__name__}: {e}"}
     text = (p.stdout or "") + (p.stderr or "")
     hits = None
-    for pat in (r"命中\s*[=:：]?\s*(\d+)", r"共\s*(\d+)\s*条", r"total\s*[=:]\s*(\d+)", r"(\d+)\s*条"):
-        m = re.search(pat, text)
-        if m:
-            hits = int(m.group(1))
-            break
+    m = re.search(r'"total"\s*:\s*"?([\d,]+)"?', text)
+    if m:
+        hits = int(m.group(1).replace(",", ""))
+    else:
+        for pat in (r"共计\s*([\d,]+)\s*次命中", r"命中\s*[=:：]?\s*([\d,]+)"):
+            m = re.search(pat, text)
+            if m:
+                hits = int(m.group(1).replace(",", ""))
+                break
     return {"ok": p.returncode == 0, "cmd": " ".join(cmd), "exit": p.returncode,
             "hits": hits, "head": "\n".join(text.splitlines()[:15])}
 

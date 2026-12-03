@@ -1,4 +1,4 @@
-# 启动带防 https 升级参数的 Chrome 9334 独立实例（鲸天登录专用）
+﻿# 启动带防 https 升级参数的 Chrome 9334 独立实例（鲸天登录专用）
 # 已在运行：输出 __RUNNING__ 并退出；未运行：启动后输出 __STARTED__ <版本>；失败输出 __FAILED__ 退出码 1
 $ErrorActionPreference = 'Stop'
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path

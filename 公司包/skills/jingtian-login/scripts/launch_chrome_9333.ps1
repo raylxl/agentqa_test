@@ -1,4 +1,4 @@
-# 启动 Chrome 9333 独立实例（默认无头模式；需可视化时传 -Visual）
+﻿# 启动 Chrome 9333 独立实例（默认无头模式；需可视化时传 -Visual）
 # 已在运行：输出 __RUNNING__ 并退出；未运行：启动后输出 __STARTED__ <版本>；失败输出 __FAILED__ 退出码 1
 # 2026-11-09 用户拍板：默认无头（--headless=new），需要可视化时手动传 -Visual 参数
 param([switch]$Visual)

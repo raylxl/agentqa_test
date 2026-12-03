@@ -1,4 +1,4 @@
-# 启动 Chrome 9338 独立实例（ZBASE 专用；默认无头模式，需可视化时传 -Visual）
+﻿# 启动 Chrome 9338 独立实例（ZBASE 专用；默认无头模式，需可视化时传 -Visual）
 # 已在运行：输出 __RUNNING__ 并退出；未运行：启动后输出 __STARTED__ <版本>；失败输出 __FAILED__ 退出码 1
 param([switch]$Visual)
 $ErrorActionPreference = 'Stop'
