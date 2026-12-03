@@ -47,15 +47,48 @@ def sid_of(data):
 
 
 def append_rec(rec):
-    """底账尽力而为：记录失败绝不干扰工具执行/回合"""
+    """底账尽力而为：记录失败绝不干扰工具执行/回合。
+
+    2026-12-03：加**文件锁**（锁字节 0 当互斥量）。起因：底账里发现 4 行撕裂半行，
+    是多会话/多进程同时 append 互相穿插所致（DSH 与 ZCode 会话可同时开）。
+    拿不到锁（0.2s 超时）就退化为普通追加——宁可偶发一行撕裂，也绝不让钩子阻塞会话。
+    """
     try:
         ACTIVITY.parent.mkdir(parents=True, exist_ok=True)
         if ACTIVITY.exists() and ACTIVITY.stat().st_size > MAX_BYTES:
             ACTIVITY.rename(ACTIVITY.with_suffix(".jsonl.rotated_" + time.strftime("%Y%m%d_%H%M%S")))
-        with io.open(ACTIVITY, "a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        data = (json.dumps(rec, ensure_ascii=False) + "\n").encode("utf-8")
+        if os.name != "nt":
+            with io.open(ACTIVITY, "a", encoding="utf-8", newline="\n") as f:
+                f.write(data.decode("utf-8"))
+            return
+        import msvcrt
+
+        fd = os.open(str(ACTIVITY), os.O_RDWR | os.O_CREAT | os.O_APPEND, 0o666)
+        locked = False
+        try:
+            for _ in range(40):                     # 40 × 5ms = 200ms 上限
+                try:
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)   # 锁第 0 字节＝互斥量
+                    locked = True
+                    break
+                except OSError:
+                    time.sleep(0.005)
+            os.write(fd, data)
+        finally:
+            if locked:
+                try:
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+            os.close(fd)
     except Exception:
-        pass
+        try:                                   # 最后兜底：普通追加
+            with io.open(ACTIVITY, "a", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
 
 
 def main():

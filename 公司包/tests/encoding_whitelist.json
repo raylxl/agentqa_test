@@ -1,0 +1,7 @@
+{
+  "jt_chrome/ps_jf_r30_console.log": "GBK 控制台日志（浏览器控制台原文，2026-11 平台价格 R30 抓取）。属历史抓包证据，转码会改原文，保留 GBK；再生件。",
+  "jt_chrome/bill2_exec/yz_r4d_probe_db1.json": "GBK 探针响应原文（DB1 单据查询，2026-11 存储账单 R4d）。接口返回即 GBK，转 UTF-8 会改变断言基线；只读证据。",
+  "jt_chrome/bill2_exec/yz_r4h_probe_w100.json": "GBK 探针响应原文（W100 费用项，2026-11 存储账单 R4h）。同上，只读证据不转码。",
+  "jt_chrome/bill2_exec/feed_out/yz_r4c_feed1.log": "GBK 回传日志（feed 输出，2026-11）。历史抓包，再生件。",
+  "jt_chrome/bill2_exec/feed_out/yz_r4g_lst.log": "GBK 回传日志（feed 输出，2026-11）。历史抓包，再生件。"
+}
