@@ -377,7 +377,8 @@ def status(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=Tr
     return 1 if red else 0
 
 
-def repair(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=True, adopt_existing=False):
+def repair(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=True, adopt_existing=False,
+           claude_hooks=False):
     agent, company, _ = locate()
     for link, target, _n in wiring(agent, company, workbuddy, claude, codex, codebuddy, zcode):
         try:
@@ -397,8 +398,13 @@ def repair(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=Tr
     if zcode:
         ensure_hooks(agent)
     if claude:
-        # Claude hooks 协议尚未完成真机兼容验收；仅接技能，使用软闸，不自动改其 settings.json。
-        print("  [claude] 仅接 skills；hooks 试验档不自动注入（运行时协议待真机适配）")
+        if claude_hooks:
+            # 2026-12-03：改为显式 opt-in（--claude-hooks）。默认仍不注入，因为 Claude 的事件
+            # 载荷/退出码语义与 ZCode 只是"同构度高"，未做真机逐项 parity。
+            ensure_claude_hooks(agent)
+        else:
+            # Claude hooks 协议尚未完成真机兼容验收；仅接技能，使用软闸，不自动改其 settings.json。
+            print("  [claude] 仅接 skills；hooks 未注入（要接加 --claude-hooks，属真机首验项）")
     return status(workbuddy, claude, codex, codebuddy, zcode)
 
 
@@ -500,7 +506,9 @@ def main():
     ap.add_argument("--codex", action="store_true",
                     help="同时接入 Codex 宿主（.codex\\skills 联接技能；无工具级 hooks→软闸档）")
     ap.add_argument("--claude", action="store_true",
-                    help="同时接入 Claude Code 宿主（.claude\\skills 联接技能 + settings.json 注入 hooks 七件，运行时行为属真机首验项）")
+                    help="接入 Claude Code 宿主：.claude\\skills 联接技能；hooks 需另加 --claude-hooks（运行时行为属真机首验项）")
+    ap.add_argument("--claude-hooks", action="store_true",
+                    help="配合 --claude：把 8 个 hook 写入 Claude settings.json（备份先行）。属真机首验项，默认不注入")
     ap.add_argument("--no-zcode", action="store_true",
                     help="不改 ZCode 运行位/hooks（非 ZCode 宿主选择时使用；仅接宿主参数指定的技能位）")
     ap.add_argument("--auto", action="store_true",
@@ -523,7 +531,7 @@ def main():
         a.codebuddy = a.codebuddy or hosts["codebuddy"]
     zcode = not a.no_zcode
     if a.repair:
-        sys.exit(repair(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode, a.adopt_existing))
+        sys.exit(repair(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode, a.adopt_existing, a.claude_hooks))
     sys.exit(status(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode))
 
 

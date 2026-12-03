@@ -69,10 +69,15 @@ def spec_files() -> list[Path]:
     return sorted(d.glob("*.js")) if d.is_dir() else []
 
 
+VERDICT_KEYS = ("判定", "status", "结果", "result")
+
+
 def _state_of(row: dict) -> str:
-    raw = row.get("判定")
-    if raw is None:
-        raw = row.get("status") or row.get("结果")
+    raw = None
+    for k in VERDICT_KEYS:
+        if row.get(k) is not None:
+            raw = row[k]
+            break
     if raw is None:
         return "UNKNOWN"
     return ALIASES.get(str(raw).strip(), "UNKNOWN")
@@ -86,7 +91,7 @@ def scan_ledgers() -> dict:
     跨文件合并会把甲需求的 PASS 覆盖到乙需求，得出假通过率。跨文件复用数单独统计并披露。
     """
     files = ledger_files()
-    rows_total = rows_tc = rows_other = evidence_rows = unclassified = 0
+    rows_total = rows_tc = rows_other = evidence_rows = unclassified = rows_no_verdict = 0
     unclassified_samples: list[str] = []
     per_file: dict[str, dict[str, str]] = {}
     tc_files: dict[str, set[str]] = defaultdict(set)
@@ -118,11 +123,14 @@ def scan_ledgers() -> dict:
                     evidence_rows += 1          # 证据/附加行，不是判定行
                     continue
                 rows_tc += 1
+                if not any(row.get(k) is not None for k in VERDICT_KEYS):
+                    rows_no_verdict += 1      # 只有进度/摘要行，没有判定字段
+                    continue
                 st = _state_of(row)
                 if st == "UNKNOWN":
                     unclassified += 1
                     if len(unclassified_samples) < 8:
-                        raw = row.get("判定") or row.get("status") or "(无判定字段)"
+                        raw = next((row.get(k) for k in VERDICT_KEYS if row.get(k) is not None), "?")
                         unclassified_samples.append(f"{f.name}:{lineno} 判定={raw!r}")
                     continue
                 finals[str(tc)] = st
@@ -144,6 +152,7 @@ def scan_ledgers() -> dict:
         "rows_total": rows_total,
         "rows_tc": rows_tc,
         "rows_other": rows_other,
+        "rows_no_verdict": rows_no_verdict,
         "evidence_rows": evidence_rows,
         "unclassified": unclassified,
         "unclassified_samples": unclassified_samples,
@@ -195,6 +204,7 @@ def compute() -> dict:
             "未归类": s["unclassified"],
             "非账本行（无 TC 字段，其他结构）": s["rows_other"],
             "证据/附加行（type 字段，非判定）": s["evidence_rows"],
+            "无判定行（有 TC、无判定字段）": s["rows_no_verdict"],
             "口径": "账本条目级（同一 TC 号在不同需求账本里会复用，故合计≠唯一用例数）",
         },
         "通过率": {
@@ -293,6 +303,7 @@ def render_md(m: dict) -> str:
         f"| **已判定合计** | {mt['四态分布']['已判定合计']} |",
         f"| 未归类（判定值不在词表内） | {mt['四态分布']['未归类']} |",
         f"| 证据/附加行（带 type，非判定） | {mt['四态分布']['证据/附加行（type 字段，非判定）']} |",
+        f"| 无判定行（有 TC、无判定字段） | {mt['四态分布']['无判定行（有 TC、无判定字段）']} |",
         f"| 非账本行（无 TC，他种结构） | {mt['四态分布']['非账本行（无 TC 字段，其他结构）']} |",
         "",
         f"> 口径：{mt['四态分布']['口径']}。",
