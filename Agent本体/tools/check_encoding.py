@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """check_encoding.py — 文本文件编码体检（P2-2 / 方案工作流 G(P2-x)）
 
 扫描工作区文本文件，找 **不能按 UTF-8 解码** 的文件，按白名单放行（二进制/证书/历史抓包）。
@@ -61,6 +61,33 @@ def scan(root: Path) -> list[dict]:
     return bad
 
 
+def scan_ps1_bom(root: Path) -> list[dict]:
+    """PowerShell 5.1 陷阱：.ps1 含非 ASCII 但无 UTF-8 BOM 时，powershell.exe 会按 ANSI 读 → 中文乱码/语法错。
+
+    今天已两次踩到（批量改脚本后 BOM 丢失，`-Visual` 直接起不来）。含中文的 .ps1 必须有 BOM。
+    """
+    bad = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames
+                       if d not in SKIP_DIRS and not d.startswith(SKIP_DIR_PREFIX)]
+        for fn in filenames:
+            if not fn.lower().endswith(".ps1"):
+                continue
+            p = Path(dirpath) / fn
+            try:
+                raw = p.read_bytes()
+            except OSError:
+                continue
+            if raw.startswith(b"\xef\xbb\xbf"):
+                continue
+            try:
+                raw.decode("ascii")
+            except UnicodeDecodeError:
+                bad.append({"file": str(p.relative_to(root)).replace("\\", "/"),
+                            "why": "含非 ASCII 但无 UTF-8 BOM（PS 5.1 会乱码/语法错）"})
+    return bad
+
+
 def load_whitelist() -> dict:
     if WHITELIST.is_file():
         try:
@@ -106,6 +133,12 @@ def main(argv=None) -> int:
         tag = "OK " if r["whitelisted"] else "RED"
         print(f"  {tag}  {r['rel']}  byte={r['byte']} pos={r['pos']}  {r['reason']}")
     reds = [r for r in rows if not r["whitelisted"]]
+    bom_bad = scan_ps1_bom(root)
+    if bom_bad:
+        print(f"\n.ps1 BOM 检查：{len(bom_bad)} 个含中文但无 BOM")
+        for b in bom_bad[:20]:
+            print(f"  RED  {b['file']}  {b['why']}")
+        reds = reds + bom_bad
     if a.check:
         print(f"  {'结论：仅剩白名单文件' if not reds else f'结论：{len(reds)} 个未登记'}")
         return 1 if reds else 0

@@ -1,4 +1,4 @@
-# open_devops.ps1 — 一站式研发平台自动登录浏览器（9334 有头 + devops 登录态 + 允许访问本地应用）
+﻿# open_devops.ps1 — 一站式研发平台自动登录浏览器（9334 有头 + devops 登录态 + 允许访问本地应用）
 # 用法：powershell -File open_devops.ps1 [URL]
 # 依赖：电脑已登录中通宝盒（OAuth 页会展示"一键登录"按钮，由 cdp 自动点击）
 param([string]$TargetUrl = "https://devops.dev.ztoeco.com/cooperate/bug?productCode=PRO2307058000&tabActive=4")
