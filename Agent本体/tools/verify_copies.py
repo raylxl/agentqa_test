@@ -40,7 +40,12 @@ ROLES = [
 
 def _stat_tree(p: Path) -> dict:
     files = [f for f in p.rglob("*") if f.is_file()]
-    size = sum(f.stat().st_size for f in files)
+    size = 0
+    for f in files:
+        try:
+            size += f.stat().st_size
+        except OSError:
+            continue          # 枚举与 stat 之间文件消失（下载中的 .crdownload 等），跳过不炸
     return {"files": len(files), "bytes": size, "mb": round(size / 1048576, 1)}
 
 
@@ -49,8 +54,11 @@ def _fingerprint(p: Path, limit: int = 500) -> str:
     h = hashlib.sha1()
     files = sorted((f for f in p.rglob("*") if f.is_file()), key=lambda x: str(x))[:limit]
     for f in files:
+        try:
+            st = f.stat()
+        except OSError:
+            continue
         rel = str(f.relative_to(p)).replace("\\", "/")
-        st = f.stat()
         h.update(f"{rel}:{st.st_size}:{int(st.st_mtime)};".encode())
     return h.hexdigest()[:16]
 
