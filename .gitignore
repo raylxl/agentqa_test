@@ -61,7 +61,16 @@ _backup_*/
 # menu_open_*.png = 开菜单批量截图；login_error.png = 登录失败截图（含登录态）
 公司包/jt_exec/menu_open_*.png
 公司包/skills/*/scripts/login_error.png
-# _exec_artifacts 全部属执行产物/一次性脚本；批次 2（C2）再 git rm --cached 已跟踪的 16 个
+# _exec_artifacts 全部属执行产物/一次性脚本；2026-12-03 已 git rm --cached
 _exec_artifacts/
 # 自检临时件
 *.selftest
+
+# ═══ 仓库边界（P0-5 / C2，2026-12-03）═══
+# 业务资产归 total-case-library（已复制到 _from_agentqa_test\ 并保留原位文件，只脱跟踪）。
+# 本仓从此只放：标准/流程/工具/技能 + 公司配置骨架。禁再把这些路径加回跟踪。
+用例目录/
+需求目录/
+计时/
+/外部参考价_AI测试流程执行统计表.xlsx
+/平台价格_AI测试流程复盘.xlsx
