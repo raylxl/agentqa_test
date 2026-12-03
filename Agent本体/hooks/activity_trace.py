@@ -20,7 +20,8 @@ try:
 except Exception:
     pass
 
-ACTIVITY = Path(__file__).resolve().parents[2].parent / ".zcode" / "agent_activity.jsonl"
+ACTIVITY = Path(os.environ.get("AGENT_ACTIVITY_FILE")
+                or (Path(__file__).resolve().parents[2].parent / ".zcode" / "agent_activity.jsonl"))
 MAX_BYTES = 10 * 1024 * 1024
 
 

@@ -171,12 +171,51 @@ def adopt_real_dir(link, target):
 
 
 def detected_hosts():
-    """宿主自检（--auto 用）：按宿主配置目录是否存在判定装了哪些。"""
+    """宿主自检（--auto 用）：按宿主配置目录是否存在判定装了哪些。
+
+    2026-12-03：补 .zcode / .dsh（原来只认 4 个，`--auto` 永远纳不全）；路径一律走环境变量优先，
+    不再只认 `Path.home()` 下的固定名（L-4 残余）。
+    """
     home = Path(os.path.expanduser("~"))
-    return {"workbuddy": (home / ".workbuddy").is_dir(),
-            "claude": (home / ".claude").is_dir(),
-            "codex": (home / ".codex").is_dir(),
-            "codebuddy": (home / ".codebuddy").is_dir()}
+
+    def _dir(env: str, default: str) -> bool:
+        return Path(os.environ.get(env) or (home / default)).expanduser().is_dir()
+
+    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR")
+                  or os.environ.get("CLAUDE_HOME")
+                  or (home / ".claude")).expanduser()
+    return {"workbuddy": _dir("WORKBUDDY_HOME", ".workbuddy"),
+            "claude": claude.is_dir(),
+            "codex": _dir("CODEX_HOME", ".codex"),
+            "codebuddy": _dir("CODEBUDDY_HOME", ".codebuddy"),
+            "zcode": _dir("ZCODE_HOME", ".zcode"),
+            "dsh": _dir("DSH_HOME", ".dsh")}
+
+
+def print_host_capabilities():
+    """--auto 时列出 6 个宿主与能力档；数量不足 6 即红（验收要求：少一个就算红）。"""
+    body = Path(__file__).resolve().parents[1]
+    try:
+        sys.path.insert(0, str(body))
+        from hosts import all_adapters  # type: ignore
+        ads = all_adapters()
+    except Exception as e:  # noqa: BLE001
+        print(f"[auto] 宿主能力表不可用：{type(e).__name__}: {e}")
+        return False
+    finally:
+        try:
+            sys.path.remove(str(body))
+        except ValueError:
+            pass
+    print("[auto] 宿主能力（检测/技能/自动闸/档位）：")
+    for ad in ads:
+        cap = ad.capabilities()
+        print(f"  {ad.name:10} {'有' if ad.detect() else '无':2} "
+              f"{'有' if cap.skills else '无':2} {'有' if cap.hooks else '无':2} {cap.kind}")
+    if len(ads) != 6:
+        print(f"[auto] RED：宿主适配器只有 {len(ads)} 个（应 6 个）")
+        return False
+    return True
 
 
 def hook_paths():
@@ -477,6 +516,7 @@ def main():
     if a.auto:
         hosts = detected_hosts()
         print("[auto] 宿主自检：" + ("、".join(k for k, v in hosts.items() if v) or "未发现已知宿主"))
+        print_host_capabilities()
         a.workbuddy = a.workbuddy or hosts["workbuddy"]
         a.claude = a.claude or hosts["claude"]
         a.codex = a.codex or hosts["codex"]

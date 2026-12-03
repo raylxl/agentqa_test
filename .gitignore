@@ -57,3 +57,11 @@ _exec_artifacts/downloads/
 # 2026-12-02：机器级路径覆盖与改造备份（本机专属，不进仓）
 agent-company.local.json
 _backup_*/
+# 2026-12-03：执行产物归位（P2-3）。图片已移入 ZCodetest\_归档区\20261203_执行产物清收\
+# menu_open_*.png = 开菜单批量截图；login_error.png = 登录失败截图（含登录态）
+公司包/jt_exec/menu_open_*.png
+公司包/skills/*/scripts/login_error.png
+# _exec_artifacts 全部属执行产物/一次性脚本；批次 2（C2）再 git rm --cached 已跟踪的 16 个
+_exec_artifacts/
+# 自检临时件
+*.selftest

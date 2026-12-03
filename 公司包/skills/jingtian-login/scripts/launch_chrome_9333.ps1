@@ -1,4 +1,4 @@
-﻿# 启动 Chrome 9333 独立实例（默认无头模式；需可视化时传 -Visual）
+# 启动 Chrome 9333 独立实例（默认无头模式；需可视化时传 -Visual）
 # 已在运行：输出 __RUNNING__ 并退出；未运行：启动后输出 __STARTED__ <版本>；失败输出 __FAILED__ 退出码 1
 # 2026-11-09 用户拍板：默认无头（--headless=new），需要可视化时手动传 -Visual 参数
 param([switch]$Visual)
@@ -32,7 +32,7 @@ $Root = Resolve-AgentRoot $ScriptDir
 if (-not $Root) { Write-Output '__FAILED__ 未找到工作区根（AGENT_WORKSPACE / 上溯 agentqa_test / 部署登记均无）'; exit 1 }
 $Profile = Join-Path $Root '.chrome-cdp'
 if (-not (Test-Path $Profile)) { New-Item -ItemType Directory -Path $Profile | Out-Null }
-$Chrome = @('C:\Program Files\Google\Chrome\Application\chrome.exe', (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+$Chrome = @((Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe'), 'C:\Program Files\Google\Chrome\Application\chrome.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $Chrome) { Write-Output '__FAILED__ 未找到 Google Chrome'; exit 1 }
 
 # 已在跑就直接复用（幂等）
