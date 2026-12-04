@@ -1,0 +1,16 @@
+{
+  "_说明": "复制为 config.json 后填写。authorization/token/traffic 从 PC 端登录后 F12 Network 里取，切勿提交进仓库。",
+  "gateway": "gateway-ll.test.ztoeco.com",
+  "gatewayPrefix": "/wms",
+  "btnId": 650,
+  "headers": {
+    "Authorization": "<JWT 原值，不带 Bearer 前缀>",
+    "token": "scm:tenant:token:<...>",
+    "platformCode": "PL1000022",
+    "X-Terminal-Code": "pda",
+    "traffic": "<从 H5 URL 取，需 URL 解码后的原值>",
+    "accept-language": "zh-CN"
+  },
+  "defaultOwnerId": 64029,
+  "defaultPackMaterial": "LMSKU071730013"
+}

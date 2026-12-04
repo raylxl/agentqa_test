@@ -75,3 +75,11 @@ _exec_artifacts/
 计时/
 /外部参考价_AI测试流程执行统计表.xlsx
 /平台价格_AI测试流程复盘.xlsx
+
+# 2026-12-04：WMS 技能包运行时态与登录凭据（含 JWT/token 与浏览器 profile，永不入仓）
+公司包/skills/wms-wave-review/scripts/config.json
+公司包/skills/wms-pc-ops/runtime/config.json
+公司包/skills/wms-pc-ops/runtime/storage.json
+公司包/skills/wms-pc-ops/runtime/browser-profile/
+公司包/skills/wms-pc-ops/runtime/reports/
+公司包/skills/wms-pc-ops/runtime/shots/

@@ -1,0 +1,16 @@
+{
+  "_说明": "复制为 runtime/config.json 后按需修改。全部字段可选，缺省用内置默认值。",
+  "baseUrl": "https://platform-main.test.ztoeco.com",
+  "entryPath": "/#/ofc/warehouse/management/base/PDAConfig",
+  "headless": false,
+  "channel": "chrome",
+  "defaultOwner": "北京测试货主2号",
+  "defaultSalesPlatform": "淘宝",
+  "defaultDocType": "其他出库",
+  "defaultCarrier": "中通冷链",
+  "defaultConsignee": "卢传奇测试",
+  "defaultTelephone": "13764213409",
+  "defaultAddress": "1111111",
+  "defaultRegion": ["中国", "安徽", "合肥", "包河"],
+  "defaultWaveRule": "卢传奇波次规则-标准"
+}

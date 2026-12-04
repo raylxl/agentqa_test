@@ -14,6 +14,8 @@
 | `开发代码库接入说明_v1.md` | 同事换/接自己的 git 开发代码库操作指引（clone→改 integrations.dev_git 两字段→验证；含权限/多产品线/app_map 重抓说明） |
 | `开发知识库接入说明_v1.md` | weknora 知识库接入（默认零配置可用；换库/换环境改 url；token 走 secrets；卡片永不替代拍板） |
 | `skills\` | 7 个环境登录技能（jingtian-login / jingtian-org-switch / jingtian-tenant-switch / pm-center-login / devops-login / zbase-login / zbase-log-query）：公司专属，经用户级联接被 ZCode 发现 |
+| `skills\wms-wave-review` | WMS「按波次复核」知识库+接口脚本（配置源头/作业链路/补打/查询/故障排查/接口契约，7 篇 references）。**接口凭据走 `scripts/config.json`，该文件已 ignore，仓库只留 `config.example.json`** |
+| `skills\wms-pc-ops` | WMS 后台 PC 页面操作 CLI（19 命令：下单/波次/释放/拣货/配货模式 CRUD/SKU 箱规/全链路 flow）。浏览器 profile、登录快照、执行报告均在 `~/.workbuddy/wms-pc-ops/`，**不进仓** |
 
 ## 纪律
 

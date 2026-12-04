@@ -1,0 +1,7 @@
+node_modules/
+runtime/reports/
+runtime/shots/
+runtime/config.json
+runtime/storage.json
+runtime/browser-profile/
+*.log
