@@ -146,10 +146,23 @@ def req_id(sec_title):
     key = re.sub(r'[^\u4e00-\u9fa5A-Za-z0-9]', '', sec_title)[:12]
     return "REQ-" + key
 
-def scene_of(method, title, expected):
-    """功能/边界/异常 三态：边界值→边界；负向关键词命中（标题+预期）→异常；其余→功能。"""
-    if (method or "").strip() in ("边界值", "边界值分析"):
+SCENE_ENUM = ("功能", "异常", "边界", "性能", "安全", "可靠性")
+
+def scene_of(method, title, expected, declared=""):
+    """六值（v1.20）：显式声明优先；未声明才按方法+关键词推断。
+    功能/异常/边界/性能/安全/可靠性——兼容性归功能或可靠性、可用性归功能，不另立新值。"""
+    d = (declared or "").strip()
+    if d in SCENE_ENUM:
+        return d
+    m = (method or "").strip()
+    if m in ("边界值", "边界值分析"):
         return "边界"
+    if re.search(r"性能|并发|响应时间|压测|吞吐|负载", m):
+        return "性能"
+    if re.search(r"安全|权限|越权|注入|脱敏|鉴权", m):
+        return "安全"
+    if re.search(r"可靠性|重复提交|弱网|断网|中断|恢复|幂等|重试", m):
+        return "可靠性"
     if NEG_RX.search((title or "") + (expected or "")):
         return "异常"
     return "功能"
@@ -302,7 +315,7 @@ def build(md_path, out_path, mode):
             print('终验失败：新册用例 %s 缺少执行集映射' % c["id"], file=sys.stderr); sys.exit(1)
         row = [c["id"], req_id(c["_sec"]), c["_ch"], c["title"], c["prio"], "、".join(tc_risks),
                "、".join(tc_execution_sets), f.get("前置条件", ""), f.get("操作步骤", ""), f.get("预期结果", ""),
-               scene_of(f.get("测试方法", ""), c["title"], f.get("预期结果", "")),
+               scene_of(f.get("测试方法", ""), c["title"], f.get("预期结果", ""), f.get("场景类型", "")),
                exec_of(c["id"], f), f.get("判断依据", ""), f.get("测试方法", ""), "", "", "", c["_sec"]]
         for col, v in enumerate(row, 1):
             ws2.cell(i, col, v).alignment = wrap
