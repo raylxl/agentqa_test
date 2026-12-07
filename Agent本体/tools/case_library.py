@@ -27,6 +27,7 @@ TARGETS = {
     "execution": Path("schemas") / "write_execution.py",
     "excel": Path(".总用例库_用例清单.ref") / "build.py",
     "metadata": Path("schemas") / "主数据.yaml",
+    "publish": "publish_gate.py",
 }
 
 
@@ -76,7 +77,7 @@ def main():
     if len(sys.argv) < 2:
         return emit({
             "ok": False,
-            "error": "用法: case_library.py {root|gateway|bridge|execution|excel|metadata} [参数...]",
+            "error": "用法: case_library.py {root|gateway|bridge|execution|excel|metadata|publish} [参数...]",
         }, 2)
 
     command, args = sys.argv[1], sys.argv[2:]

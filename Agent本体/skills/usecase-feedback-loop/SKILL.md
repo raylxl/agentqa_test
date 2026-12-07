@@ -115,4 +115,10 @@ python -X utf8 "$LIB" excel                                                     
 - **铁律**：格式桥只写 `changes/active/`，**严禁直接写 `cases/` 主库**；merge 须人工核对审批记录（decision=通过、approver=当前用户）后才执行，AI 不自助合并（一期 §5）。
 - **四态如实回填**：执行结果（PASS/BLOCKED/OBSERVE/FAIL）按执行账本原貌写入 `executions/EXEC-CHG-xxx.yaml`，BLOCKED/OBSERVE 的用户收口处置单独记 `收口处置` 字段，不篡改原始判定。
 - **收尾三件事**：merge → stats 对账 → 刷新 Excel 派生视图（Excel 是派生产物，入库后必须重建，否则条数 stale）。
+- **发布门禁（2026-12-07 立·两级发布）**：**轮次**只写 `executions/` 与执行工具 spec（不占编号、不碰 `cases/`、不入册不推库）；**册级**才走 bridge → 人工审批 → merge → 本门禁：
+  ```bash
+  python -X utf8 "{paths.Agent本体}/tools/case_library.py" publish            # dry-run 九检
+  python -X utf8 "{paths.Agent本体}/tools/case_library.py" publish --commit -m "<msg>" --push
+  ```
+  九检＝仓库/工作区范围/远端同步/一致性机检/索引对账/编号唯一/编号连续性/审批留痕/Excel 视图；全绿才放行，`--commit` 前有红即阻断。gh 凭据不可用或网络不通 → 记 BLOCKED，禁静默跳过。
 - **降级**：锚点未配置 / 格式桥或网关不存在 / 输出异常 → 记一句 BLOCKED 到台账、跳过沉淀，不影响闭环主流程。
