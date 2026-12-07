@@ -357,7 +357,7 @@ def main():
 
     # 用例册统计摘要（程序化统计；形态同通用组装引擎 assemble_universal）
     summary_block = (
-        f"\n> **用例册统计摘要**{'（截至本次组装）' if invalid_count else '（初始版，尚未执行）'}\n>\n"
+        f"\n> **用例册统计摘要**（截至本次组装）\n>\n"
         f"> | 维度 | 数量 | 说明 |\n> | --- | --- | --- |\n"
         f"> | **用例总数** | **{grand[0]}** | P0={grand[1]}/P1={grand[2]}/P2={grand[3]}/P3={grand[4]} |\n"
         f"> | 原始设计用例 | {grand[0]} | 本次生成版本 |\n"
