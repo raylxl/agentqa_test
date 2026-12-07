@@ -192,9 +192,20 @@ def _fill_counts(lines):
         if not CNT_RE.search(out[i]):
             continue
         end = len(lines)
-        for h2 in heads[k + 1:]:
-            if not (h2[2] == num or h2[2].startswith(num + '.')):
-                end = h2[0]
+        # 节范围：按行找下一个章/节头。数字头按“本节号/子节号”判是否属本范围；
+        # 非数字头（## 附录A / ## A.1 / ## 附 台账 等）一律算边界——原实现只遍历数字头，
+        # 遇到非数字头会跳过，致本节范围吞掉其后整个附录的用例（仓内 七章 7) 节 116 vs 实际 68 即此因）
+        for j in range(i + 1, len(lines)):
+            s = out[j]
+            if not (s.startswith('## ') or s.startswith('### ')):
+                continue
+            m2 = HEADING_RE.match(s)
+            if m2 is None:
+                end = j
+                break
+            num2 = _norm_num(m2.group(2))
+            if not (num2 == num or num2.startswith(num + '.')):
+                end = j
                 break
         cnt = sum(1 for l in out[i:end] if tc_re.match(l))
         if cnt > 0:
