@@ -7,7 +7,7 @@ description: 规格保真门（执行前置独立质疑）——机器规格（�
 
 ## 0. 公司适配层（开工第 0 步）
 
-读 workspace `.zcode/agent-company.json`（解析顺序：环境变量 `AGENT_COMPANY_CONFIG` → `<workspace>/.zcode/agent-company.json`；机器级覆盖=同目录 `agent-company.local.json`）解析公司值；`{paths.X}` 由该文件取值。**无该文件→降级通用模式**：本门输入全是文件路径参数（规格 json／册 MD／输出目录给到即可跑），配置只用于定位计时打点工具；禁凭旧记忆硬写公司路径。输入两件：**机器规格 json**（执行器实际吃的 specs）+ **用例册 MD**（#### TC- 块竖排五行，L3 通用形态）。可选第三件：域枚举表（订单类型/费用项编码/事件映射等键值；脚本当前不接收枚举，`--enums` 注入为预留扩展——需要时把枚举表路径写进子代理 prompt 当背景口径）。
+读 workspace `.zcode/agent-company.json`（解析顺序：环境变量 `AGENT_COMPANY_CONFIG` → `<workspace>/.zcode/agent-company.json`；机器级覆盖=同目录 `agent-company.local.json`）解析公司值；`{paths.X}` 由该文件取值。**无该文件→降级通用模式**：本门输入全是文件路径参数（规格 json／册 MD／输出目录给到即可跑），配置只用于定位计时打点工具；禁凭旧记忆硬写公司路径。输入两件：**机器规格 json**（执行器实际吃的 specs）+ **用例册 MD**（#### TC- 块；写法正本=《MD用例册格式与展示标准》：规范形态是竖排五行，横排五列兼容）。可选第三件：域枚举表（订单类型/费用项编码/事件映射等键值；脚本当前不接收枚举，`--enums` 注入为预留扩展——需要时把枚举表路径写进子代理 prompt 当背景口径）。
 
 
 ## ⛩ 宿主软闸（无 hooks 宿主必做·2026-12-02）

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """spec_gate.py — 规格保真门·组包+机检 lint（usecase-spec-gate 配套）
-输入：机器规格 json + 用例册 MD（#### TC- 块竖排五行·L3 通用形态）
+输入：机器规格 json + 用例册 MD（#### TC- 块；竖排五行为规范形态、横排五列兼容——2026-12-07 起两种都认）
 输出：分路复核包 jsonl（含 lint 命中清单）+ 终端汇总
 七检（L1~L7，溯源=某册 R2 五根因 E1~E5）：
 L1 预期金额核对（exp"金额=N" vs expects）/ L2 多报价计数 / L3 多订单计数 /
@@ -19,9 +19,31 @@ ap.add_argument('--group', default='tab', choices=['tab', 'prefix', 'flat'])
 A = ap.parse_args()
 os.makedirs(A.out, exist_ok=True)
 
+FIVE = ('前置条件', '操作步骤', '预期结果', '判断依据', '测试方法')
+
 def g(block, row):
-    m = re.search(r'\|\s*' + row + r'\s*\|\s*([^\n]*)', block)
-    return m.group(1).strip() if m else ''
+    """取用例块里某字段原文。两种形态都认（《MD用例册格式与展示标准_v1》§六）：
+    竖排（规范形态）=「| 字段名 | 内容 |」取字段行；横排（兼容）=五列表头之后的数据行按列取。
+    2026-12-07 前只认竖排，喂横排册会把表头行文字当成字段读出来。"""
+    lines = block.split('\n')
+    for i, ln in enumerate(lines):
+        cells = [c.strip() for c in ln.strip().strip('|').split('|')]
+        if len(cells) == 5 and tuple(cells) == FIVE:      # 横排表头：其后第一条非分隔表格行是数据行
+            for ln2 in lines[i + 1:]:
+                if not ln2.strip().startswith('|'):
+                    continue
+                c2 = [c.strip() for c in ln2.strip().strip('|').split('|')]
+                if c2 and all(re.fullmatch(r'-{3,}', c) for c in c2):
+                    continue
+                return c2[FIVE.index(row)] if len(c2) >= 5 else ''
+            return ''
+    for ln in lines:                                       # 竖排字段行：取右格原文（去掉行尾竖线；格内再有竖线原样保留）
+        m = re.search(r'\|\s*' + row + r'\s*\|\s*(.*)$', ln)
+        if not m:
+            continue
+        v = m.group(1).strip()
+        return v[:-1].strip() if v.endswith('|') else v
+    return ''
 
 s = io.open(A.md, encoding='utf-8').read()
 cases = {}

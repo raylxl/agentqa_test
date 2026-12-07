@@ -52,6 +52,21 @@ def _load_company_whitelists():
 
 HISTORICAL_ALLOWLIST, HISTORICAL_ALLOWLIST_DIRS = _load_company_whitelists()
 
+def _load_lint():
+    """读册契约机检（md_casebook_lint.py，2026-12-07 接线·《MD用例册格式与展示标准_v1》§七）：
+    住通用组装引擎目录（../usecase-generator/scripts，本体与手艺包均为该相对布局），兼容放本目录；
+    找不到返回 None，调用方只告警不拦截。"""
+    import importlib.util
+    here = os.path.dirname(os.path.realpath(__file__))
+    for p in (os.path.join(here, 'md_casebook_lint.py'),
+              os.path.normpath(os.path.join(here, '..', '..', 'usecase-generator', 'scripts', 'md_casebook_lint.py'))):
+        if os.path.isfile(p):
+            spec = importlib.util.spec_from_file_location('md_casebook_lint', p)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+    return None
+
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 tc_re  = re.compile(r'^####\s+(TC[-_][A-Z0-9][A-Z0-9_-]*?)\s')
@@ -131,6 +146,7 @@ def main():
     ap.add_argument('--strategy-card', dest='strategy_card', help='治理策略卡路径（兼容视图）')
     ap.add_argument('--governance-manifest', dest='governance_manifest', help='治理 JSON 正本（新需求必附）')
     ap.add_argument('--historical-exempt', action='store_true', help='存量历史三层豁免')
+    ap.add_argument('--lint-warn', action='store_true', help='读册契约机检的规范级只提醒不拦截（存量册重装用；禁用级仍拦截）')
     a = ap.parse_args()
     fm_re = mk_pollute(a.letters)
     strategy = ''
@@ -164,12 +180,22 @@ def main():
     if not files:
         print(f'!! 目录无分章文件: {a.dir}'); sys.exit(2)
 
-    rep = {"dups": [], "gaps": [], "bad": [], "poll": [], "form": []}
+    rep = {"dups": [], "gaps": [], "bad": [], "poll": [], "form": [], "lint": []}
     chapters, all_ids, grand = [], [], [0, 0, 0, 0, 0]
     collide = {}
+    # 读册契约机检：禁用级（用例丢失/字段截断/整册切错模式）即拒绝组装；规范级默认计为错误（新需求），--lint-warn / 历史豁免只提醒
+    LINT = _load_lint()
+    if LINT is None:
+        print('⚠ 读册契约机检脚本缺失（md_casebook_lint.py 应在 ../usecase-generator/scripts），本次未查')
+    lint_strict = not (a.lint_warn or a.historical_exempt)
+    lint_issues, invalid_count = [], 0
 
     for fn in files:
         lines = open(fn, encoding='utf-8').read().splitlines()
+        base = os.path.basename(fn)
+        invalid_count += sum(1 for l in lines if l.startswith('#### ') and '〔已失效' in l)
+        if LINT:
+            lint_issues.extend(LINT.lint_lines(lines, base, mode='part', strict=lint_strict))
         rep["form"].extend(check_form_13_3(fn, lines))
         ids = [m.group(1) for l in lines if (m := tc_re.match(l))]
         row7s = [m.group(1) for l in lines if (m := row7_re.match(l))]
@@ -269,22 +295,29 @@ def main():
             for tok in set(re.findall(pat, '\n'.join(lines))):
                 collide.setdefault(tok, set()).add(os.path.basename(fn))
         # 回填/规整计数并重组章节文本
-        res, sec_head, buf = [], None, []
+        # 2026-12-07 起：章头与节头同规——分章源写（?? 条）占位、组装时回填实算；章头没有占位则保持原样
+        res, sec_head, buf, chap_idx = [], None, [], None
         def emit_section():
             nonlocal sec_head, buf
             if sec_head is not None:
                 n_tc = sum(1 for l in buf if tc_re.match(l) or row7_re.match(l))  # 2026-11-11 修复：按 TC 数回填（原 len(buf) 行数会把竖排节头写成虚高条数）
                 res.append(cnt_re.sub(f'（{n_tc} 条）', sec_head, count=1)); res.extend(buf)
             sec_head, buf = None, []
+        def emit_chapter():
+            nonlocal chap_idx
+            if chap_idx is not None and cnt_re.search(res[chap_idx]):
+                n_tc = sum(1 for l in res[chap_idx + 1:] if tc_re.match(l) or row7_re.match(l))
+                res[chap_idx] = cnt_re.sub(f'（{n_tc} 条）', res[chap_idx], count=1)
+            chap_idx = None
         for l in lines:
             if l.startswith('### '):
                 emit_section(); sec_head, buf = l, []
             elif l.startswith('## '):
-                # 章头去计数（族内正源：章头不带条数，L2 计数由 XMind 生成器拼接；节头保留（N 条）供 L2 取数）
-                emit_section(); res.append(cnt_re.sub('', l, count=1).rstrip())
+                emit_section(); emit_chapter()
+                res.append(l.rstrip()); chap_idx = len(res) - 1
             elif sec_head is not None: buf.append(l)
             else: res.append(l)
-        emit_section()
+        emit_section(); emit_chapter()
         chapters.append((lines[0].lstrip('# ').strip(), total, p, '\n'.join(res).rstrip()))
         grand[0] += total
         grand[1] += p[0]; grand[2] += p[1]; grand[3] += p[2]; grand[4] += p[3]
@@ -311,31 +344,65 @@ def main():
     def rf(p):
         return open(p, encoding='utf-8-sig').read().rstrip() if p and os.path.exists(p) else ''
 
+    def lint_book(text, where):
+        """成册级机检：一级标题恰一个、统计摘要、章/节头条数、章号形态。返回错误条数。"""
+        if not LINT:
+            return 0
+        iss = [x for x in LINT.lint_lines(text.split('\n'), os.path.basename(where), mode='book', strict=lint_strict)
+               if x['code'] in LINT.BOOK_CODES]
+        lint_issues.extend(iss)
+        errs = ['%s:%s %s' % (x['file'], x['line'], x['msg']) for x in iss if x['sev'] == 'E']
+        rep["lint"].extend(errs)
+        return len(errs)
+
+    # 用例册统计摘要（程序化统计；形态同通用组装引擎 assemble_universal）
+    summary_block = (
+        f"\n> **用例册统计摘要**{'（截至本次组装）' if invalid_count else '（初始版，尚未执行）'}\n>\n"
+        f"> | 维度 | 数量 | 说明 |\n> | --- | --- | --- |\n"
+        f"> | **用例总数** | **{grand[0]}** | P0={grand[1]}/P1={grand[2]}/P2={grand[3]}/P3={grand[4]} |\n"
+        f"> | 原始设计用例 | {grand[0]} | 本次生成版本 |\n"
+        f"> | ↳ 已失效 | {invalid_count} | {'尚未执行，无失效' if invalid_count == 0 else '标题标〔已失效〕，执行跳过（历史执行轮回写）'} |\n"
+        f"> | ↳ 有效可执行 | {grand[0] - invalid_count} | {'全部待执行' if invalid_count == 0 else '= 总数 − 已失效'} |\n")
+
     if a.check_only or not a.out:
-        if manifest and ok:
-            preview_stats = "\n".join(f'| {t} | {n} | {p[0]} | {p[1]} | {p[2]} | {p[3]} |' for t, n, p, _ in chapters)
-            preview_gov = f'\n> **治理**：策略卡={strategy}\n' if strategy else ''
-            preview_header = f"# {a.title}\n\n{rf(a.intro_file)}{preview_gov}\n\n| 章 | 条数 | P0 | P1 | P2 | P3 |\n| --- | --- | --- | --- | --- | --- |\n{preview_stats}\n| **合计** | **{grand[0]}** | **{grand[1]}** | **{grand[2]}** | **{grand[3]}** | **{grand[4]}** |\n"
-            preview_parts = [preview_header]
-            if a.pre_file: preview_parts.append(rf(a.pre_file))
-            preview_parts.append("\n\n---\n\n".join(c[3] for c in chapters))
-            if a.footer_file: preview_parts.append(rf(a.footer_file))
-            gov_rc = governance_check("\n\n".join(preview_parts) + "\n", manifest, a.historical_exempt)
+        preview_stats = "\n".join(f'| {t} | {n} | {p[0]} | {p[1]} | {p[2]} | {p[3]} |' for t, n, p, _ in chapters)
+        preview_gov = f'\n> **治理**：策略卡={strategy}\n' if strategy else ''
+        preview_header = f"# {a.title}\n\n{rf(a.intro_file)}{preview_gov}{summary_block}\n| 章 | 条数 | P0 | P1 | P2 | P3 |\n| --- | --- | --- | --- | --- | --- |\n{preview_stats}\n| **合计** | **{grand[0]}** | **{grand[1]}** | **{grand[2]}** | **{grand[3]}** | **{grand[4]}** |\n"
+        preview_parts = [preview_header]
+        if a.pre_file: preview_parts.append(rf(a.pre_file))
+        preview_parts.append("\n\n---\n\n".join(c[3] for c in chapters))
+        if a.footer_file: preview_parts.append(rf(a.footer_file))
+        preview_text = "\n\n".join(preview_parts) + "\n"
+        lint_book(preview_text, a.out or (a.title + '.md'))
+        if LINT:
+            n_e, n_w, _ = LINT.summarize(lint_issues)
+            print(f'读册契约机检: 错误 {n_e}，提醒 {n_w}｜{LINT.dist_text(lint_issues)}｜{"严格" if lint_strict else "规范级只提醒"}')
+            for x in [i for i in lint_issues if i['sev'] == 'E'][:10]:
+                print('  ', '[%s] %s:%s:%s %s' % (x['code'], x['file'], x['line'], x['tc'], x['msg'][:110]))
+        if manifest and ok and not rep["lint"]:
+            gov_rc = governance_check(preview_text, manifest, a.historical_exempt)
             if gov_rc:
                 sys.exit(gov_rc)
-        sys.exit(0 if ok else 1)
+        sys.exit(0 if (ok and not rep["lint"]) else 1)
 
     stats = "\n".join(f'| {t} | {n} | {p[0]} | {p[1]} | {p[2]} | {p[3]} |' for t, n, p, _ in chapters)
     gov = f'\n> **治理**：策略卡={strategy}（风险—覆盖深度矩阵与执行集见治理 JSON）\n' if strategy else ''
-    header = f"# {a.title}\n\n{rf(a.intro_file)}{gov}\n\n| 章 | 条数 | P0 | P1 | P2 | P3 |\n| --- | --- | --- | --- | --- | --- |\n{stats}\n| **合计** | **{grand[0]}** | **{grand[1]}** | **{grand[2]}** | **{grand[3]}** | **{grand[4]}** |\n"
+    header = f"# {a.title}\n\n{rf(a.intro_file)}{gov}{summary_block}\n| 章 | 条数 | P0 | P1 | P2 | P3 |\n| --- | --- | --- | --- | --- | --- |\n{stats}\n| **合计** | **{grand[0]}** | **{grand[1]}** | **{grand[2]}** | **{grand[3]}** | **{grand[4]}** |\n"
     parts = [header]
     if a.pre_file: parts.append(rf(a.pre_file))
     parts.append("\n\n---\n\n".join(c[3] for c in chapters))
     if a.footer_file: parts.append(rf(a.footer_file))
-    if not ok:
-        print('!! 组装存在门禁违例，拒绝写入正式输出（请先 --check-only 修复）')
-        sys.exit(1)
     candidate = "\n\n".join(parts) + "\n"
+    lint_book(candidate, a.out)
+    if not ok or rep["lint"]:
+        print('!! 组装存在门禁违例，拒绝写入正式输出（请先 --check-only 修复）')
+        if rep["lint"]:
+            print(f"读册契约: {len(rep['lint'])} 处（规则码见《MD用例册格式与展示标准_v1》§七）")
+            for x in rep["lint"][:10]: print('  -', str(x)[:150])
+        sys.exit(1)
+    if LINT:
+        n_e, n_w, _ = LINT.summarize(lint_issues)
+        print(f'读册契约机检: 错误 {n_e}，提醒 {n_w}｜{LINT.dist_text(lint_issues)}｜{"严格" if lint_strict else "规范级只提醒"}')
     if manifest:
         gov_script = os.path.join(os.path.dirname(__file__), 'governance_manifest.py')
         fd, gov_tmp = tempfile.mkstemp(prefix='governance_candidate_', suffix='.md')

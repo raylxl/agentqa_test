@@ -2,12 +2,18 @@
 """
 竖排→横排 用例格式统一转换脚本 v1.0
 ====================================
+⚠ 已退役（2026-12-07）：用户拍板 MD 用例册规范形态＝竖排（《MD用例册格式与展示标准_v1》§二），
+  本脚本会把册转回横排（兼容形态，新册不再写），默认拒绝运行。
+  确需临时出一份横排视图时加 --force-retired，且只许输出到副本目录，禁对分章源运行。
 把竖排五列（每字段一行 | label | value |）转成横排五列（表头+分隔+单数据行）。
-用法: python conv_v2h.py <分章目录>  (处理目录下所有 NN_*.md 文件，自动备份 .bak_v2h)
+用法: python conv_v2h.py <分章目录> [--dry-run] [--force-retired]  (处理目录下所有 NN_*.md 文件，自动备份 .bak_v2h)
 """
 import re, os, sys, io, glob
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
+RETIRED_NOTE = ('!! conv_v2h.py 已退役（2026-12-07）：MD 用例册规范形态＝竖排，见《MD用例册格式与展示标准_v1》§二。\n'
+                '   默认拒绝把册转回横排；确需临时横排视图请加 --force-retired，并且只对副本目录运行。\n')
 
 # 字段标签匹配（按优先级，支持加粗/不加粗/含空格）
 LABELS = ['前置条件', '操作步骤', '预期结果', '判断依据', '测试方法']
@@ -207,6 +213,10 @@ def convert_file(filepath, dry_run=False):
     return converted, skipped, already_h
 
 def main():
+    if '--force-retired' not in sys.argv:
+        print(RETIRED_NOTE)
+        sys.exit(2)
+    print('⚠ --force-retired：本次输出只能作为临时横排视图，不得覆盖分章源或成册正本。\n')
     if len(sys.argv) < 2:
         print('用法: python conv_v2h.py <分章目录> [--dry-run]')
         sys.exit(1)

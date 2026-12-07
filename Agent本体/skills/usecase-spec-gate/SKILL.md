@@ -7,7 +7,7 @@ description: 规格保真门（执行前置独立质疑）——机器规格（�
 
 ## 0. 公司适配层（开工第 0 步）
 
-读 `公司包/agent-company.json`（解析顺序：`AGENT_COMPANY_CONFIG` → 包根 `公司包/` → workspace `.zcode/`；机器级覆盖 `agent-company.local.json`；工具=`Agent本体/tools/agent_paths.py`）解析 `{paths.X}`；无该文件→降级通用模式。输入两件：**机器规格 json**（执行器实际吃的 specs）+ **用例册 MD**（#### TC- 块竖排五行，L3 通用形态）。可选第三件：域枚举表（订单类型/费项码/事件映射等键值；脚本当前不接收枚举，`--enums` 注入为预留扩展——需要时把枚举表路径写进子代理 prompt 当背景口径）。
+读 `公司包/agent-company.json`（解析顺序：`AGENT_COMPANY_CONFIG` → 包根 `公司包/` → workspace `.zcode/`；机器级覆盖 `agent-company.local.json`；工具=`Agent本体/tools/agent_paths.py`）解析 `{paths.X}`；无该文件→降级通用模式。输入两件：**机器规格 json**（执行器实际吃的 specs）+ **用例册 MD**（#### TC- 块；写法正本=《MD用例册格式与展示标准_v1》：规范形态是竖排五行，横排五列兼容）。可选第三件：域枚举表（订单类型/费项码/事件映射等键值；脚本当前不接收枚举，`--enums` 注入为预留扩展——需要时把枚举表路径写进子代理 prompt 当背景口径）。
 
 
 ## ⛩ 宿主软闸（无 hooks 宿主必做·2026-12-02）

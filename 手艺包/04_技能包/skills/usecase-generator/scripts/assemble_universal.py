@@ -62,6 +62,20 @@ def _load_exempt_dirs():
 
 HISTORICAL_EXEMPT_DIRS = _load_exempt_dirs()
 
+def _load_lint():
+    """读册契约机检（md_casebook_lint.py，2026-12-07 接线·《MD用例册格式与展示标准_v1》§七）：
+    与本引擎同目录（含联接解析后的物理位）；找不到返回 None，调用方只告警不拦截。"""
+    import importlib.util
+    for base in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.realpath(__file__))):
+        p = os.path.join(base, 'md_casebook_lint.py')
+        if os.path.isfile(p):
+            spec = importlib.util.spec_from_file_location('md_casebook_lint', p)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+    return None
+
+
 class AssembleConfig:
     """各需求组装配置——只设值不改逻辑"""
     def __init__(self):
@@ -88,6 +102,8 @@ class AssembleConfig:
         self.CHAPTER_NOTE_FILES = {} # {int 章号: 章首注记文件名}
         self.APPENDIX_FILES = []     # 组装于正文之后的整文件
         self.CHECK_GAPS = True       # 断号门禁开关
+        self.PART_RULE = False       # 分章之间加分隔线 ---（早期流水线组装的版式；重装这类存量册时置 True 保持原样）
+        self.LINT_STRICT = None      # 读册契约机检的规范级是否计为错误：None=自动（新需求严格、历史豁免册只查禁用级）
 
 CN = {"〇": "0", "一": "1", "二": "2", "三": "3", "四": "4", "五": "5", "六": "6",
       "七": "7", "八": "8", "九": "9", "十": "10", "十一": "11", "十二": "12",
@@ -183,6 +199,8 @@ def _fill_counts(lines):
         cnt = sum(1 for l in out[i:end] if tc_re.match(l))
         if cnt > 0:
             out[i] = CNT_RE.sub('（%d 条）' % cnt, out[i], count=1)
+        elif '（??' in out[i]:
+            out[i] = CNT_RE.sub('', out[i], count=1).rstrip()   # 无用例的节：去掉「（?? 条）」占位，不给成册留占位残根
 
     # 章级回填 + 章统计
     stats = []
@@ -191,6 +209,8 @@ def _fill_counts(lines):
         cnt = sum(1 for l in seg if tc_re.match(l))
         if CNT_RE.search(out[i]) and cnt > 0:
             out[i] = CNT_RE.sub('（%d 条）' % cnt, out[i], count=1)
+        elif '（??' in out[i]:
+            out[i] = CNT_RE.sub('', out[i], count=1).rstrip()   # 无用例的章：去掉「（?? 条）」占位
         title = re.sub(r'^##\s+', '', out[i])
         title = CNT_RE.sub('', title).strip()
         stats.append((title, cnt, tuple(_p_dist(seg))))
@@ -232,11 +252,17 @@ def run(cfg):
     elif not cfg.HISTORICAL_EXEMPT:
         print('!! 新需求缺少 GOVERNANCE_MANIFEST（治理 JSON 正本；历史册请显式 HISTORICAL_EXEMPT=True）'); sys.exit(2)
 
-    report = {"chapters": [], "dups": [], "gaps": [], "bad_blocks": [], "pollution": [], "structure": []}
+    report = {"chapters": [], "dups": [], "gaps": [], "bad_blocks": [], "pollution": [], "structure": [], "lint": []}
     all_ids = []
     collide = {}
     grand = [0, 0, 0, 0, 0]
     file_lines = {}
+    # 读册契约机检：禁用级（用例丢失/字段截断/整册切错模式）即拒绝组装；规范级在新需求下计为错误
+    LINT = _load_lint()
+    if LINT is None:
+        print('⚠ 读册契约机检脚本缺失（md_casebook_lint.py 应与本引擎同目录），本次未查')
+    lint_strict = (not cfg.HISTORICAL_EXEMPT) if cfg.LINT_STRICT is None else cfg.LINT_STRICT
+    lint_issues = []
 
     # ========== 阶段一：逐文件门禁扫描 ==========
     for fn in cfg.FILES:
@@ -245,6 +271,8 @@ def run(cfg):
         if fn in cfg.INJECT_HEADS:
             lines = cfg.INJECT_HEADS[fn].split('\n') + lines
         file_lines[fn] = lines
+        if LINT:
+            lint_issues.extend(LINT.lint_lines(lines, fn, mode='part', strict=lint_strict))
 
         ids = []
         pris = []
@@ -345,8 +373,13 @@ def run(cfg):
 
     # ========== 阶段二：组装 ==========
     if not cfg.SECTION_SORT:
-        parts = ['\n'.join(file_lines[fn]).rstrip() for fn in cfg.FILES]
-        blines = '\n'.join(parts).split('\n')
+        parts = []
+        for fn in cfg.FILES:
+            p_ = '\n'.join(file_lines[fn]).rstrip()
+            if parts and not cfg.PART_RULE and parts[-1].endswith('|'):
+                parts[-1] += '\n'   # 上一分章以表格收尾时补空行：用例表格后不紧贴下一章头（标准 §3.3）
+            parts.append(p_)
+        blines = ('\n\n---\n\n' if cfg.PART_RULE else '\n').join(parts).split('\n')
         blines, ch_stats = _fill_counts(blines)
         body = '\n'.join(blines)
         # 章序连续性机检（G50/门禁§16，2026-11-17：原样拼接路径同样校验——节号连续+章穿插回现）
@@ -479,6 +512,8 @@ def run(cfg):
                 ap.append('\n'.join(inner).rstrip('\n'))
             body = body + '\n\n' + '\n\n'.join(ap)
         for af in cfg.APPENDIX_FILES:
+            if LINT:
+                lint_issues.extend(LINT.lint_lines(_read(os.path.join(cfg.BASE, af)).split('\n'), af, mode='part', strict=lint_strict))
             body = body + '\n\n---\n\n' + _read(os.path.join(cfg.BASE, af)).rstrip()
         ch_stats = [(cfg.CHAPTER_TITLES[a], ch_counts.get(a, 0), tuple(ch_p.get(a, [0, 0, 0, 0])))
                     for a in sorted(set(list(ch_counts.keys()) + [k for k in cfg.CHAPTER_TITLES if k <= max(ch_counts.keys())]))]
@@ -567,15 +602,24 @@ def run(cfg):
 """
 
     final = HEADER + ('\n\n' + PRE if PRE else '') + '\n\n' + body + FOOTER
+    if FOOTER and not cfg.SECTION_SORT and body.endswith('|'):
+        final = HEADER + ('\n\n' + PRE if PRE else '') + '\n\n' + body + '\n' + FOOTER   # 正文以表格收尾时不紧贴 --- 修改记录
+    if LINT:   # 成册级：一级标题恰一个、统计摘要、章/节头条数、章号形态（分章阶段查不到的那几项）
+        lint_issues.extend(x for x in LINT.lint_lines(final.split('\n'), os.path.basename(cfg.OUT), mode='book', strict=lint_strict)
+                           if x['code'] in LINT.BOOK_CODES)
+    report["lint"] = ['%s:%s:%s %s' % (x['file'], x['line'], x['tc'], x['msg']) for x in lint_issues if x['sev'] == 'E']
 
     ok = not (report["dups"] or report["gaps"] or report["bad_blocks"] or report["pollution"] or report["structure"] or
-              {k: v for k, v in collide.items() if len(v) > 1})
+              report["lint"] or {k: v for k, v in collide.items() if len(v) > 1})
     if not ok:
         print('!! 组装存在门禁违例，拒绝写入正式输出')
         print(f"重号: {report['dups'] or '无'}")
         print(f"断号: {report['gaps'] or '无'}")
         print(f"五列表/源引用缺失: {len(report['bad_blocks'])} 处")
         for x in (report['bad_blocks'] or [])[:6]: print('  -', str(x)[:110])
+        if report["lint"]:
+            print(f"读册契约: {len(report['lint'])} 处（规则码见《MD用例册格式与展示标准_v1》§七）")
+            for x in report["lint"][:10]: print('  -', str(x)[:150])
         print(f"正文/标题拍板编号污染: {len(report['pollution'])} 处")
         for x in (report['pollution'] or [])[:6]: print('  -', str(x)[:110])
         print(f"结构问题: {len(report['structure'])} 处")
@@ -624,6 +668,11 @@ def run(cfg):
     if report["structure"]:
         print(f"结构问题: {len(report['structure'])} 处")
         for x in report["structure"][:20]: print("  ", x)
+    if LINT:
+        n_e, n_w, _ = LINT.summarize(lint_issues)
+        print(f"读册契约机检: 错误 {n_e}，提醒 {n_w}｜{LINT.dist_text(lint_issues)}｜{'严格' if lint_strict else '只查禁用级（历史豁免册）'}")
+        for x in [i for i in lint_issues if i['sev'] == 'W'][:8]:
+            print('  ', '[%s] %s:%s:%s %s' % (x['code'], x['file'], x['line'], x['tc'], x['msg'][:90]))
     cross = {k: sorted(v) for k, v in collide.items() if len(v) > 1}
     print(f"跨章订单/运单撞号: {cross or '无'}")
     print(f"\n=== 统计摘要 ===")

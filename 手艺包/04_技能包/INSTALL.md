@@ -50,3 +50,4 @@
 | v2.1 | 2026-11-26 | 十技能通用副本同步到本体现行内容（11-17~11-26 新增的通用方法全部补入：计时打点、独立完备性质疑、指令语义表、质检九查、执行前预估与测完对账、测试后耗时分析者、首测页面形态探针、收尾自查断言逐条落地、白名单三段嵌套取值等；公司内部库接线继续不投影）；示例配置补 paths.Agent本体／paths.执行工具／standards.L6_缺陷模板／standards.L6_执行期参考／业务线 段 |
 | v2.2 | 2026-11-26 | 十技能→十三技能：新增 usecase-defect-challenger／usecase-execution-challenger／usecase-spec-gate 通用副本（提单前质疑六查／执行判定复核包＋双账本／规格保真机检七检；调度与执行副本此前已引用这三个技能名）；示例配置补 integrations.defect_platform |
 | v2.3 | 2026-12-02 | 宿主兼容三档：各技能 §0 后嵌入「⛩ 宿主软闸」节（5 道自动闸的手动等价物，含逐技能适用表）；新增 `05_宿主适配/软闸工序包_v1.md`；非 ZCode 宿主（WorkBuddy/Codex/CodeBuddy）按软闸档使用，ZCode 仍走 hooks 自动闸 |
+| v2.4 | 2026-12-07 | 五技能副本同步到本体现行内容：generator／pipeline（分章铁律段改竖排九行模板＋写法禁区＋规范写法；章/节头条数写「（?? 条）」占位、组装时回填；两个组装引擎内置读册契约机检，新增 `usecase-generator/scripts/md_casebook_lint.py`；`assemble.py` 补用例册统计摘要、章头条数回填、`--lint-warn`；竖转横脚本 `conv_v2h.py` 退役、默认拒绝运行）、spec-gate／execution-challenger（`spec_gate.py`、`gen_review_packets.py` 两种表格形态都认，竖排读数去掉行尾竖线）、qc（Q6 加读册契约机检）；配套 01_标准 增第 10 份发布视图（MD 用例册格式与展示） |
