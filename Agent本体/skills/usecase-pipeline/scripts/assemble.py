@@ -318,7 +318,9 @@ def main():
             elif sec_head is not None: buf.append(l)
             else: res.append(l)
         emit_section(); emit_chapter()
-        chapters.append((lines[0].lstrip('# ').strip(), total, p, '\n'.join(res).rstrip()))
+        # 2026-12-08 修：统计表章名须取回填后的章头（res[0] 实数），旧代码取 lines[0] 原文（带 ?? 占位）→ 统计表 11 行全带「（?? 条）」
+        head_filled = res[0].lstrip('# ').strip() if res else lines[0].lstrip('# ').strip()
+        chapters.append((head_filled, total, p, '\n'.join(res).rstrip()))
         grand[0] += total
         grand[1] += p[0]; grand[2] += p[1]; grand[3] += p[2]; grand[4] += p[3]
 
