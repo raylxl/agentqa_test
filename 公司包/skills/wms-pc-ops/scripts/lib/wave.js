@@ -210,72 +210,109 @@ async function queryPickTask(page, opts = {}) {
 /**
  * 完成任务 → 出库计划转「待复核」
  * 注意：「完成任务」打开的是独立页面而不是弹窗，实际拣货数量通常已预填。
+ * 一个波次可能拆出多个拣货任务（多 SKU 时），需循环处理全部「待领取」任务。
  */
 async function finishPick(page, waveNo, opts = {}) {
-  const out = { waveNo, steps: [] };
+  const out = { waveNo, tasks: [], steps: [] };
   const log = s => { out.steps.push(s); console.log(s); };
-  await gotoMenu(MENU_PICK);
-  const w = page.locator('#waveCode:visible').first();
-  if (await w.count()) await w.fill(String(waveNo));
-  await ui.clickQuery(page);
 
-  const row = page.locator('tbody tr:visible').filter({ hasText: String(waveNo) }).first();
-  if (!(await row.count())) throw new Error('未找到拣货任务: ' + waveNo);
-  out.rowBefore = ((await row.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
-  log('完成任务前: ' + out.rowBefore);
+  const gotoPick = async () => {
+    await gotoMenu(MENU_PICK);
+    const w = page.locator('#waveCode:visible').first();
+    if (await w.count()) {
+      await w.fill('');
+      await page.waitForTimeout(200);
+      await w.fill(String(waveNo));
+    }
+    await ui.clickQuery(page);
+  };
 
-  if (/已完成/.test(out.rowBefore)) {
-    out.status = 'ALREADY_DONE';
-    log('已完成，跳过');
+  const collectRows = async () => {
+    const rows = page.locator('tbody tr:visible');
+    const n = await rows.count();
+    const list = [];
+    for (let i = 0; i < n; i++) {
+      const t = ((await rows.nth(i).innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+      if (!t) continue;
+      // 任务号形如 B2BJH2026...
+      const m = t.match(/(B2BJH\d+)/);
+      list.push({ text: t, taskNo: m ? m[1] : '', done: /已完成/.test(t) });
+    }
+    return list;
+  };
+
+  await gotoPick();
+  const before = await collectRows();
+  out.rowBefore = before.map(r => r.text);
+  log('完成任务前任务数=' + before.length + ' 待处理=' + before.filter(r => !r.done).length);
+  before.forEach(r => log('  ' + r.text));
+
+  const pending = before.filter(r => !r.done && r.taskNo);
+  if (!pending.length) {
+    out.status = before.length ? 'ALREADY_DONE' : 'NO_TASK';
+    log(out.status === 'ALREADY_DONE' ? '全部已完成，跳过' : '未查到拣货任务');
     return out;
   }
 
-  await ui.checkRow(page, waveNo);
-  const btn = page.locator('button:visible:has-text("完成任务")').first();
-  if (!(await btn.count())) throw new Error('未找到「完成任务」按钮');
-  await btn.click();
-  await page.waitForTimeout(ui.WAIT.long);
+  for (const task of pending) {
+    const rec = { taskNo: task.taskNo, rowBefore: task.text };
+    try {
+      await gotoPick();
+      await ui.checkRow(page, task.taskNo);
+      const btn = page.locator('button:visible:has-text("完成任务")').first();
+      if (!(await btn.count())) throw new Error('未找到「完成任务」按钮');
+      await btn.click();
+      await page.waitForTimeout(ui.WAIT.long);
 
-  out.finishPageUrl = page.url();
-  const hs = await ui.headers(page);
-  out.finishHeaders = hs;
-  out.finishRows = (await ui.rowTexts(page)).map(r => r.text);
-  log('完成任务页: ' + out.finishPageUrl);
+      rec.finishPageUrl = page.url();
+      const hs = await ui.headers(page);
+      rec.finishHeaders = hs;
+      rec.finishRows = (await ui.rowTexts(page)).map(r => r.text);
+      log('[' + task.taskNo + '] 完成任务页: ' + rec.finishPageUrl);
 
-  // 实际拣货数量：列有 input 就填，没有就是只读预填
-  if (opts.qty) {
-    const actIdx = hs.findIndex(h => h.includes('实际拣货数量'));
-    if (actIdx >= 0) {
-      const cell = page.locator('tbody tr:visible').first().locator('td:visible').nth(actIdx);
-      const inp = cell.locator('input:visible').first();
-      if (await inp.count()) {
-        await inp.click();
-        await inp.fill(String(opts.qty));
-        await page.waitForTimeout(400);
-        out.qtyFilled = await inp.inputValue().catch(() => '');
-      } else {
-        out.qtyPrefilled = ((await cell.innerText().catch(() => '')) || '').trim();
+      // 实际拣货数量：列有 input 就填，没有就是只读预填
+      if (opts.qty) {
+        const actIdx = hs.findIndex(h => h.includes('实际拣货数量'));
+        if (actIdx >= 0) {
+          const cell = page.locator('tbody tr:visible').first().locator('td:visible').nth(actIdx);
+          const inp = cell.locator('input:visible').first();
+          if (await inp.count()) {
+            await inp.click();
+            await inp.fill(String(opts.qty));
+            await page.waitForTimeout(400);
+            rec.qtyFilled = await inp.inputValue().catch(() => '');
+          } else {
+            rec.qtyPrefilled = ((await cell.innerText().catch(() => '')) || '').trim();
+          }
+        }
       }
+
+      // 底部「保 存」（是页面级按钮，不是弹窗内）
+      const save = page.locator('button:visible').filter({ hasText: /^保\s*存$|^确\s*定$/ }).last();
+      if (!(await save.count())) throw new Error('完成任务页未找到保存按钮');
+      await save.click();
+      await page.waitForTimeout(ui.WAIT.slow);
+      rec.toasts = await ui.readToasts(page);
+      log('[' + task.taskNo + '] 保存提示: ' + JSON.stringify(rec.toasts));
+      rec.ok = !rec.toasts.some(t => /失败|错误|异常/.test(t));
+    } catch (e) {
+      rec.ok = false;
+      rec.error = String(e.message || e);
+      log('[' + task.taskNo + '] 失败: ' + rec.error);
     }
+    out.tasks.push(rec);
   }
 
-  // 底部「保 存」（是页面级按钮，不是弹窗内）
-  const save = page.locator('button:visible').filter({ hasText: /^保\s*存$|^确\s*定$/ }).last();
-  if (!(await save.count())) throw new Error('完成任务页未找到保存按钮');
-  await save.click();
-  await page.waitForTimeout(ui.WAIT.slow);
-  out.toasts = await ui.readToasts(page);
-  log('保存提示: ' + JSON.stringify(out.toasts));
-
   // 回查
-  await gotoMenu(MENU_PICK);
-  const w2 = page.locator('#waveCode:visible').first();
-  if (await w2.count()) await w2.fill(String(waveNo));
-  await ui.clickQuery(page);
-  const r2 = page.locator('tbody tr:visible').filter({ hasText: String(waveNo) }).first();
-  out.rowAfter = ((await r2.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
-  out.status = /已完成/.test(out.rowAfter) ? 'DONE' : 'UNKNOWN';
-  log('完成任务后: ' + out.rowAfter);
+  await gotoPick();
+  const after = await collectRows();
+  out.rowAfter = after.map(r => r.text);
+  after.forEach(r => log('完成任务后: ' + r.text));
+  const allDone = after.length > 0 && after.every(r => r.done);
+  out.status = allDone ? 'DONE' : (after.some(r => r.done) ? 'PARTIAL' : 'UNKNOWN');
+  out.doneCount = after.filter(r => r.done).length;
+  out.totalCount = after.length;
+  log('STATUS=' + out.status + ' 已完成 ' + out.doneCount + '/' + out.totalCount);
   return out;
 }
 

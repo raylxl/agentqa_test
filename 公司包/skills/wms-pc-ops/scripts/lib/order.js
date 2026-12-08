@@ -19,12 +19,27 @@ async function fillOrderSearch(page, orderNo) {
 }
 
 /**
- * 新建出库订单
- * @param {object} p { orderNo, sku, reqQty, owner, salesPlatform, docType, carrier, consignee, telephone, address, region, save }
+ * 新建出库订单（支持单 SKU 与多 SKU）
+ * @param {object} p {
+ *   orderNo,
+ *   sku, reqQty,                    // 单 SKU 兼容写法
+ *   items: [{sku, qty}, ...],       // 多 SKU 写法（优先）
+ *   owner, salesPlatform, docType, carrier, consignee, telephone, address, region, save
+ * }
  */
 async function createOrder(page, p) {
   const cfg = require('./env').loadConfig();
-  const out = { orderNo: p.orderNo, sku: p.sku, reqQty: p.reqQty, steps: [] };
+  // 归一化明细，兼容旧的 sku/reqQty 入参
+  const items = (p.items && p.items.length)
+    ? p.items.map(it => ({ sku: String(it.sku), qty: String(it.qty) }))
+    : [{ sku: String(p.sku), qty: String(p.reqQty) }];
+  const out = {
+    orderNo: p.orderNo,
+    sku: items.length === 1 ? items[0].sku : items.map(i => i.sku).join(','),
+    reqQty: items.length === 1 ? items[0].qty : items.map(i => i.qty).join(','),
+    items,
+    steps: [],
+  };
   const log = s => { out.steps.push(s); console.log(s); };
 
   await gotoMenu(MENU_ORDER);
@@ -81,29 +96,47 @@ async function createOrder(page, p) {
     out.region = ((await cascader.innerText().catch(() => '')) || '').replace(/\n/g, ' ');
   }
 
-  // 明细：批量添加弹窗
+  // 明细：批量添加弹窗（支持一次勾选多个 SKU）
   await ui.safeClick(page.locator('button:visible:has-text("新增明细")').first(), page);
   await page.waitForTimeout(ui.WAIT.long);
   const modal = page.locator('.ant-modal:visible').last();
   if (!(await modal.count())) throw new Error('批量添加弹窗未出现');
 
-  await modal.locator('#keyword').fill(String(p.sku));
-  await page.waitForTimeout(ui.WAIT.tick);
-  await modal.locator('button:has-text("查 询"), button:has-text("查询")').first().click();
-  await page.waitForTimeout(ui.WAIT.normal);
+  // 逐个 SKU 查询并勾选（弹窗内查询是覆盖式的，需先记录已勾中的行）
+  const picked = new Set();
+  for (const it of items) {
+    if (picked.has(it.sku)) continue;
+    const kw = modal.locator('#keyword');
+    await kw.fill('');
+    await page.waitForTimeout(200);
+    await kw.fill(String(it.sku));
+    await page.waitForTimeout(ui.WAIT.tick);
+    await modal.locator('button:has-text("查 询"), button:has-text("查询")').first().click();
+    await page.waitForTimeout(ui.WAIT.normal);
 
-  const rows = modal.locator('tbody tr');
-  const n = await rows.count();
-  let target = null;
-  for (let i = 0; i < n; i++) {
-    if ((((await rows.nth(i).innerText().catch(() => '')) || '')).includes(String(p.sku))) { target = rows.nth(i); break; }
+    const rows = modal.locator('tbody tr');
+    const n = await rows.count();
+    let target = null;
+    for (let i = 0; i < n; i++) {
+      if ((((await rows.nth(i).innerText().catch(() => '')) || '')).includes(String(it.sku))) { target = rows.nth(i); break; }
+    }
+    if (!target) throw new Error('批量添加弹窗内未查到 SKU: ' + it.sku);
+    const cb = target.locator('input[type=checkbox]').first();
+    if (!(await cb.isChecked().catch(() => false))) {
+      await cb.check({ force: true }).catch(async () => {
+        await target.locator('.ant-checkbox-wrapper').first().click({ force: true });
+      });
+    }
+    await page.waitForTimeout(ui.WAIT.tick);
+    // 回读勾选数，避免静默失败
+    const selText = ((await modal.locator('.ant-modal-body').innerText().catch(() => '')) || '')
+      .match(/已选\s*(\d+)\s*条/);
+    out.steps.push('勾选 ' + it.sku + ' 已选=' + (selText ? selText[1] : '?'));
+    picked.add(it.sku);
   }
-  if (!target) throw new Error('批量添加弹窗内未查到 SKU: ' + p.sku);
-  await target.locator('input[type=checkbox]').first().check();
-  await page.waitForTimeout(ui.WAIT.tick);
   await modal.locator('button:has-text("确 定"), button:has-text("确定")').first().click();
   await page.waitForTimeout(ui.WAIT.normal);
-  log('已加入 SKU ' + p.sku);
+  log('已加入 SKU ' + items.map(i => i.sku).join(','));
 
   // 明细行：填「请求数量」。发货数量由 SKU 档案带出，只填它不落库。
   const dtbl = page.locator('table').filter({ has: page.locator('th', { hasText: '发货数量' }) }).first();
@@ -112,25 +145,11 @@ async function createOrder(page, p) {
   hs.forEach((h, i) => { if (h) colIdx[h] = i; });
   out.detailHeaders = hs;
 
-  const drow = dtbl.locator('tbody tr').filter({ hasText: String(p.sku) }).first();
   const reqIdx = colIdx['请求数量'];
   if (reqIdx === undefined) throw new Error('明细表未找到「请求数量」列，表头=' + JSON.stringify(hs));
 
-  const cell = drow.locator('td').nth(reqIdx);
-  await cell.scrollIntoViewIfNeeded().catch(() => {});
-  await cell.click();
-  await page.waitForTimeout(600);
-  let inp = cell.locator('input.ant-input:visible').first();
-  if (!(await inp.count())) inp = cell.locator('input:visible').first();
-  if (await inp.count()) {
-    await inp.click();
-    await inp.fill(String(p.reqQty));
-    await page.waitForTimeout(300);
-    await page.keyboard.press('Tab');
-    await page.waitForTimeout(700);
-  }
   // 响应式表格里已填值只在 input.value 里，innerText 读不到
-  const readVal = async () => {
+  const readCell = async (cell) => {
     const i2 = cell.locator('input').first();
     if (await i2.count()) {
       const v = await i2.inputValue().catch(() => '');
@@ -138,13 +157,34 @@ async function createOrder(page, p) {
     }
     return ((await cell.innerText().catch(() => '')) || '').trim();
   };
-  out.reqFilled = await readVal();
-  if (out.reqFilled !== String(p.reqQty)) {
-    await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});
-    await page.waitForTimeout(500);
-    out.reqFilled = await readVal();
+
+  out.filled = [];
+  for (const it of items) {
+    const drow = dtbl.locator('tbody tr').filter({ hasText: String(it.sku) }).first();
+    if (!(await drow.count())) throw new Error('明细表未找到行: ' + it.sku);
+    const cell = drow.locator('td').nth(reqIdx);
+    await cell.scrollIntoViewIfNeeded().catch(() => {});
+    await cell.click();
+    await page.waitForTimeout(600);
+    let inp = cell.locator('input.ant-input:visible').first();
+    if (!(await inp.count())) inp = cell.locator('input:visible').first();
+    if (await inp.count()) {
+      await inp.click();
+      await inp.fill(String(it.qty));
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(700);
+    }
+    let v = await readCell(cell);
+    if (v !== String(it.qty)) {
+      await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});
+      await page.waitForTimeout(500);
+      v = await readCell(cell);
+    }
+    out.filled.push({ sku: it.sku, expect: String(it.qty), actual: v });
+    log('请求数量 ' + it.sku + '=' + v + (v === String(it.qty) ? '' : ' [不匹配期望 ' + it.qty + ']'));
   }
-  log('请求数量=' + out.reqFilled + (out.reqFilled === String(p.reqQty) ? '' : ' [不匹配期望 ' + p.reqQty + ']'));
+  out.reqFilled = out.filled.map(f => f.actual).join(',');
 
   if (p.save !== false) {
     await ui.safeClick(page.locator('button:visible').filter({ hasText: /^保\s*存$/ }).first(), page);
