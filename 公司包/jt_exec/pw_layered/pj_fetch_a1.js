@@ -14,26 +14,17 @@ const { chromium } = require('playwright');
   }
   const res = await f.evaluate(async () => {
     const token = localStorage.getItem('MICRO_APP_MAIN_TOKEN_KEY');
-    const r = await fetch('http://gateway-ll.test.ztoeco.com/phecda/api/quote/getBaseQuoteList', {
+    const r = await fetch('http://gateway-ll.test.ztoeco.com/phecda/api/quote/getBaseQuoteEditInfo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: token, authtoken: token, PlatformCode: 'ZTOCC_PLATFORM_001', 'client-Type': 'pc' },
-      body: JSON.stringify({ quoteName: 'PJTEST', pageNo: 1, pageSize: 10 })
+      body: JSON.stringify({ id: 334984, quoteId: 334984 })
     });
     return await r.text();
   }).catch(e => 'ERR:' + String(e).slice(0, 50));
   let j = null;
   try { j = JSON.parse(res); } catch (e) {}
-  if (j && j.result) {
-    const total = j.result.total;
-    const items = j.result.items || j.result.data || [];
-    console.log('total:', total);
-    if (items.length) {
-      console.log('A1 完整结构模板:');
-      console.log(JSON.stringify(items[0], null, 1).slice(0, 2600));
-    }
-  } else {
-    console.log('原始响应:', String(res).slice(0, 300));
-  }
+  console.log('详情原始响应前2400:');
+  console.log(String(res).slice(0, 8000));
   await p.close();
   await b.close();
   process.exit(0);
