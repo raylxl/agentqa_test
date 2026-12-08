@@ -10,7 +10,7 @@
 用法：
   python secrets_audit.py                 # 扫默认根（agentqa_test / jt_chrome / _归档区）
   python secrets_audit.py --check         # 红即 exit 1
-  python secrets_audit.py --root D:/...   # 覆盖根（可多次）
+  python secrets_audit.py --root <绝对路径>   # 覆盖根（可多次）
   python secrets_audit.py --json
   python secrets_audit.py --selftest
 """

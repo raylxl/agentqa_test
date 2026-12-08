@@ -32,6 +32,7 @@ CHECKS = [
     C("闸门自检", [PY, "-X", "utf8", str(TOOLS / "qa_gate.py"), "selftest"]),
     C("技能完整性", [PY, "-X", "utf8", str(TOOLS / "skill_lint.py"), "--check"]),
     C("口径单源", [PY, "-X", "utf8", str(TOOLS / "gen_inventory.py"), "--check"]),
+    C("坑库同步", [PY, "-X", "utf8", str(TOOLS / "pitfall_sync.py"), "--check"]),
     C("端口硬编码", [PY, "-X", "utf8", str(TOOLS / "port_lint.py"), "--check"]),
     C("需求库索引", [PY, "-X", "utf8", str(TOOLS / "gen_req_index.py"), "--check"]),
     C("归档期限", [PY, "-X", "utf8", str(TOOLS / "cleanup_archive.py"), "--check"]),
