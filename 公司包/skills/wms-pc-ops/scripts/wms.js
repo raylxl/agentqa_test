@@ -14,7 +14,7 @@ const COMMANDS = {
   'login': { run: cmdLogin, desc: '注入 runtime/storage.json 恢复登录态并探活' },
   'probe': { run: cmdProbe, desc: '当前页面/登录态探活' },
   // 出库订单
-  'order-create': { run: cmdOrderCreate, desc: '新建出库订单 --sku --qty [--order] [--no-save]' },
+  'order-create': { run: cmdOrderCreate, desc: '新建出库订单 --sku --qty | --items sku:qty,sku:qty [--order] [--no-save]' },
   'order-query': { run: cmdOrderQuery, desc: '查出库订单 --order' },
   'plan-query': { run: cmdPlanQuery, desc: '查出库计划（含配货模式列）--order' },
   // 波次与拣货
@@ -113,10 +113,19 @@ async function cmdOrderCreate(a) {
   const sku = a.sku || 'SKU2405080001001';
   const qty = a.qty || a['req-qty'] || '11';
   const orderNo = a.order || ('E2E' + Date.now().toString().slice(-9));
+  // 多 SKU：--items "SKU2405080001001:31,202603311455:31"
+  let items;
+  if (typeof a.items === 'string' && a.items.trim()) {
+    items = a.items.split(',').map(s => s.trim()).filter(Boolean).map(pair => {
+      const [s, q] = pair.split(':');
+      if (!s || !q) throw new Error('--items 格式应为 sku:qty,sku:qty，收到: ' + pair);
+      return { sku: s.trim(), qty: q.trim() };
+    });
+  }
   return withPage(async (page) => {
     const { createOrder } = require('./lib/order');
     const out = await createOrder(page, {
-      orderNo, sku, reqQty: qty,
+      orderNo, sku, reqQty: qty, items,
       owner: a.owner, salesPlatform: a.platform, docType: a.docType,
       carrier: a.carrier, consignee: a.consignee, telephone: a.tel, address: a.addr,
       save: a['no-save'] !== true,
