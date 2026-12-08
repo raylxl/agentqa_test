@@ -171,13 +171,13 @@ v1 已把"方案评审"和"系统运行时硬规则 8（重启级/外发级先�
 |---|---|---|
 | P0-1 质量度量 | 关（可算集） | `metrics_quality.py` + `AiTest\质量度量口径_v1.md` + `AiTest\质量度量_当前_v1.md` 已交付；通过率 0.8689 / 复测 0.1121 / spec 沉淀 0.0236 可复核（`--check` exit 0）。逃逸类 4 项 + 假 PASS 仍 N/A，接源列后续、不计入 18 项 |
 | P0-2 宿主闸门 | 部分（Claude 已接） | `--claude-hooks` 显式 opt-in 已执行：8 个 hook 写入 `D:\ClaudeCode\settings.json`（5 事件组、备份先行、幂等），20 个技能联接；`qa_gate list` 中 claude 变 native。**运行时 parity 未做真机验证**。DSH 仍 probe：适配器已重写为探测 profiles/bundles 并给 bundle 接线方案（安装属 plugin_manager 动作，需授权） |
-| P0-3 凭证 | 部分 | 已止血：dist 明文全 `***REDACTED***` + nested rar 隔离（1.92 GB，SHA256 在案）；**`secrets_audit.py` 与打包出口内容扫描未建** |
+| P0-3 凭证 | 关（12-08 补全） | 12-08 建 `Agent本体/tools/secrets_audit.py`（真实值+通用/公司模式+allowlist，selftest 4/4）并接 `selfcheck`/`pack_for_colleague` 出口门；归档/备份 33+121 文件脱敏、3 个 live 登录脚本改读 `agent-secrets.json`、`dk_edt27_env.txt` 归档；全库扫描 0 命中。`agent-secrets.json` 明文按设计唯一落点；归档副本仍在本机（已脱敏） |
 | P0-4 Chrome | 关（主路径） | 15 个脚本候选顺序修正 + 3 个写死路径改候选解析 + 统一启动器；9350/9351 实启 `Chrome/158`。**17 脚本契约统一（-Visual/profile 差异）另立** |
 | P0-5 仓库边界 | 关（脱跟踪） | 用例目录/需求目录/计时 51 + 根 2 xlsx + _exec_artifacts 17 已 `git rm --cached`，复制到 `total-case-library\_from_agentqa_test\`，原位保留；代码类引用 0 处（`Agent体检\路径引用清单_20261203.md`）；跟踪 428→370。**物理迁移未做且不要求** |
-| P1-1 副本角色 | 关 | 角色表写入《存放位置标准》附录C；`verify_copies.py` 按角色比对（当前仅正本 + 冷备份，分发包快照不存在 → 报"不可比"不误红） |
+| P1-1 副本角色 | 关（12-08 增投影漂移机检） | 角色表写入《存放位置标准》附录C；`verify_copies.py` 按角色比对（分发包快照/冷备份已退役，不误红）；12-08 建 `手艺包/04_技能包/projection.json` + `projection_check.py`（source_commit 后本体有提交即提示，先 WARN；`--strict` 转红），executor 副本已补 BLOCKED 硬闸 |
 | P1-2 锁 TTL/PID | 关 | `jt_chrome\lock.py` + `port_registry.json`，`lock.py list` 无残留锁 |
 | P1-3 .git 垃圾 | 关 | `git count-objects -vH` → `size-pack 10.24 MiB`（原 568.10 MiB） |
-| P1-4 文档口径 | 关（口径单源） | `gen_inventory.py --check` 三方（磁盘/运行时/README）一致；README 技能 17=14+3、hook 8（4 闸 + 4 记账）已按运行时 config 订正；gate 与 trace 的划分以 `gate/core.py` 注册表为准 |
+| P1-4 文档口径 | 关（12-08 判据修复） | `gen_inventory.py` 修复"旧口径在即通过"的反转判据；README 回填 18=15+3、hook 8；三方一致 |
 | P1-5 端口/入口 | 部分 | 核心入口 4 个脚本已走 `jt_chrome\ports.js`（缺省端口来自 `port_registry.json`，可用 `JT_PORT`/`JT_PORT_INTERACTIVE` 覆盖），`port_lint.py` 锁定基线：核心入口硬编码 **0**，历史一次性探针 177 行/158 文件进基线，新增即红 |
 | P1-6 需求库索引 | 关 | `gen_req_index.py --write` 产出 `需求文档\_index.json`：1,087 份 md（带版本 1,082 / 无版本 5）/ 1,017 个需求基名 / 同版本重复 0 组；`--check` 无漂移。无版本 5 份进基线，**新增未带版本即红** |
 | P1-7 H-1 裁定 | 关 | 实测（3 天窗口）：数字片段 `20261203` → **2,191**；完整流水号 → **11**。两版各对各自输入成立，结论已写回 `zbase-log-query\SKILL.md`。**附带修掉**：`zlog_query.js` 时间窗口不生效（根因=EUI 触发器选择+点触发器关面板 toggle 掉未提交值），现输出 `daysApplied`/`daysOk` 并在超 7 天时 WARN；实测 3 天→2,042、7 天→4,559、10 天→0（平台上限约 7 天） |

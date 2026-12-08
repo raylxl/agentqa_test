@@ -36,6 +36,8 @@ CHECKS = [
     C("需求库索引", [PY, "-X", "utf8", str(TOOLS / "gen_req_index.py"), "--check"]),
     C("归档期限", [PY, "-X", "utf8", str(TOOLS / "cleanup_archive.py"), "--check"]),
     C("质量度量", [PY, "-X", "utf8", str(TOOLS / "metrics_quality.py"), "--check"]),
+    C("凭证明文", [PY, "-X", "utf8", str(TOOLS / "secrets_audit.py"), "--check"]),
+    C("投影漂移", [PY, "-X", "utf8", str(TOOLS / "projection_check.py"), "--check"]),
     C("编码与 ps1 BOM", [PY, "-X", "utf8", str(TOOLS / "check_encoding.py"), "--check"], slow=True),
     C("副本角色", [PY, "-X", "utf8", str(TOOLS / "verify_copies.py")], slow=True),
     C("接线", [PY, "-X", "utf8", str(TOOLS / "rewire.py"), "--status", "--auto"]),

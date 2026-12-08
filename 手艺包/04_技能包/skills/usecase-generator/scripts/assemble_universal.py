@@ -224,7 +224,7 @@ def _fill_counts(lines):
             out[i] = CNT_RE.sub('', out[i], count=1).rstrip()   # 无用例的章：去掉「（?? 条）」占位
         title = re.sub(r'^##\s+', '', out[i])
         title = CNT_RE.sub('', title).strip()
-        # 章统计表只放章名：章头若挂了勘误/说明性方括号（如平台价格 十三/十七），表里不带，保持表格可读
+        # 章统计表只放章名：章头若挂了勘误/说明性方括号（如「某需求 十三/十七」），表里不带，保持表格可读
         title = re.sub(r'〔[^〕]*〕', '', title).strip()
         stats.append((title, cnt, tuple(_p_dist(seg))))
     return out, stats

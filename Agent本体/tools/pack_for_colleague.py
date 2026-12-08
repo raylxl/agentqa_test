@@ -587,6 +587,20 @@ def pack_external(cfg, company_dir, dry):
     print(f"完成：{out.name}  {human(out.stat().st_size)}  校验 {'OK（CRC全过）' if not bad else '[RED] 损坏:' + str(bad)}  条目 {n}")
 
 
+def _secrets_gate():
+    """出包前源码凭证明文门禁（2026-12-08 立）：与 selfcheck 同规则，红即禁止出包。"""
+    tool = AGENT_ROOT / "Agent本体" / "tools" / "secrets_audit.py"
+    if not tool.is_file():
+        return
+    r = subprocess.run(
+        [sys.executable, "-X", "utf8", str(tool), "--check", "--distribution"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if r.returncode != 0:
+        print((r.stdout or "")[-4000:])
+        sys.exit("[RED] 源码凭证明文门禁未过 —— 禁止出包（先清收或加 allowlist）")
+
+
 def main():
     ap = argparse.ArgumentParser(description="一键打包（internal=内网完整复刻 / company=公司层包〔域层自建〕 / external=外发方法论）")
     ap.add_argument("--mode", choices=["internal", "company", "external"], required=True)
@@ -594,6 +608,7 @@ def main():
     ap.add_argument("--full", action="store_true", help="已禁用：运行产物/历史数据不允许随同事包")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    _secrets_gate()
     cfg, company_dir = load_company_cfg()
     if a.mode == "internal":
         pack_internal(cfg, company_dir, True, a.full, a.dry_run)  # internal 永远安全无凭证

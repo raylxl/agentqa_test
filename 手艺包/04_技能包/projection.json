@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "updated": "2026-12-08",
+  "note": "source_commit = 该技能副本最后一次人工复核时的本体 commit；本体该目录在此后有提交即提示重新投影。excluded = 有意不投影的技能（绑定具体工具/公司层接线）。",
+  "skills": {
+    "requirement-qa-loop": {
+      "source_commit": "cebb36b",
+      "projected_at": "2026-12-08",
+      "note": "租户全名属公司层，不投影；副本保持通用占位"
+    },
+    "usecase-challenger": {
+      "source_commit": "bc9bb31",
+      "projected_at": "2026-12-08",
+      "note": "11-26 统一同步基线"
+    },
+    "usecase-defect-challenger": {
+      "source_commit": "bc9bb31",
+      "projected_at": "2026-12-08",
+      "note": "11-26 统一同步基线"
+    },
+    "usecase-execution-challenger": {
+      "source_commit": "99b8d8b",
+      "projected_at": "2026-12-08",
+      "note": "12-07 竖排/横排双形态已同步"
+    },
+    "usecase-executor": {
+      "source_commit": "5cd8e46",
+      "projected_at": "2026-12-08",
+      "note": "12-08 补 BLOCKED 举证硬闸 + ledger_audit.py"
+    },
+    "usecase-external-compare": {
+      "source_commit": "bc9bb31",
+      "projected_at": "2026-12-08",
+      "note": "11-26 统一同步基线"
+    },
+    "usecase-feedback-loop": {
+      "source_commit": "f4d0e0f",
+      "projected_at": "2026-12-08",
+      "note": "总库 publish 门禁属内部接线，不投影；其余方法已同步"
+    },
+    "usecase-generator": {
+      "source_commit": "9be35b4",
+      "projected_at": "2026-12-08",
+      "note": "12-03 组装器中性文案已同步"
+    },
+    "usecase-history-cleanup": {
+      "source_commit": "bc9bb31",
+      "projected_at": "2026-12-08",
+      "note": "11-26 统一同步基线"
+    },
+    "usecase-orchestrator": {
+      "source_commit": "a565a3b",
+      "projected_at": "2026-12-08",
+      "note": "逆向启动七源已同步"
+    },
+    "usecase-pipeline": {
+      "source_commit": "9d73282",
+      "projected_at": "2026-12-08",
+      "note": "12-08 章名回填修复已同步"
+    },
+    "usecase-qc": {
+      "source_commit": "99b8d8b",
+      "projected_at": "2026-12-08",
+      "note": "12-07 竖排/横排双形态已同步"
+    },
+    "usecase-spec-gate": {
+      "source_commit": "99b8d8b",
+      "projected_at": "2026-12-08",
+      "note": "12-07 竖排/横排双形态已同步"
+    }
+  },
+  "excluded": {
+    "lanhu-axure-pull": "绑定蓝湖/Axure 具体工具，不投影",
+    "lanhu-req-extract": "绑定蓝湖需求采集工具，不投影"
+  }
+}

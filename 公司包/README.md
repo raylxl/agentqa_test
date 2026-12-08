@@ -11,6 +11,7 @@
 | `agent-secrets.json` | **明文账密/DB 连接信息唯一落点**（jt_login/jt_login_2/pm_login/db_pwqsdb/weknora）：任何技能/文档/报告/memory 禁复述其中明文；**JS 脚本统一经 `jt_exec/pw_layered/cred_loader.js` 按名读取**（account/applyEnv/fillLogin），代码里禁写明文；登录脚本运行时按文件名逐级定位（目录改名不影响） |
 | `company_wordlist.json` | 发版机检词表（公司专名/内网域名），配合手艺包 03_检查脚本使用 |
 | `param_check.py` + `param_snapshot.json` | 参数化护航：快照 48 值零丢失校验；目录搬迁/改名经「路径迁移别名」换算后判定 |
+| `secret_patterns.json` | 公司层明文密钥形态（Zto@/o8L_/QC_ 等，**只放正则不放真值**）；`Agent本体/tools/secrets_audit.py` 自动加载 |
 | `开发代码库接入说明_v1.md` | 同事换/接自己的 git 开发代码库操作指引（clone→改 integrations.dev_git 两字段→验证；含权限/多产品线/app_map 重抓说明） |
 | `开发知识库接入说明_v1.md` | weknora 知识库接入（默认零配置可用；换库/换环境改 url；token 走 secrets；卡片永不替代拍板） |
 | `skills\` | 9 个环境/业务技能（jingtian-login / jingtian-org-switch / jingtian-tenant-switch / pm-center-login / devops-login / zbase-login / zbase-log-query / wms-pc-ops / wms-wave-review）：公司专属，经用户级联接被各宿主发现 |
