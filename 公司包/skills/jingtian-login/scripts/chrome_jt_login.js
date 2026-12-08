@@ -70,7 +70,10 @@ async function safeEval(page, fn, fallback = null) {
 }
 
 (async () => {
-  const browser = await chromium.connectOverCDP('http://127.0.0.1:9333', { timeout: 10000 });
+  // 2026-12-08 修：端口参数化（原硬编码 9333）——池化多实例时代 9334/9337 等实例无法直接登录，
+  // 每次要复制临时副本改端口。现支持 env JT_CDP_PORT 覆盖，缺省仍 9333（向后兼容）。
+  const CDP_PORT = process.env.JT_CDP_PORT || '9333';
+  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${CDP_PORT}`, { timeout: 10000 });
   const ctx = browser.contexts()[0];
 
   // 1. 找页签：SSO 或鲸天，否则新建
