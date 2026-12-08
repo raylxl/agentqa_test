@@ -32,6 +32,7 @@ function findSkillScripts() {
 }
 const SKILL_SCRIPTS = findSkillScripts();
 const LAUNCH_TPL = path.join(SKILL_SCRIPTS, process.platform === 'darwin' ? 'launch_chrome_9333_mac.sh' : 'launch_chrome_9333.ps1');
+const MAC_LAUNCH_TPL = path.join(SKILL_SCRIPTS, 'launch_chrome_9333_mac.sh'); // 2026-12-08：非 Windows 宿主 startInstance 的启动模板（见 startInstance 注释）
 const LOGIN_TPL = path.join(SKILL_SCRIPTS, 'chrome_jt_login.js');
 
 function alive(port) {
@@ -73,6 +74,24 @@ async function readUrlOnly(port) {
 }
 
 async function startInstance(port) {
+  if (process.platform !== 'win32') {
+    // 2026-12-08 修（9334 残留 SSO 页签实录）：Mac/Linux 宿主没有 powershell，
+    // 旧代码无条件写 .ps1 并调 powershell → 必炸 FATAL 且无诊断信息。
+    // 改走 Mac 启动脚本（已含 --no-sandbox：WorkBuddy 进程树内 Chrome 自身 sandbox 初始化会失败）。
+    const macTpl = fs.readFileSync(MAC_LAUNCH_TPL, 'utf-8');
+    const sh = `${LOCK_DIR}/launch_${port}.sh`
+      .replace(/\\/g, '/');
+    fs.writeFileSync(sh, macTpl
+      .replace(/http:\/\/127\.0\.0\.1:9333/g, `http://127.0.0.1:${port}`)
+      .replace(/--remote-debugging-port=9333/g, `--remote-debugging-port=${port}`)
+      .replace(/\.chrome-cdp(?!\d)/g, `.chrome-cdp-${port}`)
+      + `\n`, 'utf-8');
+    fs.chmodSync(sh, 0o755);
+    execSync(`/bin/bash "${sh}"`, { stdio: 'pipe', timeout: 30000 });
+    await new Promise(r => setTimeout(r, 3000));
+    if (!alive(port)) throw new Error(`实例 ${port} 启动后端口未监听（Mac 通道）`);
+    return;
+  }
   const tplRaw = fs.readFileSync(LAUNCH_TPL, 'utf-8');
   const tpl = ((typeof HD !== 'undefined') && HD)
     ? tplRaw.split('\n').filter(l => !/headless=new/.test(l) && !/--disable-gpu/.test(l)).join('\n')
