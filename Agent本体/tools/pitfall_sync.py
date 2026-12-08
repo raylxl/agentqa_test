@@ -4,7 +4,8 @@
 背景：标准声明正本 = <workspace>/jt_chrome/执行坑库_v1.md（运行时逐条追加），
 但 jt_chrome 不是 git 仓库；公司包/jt_exec/执行坑库_v1.md 是入 git 的受控镜像。
 2026-12-08 体检发现两者分叉：正本 201 条（到 G145），镜像 94 条（停在 12-02），
-远端推的是过期镜像。本工具把「两份必须逐字节一致」变成机器闸，杜绝再次漂移。
+远端推的是过期镜像。本工具把「两份必须内容一致（行尾归一 CRLF→LF）」变成机器闸，
+杜绝再次漂移；行尾归一避免 Windows 工作副本 CRLF 与 git blob LF 的假漂移。
 
 用法：
   python pitfall_sync.py --check     # 自检用；不一致 exit 1
@@ -35,11 +36,8 @@ MIRROR = PACK / "公司包" / "jt_exec" / "执行坑库_v1.md"
 
 
 def _sha(p: Path) -> str:
-    h = hashlib.sha256()
-    with p.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    """行尾归一后取 SHA-256：CRLF/LF 差异不算漂移（git autocrlf 跨机器场景）。"""
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def inspect(canon: Path = CANON, mirror: Path = MIRROR) -> dict:
