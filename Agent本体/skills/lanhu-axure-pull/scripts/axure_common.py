@@ -76,6 +76,11 @@ def load_data_js(text: str) -> dict:
 
 
 def strip_html(s: str) -> str:
+    # 先掐掉非正文块：axure 生成页把 @font-face 和引导 JS 直接内联在 HTML 里，
+    # 旧版只做标签剥离 → CSS/JS 全被当正文（2026-12-08「余额不足短信提醒 1.13」实测）
+    s = re.sub(r'<script\b[^>]*>.*?</script\s*>', ' ', s, flags=re.I | re.S)
+    s = re.sub(r'<style\b[^>]*>.*?</style\s*>', ' ', s, flags=re.I | re.S)
+    s = re.sub(r'<!--.*?-->', ' ', s, flags=re.S)
     s = re.sub(r'<br\s*/?>', '\n', s, flags=re.I)
     s = re.sub(r'</(p|div|li|h[1-6]|tr)>', '\n', s, flags=re.I)
     s = re.sub(r'</t[dh]>', ' | ', s, flags=re.I)

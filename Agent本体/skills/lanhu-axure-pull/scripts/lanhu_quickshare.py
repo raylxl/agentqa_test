@@ -110,27 +110,37 @@ def main():
         v = vers[0]
         print(f'[3/5] {doc["name"]} 版本={v.get("version_info")} data={json.dumps(v.get("version_info"), ensure_ascii=False)}')
         doc_json = json.loads(AC.raw_get(v['json_url']))
-        json.dump(doc_json, open(os.path.join(a.outdir, 'axure.json'), 'w', encoding='utf-8'),
+        # 多文档项目：每份文档各落一个 json，避免后一份覆盖前一份（2026-12-08 实测：财务需求2023 把 2026 覆盖了）
+        doc_json_name = 'axure.json' if len(axures) == 1 else f'axure_{doc["id"][:8]}.json'
+        json.dump(doc_json, open(os.path.join(a.outdir, doc_json_name), 'w', encoding='utf-8'),
                   ensure_ascii=False, indent=1)
 
         root = (doc_json.get('sitemap') or {}).get('rootNodes') or []
-        print(f'[4/5] 页面树（{len(AC.walk_sitemap(root))} 个叶子页）：')
+        pages = AC.walk_sitemap(root)
+        print(f'[4/5] 页面树（{len(pages)} 个叶子页）：')
         AC.print_tree(root)
+
         if a.list_only:
+            # list-only 也要进 manifest（旧版 continue 掉了 → manifest.docs 恒为空、README 只有两行）
+            manifest['docs'].append({'doc': doc['name'], 'version': v.get('version_info'), 'json_url': v['json_url'],
+                                     'pages': [{'name': p['name'], 'path': '/'.join(p['path']), 'url': p['url'],
+                                                'kind': '(list-only)', 'images': 0, 'texts': 0, 'composed': None}
+                                               for p in pages]})
             continue
 
         # 4) 选页
-        pages = AC.walk_sitemap(root)
         if a.under:
             node = AC.find_subtree(root, a.under)
             if not node:
-                sys.exit(f'[x] 找不到文件夹「{a.under}」')
+                print(f'  - 跳过：找不到文件夹「{a.under}」')
+                continue
             pages = AC.walk_sitemap([node])
         if a.only:
             want = {x.strip() for x in a.only.split(',')}
             pages = [p for p in pages if p['url'] in want]
         if not pages:
-            sys.exit('[x] 没有命中的页面')
+            print('  - 跳过：该文档没有命中的页面')
+            continue
 
         # 5) 逐页落盘
         recs = []
@@ -173,7 +183,7 @@ def main():
                 except Exception as e:
                     print(f'  ! {p["name"]} data.js 解析失败: {e}')
 
-            texts, composed = [], None
+            texts, composed, html_text = [], None, ''
             if data:
                 texts = AC.page_texts(data)
                 with open(os.path.join(pdir, 'text.txt'), 'w', encoding='utf-8') as f:
@@ -183,10 +193,35 @@ def main():
                     os.makedirs(os.path.join(a.outdir, 'composed'), exist_ok=True)
                     composed = AC.compose(data, idir, os.path.join(a.outdir, 'composed', safe + '.png'))
 
-            kind = '纯图页' if (n_img and not texts) else ('文字页' if texts else '空页')
+            # HTML 兜底（2026-12-08 实测「余额不足短信提醒 1.13」）：axure 导出页的文字可能不在 data.js 的 richText 里，
+            # 只在生成 HTML 的 span 中（实体转义），旧版会判成"空页"→ 漏内容。路线 C 一直有这层兜底，quickShare 补齐。
+            if not texts:
+                hp = os.path.join(pdir, 'html.txt')
+                if os.path.exists(hp):
+                    html_text = AC.strip_html(open(hp, encoding='utf-8', errors='ignore').read())
+                    # 折叠 axure 的空白占位行（每段 <p><span> </span></p> 会留一行空格），连续空行压成一行
+                    _clean, _prev_blank = [], False
+                    for _ln in html_text.splitlines():
+                        _t = _ln.strip()
+                        if not _t:
+                            if _clean and not _prev_blank:
+                                _clean.append('')
+                            _prev_blank = True
+                            continue
+                        _clean.append(_t)
+                        _prev_blank = False
+                    html_text = '\n'.join(_clean).strip()
+                    if html_text:
+                        open(os.path.join(pdir, 'text_html.txt'), 'w', encoding='utf-8').write(html_text)
+
+            n_plain = len([l for l in html_text.splitlines() if l.strip()]) if html_text else 0
+            kind = ('纯图页' if (n_img and not texts) else
+                    ('文字页' if texts else ('文字页(HTML兜底)' if html_text else '空页')))
             recs.append({'name': p['name'], 'path': '/'.join(p['path']), 'url': p['url'],
-                         'kind': kind, 'images': n_img, 'texts': len(texts), 'composed': composed})
-            print(f'  - {"/".join(p["path"])}  图{n_img} 文{len(texts)}  {kind}')
+                         'kind': kind, 'images': n_img, 'texts': len(texts) or n_plain,
+                         'text_source': 'data.js' if texts else ('html' if html_text else '-'),
+                         'composed': composed})
+            print(f'  - {"/".join(p["path"])}  图{n_img} 文{len(texts) or n_plain}  {kind}')
 
         manifest['docs'].append({'doc': doc['name'], 'version': v.get('version_info'),
                                  'json_url': v['json_url'], 'pages': recs})
