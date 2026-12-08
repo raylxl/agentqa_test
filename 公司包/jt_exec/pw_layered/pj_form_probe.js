@@ -87,6 +87,8 @@ const { chromium } = require('playwright');
         await new Promise(r => setTimeout(r, 2000));
         const smallCnt = await dlg.locator('.el-form-item', { hasText: '单件小票' }).count().catch(() => 0);
         console.log('小票字段count(7s滚):', smallCnt);
+        const feeVal = await dlg.locator('.el-form-item', { hasText: '费用名称' }).first().locator('.el-select input').first().inputValue().catch(() => '(读失败)');
+        console.log('费用名称已选值:', JSON.stringify(feeVal));
         const dlgTxt = await dlg.innerText().catch(() => '');
         const hasTxt = /单件小票/.test(dlgTxt);
         console.log('dialog含单件小票:', hasTxt);
@@ -110,6 +112,12 @@ const { chromium } = require('playwright');
     }
   } else { console.log('新增dialog未找到'); }
 
+  const saveBtn = dlg.locator('button:has-text("保 存"), button:has-text("保存"), button:has-text("确定"), .el-dialog__footer button').first();
+  const netLog2 = [];
+  p.on('request', r => { if (r.url().includes('phecda') && !r.url().includes('getBaseQuoteList')) netLog2.push(r.method() + ' ' + r.url().slice(60, 130) + ' body=' + (r.postData() || '').slice(0, 150)); });
+  if (await saveBtn.count()) { await saveBtn.click().catch(() => {}); }
+  await new Promise(r => setTimeout(r, 4000));
+  console.log('保存请求:', netLog2.slice(0, 5).join(' | '));
   await p.close();
   await b.close();
   process.exit(0);
