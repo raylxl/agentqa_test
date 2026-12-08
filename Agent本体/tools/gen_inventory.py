@@ -28,11 +28,8 @@ HOOKS = BODY / "hooks"
 SKILLS = BODY / "skills"
 sys.path.insert(0, str(BODY))
 
-EXPECT = {
-    # README 里必须出现的口径句（数字与磁盘一致）；改数必须先改磁盘再改这里，禁止只改文档
-    "README.md": ["17 个技能目录", "14 个流程技能", "3 个环境技能联接", "8 个 hook"],
-    "Agent本体/README.md": ["14 个实体技能", "8 个钩子"],
-}
+# 口径句的真源 = 磁盘实况（collect()），README 只是被比对的一方。
+# 2026-12-08 修：原 EXPECT 常量既未被引用、又保留旧数字，已删除，避免第二次漂移。
 
 
 def is_junction(p: Path) -> bool:
@@ -145,12 +142,14 @@ def check(inv: dict) -> list[str]:
             continue
         txt = f.read_text(encoding="utf-8", errors="replace")
         for old, new in mapping.items():
+            if old == new:
+                continue
             if old in txt:
+                reds.append(f"{rel} 仍是旧口径「{old}」，应为「{new}」")
                 continue
             if new in txt:
-                reds.append(f"{rel} 仍是旧口径「{old}」，应为「{new}」")
-            else:
-                reds.append(f"{rel} 找不到口径句（期望含「{new}」）")
+                continue
+            reds.append(f"{rel} 找不到口径句（期望含「{new}」）")
 
     # 4) 期望数字自检（防本次盘点自身算错）
     if sk["目录合计"] != sk["流程技能（实体）"] + sk["环境技能（联接到公司包）"]:

@@ -26,6 +26,10 @@ ROOTS = [PACK / "Agent本体" / "skills", PACK / "公司包" / "skills"]
 FM = re.compile(r"^---\r?\n(.*?)\r?\n---", re.S)
 REF = re.compile(r"scripts/([A-Za-z0-9_\-.]+\.(?:js|cjs|mjs|py|ps1|sh))\b")
 EXT_REF = re.compile(r"[~{][^\s`'\"]*?(?:\.workbuddy|\.claude|\.zcode)[^\s`'\"]*scripts/([A-Za-z0-9_\-.]+\.(?:js|cjs|mjs|py|ps1|sh))\b")
+# 显式降级为「可选加速器」的外部脚本：未装/报错即跳过，不得判真断链。
+OPTIONAL_REFS = {
+    ("usecase-executor", "probe.js"): "2026-12-08 降级为可选加速器：未装或报错即跳过，不得当成注册表无档",
+}
 
 
 def _all_scripts() -> set[str]:
@@ -71,7 +75,9 @@ def lint() -> dict:
             for ref in sorted(body_refs):
                 if (d / "scripts" / ref).is_file():
                     continue
-                if ref in known:
+                if (d.name, ref) in OPTIONAL_REFS:
+                    rows["warn"].append({"skill": d.name, "issue": f"可选引用 scripts/{ref}（{OPTIONAL_REFS[(d.name, ref)]}）"})
+                elif ref in known:
                     rows["warn"].append({"skill": d.name, "issue": f"跨技能引用 scripts/{ref}（能跑，但改动会耦合）"})
                 else:
                     rows["red"].append({"skill": d.name, "issue": f"断链：scripts/{ref} 全库都不存在"})

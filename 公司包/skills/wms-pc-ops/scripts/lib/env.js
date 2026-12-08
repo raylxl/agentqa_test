@@ -58,8 +58,8 @@ function resolvePlaywright() {
   const candidates = [
     'playwright',
     path.join(SKILL_ROOT, 'node_modules', 'playwright'),
-    // 本机已有安装（历史项目）
-    'C:/Users/User/WorkBuddy/2026-11-26-13-33-16/automation/node_modules/playwright',
+    // 本机已有安装：用 NODE_PATH 注入，禁止写死他人机器路径
+    ...(process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean).map((p) => path.join(p, 'playwright')),
   ];
   for (const c of candidates) {
     try { return require(c); } catch (e) { /* next */ }

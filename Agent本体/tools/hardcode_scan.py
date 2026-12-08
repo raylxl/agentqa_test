@@ -38,6 +38,17 @@ WHITELIST = {
     "公司包/agent-company.json",
     "公司包/param_snapshot.json",
     "公司包/publish_rules.json",
+    # 2026-12-08 逐条核实：以下均为治理工具自身默认值/夹具/路径真相源，非业务脚本硬编码；
+    # 这些文件后续新增绝对路径仍需人工复核，勿把白名单当免检。
+    "Agent本体/gate/core.py",                 # deny 夹具里的示例路径
+    "Agent本体/tools/check_encoding.py",      # 白名单清单路径
+    "Agent本体/tools/cleanup_archive.py",     # 归档登记默认根
+    "Agent本体/tools/gen_inventory.py",       # 端口注册表默认根
+    "Agent本体/tools/gen_req_index.py",       # 蓝湖清单默认根
+    "Agent本体/tools/h1_calibration.py",      # 默认工作区根
+    "Agent本体/tools/metrics_quality.py",     # 指纹自检的自身路径
+    "Agent本体/tools/port_lint.py",           # 端口基线默认根
+    "Agent本体/tools/verify_copies.py",       # 副本角色默认路径
 }
 WIN_PATH = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[\\/][^\s\"'`<>|，。；：）\)\]\}]*")
 MAC_HOME = re.compile(r"(?<![\w])/Users/[^/\s\"'`<>|]+/")

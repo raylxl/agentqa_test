@@ -85,7 +85,7 @@ const PPL = require('./pj_exec_lib.js');
     const lines = String(body2).split('\n').filter(l => /小票|运单|重量|件数/.test(l)).slice(0, 10);
     console.log('控件未定位；相关行:', lines.join(' ⏎ '));
   }
-  await S.page.screenshot({ path: '/Users/kimfang/WorkBuddy/ai测试agent/需求用例库/用例文件/派件费分章/evidence/UI01_925000001475_带出.png' }).catch(() => {});
+  await S.page.screenshot({ path: 'evidence/UI01_925000001475_带出.png' }).catch(() => {});
   console.log('网络请求(后10条):', netLog.slice(-10).join(' | '));
   console.log('运单响应全文:', JSON.stringify(respLog));
   process.exit(0);

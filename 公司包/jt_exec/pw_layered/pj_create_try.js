@@ -154,7 +154,7 @@ const { chromium } = require('playwright');
   }
   console.log('createBase 请求体:', netLog[0] ? netLog[0].slice(0, 600) : '(未发出)');
   console.log('点保存后全部POST:', allNet.slice(0, 6).join(' | '));
-  await p.screenshot({ path: '/Users/kimfang/WorkBuddy/ai测试agent/需求用例库/用例文件/派件费分章/evidence/ADD_最小填_校验态.png' }).catch(() => {});
+  await p.screenshot({ path: 'evidence/ADD_最小填_校验态.png' }).catch(() => {});
   await p.close();
   await b.close();
   process.exit(0);

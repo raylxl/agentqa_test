@@ -50,7 +50,7 @@ const { chromium } = require('playwright');
     return d ? d.innerText.slice(0, 600) : '(drawer 未找到)';
   }).catch(() => '(err)');
   console.log('drawer文本:', String(drawerTxt).replace(/\n/g, '⏎'));
-  await p.screenshot({ path: '/Users/kimfang/WorkBuddy/ai测试agent/需求用例库/用例文件/派件费分章/evidence/ADD_新增drawer_30s.png' }).catch(() => {});
+  await p.screenshot({ path: 'evidence/ADD_新增drawer_30s.png' }).catch(() => {});
   const drawerTxt2 = await f.evaluate(() => {
     const d = document.querySelector('.el-drawer, [class*=drawer]');
     return d ? d.innerText.slice(0, 800) : '(无)';
