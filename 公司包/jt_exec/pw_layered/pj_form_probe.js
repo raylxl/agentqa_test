@@ -16,7 +16,13 @@ const { chromium } = require('playwright');
   }
   if (!f) { console.log('列表页未就绪'); process.exit(0); }
   await f.locator('button:has-text("新增")').first().click();
-  await new Promise(r => setTimeout(r, 30000));
+  await new Promise(r => setTimeout(r, 25000));
+  const selCnt = await f.locator('.el-drawer .el-select').count().catch(() => 0);
+  console.log('drawer内select数:', selCnt);
+  if (selCnt) {
+    const labels = await f.locator('.el-drawer label, .el-drawer .el-form-item__label').allInnerTexts().catch(() => []);
+    console.log('drawer标签:', labels.slice(0, 16).join('｜'));
+  }
   // dump：所有含「小票/费用/派件」文本的元素及其结构路径
   const struct = await f.evaluate(() => {
     const out = [];
@@ -50,6 +56,60 @@ const { chromium } = require('playwright');
     return d ? d.innerText.slice(0, 800) : '(无)';
   }).catch(() => '(err)');
   console.log('drawer文本30s:', String(drawerTxt2).replace(/\n/g, '⏎').slice(0, 400));
+  const html = await f.evaluate(() => {
+    const all = Array.from(document.querySelectorAll('.el-drawer, .el-overlay, [class*=modal]'));
+    const info = all.map(d => ({ cls: String(d.className).slice(0, 40), label: d.getAttribute('aria-label') || '', text: (d.innerText || '').slice(0, 60), inputs: d.querySelectorAll('input, select, .el-select').length }));
+    return JSON.stringify(info, null, 1).slice(0, 1200);
+  }).catch(() => '(err)');
+  console.log('全部容器:', html);
+  const dlg = f.locator('.el-overlay.el-modal-dialog', { hasText: '新增报价' }).first();
+  if (await dlg.count()) {
+    let feeSel = null;
+    for (const fl of ['费用名称', '费用类型']) {
+      const c = dlg.locator('.el-form-item', { hasText: fl }).first().locator('.el-select').first();
+      if (await c.count()) { feeSel = c; break; }
+    }
+    if (!feeSel) feeSel = dlg.locator('.el-select').first();
+    console.log('费用select定位:', feeSel ? 'OK' : 'FAIL');
+    if (feeSel) {
+      await feeSel.click();
+      await new Promise(r => setTimeout(r, 1500));
+      const opts = f.locator('.el-select-dropdown:visible .el-select-dropdown__item');
+      const n = await opts.count();
+      const texts = [];
+      for (let i2 = 0; i2 < Math.min(n, 12); i2++) texts.push((await opts.nth(i2).innerText().catch(() => '')).trim());
+      console.log('费用名称候选:', texts.join('|'));
+      const pjOpt = f.locator('.el-select-dropdown:visible .el-select-dropdown__item', { hasText: '派件费' }).first();
+      if (await pjOpt.count()) {
+        await pjOpt.click();
+        await new Promise(r => setTimeout(r, 5000));
+        await dlg.locator('.el-dialog__body, .el-form').first().evaluate(el => { el.scrollTop = el.scrollHeight; }).catch(() => {});
+        await new Promise(r => setTimeout(r, 2000));
+        const smallCnt = await dlg.locator('.el-form-item', { hasText: '单件小票' }).count().catch(() => 0);
+        console.log('小票字段count(7s滚):', smallCnt);
+        const dlgTxt = await dlg.innerText().catch(() => '');
+        const hasTxt = /单件小票/.test(dlgTxt);
+        console.log('dialog含单件小票:', hasTxt);
+        if (hasTxt) {
+          const idx = dlgTxt.indexOf('单件小票');
+          console.log('小票上下文:', dlgTxt.slice(Math.max(0, idx-20), idx+40).replace(/\n/g, '⏎'));
+        }
+        if (smallCnt) {
+          const smallSel = dlg.locator('.el-form-item', { hasText: '单件小票' }).first().locator('.el-select').first();
+          if (await smallSel.count()) {
+            await smallSel.click();
+            await new Promise(r => setTimeout(r, 1000));
+            const smallOpts = f.locator('.el-select-dropdown:visible .el-select-dropdown__item');
+            const st = [];
+            const n2 = await smallOpts.count();
+            for (let i3 = 0; i3 < Math.min(n2, 6); i3++) st.push((await smallOpts.nth(i3).innerText().catch(() => '')).trim());
+            console.log('小票候选集:', st.join('|'));
+          }
+        }
+      } else { console.log('候选无派件费'); }
+    }
+  } else { console.log('新增dialog未找到'); }
+
   await p.close();
   await b.close();
   process.exit(0);
