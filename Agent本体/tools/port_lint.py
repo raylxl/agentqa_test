@@ -35,6 +35,12 @@ CORE = [
 ]
 SKIP_DIRS = {"node_modules", ".chrome-cdp", ".headless", "profile9336", "pw_layered/apicap"}
 COMMENT_PREFIX = ("//", "*", "/*", "#", "<!--", "--")
+# 一次性用例正文修复脚本：9333 只出现在用例文本（"9333 环境"），不是 CDP 端口调用；
+# 2026-12-08 收口 5 行误报，避免把真实新增硬编码一起合法化（故不抬高基线，只按文件白名单）。
+ALLOW_FILES = {
+    "fix_round2_account.py": "一次性用例文本修复脚本：9333 为用例正文描述，非端口调用",
+    "fix_round3_account.py": "一次性用例文本修复脚本：9333 为用例正文描述，非端口调用",
+}
 
 
 def iter_files(root: Path):
@@ -55,6 +61,8 @@ def _allowed(rel: str, line: str) -> str | None:
     """
     if "port-lint:allow" in line:
         return "行内标注"
+    if rel in ALLOW_FILES:
+        return ALLOW_FILES[rel]
     if rel == "browser_pool.js" and "replace(" in line and PORT in line:
         return "模板替换（改写 launch/login 脚本文本，非端口使用）"
     if "launch_chrome_9333.ps1" in line:

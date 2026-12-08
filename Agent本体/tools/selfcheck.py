@@ -38,7 +38,7 @@ CHECKS = [
     C("质量度量", [PY, "-X", "utf8", str(TOOLS / "metrics_quality.py"), "--check"]),
     C("编码与 ps1 BOM", [PY, "-X", "utf8", str(TOOLS / "check_encoding.py"), "--check"], slow=True),
     C("副本角色", [PY, "-X", "utf8", str(TOOLS / "verify_copies.py")], slow=True),
-    C("接线", [PY, "-X", "utf8", str(TOOLS / "rewire.py"), "--status"]),
+    C("接线", [PY, "-X", "utf8", str(TOOLS / "rewire.py"), "--status", "--auto"]),
 ]
 
 

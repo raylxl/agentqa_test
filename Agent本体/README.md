@@ -1,13 +1,13 @@
 # Agent本体 —— 运行本体（流程技能 + 机器闸 + 接线工具）
 
-> 2026-11-14 目录化重构立。本目录 = 测试 Agent 的运行本体：14 个实体技能 + 3 个环境技能联接 + 8 hooks + 闸门核心/宿主适配器 + 接线工具。
+> 2026-11-14 目录化重构立。本目录 = 测试 Agent 的运行本体：15 个实体技能 + 3 个环境技能联接 + 8 hooks + 闸门核心/宿主适配器 + 接线工具。
 > 与 `手艺包`（通用分发件）、`公司包`（公司家底）同级，同住 `agentqa_test\`；接线总说明见 `..\README.md`。
 
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
-| `skills\` | 14 个实体技能：usecase-orchestrator（总调度）/ requirement-qa-loop（①答疑）/ lanhu-req-extract（需求文档采集）/ usecase-generator＋usecase-pipeline（②生成）/ usecase-spec-gate（②规格保真门）/ usecase-challenger（③设计质疑）/ usecase-external-compare（外部对比）/ usecase-executor（⑤执行）/ usecase-execution-challenger（⑤判定质疑门）/ usecase-feedback-loop（⑥反馈闭环）/ usecase-defect-challenger（提单前质疑）/ usecase-qc（⑦独立质检）/ usecase-history-cleanup（归档）。全部参数化：公司值读 `..\公司包\agent-company.json`（按文件名逐级定位，目录改名免疫），无配置自动降级通用模式；**清单以 `skills\` 目录实况为准** |
+| `skills\` | 15 个实体技能：usecase-orchestrator（总调度）/ requirement-qa-loop（①答疑）/ lanhu-req-extract（需求文档采集）/ lanhu-axure-pull（蓝湖/Axure 直连读取，2026-12-08 立）/ usecase-generator＋usecase-pipeline（②生成）/ usecase-spec-gate（②规格保真门）/ usecase-challenger（③设计质疑）/ usecase-external-compare（外部对比）/ usecase-executor（⑤执行）/ usecase-execution-challenger（⑤判定质疑门）/ usecase-feedback-loop（⑥反馈闭环）/ usecase-defect-challenger（提单前质疑）/ usecase-qc（⑦独立质检）/ usecase-history-cleanup（归档）。全部参数化：公司值读 `..\公司包\agent-company.json`（按文件名逐级定位，目录改名免疫），无配置自动降级通用模式；**清单以 `skills\` 目录实况为准** |
 | `skills\{devops-login,zbase-login,zbase-log-query}` | 联接 → `..\公司包\skills\` 对应目录（环境技能物理正本在公司包，本体侧只留 junction） |
 | `hooks\` | **8 个钩子**（以下清单＝`~/.zcode/cli/config.json` 运行时注册数，2026-12-03 核对；与 `tools\gen_inventory.py --check` 同源）。4 道判定闸：block_master_edit（正本直改拦截·PreToolUse）/ reread_reminder（正本改动重读提醒·PostToolUse）/ paiban_ledger_reminder（拍板对账提醒·PostToolUse）/ memory_guard（记忆索引守卫·PostToolUse）；记账与注入 4 件：activity_trace（工具时刻·PostToolUse）/ turn_in_trace（回合开始·UserPromptSubmit）/ turn_out_trace（回合结束·Stop）/ session_memory_context（会话注入记忆上下文·SessionStart）——只记不输出不阻断，钩子在子代理内不触发；＋辅助模块 `_company_profile.py`（不计入 8）；注册于 `<user-home>\.zcode\cli\config.json`（改它=⚠需重开会话生效）；**数量与清单以运行时 config + 磁盘实况为准**（`python tools\qa_gate.py list` 可直接看） |
 | `tools\rewire.py` | 接线体检与改名工具：`--status` 体检 / `--repair` 修联接 / `--rename 旧名 新名`（迁目录+重建联接+改配置+登记别名+旧名留兼容联接）；`--auto` 自检 6 个宿主并打印能力档 |

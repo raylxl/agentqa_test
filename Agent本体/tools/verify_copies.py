@@ -34,8 +34,8 @@ import agent_paths  # noqa: E402
 
 ROLES = [
     {"role": "正本", "key": "canonical", "path": agent_paths.workspace_root() / "agentqa_test", "compare": "tracked"},
-    {"role": "分发包快照", "key": "pack", "path": agent_paths.workspace_root() / "projects" / "Zcode_agent" / "agentqa_test", "compare": "manifest"},
-    {"role": "冷备份", "key": "cold", "path": Path("D:/tester/20261203_0856"), "compare": "self"},
+    {"role": "分发包快照", "key": "pack", "path": agent_paths.workspace_root() / "projects" / "Zcode_agent" / "agentqa_test", "compare": "manifest", "status": "已退役（2026-12-08：路径不存在，部署验证改走 git clone）"},
+    {"role": "冷备份", "key": "cold", "path": Path("D:/tester/20261203_0856"), "compare": "self", "status": "已退役（2026-12-08：路径不存在，回退基线改走 git tag）"},
 ]
 
 
@@ -92,7 +92,7 @@ def main(argv=None) -> int:
         exists = p.is_dir()
         info = _stat_tree(p) if exists else {"files": 0, "bytes": 0, "mb": 0}
         rows.append({
-            "角色": r["role"], "路径": str(p), "存在": exists,
+            "角色": r["role"], "路径": str(p), "存在": exists, "状态": r.get("status", "在用"),
             "文件数": info["files"], "体积MB": info["mb"], "近24h变更": info.get("recent24h", 0),
             "指纹": _fingerprint(p) if exists else None,
             "比较集": {"tracked": "git 跟踪清单", "manifest": "pack 清单", "self": "自身 manifest"}[r["compare"]],
@@ -107,12 +107,12 @@ def main(argv=None) -> int:
             problems.append("分发包快照文件数 > 正本，疑似打包时误带入公司资产")
         verdict_pack = "不可比（角色不同：快照只应等于 pack 清单，不等于正本）"
     else:
-        verdict_pack = "不存在（当前无分发包快照；若要部署验证沙箱，用 git clone 另建，别拿旧快照冒充）"
+        verdict_pack = "已退役（2026-12-08 体检：路径不存在；部署验证改走 git clone，别拿旧快照冒充）"
 
     # 2) 冷备份：角色不同 → 只报自身统计
     cold = by_role["冷备份"]
     if not cold["存在"]:
-        verdict_cold = "不存在"
+        verdict_cold = "已退役（2026-12-08 体检：路径不存在；回退基线改走 git tag）"
     elif cold.get("近24h变更", 0) > 0:
         verdict_cold = (f"不可比 · **且已不是只读快照**：近 24h 有 {cold['近24h变更']} 个文件被改写/新增，"
                         "不能当回退基线（要么冻结，要么改角色为'工作副本'）")

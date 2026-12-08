@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
   await saveBtn.click().catch(e => console.log('save click err:', e.message.slice(0, 40)));
   await new Promise(r => setTimeout(r, 5000));
   console.log('保存请求:', netLog2.slice(0, 4).join(' ||| '));
-  await p.screenshot({ path: '/Users/kimfang/WorkBuddy/ai测试agent/需求用例库/用例文件/派件费分章/evidence/ADD_半填保存_抓接口.png' }).catch(() => {});
+  await p.screenshot({ path: 'evidence/ADD_半填保存_抓接口.png' }).catch(() => {});
   await p.close();
   await b.close();
   process.exit(0);
