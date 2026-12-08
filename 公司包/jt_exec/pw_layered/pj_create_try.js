@@ -77,14 +77,83 @@ const { chromium } = require('playwright');
   }
   const netLog = [];
   p.on('request', r => { if (r.url().includes('createBase')) netLog.push(r.postData() || ''); });
-  const saveBtn = dlg.locator('button:has-text("保 存"), button:has-text("保存"), .el-dialog__footer button').last();
-  await saveBtn.click().catch(() => {});
+  const allNet = [];
+  p.on('request', r => { if (r.method() === 'POST' && !/getBaseQuoteList|DictList|CostCode|OrgCode|SettFlow|FirstOrgCode/.test(r.url())) allNet.push(r.url().slice(60, 130)); });
+  const allBtns = await dlg.locator('button').allInnerTexts().catch(() => []);
+  console.log('dialog按钮:', JSON.stringify(allBtns.slice(0, 12)));
+  const dateInputs = await dlg.locator('input[placeholder*="日期"], .el-date-editor input, .el-range-input').all().catch(() => []);
+  console.log('日期输入框数:', dateInputs.length);
+  if (dateInputs.length >= 2) {
+    const fmt = d => d.toISOString().slice(0, 10);
+    const now2 = Date.now();
+    await dateInputs[0].fill(fmt(new Date(now2 + 86400000 * 60))).catch(async () => {
+      await dateInputs[0].click();
+      await dateInputs[0].type(fmt(new Date(now2 + 86400000 * 60)));
+    });
+    await dateInputs[1].fill(fmt(new Date(now2 + 86400000 * 90))).catch(async () => {
+      await dateInputs[1].click();
+      await dateInputs[1].type(fmt(new Date(now2 + 86400000 * 90)));
+    });
+    await new Promise(r => setTimeout(r, 1500));
+    console.log('日期两格已直填');
+  }
+  try {
+    const range = dlg.locator('.el-date-editor--daterange, .el-date-editor').first();
+    if (await range.count()) {
+      await range.click();
+      await new Promise(r => setTimeout(r, 1500));
+      const now = new Date();
+      const fmt = d => d.toISOString().slice(0, 10);
+      const start = now.getTime() + 86400000 * 60;
+      const end = now.getTime() + 86400000 * 90;
+      const rInputs = range.locator('.el-range-input');
+      if (await rInputs.count()) {
+        await rInputs.nth(0).fill(fmt(new Date(start)));
+        await rInputs.nth(1).fill(fmt(new Date(end)));
+        await rInputs.nth(1).press('Enter');
+        await new Promise(r => setTimeout(r, 1200));
+        console.log('日期已填6090天窗');
+      }
+    }
+  } catch (e) { console.log('日期填err:', String(e).slice(0, 40)); }
+  try {
+    const numInp = dlg.locator('input[type="number"]').first();
+    if (await numInp.count()) {
+      await numInp.fill('1.13');
+      console.log('首段单价已填1.13');
+    }
+  } catch (e) {}
+  const saveBtn = dlg.locator('button', { hasText: '保存' }).first();
+  const dis = await saveBtn.isDisabled().catch(() => 'unknown');
+  console.log('保存按钮disabled:', dis);
+  await saveBtn.click({ force: true }).catch(e => console.log('保存点击失败:', String(e).slice(0, 50)));
+  await new Promise(r => setTimeout(r, 2000));
+  if (!(netLog.length)) {
+    await saveBtn.evaluate(el => el.click()).catch(() => {});
+    await new Promise(r => setTimeout(r, 3000));
+    console.log('原生click后请求数:', netLog.length, 'dialog仍在:', await dlg.count());
+  const btnHtml = await saveBtn.evaluate(el => el.outerHTML.slice(0, 300)).catch(() => '(err)');
+  console.log('保存按钮HTML:', btnHtml);
+  const errNodes = await dlg.locator('[class*=error], .is-error, [aria-invalid=true]').evaluateAll(els => els.slice(0, 8).map(e => String(e.className).slice(0, 30) + '>' + (e.innerText || '').slice(0, 10))).catch(() => []);
+  console.log('错误态节点:', JSON.stringify(errNodes));
+  }
   await new Promise(r => setTimeout(r, 4000));
   const errMsg = await f.locator('.el-message, .el-form-item__error').allInnerTexts().catch(() => []);
   const redItems = await dlg.locator('.is-error, .el-form-item.is-error').evaluateAll(els => els.map(e => (e.innerText || '').split('\n')[0].slice(0, 12))).catch(() => []);
   console.log('标红字段:', JSON.stringify(redItems.slice(0, 10)));
   console.log('校验提示:', JSON.stringify(errMsg.slice(0, 8)));
+  if (!(netLog.length)) {
+    const okBtn = dlg.locator('button', { hasText: '确定' }).first();
+    if (await okBtn.count()) {
+      await okBtn.click({ force: true }).catch(() => {});
+      await new Promise(r => setTimeout(r, 2000));
+      if (!(netLog.length)) await okBtn.evaluate(el => el.click()).catch(() => {});
+      await new Promise(r => setTimeout(r, 3000));
+      console.log('点确定后请求数:', netLog.length);
+    }
+  }
   console.log('createBase 请求体:', netLog[0] ? netLog[0].slice(0, 600) : '(未发出)');
+  console.log('点保存后全部POST:', allNet.slice(0, 6).join(' | '));
   await p.screenshot({ path: '/Users/kimfang/WorkBuddy/ai测试agent/需求用例库/用例文件/派件费分章/evidence/ADD_最小填_校验态.png' }).catch(() => {});
   await p.close();
   await b.close();
