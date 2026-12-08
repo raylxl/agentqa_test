@@ -18,6 +18,7 @@ import os
 import re
 import ssl
 import urllib.request
+from html.parser import HTMLParser
 
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
@@ -76,6 +77,11 @@ def load_data_js(text: str) -> dict:
 
 
 def strip_html(s: str) -> str:
+    # 先掐掉非正文块：axure 生成页把 @font-face 和引导 JS 直接内联在 HTML 里，
+    # 旧版只做标签剥离 → CSS/JS 全被当正文（2026-12-08「余额不足短信提醒 1.13」实测）
+    s = re.sub(r'<script\b[^>]*>.*?</script\s*>', ' ', s, flags=re.I | re.S)
+    s = re.sub(r'<style\b[^>]*>.*?</style\s*>', ' ', s, flags=re.I | re.S)
+    s = re.sub(r'<!--.*?-->', ' ', s, flags=re.S)
     s = re.sub(r'<br\s*/?>', '\n', s, flags=re.I)
     s = re.sub(r'</(p|div|li|h[1-6]|tr)>', '\n', s, flags=re.I)
     s = re.sub(r'</t[dh]>', ' | ', s, flags=re.I)
@@ -86,14 +92,22 @@ def strip_html(s: str) -> str:
 
 
 def page_texts(page_data: dict):
-    """抽出页面里的文字对象（按 y,x 排序）。返回 [(y, x, 类型, 文本)]。"""
+    """抽出页面里的文字对象（按 y,x 排序）。返回 [(y, x, 类型, 文本)]。
+
+    2026-12-08（标准 v1.6 §四·C 验收 4）：`visible:false` 的对象整棵跳过——
+    axure 把默认收起的面板/弹窗/自适应视图都留在 data.js 里，不过滤会把隐藏层文字
+    混进正文（实测「报价时效查询」表头出现 3 次、读者无法分辨归属）。
+    """
     out = []
 
     def walk(objs):
         for o in objs or []:
+            if o.get('visible') is False:
+                continue          # 父不可见 → 子全部不可见，整棵剪掉
             rt = o.get('richText') or {}
             if isinstance(rt, dict) and rt.get('html'):
-                t = strip_html(rt['html'])
+                vis, _ = strip_hidden(rt['html'])
+                t = strip_html(vis)
                 if t:
                     loc = (o.get('style') or {}).get('location') or {}
                     out.append((loc.get('y', 0), loc.get('x', 0), o.get('friendlyType') or o.get('type'), t))
@@ -110,11 +124,13 @@ def page_texts(page_data: dict):
 
 
 def page_images(page_data: dict):
-    """返回 [(x, y, w, h, 相对路径)]，用于拼版。"""
+    """返回 [(x, y, w, h, 相对路径)]，用于拼版。不可见对象同样跳过（标准 v1.6）。"""
     items = []
 
     def walk(objs):
         for o in objs or []:
+            if o.get('visible') is False:
+                continue
             st = o.get('style') or {}
             loc = st.get('location') or {}
             sz = st.get('size') or {}
@@ -124,6 +140,98 @@ def page_images(page_data: dict):
 
     walk((page_data.get('page', {}).get('diagram') or {}).get('objects'))
     return items
+
+
+# ---------------------------------------------------------- 隐藏子树剪除（标准 v1.6）
+_VOID = {'br', 'img', 'input', 'meta', 'link', 'hr', 'source', 'area', 'base',
+         'col', 'embed', 'param', 'track', 'wbr'}
+
+
+def _style_hidden(style: str) -> bool:
+    s = (style or '').replace(' ', '').replace('\t', '').lower()
+    if 'display:none' in s:
+        return True
+    if 'visibility:hidden' in s:
+        return True
+    if re.search(r'opacity:0(\.0+)?(;|$)', s):
+        return True
+    return False
+
+
+def _node_hidden(attrs: dict) -> bool:
+    """单个标签是否隐藏（style 三态 + HTML5 hidden 属性）。反向用例整体替换本函数。"""
+    return _style_hidden(attrs.get('style', '')) or ('hidden' in attrs)
+
+
+class _VisibleHTML(HTMLParser):
+    """把 HTML 里不可见的子树整块剪掉（display:none / visibility:hidden / opacity:0 / hidden 属性）。"""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.buf = []
+        self.hidden = 0     # >0 表示当前在某棵隐藏子树里
+        self.dropped = 0    # 剪掉的隐藏子树数（写进 manifest，作为验收证据）
+
+    def _attrs(self, attrs):
+        return ''.join(f' {k}="{v}"' if v is not None else f' {k}' for k, v in attrs)
+
+    def handle_starttag(self, tag, attrs):
+        d = dict(attrs)
+        hidden = _node_hidden(d)
+        if hidden:
+            if self.hidden == 0:
+                self.dropped += 1
+            if tag not in _VOID:
+                self.hidden += 1
+            return
+        if self.hidden:
+            return
+        self.buf.append(f'<{tag}{self._attrs(attrs)}>')
+
+    def handle_startendtag(self, tag, attrs):
+        d = dict(attrs)
+        if self.hidden or _node_hidden(d):
+            return
+        self.buf.append(f'<{tag}{self._attrs(attrs)}/>')
+
+    def handle_endtag(self, tag):
+        if self.hidden:
+            if tag not in _VOID:
+                self.hidden -= 1
+            return
+        self.buf.append(f'</{tag}>')
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.buf.append(data)
+
+    def handle_entityref(self, name):
+        if not self.hidden:
+            self.buf.append(f'&{name};')
+
+    def handle_charref(self, name):
+        if not self.hidden:
+            self.buf.append(f'&#{name};')
+
+
+def strip_hidden(html_text: str):
+    """返回 (可见 HTML, 剪掉的隐藏子树数)。反向用例见 selftest/selftest_axure_common.py。"""
+    p = _VisibleHTML()
+    p.feed(html_text or '')
+    p.close()
+    return ''.join(p.buf), p.dropped
+
+
+def page_paths(outdir: str, safe_name: str, docid: str | None = None):
+    """页面/图片/拼版的落盘路径。多文档项目按 docid 前 8 位隔离（标准 v1.6 §四·C 验收 5）。"""
+    sub = (docid or '')[:8]
+    if sub:
+        return (os.path.join(outdir, 'pages', sub, safe_name),
+                os.path.join(outdir, 'images', sub, safe_name),
+                os.path.join(outdir, 'composed', sub, safe_name + '.png'))
+    return (os.path.join(outdir, 'pages', safe_name),
+            os.path.join(outdir, 'images', safe_name),
+            os.path.join(outdir, 'composed', safe_name + '.png'))
 
 
 # ---------------------------------------------------------------- 图片落地
