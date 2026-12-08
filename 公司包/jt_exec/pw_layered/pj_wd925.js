@@ -66,13 +66,17 @@ const PPL = require('./pj_exec_lib.js');
   }
   const selTexts = await f.evaluate(() => {
     const out = [];
-    document.querySelectorAll('.el-select, .el-select__wrapper').forEach((el, i) => {
-      const inp = el.querySelector('input');
-      out.push({ i, val: inp ? inp.value : '', text: (el.textContent || '').trim().slice(0, 8) });
+    document.querySelectorAll('label').forEach(lb => {
+      const t2 = (lb.textContent || '').trim();
+      if (!t2) return;
+      const scope = lb.parentElement;
+      if (!scope) return;
+      const inp = scope.querySelector('input');
+      out.push({ label: t2.slice(0, 10), val: inp ? inp.value : '', ph: inp ? (inp.getAttribute('placeholder') || '') : '' });
     });
-    return out.slice(0, 24);
+    return out.filter(x => x.label);
   }).catch(() => []);
-  console.log('select枚举:', JSON.stringify(selTexts));
+  console.log('label-值枚举:', JSON.stringify(selTexts));
   if (small && await small.count()) {
     const v = await small.inputValue().catch(() => '(读值失败)');
     console.log('带出后单件小票值:', JSON.stringify(v));
