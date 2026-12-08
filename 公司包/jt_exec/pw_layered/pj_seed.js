@@ -38,10 +38,11 @@ function mkBody(opts) {
     quoteName,
     costCodeValue: '派件费',
     isSingleSmallReceipt: isSingleSmallReceipt === undefined ? null : isSingleSmallReceipt,
-    // 结算流向（A1 模板未显式，结算流向候选=总部收网点）
-    settleFlowValue: null,
+    settFlow: '30',
+    settFlowValue: '总部收网点',
+    costCode: '40',
     // 适用机构=总部（A1 同款）
-    useAreaDetailList: [{ orgType: 10, label: '总部', value: '999999' }],
+    useAreaDetailList: [{ orgType: 10, remark: null, quoteCode: null, label: '总部', value: '999999', quoteId: null }],
     useAreaDetailCode: '999999',
     useOrgType: 10,
     // 寄件区域类型=全国（A1 同款）
@@ -49,6 +50,9 @@ function mkBody(opts) {
     operationOrgTypeValue: '全国',
     operationAreaDetailCode: '-1',
     operationAreaDetailName: '全国',
+    operationAreaDetailList: [{ orgType: 10, remark: null, quoteCode: null, label: '全国', value: '-1', quoteId: null }],
+    directDelivery: 0,
+    productType: [{ label: '全部', value: '-1' }],
     // 通用维度=全部（A1 同款）
     receiptType: [{ label: '全部', value: '-1' }],
     goodsType: [{ label: '全部', value: '-1' }],
