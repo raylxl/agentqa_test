@@ -1,1 +1,1 @@
-{"net":{"network_qualities":{"CAASABiAgICA+P////8B":"4G"}}}
+{"net":{"http_server_properties":{"servers":[{"anonymization":["GAAAABIAAABodHRwczovL3p0b2Vjby5jb20AAA==",false,0],"server":"https://fscdn.zto.com","supports_spdy":true},{"anonymization":["FAAAAA8AAABodHRwczovL3p0by5jb20A",false,0],"server":"https://fscdn.zto.com","supports_spdy":true}],"version":5},"network_qualities":{"CAASABiAgICA+P////8B":"4G"}}}
