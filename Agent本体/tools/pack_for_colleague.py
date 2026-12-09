@@ -37,6 +37,9 @@ DIST = AGENT_ROOT / "dist"
 #   依赖=同事侧部署器"依赖自装"步 npm i，不随包）
 COMMON_EXCLUDE_NAMES = {"__pycache__", ".git", "dist", ".playwright-cli", "node_modules", "logs", "locks"}
 COMMON_EXCLUDE_SUFFIX = (".log", ".pyc")
+# 内部同事包只从三包与根 README 取材。白名单优先，避免本机业务目录、备份和历史产物
+# 因“仍在磁盘但已脱跟踪”而混入 ZIP。
+INTERNAL_TOP_LEVEL = {"Agent本体", "手艺包", "公司包", "README.md"}
 # jt_chrome 瘦身：日志与截图、无头浏览器 profile 属运行垃圾，非家底
 JT_EXCLUDE_NAMES = {"ego_shots", "shots"}
 JT_EXCLUDE_PREFIX = (".headless",)
@@ -306,6 +309,8 @@ def pack_internal(cfg, company_dir, no_secrets, full, dry):
             rel = p.relative_to(AGENT_ROOT).as_posix()
         except ValueError:
             rel = p.name
+        if rel.split("/", 1)[0] not in INTERNAL_TOP_LEVEL:
+            return True
         if rel in {"Agent与工作区文件存放位置标准_v1.md", "ZCode测试Agent_用例生成与测试执行可行性核查问题单_v1.md"}:
             return True
         if rel.startswith(("_git归档/", "dist/", "公司包/tools/legacy/")):

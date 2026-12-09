@@ -7,7 +7,7 @@
 
 | 目录 | 是什么 | 出门规则 |
 |---|---|---|
-| `Agent本体\` | 运行本体：**18 个技能目录**（15 个流程技能 + 3 个环境技能联接）+ **8 个 hook**（4 道判定闸：正本拦截/重读提醒/拍板对账/记忆守卫 + 4 件记账与注入：工具时刻/回合起/回合止/会话记忆注入）+ `tools\qa_gate.py`（宿主无关闸门 CLI：check/hook/list/selftest）+ `tools\gen_inventory.py`（技能/hook/端口口径单源，三方比对）+ `tools\secrets_audit.py`（源码凭证明文门禁）+ `tools\projection_check.py`（本体→手艺包投影漂移）+ `tools\verify_copies.py`（副本按角色比对）+ `tools\metrics_quality.py`（质量度量可算集）+ `tools\rewire.py`（接线与改名）+ `pack_for_colleague.py`（一键分发）+ `memory_health_check.py`（记忆体检）+ `migrate_paths.py`（换机路径换算）+ `timeline_check.py`（计时校验） | 参数化后可出门；hooks 逻辑通用 |
+| `Agent本体\` | 运行本体：**18 个技能目录**（15 个流程技能 + 3 个环境技能联接）+ **8 个 hook**（4 道判定闸：正本拦截/重读提醒/拍板对账/记忆守卫 + 4 件记账与注入：工具时刻/回合起/回合止/会话记忆注入）+ `tools\qa_gate.py`（宿主无关闸门 CLI：check/hook/list/selftest）+ `tools\gen_inventory.py`（技能/hook/端口口径单源，三方比对）+ `tools\secrets_audit.py`（源码凭证明文门禁）+ `tools\projection_check.py`（本体→手艺包投影漂移）+ `tools\verify_copies.py`（副本按角色比对）+ `tools\metrics_quality.py`（质量度量可算集）+ `tools\rewire.py`（接线与改名）+ `pack_for_colleague.py`（历史兼容出包器，现行分发走 Git）+ `memory_health_check.py`（记忆体检）+ `migrate_paths.py`（换机路径换算）+ `timeline_check.py`（计时校验） | 参数化后可出门；hooks 逻辑通用 |
 | `手艺包\` | 通用方法论分发件（标准 v4.0/接口 v1.2 + 提示词与模板八件 + 机检 + 十三技能通用副本），git 管理 | **发版机检全绿才出门**（零公司数据） |
 | `公司包\` | 公司家底：agent-company.json（公司适配 48+ 值）+ agent-secrets.json（**明文账密/DB 连接唯一落点**）+ 词表 + param_check + 9 个环境/业务技能 | **整包永不出门**（已列禁发清单） |
 
@@ -22,28 +22,32 @@
 
 改接线/改目录名：`python agentqa_test\Agent本体\tools\rewire.py --status|--repair|--rename 旧名 新名`（目录改名免疫：脚本按文件名逐级定位公司配置与凭证，不写死目录名）。
 
-## 新机直接克隆本仓（同事常态通道·git 唯一更新通道，2026-11-19 定谳）
+## 新机直接克隆本仓（唯一获取与更新通道）
 
-本仓=私有仓·过渡期全量（公司包在内）。**同事侧永远=获取 git 即可**（2026-11-19 用户定谳：首次部署一次，此后更新一律纯 `git pull`；安全包 zip 只作一次性首装件给 git 不可达者，不再二次发版）。**克隆 ≠ 可用**：`公司包/agent-company.json` 的 paths 全指向发起人 `D:/tester/ZCodetest/...`，新机（尤其 macOS）不可达；不处理就开工，技能会误判"无配置→降级通用模式"，**整层 L2 族标准静默丢失**（首例=外部参考价首轮 229 条缺族标准返工）。
-**首次部署一次，此后日常更新=纯 `git pull`（零额外动作）**：Windows 双击根目录 `部署.bat` / macOS 双击或 `bash 部署.command`（克隆/安全包两布局自适应；zip 包内同名部署入口=同一个东西）。部署器自动完成：git pull → 路径换算 → 宿主接线 → 依赖自装 → param_check → **装路径过滤器**（本地 `.gitattributes` `* filter=agentpath` + smudge/clean：检出自动把发起人路径换成本机路径、比较时自动换回——无本地改动、无 pull 冲突）。此后：
+本仓=私有仓·过渡期全量（公司包在内）。**同事侧统一从 Git 获取**：首次克隆，此后更新一律 `git pull`；不再生成、分发或维护 ZIP 安全包。**克隆 ≠ 可用**：`公司包/agent-company.json` 的 paths 全指向发起人 `D:/tester/ZCodetest/...`，新机（尤其 macOS）不可达；不处理就开工，技能会误判"无配置→降级通用模式"，**整层 L2 族标准静默丢失**（首例=外部参考价首轮 229 条缺族标准返工）。
+**首次部署一次，此后日常更新=纯 `git pull`（零额外动作）**：Windows 双击根目录 `部署.bat` / macOS 双击或 `bash 部署.command`。部署器自动完成：git pull → 路径换算 → 宿主接线 → 依赖自装 → param_check → **装路径过滤器**（本地 `.gitattributes` `* filter=agentpath` + smudge/clean：检出自动把发起人路径换成本机路径、比较时自动换回——无本地改动、无 pull 冲突）。此后：
 
 - **拉最新=直接 `git pull`**：新内容自动本地化，什么都不用再做（技能/标准有更新需重开宿主会话才生效；你新建的文件不受影响）；
 - 仅这些情况重跑部署：换宿主/换机器、拉到"新增依赖"提示、或 pull 出现意外冲突（部署器会先备份你本地改过的文件到 `_local_edits_backup_*/`）；
 - 你手工改过仓内跟踪文件（如 agent-company.json 三段换线值）再遇远端同文件更新 → pull 会正常报冲突，重放你的改动即可（属 git 正常语义）。
 
-发起人正本机（/Users/kimfang/WorkBuddy/ai测试agent）跑克隆通道部署会被防呆拦截（`--force` 才放行）。正式分发仍优先下一节**安全包+部署器**（真机首验清单已含 WorkBuddy 软闸档）；裸克隆是过渡期协作通道。
+发起人正本机（/Users/kimfang/WorkBuddy/ai测试agent）跑克隆通道部署会被防呆拦截（`--force` 才放行）。正式分发统一使用本仓 Git；历史安全包不再生成或维护。
 
-## 发给同事（一键打包，2026-11-14 立）
+## 发给同事（Git 分发）
 
-`python /Users/kimfang/WorkBuddy/ai测试agent\agentqa_test\Agent本体\tools\pack_for_colleague.py --mode internal`
+向发起人获取私有仓地址和读取权限后执行：
 
-- `internal`＝公司内同事**安全包**：三包方法/标准/技能+5份L4域标准+精简执行内核+XMind工具链；不含需求库/台账/截图/抓包/运行结果/个人数据，凭证恒为空骨架。产物唯一：`dist\测试agent_同事安全包.zip`，写后安全门禁红即删包；
-- `company` 与 `--full` 历史危险模式已禁用；
-- **更新通道定谳（2026-11-19 用户拍板）**：zip 只作**一次性首装**（仅 git 不可达者）；此后一切更新走 git——已装 zip 的机器升级=克隆本仓+跑一次部署（一次性迁移），之后纯 `git pull`。不再二次发 zip，部署器 zip 升级模式仅历史保留；
-- `external`＝外发通用方法论：手艺包整包，先过 generic_layer_check 机检（红=禁出包）→ `dist\手艺包_发版件.zip`；
-- **同事部署**：解压到任意目录，Windows 双击 `部署.bat` / macOS 运行 `部署.command`，在菜单选择要接入的宿主；依赖、路径迁移、接线和校验由部署器自动完成。
+```powershell
+git clone <私有仓地址> agentqa_test
+cd agentqa_test
+```
 
-手工等价步骤（无脚本时）：装 ZCode→拷 `手艺包\` 整包+按需拷 `Agent本体\skills`→建 `公司包`（agent-company.json 填公司值、agent-secrets.json 填账密、环境登录技能自建）→参照 `手艺包\04_技能包\INSTALL.md` 验证三步。
+- 同事无需使用 ZIP；克隆后 Windows 双击 `部署.bat` / macOS 运行 `部署.command`，在菜单选择要接入的宿主。依赖、路径迁移、接线和校验由部署器自动完成；
+- 日常更新只需在仓库执行 `git pull`；新增依赖、换宿主或换机器时再重跑部署器；
+- `pack_for_colleague.py` 的 `internal` 模式只作历史兼容工具保留，不再进入分发流程，也不需要在体检或部署时调用；
+- `external` 模式仅用于另行需要的外发通用方法论包，与同事日常 Git 分发无关。
+
+排障入口以部署器输出和 `Agent本体\tools\rewire.py --status` 为准；不要为了绕开部署问题重新制作安全包。
 
 ## 工作区数据（不在本目录、被 agent 引用）
 

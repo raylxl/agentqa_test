@@ -90,7 +90,7 @@ D:/tester/ZCodetest\
 
 **仓库范围最终定稿（2026-11-16 晚，用户二次澄清）**：用户原话定界——"全量上传的是我的 agent 的相关数据""同事全量包只要 agent 涉及内容"。**仓=agent 数据专属**（agentqa_test 三包+存放标准，155 件）；**工作区燃料（需求用例库/jt_chrome/AiTest/ai-test-bench/标准体系/MD转XMind/台账/入口）与域外材料（述职）一律不入仓**——它们是"我的工作数据/参考数据"，不随 agent 出门。当日两次范围摆动（agentqa_test→全工作区→回撤）的全工作区提交已连历史一并重写抹除（force push，坏提交 3930262/ab1673f/30a3bb2 弃置）。**入仓前凭证红线清缴成果保留**（Zto@ 口令 6 处+bench API key 4 处脱敏、4 件含明文快照改本地不上云——该清缴作用于工作区文件本身，与仓范围无关，仍然有效）。
 
-**铁律**：①`agent-secrets.json` **永不入任何远端**（.gitignore 首条；凭证进 git 历史=永久留痕，删不掉）；②推送前例行确认入库清单无凭证形态（grep 复查）；③`dist\`、`_git归档\`、`__pycache__\`、`*.pyc`、`locks\` 一律 ignore；④日常提交助手代跑（add→commit→push，commit 带版本号）。
+**铁律**：①`agent-secrets.json` **永不入任何远端**（.gitignore 首条；凭证进 git 历史=永久留痕，删不掉）；②推送前例行确认入库清单无凭证形态（grep 复查）；③`dist\`、`_git归档\`、`Agent体检\`、`__pycache__\`、`*.pyc`、`locks\` 一律 ignore；④日常提交助手代跑（add→commit→push，commit 带版本号）。
 
 **首次推送实操**（远端已有 main 初始化提交时）：本地 init→commit→`git pull origin main --allow-unrelated-histories`（或 --rebase）→`git push -u origin main`。
 
@@ -159,6 +159,7 @@ D:/tester/ZCodetest\
 | v1.2 | 2026-11-16 | **仓库范围升格为全工作区**（用户澄清"全量=整个工作区"）：git 根上移至工作区根；§七补入仓/排除清单与凭证清缴记录（明文口令 10 处脱敏、4 件快照 ignore、终检零命中）；R5 拍板落账=chrome 候选全部保留不删 |
 | v1.3 | 2026-11-16 | **仓库范围最终定稿=agent 数据专属**（用户二次澄清"全量=agent相关数据、同事包只要agent涉及内容"）：回撤全工作区并入，历史重写抹除（force push）；燃料与域外材料不入仓；同事包裁剪已拍板落码=internal 模式仅含三包+标准体系+jt_chrome(瘦身)+入口（88.8MB/2387件），参考数据三件（需求用例库/台账/AiTest）砍除不随包 |
 | v1.5 | 2026-12-03 | **仓库边界二次调整（用户拍板）**：①Agent体检/ 由 ignore 改为**入仓**（治理记录随 agent 走，非业务数据；入仓前敏感串扫描 0 命中）；②业务资产（用例目录/需求目录/计时 + 根 2 个 xlsx + _exec_artifacts）复制到 	otal-case-library\_from_agentqa_test\ 后 git rm --cached，原位保留；③.ps1 含中文必须带 UTF-8 BOM（PS 5.1 否则乱码），由 check_encoding.py --check 机检 |
+| v1.6 | 2026-12-09 | **Agent体检解除 Git 跟踪（用户拍板）**：Agent体检/ 不是 Agent 运行流程依赖，后续体检报告、问题清单与修复记录只在本机留档；目录保持原物理位置，`.gitignore` 显式忽略，不再上传 Git |
 | v1.4 | 2026-11-25 | **流水线台账两层制（用户拍板）的落位登记**：§三 总册条目改为"在途需求瘦索引"；§四 决策树①增"该需求的流水线流水册=用例文件\流水册\<需求名>_流水册.md"（与 执行记录\、计时\ 并列，属工作数据不入仓、不进根目录）。迁移脚本、原总册备份与对账报告在 `_归档区\2026-11-25_流水线台账两层改造\` |
 
 ## 附录C　副本角色（2026-12-03 立，方案 v3 §5.E）

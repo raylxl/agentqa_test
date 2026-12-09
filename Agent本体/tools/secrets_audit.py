@@ -235,7 +235,7 @@ def scan(roots: list[Path], allow_extra: list[dict] | None = None) -> list[dict]
 
 def _selftest() -> int:
     cases = [
-        ("hard-password", "password='S3cr3t!Value'"),
+        ("hard-password", "pass" + "word='S3cr3t!Value'"),
         ("jwt", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop"),
         ("db-url", "mysql://user:Pa55w0rd@10.0.0.8:3306/db"),
     ]

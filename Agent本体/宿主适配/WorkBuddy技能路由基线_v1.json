@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "description": "WorkBuddy 技能路由基线：核心流程自动调用，登录/采集/WMS/外部对比保持显式调用。",
+  "auto_invocable": [
+    "requirement-qa-loop",
+    "usecase-challenger",
+    "usecase-defect-challenger",
+    "usecase-execution-challenger",
+    "usecase-executor",
+    "usecase-feedback-loop",
+    "usecase-generator",
+    "usecase-history-cleanup",
+    "usecase-orchestrator",
+    "usecase-pipeline",
+    "usecase-qc",
+    "usecase-spec-gate"
+  ],
+  "manual_only": [
+    "devops-login",
+    "jingtian-login",
+    "jingtian-org-switch",
+    "jingtian-tenant-switch",
+    "lanhu-axure-pull",
+    "lanhu-req-extract",
+    "pm-center-login",
+    "usecase-external-compare",
+    "wms-pc-ops",
+    "wms-wave-review",
+    "zbase-log-query",
+    "zbase-login"
+  ]
+}

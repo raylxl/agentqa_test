@@ -3,12 +3,13 @@
 
 职责：从内部标准正本生成"通用发布视图"进本包 01_标准/——正本不动，发布视图每次重生成防漂移。
 **引擎与规则分离（v2.0.1）**：清洗规则表含内部域词锚点，属内部资产放包外（--rules 传入，
-默认找同级公司包/publish_rules.json）；包内仅留本引擎与 publish_rules.example.json 结构示例——
+默认找同级公司包/publish_rules.json）；包内仅留本引擎、publish_rules.example.json 结构示例与
+publish_rules.example.md 语义说明——
 引擎本身零域词，可随包公开。
 
 用法：python publish_standards.py [--src 正本目录] [--rules 规则.json] [--check]
   --check：生成后跑 generic_layer_check（公司词表）自验，红=失败。
-规则四类操作见 publish_rules.example.json（rep 的引号形态自动归一化匹配）。
+规则四类操作见 publish_rules.example.md；JSON 骨架见 publish_rules.example.json。
 注意：本文件由编辑工具维护；Git Bash heredoc 喂中文会按 GBK 解码写坏文件（2026-11-16 实证）。
 """
 import argparse
@@ -98,12 +99,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=str(PACK.parent / "公司包" / "标准体系"))
     ap.add_argument("--rules", default=str(PACK.parent / "公司包" / "publish_rules.json"),
-                    help="清洗规则表（内部资产，包外；结构见 publish_rules.example.json）")
+                    help="清洗规则表（内部资产，包外；结构见 publish_rules.example.json，语义见 .md）")
     ap.add_argument("--check", action="store_true", help="生成后跑 generic_layer_check（公司词表）自验")
     a = ap.parse_args()
     src_dir, rules_path = Path(a.src), Path(a.rules)
     if not rules_path.exists():
-        print(f"[RED] 规则表不存在：{rules_path}（内部资产不随包分发；示例见 publish_rules.example.json）")
+        print(f"[RED] 规则表不存在：{rules_path}（内部资产不随包分发；示例见 publish_rules.example.json / .md）")
         sys.exit(2)
     rules = json.loads(rules_path.read_text(encoding="utf-8"))
     dst_dir = PACK / "01_标准"

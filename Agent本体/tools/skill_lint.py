@@ -27,6 +27,7 @@ FM = re.compile(r"^---\r?\n(.*?)\r?\n---", re.S)
 REF = re.compile(r"scripts/([A-Za-z0-9_\-.]+\.(?:js|cjs|mjs|py|ps1|sh))\b")
 EXT_REF = re.compile(r"[~{][^\s`'\"]*?(?:\.workbuddy|\.claude|\.zcode)[^\s`'\"]*scripts/([A-Za-z0-9_\-.]+\.(?:js|cjs|mjs|py|ps1|sh))\b")
 # 显式降级为「可选加速器」的外部脚本：未装/报错即跳过，不得判真断链。
+# 键使用（技能名，脚本 basename），同时适用于普通 scripts/ 与外部宿主路径。
 OPTIONAL_REFS = {
     ("usecase-executor", "probe.js"): "2026-12-08 降级为可选加速器：未装或报错即跳过，不得当成注册表无档",
 }
@@ -84,7 +85,13 @@ def lint() -> dict:
 
             for ref in sorted(set(EXT_REF.findall(text))):
                 p = Path.home() / ".workbuddy" / "skills"
-                rows["external"].append({"skill": d.name, "issue": f"依赖外部宿主脚本 {ref}", "hint": str(p)})
+                optional = (d.name, ref) in OPTIONAL_REFS
+                rows["external"].append({
+                    "skill": d.name,
+                    "issue": f"依赖外部宿主脚本 {ref}",
+                    "hint": str(p),
+                    "optional": optional,
+                })
 
             rows["ok"].append(d.name)
     return {"skills": len(rows["ok"]), "red": rows["red"], "warn": rows["warn"], "external": rows["external"]}
@@ -107,7 +114,8 @@ def main(argv=None) -> int:
     for x in r["warn"]:
         print(f"  WARN  {x['skill']:26} {x['issue']}")
     for x in r["external"]:
-        print(f"  EXT   {x['skill']:26} {x['issue']}（路径不存在时该步骤会失败）")
+        disposition = "可选，缺失时跳过" if x.get("optional") else "必需，缺失时该步骤会失败"
+        print(f"  EXT   {x['skill']:26} {x['issue']}（{disposition}）")
     if a.check:
         msg = "结论：无红项" if not r["red"] else "结论：%d 个红项" % len(r["red"])
         print("  " + msg)

@@ -12,8 +12,37 @@ SECRET_PATTERNS = [
     ('hard-token', re.compile(r'(?i)(?:token|session(?:id)?)["\']?\s*[:=]\s*["\'][A-Za-z0-9._-]{24,}["\']')),
     ('hard-password', re.compile(r'(?i)(?:password|passwd|pwd|pass)["\']?\s*[:=]\s*["\'][^"\'${}\s]{6,}["\']')),
 ]
+PLACEHOLDER = re.compile(
+    r'(?i)(?:\*{3,}|x{4,}|your[-_]|<[^>]+>|\$\{[^}]+\}|\.\.\.|REDACTED|example|placeholder|changeme)'
+)
+STATUS_VALUE = re.compile(
+    r'[\'"](?:PASS|FAIL|BLOCKED|NOT_EXECUTED|SKIP|OBSERVE|PARTIAL|UNCERTAIN|ERROR|INVESTIGATE|TEST_[A-Z0-9_]+)(?:[-(][^\'"]*)?[\'"]\s*$'
+)
 PHONE = re.compile(r'(?<!\d)1[3-9]\d{9}(?!\d)')
 EMAIL = re.compile(r'(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b')
+
+
+def secret_hits(text):
+    """返回文本命中的密钥规则；状态常量和占位符不算凭据。"""
+    hits = []
+    for label, pat in SECRET_PATTERNS:
+        for match in pat.finditer(text):
+            token = match.group(0)
+            if PLACEHOLDER.search(token) or STATUS_VALUE.search(token):
+                continue
+            hits.append(label)
+            break
+    return hits
+
+
+def _selftest():
+    checks = [
+        secret_hits("const ok = pass ? 'PASS' : 'BLOCKED';") == [],
+        secret_hits("password='your-password'") == [],
+        'hard-password' in secret_hits("pass" + "word='S3cr3t!Value'"),
+        'api-key' in secret_hits('sk-' + 'abcdefghijklmnopqrstuvwx'),
+    ]
+    return all(checks)
 
 
 def flatten_secrets(path):
@@ -35,6 +64,8 @@ def flatten_secrets(path):
 
 def audit(zip_path, source_secrets=None):
     red=[]; entries=[]
+    if not _selftest():
+        return ['审计器自检失败'], []
     true_values=flatten_secrets(source_secrets)
     with zipfile.ZipFile(zip_path) as z:
         bad=z.testzip()
@@ -67,12 +98,8 @@ def audit(zip_path, source_secrets=None):
                 continue
             for v in true_values:
                 if v in s: red.append(f'真实凭证值重复:{n}'); break
-            for label,pat in SECRET_PATTERNS:
-                if pat.search(s):
-                    # 通用接入方法只允许 your-* 占位符，不允许真实值；命中占位不报红。
-                    if n.endswith('07_公司层接入方法_凭证与数据库.md') and 'your-password' in s:
-                        continue
-                    red.append(f'{label}:{n}')
+            for label in secret_hits(s):
+                red.append(f'{label}:{n}')
             # 电话/邮箱仅在公司包运行件和JSON数据里判红；标准/说明里的示例可通过专用白名单避免误判。
             if (n.startswith('agentqa_test/公司包/') and p.suffix.lower() in {'.json','.js','.py','.txt'}) and PHONE.search(s):
                 red.append(f'手机号形态:{n}')
