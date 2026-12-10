@@ -794,8 +794,8 @@ def cmd_begin(a):
     for seg in [s for s in data["open"] if s["phase"] == a.phase]:
         agent_ms, src, _ = net_of(seg, data, now)
         span_s = int((now - parse_ts(seg["t0"])).total_seconds())
-        if agent_ms > 1800000:
-            kind, net, note = "unknown", 0, "未收口且底账跨度达 %d 秒（>30 分钟，明显跨越无关工作），按未计时申报处理" % span_s
+        if agent_ms > 600000:
+            kind, net, note = "unknown", 0, "未收口且底账跨度达 %d 秒（>10 分钟，明显跨越无关工作），按未计时申报处理" % span_s
         else:
             kind, net = ("net", agent_ms) if agent_ms > 0 else ("unknown", 0)
             note = "上一段未收口（会话中断或漏记 end），系统按底账自动收口"
