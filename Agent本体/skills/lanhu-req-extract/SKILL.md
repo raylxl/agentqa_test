@@ -33,6 +33,7 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 ## 一、环境与地址（前置）
 
 - **浏览器**：不自启。经 `browser_pool` 租实例：`bash {paths.公司包}/jt_exec/pool_run.sh <脚本> [参数]`（`POOL_START=9334` 防抢 9333 交互主实例；蓝湖场景无视 login 字段——自动登录的是鲸天，蓝湖用不着）。
+- **Windows 无 bash 宿主（2026-12-10 补）**：用同契约入口 `powershell -NoProfile -ExecutionPolicy Bypass -File {paths.公司包}\jt_exec\pool_run.ps1 -Script <执行器.js> [参数]`；`-SelfTest` 只校验租-放不进页面。注意：池把"实例上有业务页签"判为忙，全忙时会新起未登录实例——**采集前先确认手头有已登录蓝湖的实例**，否则会卡在登录页（见驱动条件①）。
 - **蓝湖地址（因人而异，产品发谁的链接就用谁的）**，四层解析：① 对话里用户给的链接 → 命令 `--url`；② `LANHU_URL` env；③ 本机 `{paths.蓝湖工具}/lanhu_config.json`（给过一次就写入记住，永不入 git/包）；④ 全空→问用户要，别猜。
 - **访客态被拦**（"用户状态变化请重新登录"横幅≠阻断，R11：内容可见即可继续；链接落到项目总览页时脚本自动点 rp 文件进原型树）。真被账号级拦截→请用户人工登录一次蓝湖（固定单一端口实例），再续跑。
 - **新 profile 首次采集前必须先人工登录一次（2026-12-03 补，P2-4）**：
