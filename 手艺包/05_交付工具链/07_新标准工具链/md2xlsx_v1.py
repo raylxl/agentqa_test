@@ -4,10 +4,12 @@
   Sheet1 需求映射表（banner+requirement_id/需求名称/需求描述/关联用例；REQ-{节号} 编号）
   Sheet2 测试用例（R1 即表头，18 列=外部 14 列超集+判断依据+测试方法+关联风险+执行集；执行三列留空=交付态）
   Sheet3 公共测试数据（banner+字段/取值/说明/关联用例；承载 PRE 执行前准备）
-  Sheet4 统计与说明（内部溯源用，消费方可忽略；含各章计数与口径注记）
+  Sheet4 基础数据说明（MD 册内 `## 基础数据说明` 章节；菜单路径/库表/读写链路；非用例不计条）
+  Sheet5 统计与说明（内部溯源用，消费方可忽略；含各章计数与口径注记）
 场景类型=功能/边界/异常（由测试方法+标题·预期关键词推断，原始方法保留在列）。
 三步内置：生成 → 结构校验 → 数据终验（重读 xlsx 逐条比对源字段，差异=0 才交付）。
 用法: python md2xlsx_v1.py <md路径> [输出.xlsx]   （输出缺省=MD 同名 .xlsx）
+MD 册内含 `## 基础数据说明` 章节时，自动落为「基础数据说明」sheet（非用例不计条），不另建文件。
 支持输入：new（五列竖排 + row5 横排，逐用例自动识别）/ row7（七列标准行）。
 """
 import sys, io, re, os, datetime, json, subprocess
@@ -244,6 +246,43 @@ def execution_sets_by_tc(riskmap, cases):
     return mapping
 
 
+def parse_base_data(lines):
+    """Parse '## 基础数据说明' section from the casebook MD -> 「基础数据说明」sheet.
+    Format: '### 小节' + simple markdown table / bullet lines; non-case, not counted.
+    """
+    start = None
+    for i, line in enumerate(lines):
+        if re.match(r'^##\s+基础数据说明\s*$', line.strip()):
+            start = i + 1
+            break
+    if start is None:
+        return None
+    blocks, cur = [], None
+    for raw in lines[start:]:
+        line = raw.rstrip()
+        if re.match(r'^##\s+', line):
+            break
+        m = re.match(r'^###\s+(.+)$', line)
+        if m:
+            cur = {'title': m.group(1).strip(), 'table': [], 'text': []}
+            blocks.append(cur)
+            continue
+        if cur is None:
+            if not line.strip():
+                continue
+            cur = {'title': '基础数据说明', 'table': [], 'text': []}
+            blocks.append(cur)
+        if line.startswith('|'):
+            cells = [c.strip() for c in line.strip().strip('|').split('|')]
+            if cells and all(re.match(r'^:?-{3,}:?$', c) for c in cells if c):
+                continue
+            if any(cells):
+                cur['table'].append(cells)
+        elif line.strip() and not line.strip().startswith('#'):
+            cur['text'].append(line.strip())
+    return blocks or None
+
+
 
 def build(md_path, out_path, mode):
     with io.open(md_path, "r", encoding="utf-8") as f:
@@ -254,6 +293,9 @@ def build(md_path, out_path, mode):
         riskmap = load_riskmap(md_path)
     except ValueError as exc:
         print('终验失败：%s' % exc, file=sys.stderr); sys.exit(2)
+    base_data = parse_base_data(lines)
+    if base_data is None:
+        print('提示：MD 未发现 `## 基础数据说明` 章节，跳过「基础数据说明」sheet（不阻断用例生成）')
     risk_source = riskmap.get('__source__', '')
     cases = []
     for ch in chapters:
@@ -336,7 +378,28 @@ def build(md_path, out_path, mode):
     ws3.column_dimensions["A"].width = 10; ws3.column_dimensions["B"].width = 90
     ws3.column_dimensions["C"].width = 16; ws3.column_dimensions["D"].width = 20
 
-    # ---- Sheet4 统计与说明（内部溯源，消费方可忽略）----
+    # ---- Sheet4 基础数据说明（可选 sidecar；非用例不计条，不参与执行）----
+    if base_data:
+        wsbd = wb.create_sheet("基础数据说明")
+        wsbd.cell(1, 1, "基础数据说明（菜单路径/数据库表/读写链路；非用例，不计条，不参与执行）").font = bold
+        rbd = 3
+        for block in base_data:
+            wsbd.cell(rbd, 1, block["title"]).font = Font(bold=True, size=12); rbd += 1
+            if block["table"]:
+                for col, h in enumerate(block["table"][0], 1):
+                    c = wsbd.cell(rbd, col, h); c.font = bold; c.fill = fill; c.alignment = wrap
+                rbd += 1
+                for row in block["table"][1:]:
+                    for col, v in enumerate(row, 1):
+                        wsbd.cell(rbd, col, v).alignment = wrap
+                    rbd += 1
+            for t in block["text"]:
+                wsbd.cell(rbd, 1, t).alignment = wrap; rbd += 1
+            rbd += 1
+        for col, w in zip("ABCDEFG", (8, 20, 34, 30, 34, 34, 30)):
+            wsbd.column_dimensions[col].width = w
+
+    # ---- Sheet5 统计与说明（内部溯源，消费方可忽略）----
     ws = wb.create_sheet("统计与说明")
     info = [("源文件", os.path.basename(md_path)), ("生成时间", datetime.datetime.now().strftime("%Y-%m-%d %H:%M")),
             ("输入格式", {"new": "新标（五列竖排/横排 row5 自动识别）", "row7": "七列标准行"}.get(mode, mode)),

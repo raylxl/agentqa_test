@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间线规范 v1.2，2026-11-25 立）
+r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间线规范 v1.7，2026-11-25 立/2026-12-10 增 compare）
 
 每个步骤都计时：技能开工第一步 begin、收工最后一步 end；净耗时由工具按底账自动算，禁手填、禁事后补造。
 
@@ -14,6 +14,9 @@ r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间�
   python timeline_mark.py status --id <册名> [--upto <阶段码>]
       各阶段状态：起而无终、必经段缺计时也未申报 → exit 1（验门用）
   python timeline_mark.py report --id <册名> [--force]   重出 {册名}_timeline.md 并打印汇总
+  python timeline_mark.py compare --id <册名> --base <基线轮标签> --after <优化后轮标签>
+                                  [--tcs-base N] [--tcs-after M] [--target 30]
+      生成侧前后对比（规范第十六）：按 round 标签分组出「基线→优化后＋降幅」，禁手填、禁跨轮累加
   python timeline_mark.py phases                        阶段码表
   python timeline_mark.py --selftest                   内置自测
 
@@ -236,14 +239,19 @@ def subagent_spans(full_sid, t_to):
 
 
 def evidence_spans(sids, t0, t1):
-    """sids＝{sid16: 完整会话id}；返回 (证据区间列表, 取数来源集合)。来源只记与 [t0,t1] 有交集的证据"""
+    """sids＝{sid16: 完整会话id}；返回 (证据区间列表, 取数来源集合)。来源只记与 [t0,t1] 有交集的证据
+
+    回合证据回看 SNAP_S 秒：回合起点常早于段起点（一个回合里连做几段，或段开在回合中途），
+    只按 [t0,t1] 取行会取不到 turn_in，长命令就会被退化成"工具时刻聚簇"少算（2026-12-10 修）。
+    """
     spans, src = [], set()
+    back = t0 - timedelta(seconds=SNAP_S)
     for s, full in sorted(sids.items()):
-        rows = _activity_rows(s, t0, t1, "span")
+        rows = _activity_rows(s, back, t1, "span")
         sp, open_t, _ = turn_spans(rows)
         if open_t is not None:
             sp = sp + [(open_t, t1)]
-        cl = clusters(rows)
+        cl = clusters([(t, ev) for t, ev in rows if t >= t0])
         sub = subagent_spans(full or s, t1)
         hit = lambda iv: [x for x in iv if x[1] > t0 and x[0] < t1]
         for name, iv in (("回合起止", sp), ("工具时刻", cl), ("子代理", sub)):
@@ -625,6 +633,127 @@ def print_cumulative(rid, data, phase):
     print(f"   本阶段累计 {n} 段 · {fmt_dur(tot)}；全流程 agent 净操作合计 {fmt_dur(grand)}（时间线：{rid}{SUF}.md）")
 
 
+# ───────── 生成侧前后对比（规范第十六，2026-12-10 立） ─────────
+GROUPS = [("采集段", ("lanhu", "locate", "qa")),
+          ("生成段", ("generate",)),
+          ("复核交付段", ("challenge", "deliver"))]
+ALL6 = tuple(c for _n, cs in GROUPS for c in cs)
+TCS_TOL = 0.2                                  # 两轮条数差 >20% → 只认单耗降幅（防删用例换提速）
+
+
+def _seg_round(s):
+    return str((s.get("row_end") or {}).get("round") or (s.get("row") or {}).get("round") or "").strip()
+
+
+def round_table(data, tag):
+    """→ {阶段码: {"n": 段数, "ms": 净耗时}}；只取 round 精确等于 tag 的已收口段（禁按阶段累加混轮）"""
+    per = {c: {"n": 0, "ms": 0} for c in PINDEX}
+    for s in data["closed"]:
+        if _seg_round(s) != tag:
+            continue
+        per[s["phase"]]["n"] += 1
+        per[s["phase"]]["ms"] += seg_ms(s)
+    return per
+
+
+def pct_cut(base, after):
+    """降幅＝(基线−优化后)÷基线×100；正＝变快，负＝倒退；基线为 0 → None（不可比）"""
+    if not base:
+        return None
+    return (base - after) * 100.0 / base
+
+
+def fmt_cut(v):
+    return "—" if v is None else f"{v:.1f}%"
+
+
+def fmt_spt(ms, tcs):
+    """单耗：秒/条（ms 为 None 或条数缺失 → —）"""
+    if ms is None or not tcs:
+        return "—"
+    return f"{ms / 1000.0 / tcs:.1f}"
+
+
+def cmd_compare(a):
+    """生成侧前后对比：按 round 标签分组，出「基线→优化后＋降幅」，禁手填、禁跨轮累加"""
+    rid, path = load(a.id, a.dir)
+    data = segments(read_rows(path))
+    base, after = (a.base or "").strip(), (a.after or "").strip()
+    tb, ta = round_table(data, base), round_table(data, after)
+    if not any(v["n"] for v in tb.values()):
+        print(f"[RED] 基线轮「{base}」没有任何已收口段：先按 --round \"{base}\" 打基线，或核对标签拼写。")
+        return 2
+    if not any(v["n"] for v in ta.values()):
+        print(f"[RED] 优化后轮「{after}」没有任何已收口段：先跑优化后轮并打点，或核对标签拼写。")
+        return 2
+    yellow, red, notes = [], [], []
+    un = {u["phase"] for u in data["unknown"]}
+    rows = []
+    for name, codes in GROUPS + [("环节合计", ALL6)]:
+        b = sum(tb[c]["ms"] for c in codes)
+        v = sum(ta[c]["ms"] for c in codes)
+        nb = sum(tb[c]["n"] for c in codes)
+        nv = sum(ta[c]["n"] for c in codes)
+        miss = [c for c in codes if (tb[c]["n"] == 0) != (ta[c]["n"] == 0)]   # 一轮有一轮无＝不对称
+        zero = [c for c in codes if tb[c]["n"] == 0 and ta[c]["n"] == 0]      # 两轮都没做＝不进分母
+        tag = " ⚠" if miss else ""
+        for c in miss:
+            (notes if c in un else yellow).append(f"{PNAME[c]}（{c}）{'已申报未计时' if c in un else '仅一轮有段'}")
+        for c in zero:
+            if PREQ[c]:
+                notes.append(f"{PNAME[c]}（{c}）两轮均 0 段（未做该段，不进降幅分母）")
+        rows.append((name + tag, nb, b, nv, v, pct_cut(b, v), miss))
+    tcs_b, tcs_a = a.tcs_base or 0, a.tcs_after or 0
+    print(f"📊 采集生成前后对比 · {rid} · 基线「{base}」→ 优化后「{after}」")
+    print(f"   口径：净耗时（net＝agent 净操作，用户等待不计）；数据源 {rid}{SUF}.jsonl；"
+          f"按 round 标签分组，禁跨轮累加")
+    print()
+    print("▼ 以下表可整块粘进《采集生成记录》（耗时栏禁手改；优化内容/卡点由人填）")
+    print()
+    print("| 环节 | 基线段数 | 基线耗时 | 优化后段数 | 优化后耗时 | 差 | 降幅 |")
+    print("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for name, nb, b, nv, v, cut, _m in rows:
+        print(f"| {name} | {nb} | {fmt_dur(b)} | {nv} | {fmt_dur(v)} | {fmt_dur(b - v)} | {fmt_cut(cut)} |")
+    if tcs_b or tcs_a:
+        print()
+        print("| 环节 | 基线单耗（秒/条） | 优化后单耗（秒/条） | 归一化降幅 |")
+        print("| --- | ---: | ---: | ---: |")
+        for name, nb, b, nv, v, cut, _m in rows:
+            sb, sv = fmt_spt(b, tcs_b), fmt_spt(v, tcs_a)
+            cn = pct_cut(b / tcs_b, v / tcs_a) if (tcs_b and tcs_a and b and v) else None
+            print(f"| {name} | {sb}{'' if tcs_b else '（缺条数）'} | {sv}{'' if tcs_a else '（缺条数）'} | {fmt_cut(cn)} |")
+        if tcs_b and tcs_a and tcs_b > 0 and abs(tcs_a - tcs_b) / float(tcs_b) > TCS_TOL:
+            notes.append(f"两轮条数差 {(tcs_a - tcs_b) / float(tcs_b) * 100:+.1f}%（>20%）"
+                         f"→ 只认归一化（秒/条）降幅，总量降幅不可采信")
+        if tcs_b and tcs_a and tcs_a < tcs_b:
+            yellow.append(f"优化后条数 {tcs_a} < 基线 {tcs_b}：先确认不是靠删用例换提速（§十六.4）")
+    else:
+        notes.append("未给 --tcs-base/--tcs-after：只出总量降幅，条数差 >20% 时不可采信（§十六.4）")
+    total = rows[-1]
+    # 判定口径唯一：两轮条数都给了＝归一化（秒/条），否则＝总量；禁按有利者挑
+    cut_n = pct_cut(total[2] / tcs_b, total[4] / tcs_a) if (tcs_b and tcs_a and total[2] and total[4]) else None
+    judge, jname = (cut_n, "归一化（秒/条）") if cut_n is not None else (total[5], "总量")
+    print()
+    if total[5] is None:
+        red.append("环节合计降幅算不出（基线为 0 或该段未打点）")
+    elif a.target > 0:
+        verdict = "达标" if judge is not None and judge >= a.target else "未达标"
+        print(f"结论：环节合计 {fmt_dur(total[2])} → {fmt_dur(total[4])}，降幅 {fmt_cut(total[5])}"
+              f"；判定口径={jname} {fmt_cut(judge)}，达标线 {a.target:.0f}% → {verdict}")
+    else:
+        print(f"结论：环节合计 {fmt_dur(total[2])} → {fmt_dur(total[4])}，降幅 {fmt_cut(total[5])}"
+              f"（判定口径={jname} {fmt_cut(judge)}）")
+    for y in dict.fromkeys(yellow):
+        print(f"[黄] {y}")
+    for n in dict.fromkeys(notes):
+        print(f"[i] {n}")
+    for r in dict.fromkeys(red):
+        print(f"[RED] {r}")
+    print(f"[{'RED' if red else ('YELLOW' if yellow else 'GREEN')}] compare 退出码 "
+          f"{2 if red else (1 if yellow else 0)}（0=两轮齐且可比／1=可比但有黄项／2=红）")
+    return 2 if red else (1 if yellow else 0)
+
+
 # ───────── 命令 ─────────
 def cmd_begin(a):
     rid, path = load(a.id, a.dir)
@@ -929,6 +1058,42 @@ def selftest():
         eq("timeline_check·先后序只提示", "⚠ 阶段首现序" in buf.getvalue(), True)
         md = (tmp / "out" / "示例需求 11.30_timeline.md").read_text(encoding="utf-8")
         eq("时间线 md·已生成", "分阶段汇总" in md and "示例-R1" in md, True)
+        # ⑧ 生成侧前后对比（规范第十六）：按 round 分组、降幅、缺轮=红、条数缩水=黄
+        cdir = tmp / "cmp"
+        cdir.mkdir()
+        cid = "对比示例"
+        cf = cdir / (cid + SUF + ".jsonl")
+
+        def pair(ph, rnd, t0, t1, mins):
+            for ev, t in (("start", t0), ("end", t1)):
+                r = {"timeline_id": cid, "phase": ph, "label": PNAME[ph], "event": ph + "_" + ev,
+                     "ts": fmt_dt(t), "duration_kind": "net", "actor": "selftest", "round": rnd,
+                     "artifact": "示例产物/对比.md", "evidence": "selftest"}
+                if ev == "end":
+                    r.update({"net_ms": mins * 60000, "agent_ms": mins * 60000})
+                append_row(cf, r)
+        for ph, mins, (h0, m0), (h1, m1) in (("locate", 60, (9, 0), (10, 0)), ("qa", 120, (10, 0), (12, 0)),
+                                             ("generate", 200, (12, 0), (15, 20)), ("challenge", 300, (15, 20), (20, 20)),
+                                             ("deliver", 20, (20, 20), (20, 40))):
+            pair(ph, "基线", D(h0, m0), D(h1, m1), mins)
+        for ph, mins, (h0, m0), (h1, m1) in (("locate", 40, (9, 0), (9, 40)), ("qa", 80, (9, 40), (11, 0)),
+                                             ("generate", 140, (11, 0), (13, 20)), ("challenge", 200, (13, 20), (16, 40)),
+                                             ("deliver", 15, (16, 40), (16, 55))):
+            pair(ph, "优化后", D(h0, m0), D(h1, m1), mins)
+
+        def cbox(**kw):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cmd_compare(args(id=cid, actor="", dir=str(cdir), **kw))
+            return rc, buf.getvalue()
+        rc, out = cbox(base="基线", after="优化后", tcs_base=45, tcs_after=50, target=30)
+        eq("compare·合计 700→475 段内降幅 32.1% 且两轮齐→绿", (rc, "32.1%" in out), (0, True))
+        eq("compare·三段齐出", all(k in out for k in ("采集段", "生成段", "复核交付段")), True)
+        eq("compare·达标判定", "→ 达标" in out, True)
+        eq("compare·单耗归一化（933.3→570.0 秒/条）", ("933.3" in out and "570.0" in out), True)
+        eq("compare·缺优化后轮→红", cbox(base="基线", after="优化后99", tcs_base=0, tcs_after=0, target=0)[0], 2)
+        rc, out = cbox(base="基线", after="优化后", tcs_base=45, tcs_after=40, target=0)
+        eq("compare·条数缩水→黄且提示", (rc, "靠删用例换提速" in out), (1, True))
     finally:
         for k, v in old.items():
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
@@ -939,11 +1104,11 @@ def selftest():
 
 def main(argv=None):
     global _NOW
-    ap = argparse.ArgumentParser(description="阶段计时打点与时间线汇总（计时与时间线规范 v1.2）")
+    ap = argparse.ArgumentParser(description="阶段计时打点与时间线汇总（计时与时间线规范 v1.7）")
     ap.add_argument("--selftest", action="store_true", help="内置自测")
     ap.add_argument("--now", help=argparse.SUPPRESS)            # 自测/演练用：注入时钟
     sub = ap.add_subparsers(dest="cmd")
-    for name in ("begin", "end", "miss", "status", "report"):
+    for name in ("begin", "end", "miss", "status", "report", "compare"):
         p = sub.add_parser(name)
         p.add_argument("--id", required=True, help="册名（流水线台账里的需求名，各阶段沿用同名）")
         p.add_argument("--dir", default="", help="覆盖时间线目录（默认 {paths.用例文件}/计时）")
@@ -965,6 +1130,12 @@ def main(argv=None):
             p.add_argument("--upto", default="", help="验门：此阶段码之前的必经段须已计时或已申报")
         if name == "report":
             p.add_argument("--force", action="store_true", help="允许覆盖成更薄的表（先探源再用）")
+        if name == "compare":
+            p.add_argument("--base", required=True, help='基线轮次标签（约定 "基线"）')
+            p.add_argument("--after", required=True, help='优化后轮次标签（约定 "优化后"；复跑 "优化后2"…）')
+            p.add_argument("--tcs-base", type=int, default=0, help="基线轮成册 TC 条数（归一化用）")
+            p.add_argument("--tcs-after", type=int, default=0, help="优化后轮成册 TC 条数（归一化用）")
+            p.add_argument("--target", type=float, default=0.0, help="达标线百分比（如 30）；缺省不判达标")
     p = sub.add_parser("phases")
     a = ap.parse_args(argv)
     if session_id().startswith("sess_subagent_") and a.cmd in ("begin", "end", "miss"):
@@ -982,7 +1153,7 @@ def main(argv=None):
         print(f"[RED] 阶段码非法：{a.phase}（合法码见 phases）")
         return 2
     return {"begin": cmd_begin, "end": cmd_end, "miss": cmd_miss, "status": cmd_status,
-            "report": cmd_report, "phases": cmd_phases}.get(a.cmd, lambda _a: ap.print_help() or 2)(a)
+            "report": cmd_report, "compare": cmd_compare, "phases": cmd_phases}.get(a.cmd, lambda _a: ap.print_help() or 2)(a)
 
 
 if __name__ == "__main__":
