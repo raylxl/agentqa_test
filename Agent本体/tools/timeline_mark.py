@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间线规范 v1.7，2026-11-25 立/2026-12-10 增 compare）
+r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间线规范 v1.8，2026-11-25 立/2026-12-10 增 compare）
 
 每个步骤都计时：技能开工第一步 begin、收工最后一步 end；净耗时由工具按底账自动算，禁手填、禁事后补造。
 
@@ -16,7 +16,7 @@ r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间�
   python timeline_mark.py report --id <册名> [--force]   重出 {册名}_timeline.md 并打印汇总
   python timeline_mark.py compare --id <册名> --base <基线轮标签> --after <优化后轮标签>
                                   [--tcs-base N] [--tcs-after M] [--target 30]
-      生成侧前后对比（规范第十六）：按 round 标签分组出「基线→优化后＋降幅」，禁手填、禁跨轮累加
+      生成侧前后对比（规范第十六）：按 round 标签分组出「基线→优化后＋降幅」，前缀匹配（基线·第1问 归入 基线 轮），禁手填、禁跨轮累加
   python timeline_mark.py phases                        阶段码表
   python timeline_mark.py --selftest                   内置自测
 
@@ -646,10 +646,12 @@ def _seg_round(s):
 
 
 def round_table(data, tag):
-    """→ {阶段码: {"n": 段数, "ms": 净耗时}}；只取 round 精确等于 tag 的已收口段（禁按阶段累加混轮）"""
+    """→ {阶段码: {"n": 段数, "ms": 净耗时}}；取 round 等于 tag 或以「tag·」开头的已收口段
+    （§十六.3 v1.8 组合标签：基线·第1问 归入 基线 轮；拼写不符仍查不到；禁按阶段累加混轮）"""
     per = {c: {"n": 0, "ms": 0} for c in PINDEX}
     for s in data["closed"]:
-        if _seg_round(s) != tag:
+        r = _seg_round(s)
+        if not (r == tag or r.startswith(tag + "·")):
             continue
         per[s["phase"]]["n"] += 1
         per[s["phase"]]["ms"] += seg_ms(s)
@@ -681,10 +683,10 @@ def cmd_compare(a):
     base, after = (a.base or "").strip(), (a.after or "").strip()
     tb, ta = round_table(data, base), round_table(data, after)
     if not any(v["n"] for v in tb.values()):
-        print(f"[RED] 基线轮「{base}」没有任何已收口段：先按 --round \"{base}\" 打基线，或核对标签拼写。")
+        print(f"[RED] 基线轮「{base}」没有任何已收口段：先按 --round \"{base}\"（无子轮）或 \"{base}·<子轮>\"（如 {base}·第1问）打基线，或核对标签拼写。")
         return 2
     if not any(v["n"] for v in ta.values()):
-        print(f"[RED] 优化后轮「{after}」没有任何已收口段：先跑优化后轮并打点，或核对标签拼写。")
+        print(f"[RED] 优化后轮「{after}」没有任何已收口段：先跑优化后轮并打点（\"{after}\" 或 \"{after}·<子轮>\"），或核对标签拼写。")
         return 2
     yellow, red, notes = [], [], []
     un = {u["phase"] for u in data["unknown"]}
@@ -1094,6 +1096,36 @@ def selftest():
         eq("compare·缺优化后轮→红", cbox(base="基线", after="优化后99", tcs_base=0, tcs_after=0, target=0)[0], 2)
         rc, out = cbox(base="基线", after="优化后", tcs_base=45, tcs_after=40, target=0)
         eq("compare·条数缩水→黄且提示", (rc, "靠删用例换提速" in out), (1, True))
+        # ⑨ 组合标签（§十六.3 v1.8）：子轮段「基线·第1问」按「基线·」前缀归入基线轮；拼写不符仍红
+        cdir2 = tmp / "cmp2"
+        cdir2.mkdir()
+        cid2 = "对比子轮"
+        cf2 = cdir2 / (cid2 + SUF + ".jsonl")
+
+        def pair2(ph, rnd, t0, t1, mins):
+            for ev, t in (("start", t0), ("end", t1)):
+                r = {"timeline_id": cid2, "phase": ph, "label": PNAME[ph], "event": ph + "_" + ev,
+                     "ts": fmt_dt(t), "duration_kind": "net", "actor": "selftest", "round": rnd,
+                     "artifact": "示例产物/对比.md", "evidence": "selftest"}
+                if ev == "end":
+                    r.update({"net_ms": mins * 60000, "agent_ms": mins * 60000})
+                append_row(cf2, r)
+        pair2("qa", "基线·第1问", D(9, 0), D(9, 40), 40)
+        pair2("qa", "基线·第2问", D(9, 40), D(10, 20), 40)
+        pair2("generate", "基线", D(10, 20), D(11, 0), 40)
+        pair2("qa", "优化后·第1问", D(9, 0), D(9, 30), 30)
+        pair2("generate", "优化后", D(9, 30), D(10, 0), 30)
+
+        def cbox2(**kw):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cmd_compare(args(id=cid2, actor="", dir=str(cdir2), **kw))
+            return rc, buf.getvalue()
+        rc, out = cbox2(base="基线", after="优化后", tcs_base=0, tcs_after=0, target=0)
+        eq("compare·组合标签归轮（基线·第N问 合入采集段 80 分，合计降 50%）",
+           (rc, "1小时20分0秒" in out and "50.0%" in out), (0, True))
+        eq("compare·拼写不符（基线轮）→红",
+           cbox2(base="基线轮", after="优化后", tcs_base=0, tcs_after=0, target=0)[0], 2)
     finally:
         for k, v in old.items():
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
@@ -1104,7 +1136,7 @@ def selftest():
 
 def main(argv=None):
     global _NOW
-    ap = argparse.ArgumentParser(description="阶段计时打点与时间线汇总（计时与时间线规范 v1.7）")
+    ap = argparse.ArgumentParser(description="阶段计时打点与时间线汇总（计时与时间线规范 v1.8）")
     ap.add_argument("--selftest", action="store_true", help="内置自测")
     ap.add_argument("--now", help=argparse.SUPPRESS)            # 自测/演练用：注入时钟
     sub = ap.add_subparsers(dest="cmd")

@@ -6,12 +6,12 @@
     "requirement-qa-loop": {
       "source_commit": "c33261f",
       "projected_at": "2026-12-10",
-      "note": "2026-12-10 补 §1.5 待产品确认清单工序（中性化措辞）"
+      "note": "2026-12-10 补 §1.5 待产品确认清单工序（中性化措辞）；同日 §十六 整轮标签接线已同步（stamp 待提交后回填）"
     },
     "usecase-challenger": {
       "source_commit": "bc9bb31",
-      "projected_at": "2026-12-08",
-      "note": "11-26 统一同步基线"
+      "projected_at": "2026-12-10",
+      "note": "2026-12-10 §十六 整轮标签接线已同步（stamp 待提交后回填）；此前 11-26 统一同步基线"
     },
     "usecase-defect-challenger": {
       "source_commit": "bc9bb31",
@@ -41,7 +41,7 @@
     "usecase-generator": {
       "source_commit": "c33261f",
       "projected_at": "2026-12-10",
-      "note": "2026-12-10 复核：12-09 基础数据说明先行已在本副本"
+      "note": "2026-12-10 复核：12-09 基础数据说明先行已在本副本；同日 §十六 整轮标签接线已同步（stamp 待提交后回填）"
     },
     "usecase-history-cleanup": {
       "source_commit": "bc9bb31",
@@ -50,13 +50,13 @@
     },
     "usecase-orchestrator": {
       "source_commit": "a565a3b",
-      "projected_at": "2026-12-08",
-      "note": "逆向启动七源已同步"
+      "projected_at": "2026-12-10",
+      "note": "2026-12-10 §十六 整轮标签接线已同步（stamp 待提交后回填）；此前逆向启动七源已同步"
     },
     "usecase-pipeline": {
       "source_commit": "9d73282",
-      "projected_at": "2026-12-08",
-      "note": "12-08 章名回填修复已同步"
+      "projected_at": "2026-12-10",
+      "note": "2026-12-10 §十六 整轮标签接线已同步（stamp 待提交后回填）；此前 12-08 章名回填修复已同步"
     },
     "usecase-qc": {
       "source_commit": "99b8d8b",
