@@ -247,7 +247,7 @@ def main():
                     rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{m7.group(1)} 七列行列数={len(cells)}≠7")
                     continue
                 if '（源：' not in cells[6] and '（源:' not in cells[6]:
-                    rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{m7.group(1)} 判定依据无源引用")
+                    rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{m7.group(1)} 判定依据无源引用（判断依据格必须含全角「（源：…）」括注，例：（源：理解说明 §2.1／拍板 N8））")
                 for ci in (3, 4, 5):
                     if fm_re.search(cells[ci]):
                         rep["poll"].append(f"{os.path.basename(fn)}:{idx} {m7.group(1)} 第{ci+1}格含编号: {cells[ci][:50]}")
@@ -266,7 +266,7 @@ def main():
                     continue
                 if tbl == 4 and len(cells) == 5:
                     if '（源：' not in cells[3] and '（源:' not in cells[3]:
-                        rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{cur} 判断依据无源引用")
+                        rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{cur} 判断依据无源引用（判断依据格必须含全角「（源：…）」括注，例：（源：理解说明 §2.1／拍板 N8））")
                     for ci, cell in enumerate(cells[:3]):
                         if fm_re.search(cell):
                             rep["poll"].append(f"{os.path.basename(fn)}:{idx} {cur} 第{ci+1}格含编号: {cell[:50]}")
@@ -281,7 +281,7 @@ def main():
                     lab = cells[0].strip(); val = '|'.join(cells[1:]).strip()
                     got.add(lab)
                     if lab == '判断依据' and '（源：' not in val and '（源:' not in val:
-                        rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{cur} 判断依据无源引用")
+                        rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{cur} 判断依据无源引用（判断依据格必须含全角「（源：…）」括注，例：（源：理解说明 §2.1／拍板 N8））")
                     if lab in ('前置条件', '操作步骤', '预期结果') and fm_re.search(val):
                         rep["poll"].append(f"{os.path.basename(fn)}:{idx} {cur} {lab}含编号: {val[:50]}")
                 continue

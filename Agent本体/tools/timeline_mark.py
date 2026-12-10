@@ -822,7 +822,17 @@ def cmd_end(a):
         print(f"[RED] 「{tag_of(a.phase, a.round)}」没有进行中的段（终而无始）：先 begin 再 end；整段都漏了用 miss 如实申报，禁补造。")
         return 2
     now = now_dt()
-    row, why = compute_end(rid, seg, data, now, a.phase, a.artifact, a.evidence, a.round, a.run_id, a.actor, a.note)
+    t0 = parse_ts(seg["t0"])
+    elapsed_s = (now - t0).total_seconds() if t0 else 999
+    probe = compute_end(rid, seg, data, now, a.phase, a.artifact, a.evidence, a.round, a.run_id, a.actor, a.note)
+    row, why = probe
+    # 闸 A（v1.10）：0 秒假段拒收——begin/end 同命令或漏打点，区间内无任何底账
+    if a.phase != "run" and elapsed_s < 3 and not int(row.get("agent_ms") or 0) and not getattr(a, "force_short", False):
+        print(f"[RED] 「{tag_of(a.phase, a.round)}」起止仅 {elapsed_s:.0f} 秒且区间内无底账：疑似 begin/end 写在同一条命令或漏打点。\n"
+              f"      本段**未落盘**。产物已存在 → 改用 miss 如实申报；确实要记这一次 → 加 --force-short 并接受 wall 口径。")
+        return 2
+    if a.phase != "run" and elapsed_s < 3 and not int(row.get("agent_ms") or 0) and getattr(a, "force_short", False):
+        row["note"] = (row.get("note") or "") + "〔--force-short：短段且无底账，按墙钟计，人工确认〕"
     append_row(path, row)
     data = segments(read_rows(path))
     ok, md = refresh_md(rid, data)
@@ -904,6 +914,15 @@ def cmd_status(a):
                     warn.append(f"{fmt_dt(t)[:19]} 调过 {skill}，但「{tag_of(ph, '')}」没有任何计时段——属本需求请补 begin/end 或 miss 申报")
     for w in sorted(set(warn)):
         print(f"  ⚠ {w}")
+    # 闸 C（v1.10）：子轮次对账——阶段级“已计时”不能掩盖子轮缺失
+    exp = [x.strip() for x in (getattr(a, "expect_rounds", "") or "").split(",") if x.strip()]
+    if exp:
+        rounds = {(s.get("row_end") or {}).get("round") or "" for s in data["closed"]}
+        miss_n = len(data["unknown"])
+        for r in exp:
+            if not any(x == r or x.startswith(r + "·") for x in rounds):
+                red.append(f"子轮「{r}」没有任何计时段（阶段可能已计时，但该子轮缺）"
+                           + ("" if miss_n else "；漏记用 miss 申报"))
     print(f"  全流程 agent 净操作合计 {fmt_dur(sum(seg_ms(s) for s in data['closed']))}"
           f"（已计时 {sum(1 for p in PHASES if any(s['phase'] == p[0] for s in data['closed']))} 个阶段；时间线：{path.with_suffix('.md').name}）")
     if red:
@@ -1156,6 +1175,19 @@ def selftest():
            (rc, "1小时20分0秒" in out and "50.0%" in out), (0, True))
         eq("compare·拼写不符（基线轮）→红",
            cbox2(base="基线轮", after="优化后", tcs_base=0, tcs_after=0, target=0)[0], 2)
+
+        # 闸 A：0 秒假段拒收（begin/end 同命令）
+        _NOW = D(23, 30)
+        cmd_begin(args(id="示例需求", phase="qa", round="闸A", run_id="", actor="", note="", artifact="", dir=""))
+        rc = cmd_end(args(id="示例需求", phase="qa", round="闸A", artifact="示例产物/x.md", evidence="闸A",
+                          run_id="", actor="", note="", dir=""))
+        eq("闸A·0秒假段拒收", rc, 2)
+        rc = cmd_end(args(id="示例需求", phase="qa", round="闸A", artifact="示例产物/x.md", evidence="闸A",
+                          run_id="", actor="", note="", dir="", force_short=True))
+        eq("闸A·--force-short 放行", rc, 0)
+        # 闸 C：子轮次对账
+        eq("闸C·缺子轮→红", cmd_status(args(id="示例需求", upto="", dir="", expect_rounds="闸A,不存在的子轮")), 1)
+        eq("闸C·子轮齐→绿", cmd_status(args(id="示例需求", upto="", dir="", expect_rounds="闸A")), 0)
     finally:
         for k, v in old.items():
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
@@ -1186,10 +1218,14 @@ def main(argv=None):
         if name == "end":
             p.add_argument("--artifact", required=True, help="产出物绝对路径")
             p.add_argument("--evidence", required=True, help="证据定位（文件内章节/校验输出/条数等）")
+            p.add_argument("--force-short", action="store_true",
+                           help="允许落盘 <3 秒且无底账的段（默认拒收，防 begin/end 同命令假段）")
         if name == "miss":
             p.add_argument("--reason", required=True, help="漏记或未计时的原因")
         if name == "status":
             p.add_argument("--upto", default="", help="验门：此阶段码之前的必经段须已计时或已申报")
+            p.add_argument("--expect-rounds", default="",
+                           help="子轮次对账（逗号分隔，如 基线·清单编制,基线·清单回填）：缺一个即红")
         if name == "report":
             p.add_argument("--force", action="store_true", help="允许覆盖成更薄的表（先探源再用）")
         if name == "compare":
