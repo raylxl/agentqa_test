@@ -4,14 +4,14 @@
   "note": "source_commit = 该技能副本最后一次人工复核时的本体 commit；本体该目录在此后有提交即提示重新投影。excluded = 有意不投影的技能（绑定具体工具/公司层接线）。",
   "skills": {
     "requirement-qa-loop": {
-      "source_commit": "c33261f",
+      "source_commit": "626af9b",
       "projected_at": "2026-12-10",
-      "note": "2026-12-10 补 §1.5 待产品确认清单工序（中性化措辞）；同日 §十六 整轮标签接线已同步（stamp 待提交后回填）"
+      "note": "2026-12-10 补 §1.5 待产品确认清单工序（中性化措辞）；同日 §十六 整轮标签接线已同步"
     },
     "usecase-challenger": {
-      "source_commit": "bc9bb31",
+      "source_commit": "626af9b",
       "projected_at": "2026-12-10",
-      "note": "2026-12-10 §十六 整轮标签接线已同步（stamp 待提交后回填）；此前 11-26 统一同步基线"
+      "note": "2026-12-10 §十六 整轮标签接线已同步；此前 11-26 统一同步基线"
     },
     "usecase-defect-challenger": {
       "source_commit": "bc9bb31",
@@ -39,9 +39,9 @@
       "note": "总库 publish 门禁属内部接线，不投影；其余方法已同步"
     },
     "usecase-generator": {
-      "source_commit": "c33261f",
+      "source_commit": "626af9b",
       "projected_at": "2026-12-10",
-      "note": "2026-12-10 复核：12-09 基础数据说明先行已在本副本；同日 §十六 整轮标签接线已同步（stamp 待提交后回填）"
+      "note": "2026-12-10 复核：12-09 基础数据说明先行已在本副本；同日 §十六 整轮标签接线已同步"
     },
     "usecase-history-cleanup": {
       "source_commit": "bc9bb31",
@@ -49,14 +49,14 @@
       "note": "11-26 统一同步基线"
     },
     "usecase-orchestrator": {
-      "source_commit": "a565a3b",
+      "source_commit": "626af9b",
       "projected_at": "2026-12-10",
-      "note": "2026-12-10 §十六 整轮标签接线已同步（stamp 待提交后回填）；此前逆向启动七源已同步"
+      "note": "2026-12-10 §十六 整轮标签接线已同步；此前逆向启动七源已同步"
     },
     "usecase-pipeline": {
-      "source_commit": "9d73282",
+      "source_commit": "626af9b",
       "projected_at": "2026-12-10",
-      "note": "2026-12-10 §十六 整轮标签接线已同步（stamp 待提交后回填）；此前 12-08 章名回填修复已同步"
+      "note": "2026-12-10 §十六 整轮标签接线已同步；此前 12-08 章名回填修复已同步"
     },
     "usecase-qc": {
       "source_commit": "99b8d8b",
