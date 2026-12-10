@@ -429,11 +429,12 @@ def tag_of(phase, rnd):
     return f"{PSEG[phase]}{PNAME[phase]}" + (f"·{rnd}" if rnd else "")
 
 
-def close_row(rid, seg, now, kind, net, agent_ms, elapsed, src, artifact, evidence, note, extra):
+def close_row(rid, seg, now, kind, net, agent_ms, elapsed, src, artifact, evidence, note, extra, active=None):
     r0 = seg["row"]
     row = base_row(rid, seg["phase"], r0.get("actor"))
     row.update({"event": seg["phase"] + "_end", "duration_kind": kind,
                 "net_ms": net if net else None, "agent_ms": agent_ms, "elapsed_ms": elapsed,
+                "active_ms": active if active else None,
                 "round": r0.get("round", ""), "run_id": r0.get("run_id", ""),
                 "artifact": artifact, "evidence": evidence,
                 "sources": "＋".join(sorted(src)) or "无底账", "note": note})
@@ -481,6 +482,18 @@ def net_of(seg, data, now):
     return max(0, union_ms(spans, t0, now) - union_ms(nested, t0, now)), src, sids
 
 
+def active_of(seg, now):
+    """活跃时长：只取「工具调用聚簇」这一路（相邻 ≤180 秒），剔掉回合内的停顿/系统延迟。
+    v1.9 立：净耗时（三路并集）仍是正本，活跃时长作**稳健下限**，用于降幅判定。"""
+    t0 = parse_ts(seg["t0"])
+    total = 0
+    for s, _full in sorted(seg_sids(seg).items()):
+        rows = _activity_rows(s, t0 - timedelta(seconds=SNAP_S), now, "span")
+        cl = clusters([(t, ev) for t, ev in rows if t >= t0])
+        total += union_ms(cl, t0, now)
+    return total
+
+
 def compute_end(rid, seg, data, now, phase, artifact, evidence, rnd, run_id, actor, note):
     """end 的公共算法（end 命令与自动收口共用）→ (行, 说明)
     口径：执行轮＝起止墙钟；其余段有底账就按净耗时（宁小勿大，用户等待一律不计）；
@@ -504,8 +517,9 @@ def compute_end(rid, seg, data, now, phase, artifact, evidence, rnd, run_id, act
     else:
         kind, net = "wall", elapsed
         why = "宿主无计时底账，按起止墙钟计"
+    active = 0 if phase == "run" else active_of(seg, now)
     row = close_row(rid, seg, now, kind, net, agent_ms, elapsed, src, artifact, evidence,
-                    "；".join(x for x in (note, why) if x), extra)
+                    "；".join(x for x in (note, why) if x), extra, active=active)
     if rnd:
         row["round"] = rnd
     if run_id:
@@ -517,13 +531,14 @@ def compute_end(rid, seg, data, now, phase, artifact, evidence, rnd, run_id, act
 
 # ───────── 报告 ─────────
 def summarize(data):
-    per = {c: {"n": 0, "ms": 0, "agent": 0, "t0": None, "t1": None, "kinds": set(), "art": "", "ev": ""}
+    per = {c: {"n": 0, "ms": 0, "agent": 0, "active": 0, "t0": None, "t1": None, "kinds": set(), "art": "", "ev": ""}
            for c in PINDEX}
     for s in data["closed"]:
         r, p = s["row_end"], per[s["phase"]]
         p["n"] += 1
         p["ms"] += int(r.get("net_ms") or 0)
         p["agent"] += int(r.get("agent_ms") or r.get("net_ms") or 0)
+        p["active"] += int(r.get("active_ms") or 0)
         p["t0"] = s["t0"] if p["t0"] is None else min(p["t0"], s["t0"])
         p["t1"] = s["t1"] if p["t1"] is None else max(p["t1"], s["t1"])
         p["kinds"].add(str(r.get("duration_kind")))
@@ -553,12 +568,12 @@ def build_md(rid, data, now):
     runwall = sum(p["ms"] for p, c in zip(per.values(), PINDEX) if c == "run")
     L += ["", f"**agent 净操作合计：{fmt_dur(grand)}**（其中执行轮按起止墙钟计为 {fmt_dur(runwall)}；"
           "跨段之间您思考、答复、等待的时间不计）", "", "## 二、逐段明细", "",
-          "| 阶段 | 轮次/回合 | 开始 | 结束 | 耗时 | agent 净操作 | 取数来源 | 产出物 | 证据 |",
+          "| 阶段 | 轮次/回合 | 开始 | 结束 | 耗时 | 活跃时长 | agent 净操作 | 取数来源 | 产出物 | 证据 |",
           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for s in sorted(data["closed"], key=lambda s: s["t0"]):
         r = s["row_end"]
         L.append(f"| {PSEG[s['phase']]}{PNAME[s['phase']]} | {r.get('round') or '—'} | {sh(s['t0'])} | {sh(s['t1'])} | "
-                 f"{fmt_dur(r.get('net_ms'))} | {fmt_dur(r.get('agent_ms'))} | {r.get('sources') or '—'} | "
+                 f"{fmt_dur(r.get('net_ms'))} | {fmt_dur(r.get('active_ms'))} | {fmt_dur(r.get('agent_ms'))} | {r.get('sources') or '—'} | "
                  f"{(r.get('artifact') or '—').replace('|', '／')} | {(r.get('evidence') or '—').replace('|', '／')} |"
                  + ("" if not r.get("endKind") else f" 〔{r.get('endKind')}〕"))
     for s in sorted(data["open"], key=lambda s: s["t0"]):
@@ -676,6 +691,17 @@ def fmt_spt(ms, tcs):
     return f"{ms / 1000.0 / tcs:.1f}"
 
 
+def active_table(data, tags):
+    """按段累加活跃时长（工具聚簇），用于 compare 的稳健下限（匹配规则同 round_table）"""
+    per = {c: 0 for c in PINDEX}
+    for s in data["closed"]:
+        r = _seg_round(s)
+        if not (r == tags or r.startswith(tags + "·")):
+            continue
+        per[s["phase"]] += int(s["row_end"].get("active_ms") or 0)
+    return per
+
+
 def cmd_compare(a):
     """生成侧前后对比：按 round 标签分组，出「基线→优化后＋降幅」，禁手填、禁跨轮累加"""
     rid, path = load(a.id, a.dir)
@@ -745,6 +771,10 @@ def cmd_compare(a):
     else:
         print(f"结论：环节合计 {fmt_dur(total[2])} → {fmt_dur(total[4])}，降幅 {fmt_cut(total[5])}"
               f"（判定口径={jname} {fmt_cut(judge)}）")
+    ab, aa = active_table(data, base), active_table(data, after)
+    tb_a = sum(ab[c] for c in ALL6)
+    ta_a = sum(aa[c] for c in ALL6)
+    print(f"活跃时长（工具聚簇·稳健下限）：{fmt_dur(tb_a)} → {fmt_dur(ta_a)}，降幅 {fmt_cut(pct_cut(tb_a, ta_a))}")
     for y in dict.fromkeys(yellow):
         print(f"[黄] {y}")
     for n in dict.fromkeys(notes):
