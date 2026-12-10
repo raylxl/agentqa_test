@@ -27,7 +27,7 @@ try:
 except Exception:
     pass
 
-QRE = re.compile(r"^Q(\d+)$")
+QRE = re.compile(r"^([A-Za-z])(\d+)$")   # 编号体系允许 Q/N/M/F（规范 §18.5.5 未限定字母）
 HDR_COUNT_RE = re.compile(r"P([012])\s*[（(]\s*(\d+)\s*项")
 
 
@@ -91,9 +91,23 @@ def check_text(text):
         return red, yellow
 
     # ① 编号连续
-    nums = sorted(int(QRE.match(q).group(1)) for q in per_q)
-    expect = list(range(1, len(nums) + 1))
-    if nums != expect:
+    by_prefix = {}
+    for q in per_q:
+        mm = QRE.match(q)
+        by_prefix.setdefault(mm.group(1), []).append(int(mm.group(2)))
+    for pre, ns in by_prefix.items():
+        ns = sorted(ns)
+        exp = list(range(1, len(ns) + 1))
+        if ns != exp:
+            dup = [n for n in set(ns) if ns.count(n) > 1]
+            gap = [n for n in exp if n not in ns]
+            detail = []
+            if gap:
+                detail.append("跳号 " + ",".join("%s%d" % (pre, n) for n in gap))
+            if dup:
+                detail.append("重号 " + ",".join("%s%d" % (pre, n) for n in dup))
+            red.append("%s 体系编号不连续：%s" % (pre, "；".join(detail) or "须从 %s1 起" % pre))
+    if False:
         dup = [n for n in set(nums) if nums.count(n) > 1]
         gap = [n for n in expect if n not in nums]
         detail = []
