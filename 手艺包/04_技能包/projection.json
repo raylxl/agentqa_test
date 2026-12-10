@@ -4,7 +4,7 @@
   "note": "source_commit = 该技能副本最后一次人工复核时的本体 commit；本体该目录在此后有提交即提示重新投影。excluded = 有意不投影的技能（绑定具体工具/公司层接线）。",
   "skills": {
     "requirement-qa-loop": {
-      "source_commit": "295db3a",
+      "source_commit": "c33261f",
       "projected_at": "2026-12-10",
       "note": "2026-12-10 补 §1.5 待产品确认清单工序（中性化措辞）"
     },
@@ -39,7 +39,7 @@
       "note": "总库 publish 门禁属内部接线，不投影；其余方法已同步"
     },
     "usecase-generator": {
-      "source_commit": "295db3a",
+      "source_commit": "c33261f",
       "projected_at": "2026-12-10",
       "note": "2026-12-10 复核：12-09 基础数据说明先行已在本副本"
     },
