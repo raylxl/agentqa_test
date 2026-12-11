@@ -250,7 +250,7 @@ def hook_templates(agent):
 
 
 def ensure_hooks(agent):
-    """把 hooks 七件幂等写进 cli\\config.json：按脚本文件名识别，缺则补、路径旧则改；写前备份。
+    """把 hooks 八件幂等写进 cli\\config.json：按脚本文件名识别，缺则补、路径旧则改；写前备份。
     （新机器部署缺口：--repair 原先只管联接，同事的 config.json 里没有 hook 条目则五道机器闸全不生效）"""
     events = {}
     if CLI_CONFIG.exists():
