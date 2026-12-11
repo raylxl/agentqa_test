@@ -62,7 +62,12 @@ def cmd_brief(a):
             no, nm, pre, n = parts
             total += int(n)
             rows.append(f"| {no} | {nm} | {pre} | {n} |")
+    if not a.points:
+        print("[brief] 拒绝生成：缺少 --points（功能点清单文件）。正本要求 BRIEF 必须内嵌覆盖矩阵，"
+              "条数由覆盖要求决定，不得先估条数。")
+        return 2
     out = [f"# BRIEF（{a.name} · 全量基线轮）", "",
+           f"> 覆盖矩阵来源：{a.points}（功能点逐条落位；**条数由覆盖要求决定，不给估算值**）", "",
            f"> 输入：需求文档 {a.lines} 行（全文通读）＋理解说明＋待确认清单｜档位：{'完整档' if a.lines >= 200 else '标准档'}", "",
            "## 一、策略卡", "", "| 项 | 内容 |", "| --- | --- |",
            f"| 关键风险 | {a.risks or '见清单 P0'} |",
@@ -136,18 +141,57 @@ def cmd_autocount(a):
     print(f"[autocount] 共 {total} 项 · P0 {cnt['P0']} / P1 {cnt['P1']} / P2 {cnt['P2']} · 已写回文首")
 
 
+def cmd_coverage(a):
+    """门禁A 覆盖度统计：解析覆盖矩阵 md 的判定列，输出 足/弱/零 + 缺口"""
+    import collections
+    rows = []
+    for ln in io.open(a.file, encoding="utf-8-sig"):
+        s = ln.strip()
+        if not s.startswith("|"):
+            continue
+        cols = [c.strip() for c in s.strip("|").split("|")]
+        if len(cols) < 4:
+            continue
+        verdict = None
+        for c in cols[::-1]:
+            if c in ("足", "弱", "零") or c.startswith("**零**"):
+                verdict = "零" if "零" in c else c
+                break
+        if verdict is None:
+            continue
+        rows.append((cols[0], cols[-2] if len(cols) >= 2 else "", verdict))
+    cnt = collections.Counter(v for _, _, v in rows)
+    total = sum(cnt.values())
+    print(f"[coverage] 功能点 {total} ｜ 足 {cnt['足']} ｜ 弱 {cnt['弱']} ｜ 零 {cnt['零']}")
+    if total:
+        cover = cnt["足"] / total * 100
+        print(f"[coverage] 严格覆盖率（仅足） {cover:.1f}% ｜ 含弱 {100 - cnt['零']/total*100:.1f}%")
+        need = 0
+        for _, _, v in rows:
+            need += {"零": 2, "弱": 1}.get(v, 0)
+        print(f"[coverage] 补齐所需最少新增/改造条数 ≈ {need}")
+        gaps = [r for r in rows if r[2] != "足"]
+        if gaps:
+            print("[coverage] 缺口清单：")
+            for gid, tc, v in gaps:
+                print(f"   {v:2} {gid:6} {(tc or '—')[:28]}")
+    return 0 if cnt["零"] == 0 else 1
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("outline"); p.add_argument("file"); p.set_defaults(f=cmd_outline)
     p = sub.add_parser("brief"); p.add_argument("--name", required=True); p.add_argument("--lines", type=int, default=0)
-    p.add_argument("--chapters", default=""); p.add_argument("--risks", default=""); p.add_argument("--out", required=True)
+    p.add_argument("--chapters", default=""); p.add_argument("--risks", default=""); p.add_argument("--points", default=""); p.add_argument("--out", required=True)
     p.set_defaults(f=cmd_brief)
     p = sub.add_parser("expand"); p.add_argument("--in", dest="file", required=True); p.add_argument("--chapter", required=True)
     p.add_argument("--out", required=True); p.set_defaults(f=cmd_expand)
     p = sub.add_parser("book"); p.add_argument("--dir", required=True); p.add_argument("--title", required=True)
     p.add_argument("--out", required=True); p.set_defaults(f=cmd_book)
     p = sub.add_parser("autocount"); p.add_argument("--file", required=True); p.set_defaults(f=cmd_autocount)
+    p = sub.add_parser("coverage"); p.add_argument("--file", required=True); p.set_defaults(f=cmd_coverage)
     a = ap.parse_args()
     sys.exit(a.f(a) or 0)
 
