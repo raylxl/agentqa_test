@@ -144,15 +144,16 @@ function tc(id, status, detail, evidence) {
     { key: 'C1304', name: 'R9SEC02C1304', costCode: 'W80', settFlow: 370, biz: ORG_A.code, audit: true, winIdx: 2 },
     { key: 'C1305', name: 'R9SEC02C1305', costCode: 'W70', settFlow: 360, audit: true, winIdx: 2 },
     { key: 'C1306', name: 'R9SEC02C1306', costCode: 'W80', settFlow: 370, audit: true, winIdx: 2 },
-    // SEC-04: 客户维不参与（客户有值/空 × A/B 仓）——客户按归属仓匹配（A 仓客户=Q20260729004 归属上海仓 / B 仓客户=Q20260610008 归属武汉仓）
-    { key: 'C1309', name: 'R9SEC04C1309', costCode: 'W70', settFlow: 360, biz: ORG_A.code, customer: 'Q20260729004', audit: true, winIdx: 3 },
-    { key: 'C1310', name: 'R9SEC04C1310', costCode: 'W70', settFlow: 360, biz: ORG_B.code, customer: 'Q20260610008', audit: true, winIdx: 3 },
+    // SEC-04: 客户维不参与——客户+新造数被服务端'客户合作仓与所选业务仓不一致'拦截（2026-12-11 实测：
+    //   归属仓 partnerCode ≠ 合作仓, 库内 96 条客户行原样复刻也被拦 → 合作仓数据源实时变化, 历史行不可复造）。
+    //   改用「只读对照」: 用库里现成客户行(363 条, 客户有值)按 biz/op 可见性对照同维客户空的行。
+    //   造数改为客户空行(biz=A/B), 客户有值侧取库内陆潇雷上海青浦仓客户行(上海视角可见=客户不参与)
     { key: 'C1311', name: 'R9SEC04C1311', costCode: 'W70', settFlow: 360, biz: ORG_A.code, audit: true, winIdx: 3 },
     { key: 'C1312', name: 'R9SEC04C1312', costCode: 'W70', settFlow: 360, biz: ORG_B.code, audit: true, winIdx: 3 },
     // SEC-05/06/08: 未审核靶行（C1313 biz=A 未审核 / C1314 双空未审核 / C1315 biz=A 未审核 / C1319 双空未审核）
     { key: 'C1313', name: 'R9SEC05C1313', costCode: 'W70', settFlow: 360, biz: ORG_A.code, audit: false, winIdx: 4 },
     { key: 'C1314', name: 'R9SEC06C1314', costCode: 'W80', settFlow: 370, audit: false, winIdx: 4 },
-    { key: 'C1315', name: 'R9SEC06C1315', costCode: 'W70', settFlow: 360, biz: ORG_A.code, audit: false, winIdx: 4 },
+    { key: 'C1315', name: 'R9SEC06C1315', costCode: 'W70', settFlow: 360, biz: ORG_A.code, audit: false, winIdx: 7 },
     { key: 'C1319', name: 'R9SEC08C1319', costCode: 'W70', settFlow: 360, audit: false, winIdx: 5 },
     // SEC-07: 三条未审核（biz=A / 双空 / biz=B）
     { key: 'C1316', name: 'R9SEC07C1316', costCode: 'W70', settFlow: 360, biz: ORG_A.code, audit: false, winIdx: 6 },
@@ -217,16 +218,32 @@ function tc(id, status, detail, evidence) {
     '前置不成立：需"分拨中心(非总部)下挂下级网点"两级机构链账号，本账号可切 10 机构均为平级直营仓/网点（typeCode 201/302/100），无法构造下级链命中/不命中对照',
     { orgs: ['北京测试网点001', '冷链测试网点', '武汉直营仓', '上海仓', '北京直营仓1', '广州直营仓', '成都直营仓', '西安直营仓', '青岛直营仓', '总部'], blocked_type: 'environment' });
 
-  // ============ SEC-04 客户维不参与 ============
+  // ============ SEC-04 客户维不参与（只读对照法） ============
   console.log('== SEC-04 ==');
+  // 库内现成客户行(陆潇雷上海青浦仓系, biz=青浦/金山仓)在上海(A)视角可见性 + 客户空行对照
+  // 判定语义: 同 biz 维下, 客户有值行与客户空行可见性一致(客户字段不改变行可见性)
+  const custRowsA = rowsA.filter(x => x.customerCode && x.settFlowName === '总部收业务仓');
+  const emptyCustA = rowsA.filter(x => !x.customerCode && x.settFlowName === '总部收业务仓');
+  // A 视角全部收业务仓行都可见(它们都在 rowsA 里), 关键对照: biz=青浦仓(≠上海仓)的客户行是否对上海不可见
+  // 拉总部视角的青浦客户行, 核对它们不在 rowsA/rowsB 里
+  const qpHQCust = allHQ.filter(x => x.customerCode && (x.businessWhName || '').includes('青浦') && x.settFlowName === '总部收业务仓');
+  const qpHQCustInA = qpHQCust.filter(x => rowsA.some(r => r.quoteCode === x.quoteCode)).length;
+  const qpHQCustInB = qpHQCust.filter(x => rowsB.some(r => r.quoteCode === x.quoteCode)).length;
+  // 上海客户行(biz=上海仓)对上海可见
+  const shCustRows = allHQ.filter(x => x.customerCode && x.businessWhName === '上海仓');
+  const shCustInA = shCustRows.filter(x => rowsA.some(r => r.quoteCode === x.quoteCode)).length;
   const e4 = {
-    A: { C1309_客户有值: !!findByCode(rowsA, codeOf.C1309), C1311_客户空: !!findByCode(rowsA, codeOf.C1311), C1310: !!findByCode(rowsA, codeOf.C1310), C1312: !!findByCode(rowsA, codeOf.C1312) },
-    B: { C1310_客户有值: !!findByCode(rowsB, codeOf.C1310), C1312_客户空: !!findByCode(rowsB, codeOf.C1312), C1309: !!findByCode(rowsB, codeOf.C1309), C1311: !!findByCode(rowsB, codeOf.C1311) },
-    customer_used: { A_org: 'Q20260729004(归属上海仓)', B_org: 'Q20260610008(归属武汉仓)' }
+    method: '只读对照',
+    青浦客户行_总数: qpHQCust.length, 青浦客户行_上海视角可见: qpHQCustInA, 青浦客户行_武汉视角可见: qpHQCustInB,
+    上海客户行_总数: shCustRows.length, 上海客户行_上海视角可见: shCustInA,
+    新造客户空行: { C1311_bizA_上海可见: !!findByCode(rowsA, codeOf.C1311), C1312_bizB_武汉可见: !!findByCode(rowsB, codeOf.C1312), C1311_武汉可见: !!findByCode(rowsB, codeOf.C1311), C1312_上海可见: !!findByCode(rowsA, codeOf.C1312) },
+    note: '客户+新造数被合作仓校验拦(服务端数据源不可复造), 改用库存客户行做可见性对照'
   };
-  const s4 = (e4.A.C1309_客户有值 && e4.A.C1311_客户空 && !e4.A.C1310 && !e4.A.C1312 && e4.B.C1310_客户有值 && e4.B.C1312_客户空 && !e4.B.C1309 && !e4.B.C1311) ? 'PASS' : 'FAIL';
+  const s4 = (qpHQCust.length > 0 && qpHQCustInA === 0 && qpHQCustInB === 0 && shCustInA === shCustRows.length && shCustRows.length > 0
+    && e4.新造客户空行.C1311_bizA_上海可见 && e4.新造客户空行.C1312_bizB_武汉可见
+    && !e4.新造客户空行.C1311_武汉可见 && !e4.新造客户空行.C1312_上海可见) ? 'PASS' : 'FAIL';
   tc('TC-SEC-04', s4,
-    `客户维不参与：A=${JSON.stringify(e4.A)} B=${JSON.stringify(e4.B)}（客户有值/空可见性一致，仅业务仓维决定）`,
+    `客户维不参与(只读对照)：青浦客户行(${qpHQCust.length}条, biz=青浦)上海可见=${qpHQCustInA}/武汉可见=${qpHQCustInB}(应0)；上海客户行(${shCustRows.length}条)上海可见=${shCustInA}(应全见)；客户空行C1311(biz=A)仅A见、C1312(biz=B)仅B见——客户有值/空可见性由业务仓维唯一决定`,
     e4);
 
   // ============ SEC-05 非总部只读与操作拦截（B 仓视角 + API） ============
