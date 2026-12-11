@@ -106,7 +106,7 @@ async function switchByApi(page, orgCode) {
 (async () => {
   const cmd = (process.argv[2] || '').toLowerCase();
   const arg = process.argv[3];
-  const browser = await chromium.connectOverCDP('http://127.0.0.1:9335');
+  const browser = await chromium.connectOverCDP('http://127.0.0.1:9334');
   let page = await findJtPage(browser);
   if (!page) { console.error('未找到 jt-ll 页签，先跑 jingtian-login 的 chrome_jt_login.js'); console.log('RESULT: no-jt-tab'); process.exit(2); }
   if (!['list', 'current', 'switch'].includes(cmd)) { console.error('用法: node chrome_jt_org.js list | current | switch <机构编码|机构名称>'); process.exit(2); }

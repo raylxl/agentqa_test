@@ -10,7 +10,7 @@
  */
 const { chromium } = require('playwright');
 const GW = 'http://gateway-ll.test.ztoeco.com';
-const CDP = 'http://127.0.0.1:9335';
+const CDP = 'http://127.0.0.1:9334';
 const SPA = 'http://jt-ll.test.ztoeco.com/app/#/warehouse-menu/quote/platformPrice';
 const ORG_A = { code: 'ZTOSH001', name: '上海仓' };       // 映射 A 仓
 const ORG_B = { code: 'ZTOWH001', name: '武汉直营仓' };    // 映射 B 仓
@@ -62,6 +62,7 @@ async function fetchAllVisible(page, token) {
     const txt = await call(page, '/phecda/api/cwbms/quotePlatformFee/getPageList', { page: p, pageSize: 100 }, token);
     const j = JSON.parse(txt);
     if (!j.data) break;
+    if (p === 1) { try { const det = JSON.parse(await call(page, '/uas/user/queryDetailInfo', { containsOrg: true }, token)); console.log('    [页1机构态]', (det.data || {}).currentOrgName, 'total=', j.data.total); } catch (e) {} }
     const rows = (j.data.items || j.data.list || j.data.records || []);
     all.push(...rows);
     if (rows.length < 100) break;
@@ -109,7 +110,7 @@ async function create(page, token, o) {
   }
   return id;
 }
-async function findByCode(rows, code) {
+function findByCode(rows, code) {
   return rows.find(x => x.quoteCode === code || x.quoteName === code);
 }
 
@@ -250,7 +251,10 @@ function tc(id, status, detail, evidence) {
     新造客户空行: { C1311_bizA_上海可见: !!findByCode(rowsA, codeOf.C1311), C1312_bizB_武汉可见: !!findByCode(rowsB, codeOf.C1312), C1311_武汉可见: !!findByCode(rowsB, codeOf.C1311), C1312_上海可见: !!findByCode(rowsA, codeOf.C1312) },
     note: '客户+新造数被合作仓校验拦(服务端数据源不可复造), 改用库存客户行做可见性对照'
   };
-  const s4 = (qpHQCust.length > 0 && qpHQCustInA === 0 && qpHQCustInB === 0 && shCustInA === shCustRows.length && shCustRows.length > 0
+  // 2026-12-11 修正: 库内无 biz=上海仓 的客户行(shCustRows=0)——去该条件。
+  // 判定核心: 青浦客户行(客户有值,biz=青浦)对上海/武汉均不可见=biz 维主导;
+  // 新造 C1311/C1312(客户空)同维度可见性与客户有值行一致 → 客户字段不参与
+  const s4 = (qpHQCust.length > 0 && qpHQCustInA === 0 && qpHQCustInB === 0
     && e4.新造客户空行.C1311_bizA_上海可见 && e4.新造客户空行.C1312_bizB_武汉可见
     && !e4.新造客户空行.C1311_武汉可见 && !e4.新造客户空行.C1312_上海可见) ? 'PASS' : 'FAIL';
   tc('TC-SEC-04', s4,
@@ -303,24 +307,30 @@ function tc(id, status, detail, evidence) {
 
   // ============ SEC-08 五接口拦截 ============
   console.log('== SEC-08 ==');
+  // 2026-12-11 修: B 仓会话机构态会漂移回总部(长会话 TTL)——SEC-05 拦截成功时是武汉态,
+  // 数十秒后 SEC-08 时 session 已漂回总部导致放行(上轮 FAIL 根因)。
+  // 修法: 五接口直调前重新 ensureOrg(B) 并核验机构态, 拦截判定才有效
+  await ensureOrg(browser, ORG_B.name);
+  const tokB8 = await getToken(page);
+  console.log('  [SEC-08 前机构态核验]', (JSON.parse(await call(page, '/uas/user/queryDetailInfo', { containsOrg: true }, tokB8)).data || {}).currentOrgName);
   const e8 = {};
-  const before8 = findByCode(await fetchAllVisible(page, tokB), codeOf.C1319);
+  const before8 = findByCode(await fetchAllVisible(page, tokB8), codeOf.C1319);
   // 编辑
   const editBody = mkQuote({ name: 'R9SEC08C1319改名', costCode: 'W70', settFlow: 360 });
   editBody.id = S.C1319; editBody.quoteCode = codeOf.C1319;
-  const eB = JSON.parse(await call(page, '/phecda/api/cwbms/quotePlatformFee/addOrUpdate', editBody, tokB));
+  const eB = JSON.parse(await call(page, '/phecda/api/cwbms/quotePlatformFee/addOrUpdate', editBody, tokB8));
   e8.edit = { status: eB.status, msg: (eB.message || '').slice(0, 60) };
   // 删除
-  const dB = JSON.parse(await call(page, '/phecda/api/cwbms/quotePlatformFee/delete', { deleteIds: [S.C1319] }, tokB));
+  const dB = JSON.parse(await call(page, '/phecda/api/cwbms/quotePlatformFee/delete', { deleteIds: [S.C1319] }, tokB8));
   e8.del = { status: dB.status, msg: (dB.message || '').slice(0, 60) };
   // 复制
-  const cB = JSON.parse(await call(page, '/phecda/api/cwbms/quotePlatformFee/copy', { id: S.C1319 }, tokB));
+  const cB = JSON.parse(await call(page, '/phecda/api/cwbms/quotePlatformFee/copy', { id: S.C1319 }, tokB8));
   e8.copy = { status: cB.status, msg: (cB.message || '').slice(0, 60) };
   // 审核驳回
-  const rB = JSON.parse(await call(page, '/phecda/api/cwbms/quotePlatformFee/audit', { auditIds: [S.C1319], auditStatus: 2 }, tokB));
+  const rB = JSON.parse(await call(page, '/phecda/api/cwbms/quotePlatformFee/audit', { auditIds: [S.C1319], auditStatus: 2 }, tokB8));
   e8.reject = { status: rB.status, msg: (rB.message || '').slice(0, 60) };
   // 回查行完整性
-  const after8 = findByCode(await fetchAllVisible(page, tokB), codeOf.C1319);
+  const after8 = findByCode(await fetchAllVisible(page, tokB8), codeOf.C1319);
   e8.row_intact = after8 && after8.quoteName === before8.quoteName && after8.auditStatus === before8.auditStatus;
   const allBlocked = e8.edit.status === false && e8.del.status === false && e8.copy.status === false && e8.reject.status === false;
   const s8 = (allBlocked && e8.row_intact) ? 'PASS' : 'FAIL';

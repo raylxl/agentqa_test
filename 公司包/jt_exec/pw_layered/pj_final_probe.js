@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => {
-  const browser = await chromium.connectOverCDP('http://127.0.0.1:9335', { timeout: 60000 });
+  const browser = await chromium.connectOverCDP('http://127.0.0.1:9334', { timeout: 60000 });
   const page = browser.contexts()[0].pages().reverse().find(p => p.url().includes('platformPrice'));
   const GW = 'http://gateway-ll.test.ztoeco.com';
   const hdr = () => page.evaluate(() => {

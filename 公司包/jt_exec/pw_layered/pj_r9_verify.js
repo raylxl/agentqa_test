@@ -42,7 +42,7 @@ async function fetchAll(page) {
 }
 
 (async () => {
-  const browser = await chromium.connectOverCDP('http://127.0.0.1:9335', { timeout: 60000 });
+  const browser = await chromium.connectOverCDP('http://127.0.0.1:9334', { timeout: 60000 });
   const page = browser.contexts()[0].pages().reverse().find(p => p.url().includes('platformPrice'));
   // 1. 总部
   console.log('切总部:', JSON.stringify(await switchOrg(page, ORGS.HQ)));
