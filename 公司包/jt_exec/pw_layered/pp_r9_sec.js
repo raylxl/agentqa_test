@@ -37,8 +37,16 @@ async function ensureOrg(browser, orgName, log) {
   const { execSync } = require('child_process');
   const out = execSync(`node "${node}" switch ${orgName}`, { encoding: 'utf8', timeout: 120000 });
   if (!/switch-success|already-on-org/.test(out)) throw new Error('org-switch fail: ' + out.slice(-200));
-  log && log(`机构已就位 ${orgName}`);
-  return out;
+  // 轮询机构态生效(API 视角), 最多 30s —— 2026-12-11 复核教训: 切换后固定 sleep 4s 不足,
+  // 后端 session 机构态滞后 → 首批 FAIL 系时序问题(人工复核: 武汉视角下同类行全不可见=过滤正确)
+  for (let i = 0; i < 30; i++) {
+    await sleep(1000);
+    try {
+      const det = JSON.parse(await call(page, '/uas/user/queryDetailInfo', { containsOrg: true }, await getToken(page)));
+      if (det.data && det.data.currentOrgName === orgName) { log && log(`机构已就位 ${orgName}(${i + 1}s)`); return out; }
+    } catch (e) {}
+  }
+  throw new Error('机构态未生效: ' + orgName);
 }
 function findPage(browser) {
   return browser.contexts()[0].pages().reverse().find(p => p.url().includes('platformPrice'));
@@ -126,8 +134,7 @@ function tc(id, status, detail, evidence) {
   const curOrg = det.data.currentOrgName;
   if (curOrg !== '总部') {
     await ensureOrg(browser, '总部');
-    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
-    await sleep(4000);
+    await sleep(2000);
   }
   const HQ_TOKEN = await getToken(page);
   console.log('总部视角就绪');
@@ -176,8 +183,7 @@ function tc(id, status, detail, evidence) {
   // ============ SEC-01 双维独立判 ============
   console.log('== SEC-01 ==');
   await ensureOrg(browser, ORG_A.name);
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
-  await sleep(4000);
+  await sleep(2000);
   const tokA = await getToken(page);
   const rowsA = await fetchAllVisible(page, tokA);
   const e1 = {
@@ -186,8 +192,7 @@ function tc(id, status, detail, evidence) {
     C1302_in_A: !!findByCode(rowsA, codeOf.C1302),
   };
   await ensureOrg(browser, ORG_B.name);
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
-  await sleep(4000);
+  await sleep(2000);
   const tokB = await getToken(page);
   const rowsB = await fetchAllVisible(page, tokB);
   e1.B_view_total = rowsB.length;
@@ -321,16 +326,14 @@ function tc(id, status, detail, evidence) {
   console.log('== SEC-07 ==');
   // 切 A 视角记角标 → 切 B → 回总部对照
   await ensureOrg(browser, ORG_A.name);
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
-  await sleep(5000);
+  await sleep(1500);
   const marksA = JSON.parse(await call(page, '/phecda/api/cwbms/quotePlatformFee/getMarksCount', { page: 1, pageSize: 10, auditStatus: 0 }, await getToken(page)));
   const tokA2 = await getToken(page);
   const rowsA2 = await fetchAllVisible(page, tokA2);
   const unA = rowsA2.filter(x => x.auditStatus === 0).length;
   const e7 = { A_marks: marksA.data, A_unaudit_visible: unA };
   await ensureOrg(browser, ORG_B.name);
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
-  await sleep(5000);
+  await sleep(1500);
   const tokB3 = await getToken(page);
   const rowsB3 = await fetchAllVisible(page, tokB3);
   const unB = rowsB3.filter(x => x.auditStatus === 0).length;
@@ -338,8 +341,7 @@ function tc(id, status, detail, evidence) {
   e7.B_marks = marksB.data; e7.B_unaudit_visible = unB;
   // 总部对照
   await ensureOrg(browser, '总部');
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
-  await sleep(5000);
+  await sleep(1500);
   const rowsHQ2 = await fetchAllVisible(page, HQ_TOKEN);
   const e7new = rowsHQ2.filter(x => ['R9SEC07C1316', 'R9SEC07C1317', 'R9SEC07C1318'].includes(x.quoteName) && x.auditStatus === 0);
   // A 视角新造三条中应见 C1316(biz=A)+C1317(双空)=2；B 见 C1317+C1318=2；总部 3
