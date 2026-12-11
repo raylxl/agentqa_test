@@ -793,10 +793,14 @@ def cmd_begin(a):
     now = now_dt()
     for seg in [s for s in data["open"] if s["phase"] == a.phase]:
         agent_ms, src, _ = net_of(seg, data, now)
-        kind, net = ("net", agent_ms) if agent_ms > 0 else ("unknown", 0)
-        row = close_row(rid, seg, now, kind, net, agent_ms, int((now - parse_ts(seg["t0"])).total_seconds() * 1000),
-                        src, seg["row"].get("artifact") or "—", "底账自动收口",
-                        "上一段未收口（会话中断或漏记 end），系统按底账自动收口", {"endKind": "auto"})
+        span_s = int((now - parse_ts(seg["t0"])).total_seconds())
+        if agent_ms > 600000:
+            kind, net, note = "unknown", 0, "未收口且底账跨度达 %d 秒（>10 分钟，明显跨越无关工作），按未计时申报处理" % span_s
+        else:
+            kind, net = ("net", agent_ms) if agent_ms > 0 else ("unknown", 0)
+            note = "上一段未收口（会话中断或漏记 end），系统按底账自动收口"
+        row = close_row(rid, seg, now, kind, net, agent_ms, span_s * 1000,
+                        src, seg["row"].get("artifact") or "—", "底账自动收口", note, {"endKind": "auto"})
         append_row(path, row)
         data = segments(read_rows(path))
         print(f"[i] 「{tag_of(a.phase, seg['row'].get('round'))}」上一段未收口，已按底账自动收口（净 {fmt_dur(agent_ms) if agent_ms else '无底账，标 unknown'}）")
