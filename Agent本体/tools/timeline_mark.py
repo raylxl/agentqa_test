@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间线规范 v1.8，2026-11-25 立/2026-12-10 增 compare）
+r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间线规范 v1.11，2026-11-25 立；含 v1.9 active_ms／v1.10 打点闸 A·C／v1.11 漏记映射与自动收口口径）
 
 每个步骤都计时：技能开工第一步 begin、收工最后一步 end；净耗时由工具按底账自动算，禁手填、禁事后补造。
 
@@ -80,10 +80,15 @@ PNAME = {p[0]: p[2] for p in PHASES}
 PSEG = {p[0]: p[1] for p in PHASES}
 PREQ = {p[0]: p[3] for p in PHASES}
 # 技能 → 阶段（漏记探测用：本会话调过技能却没有任何对应阶段的段＝疑似漏记）
-SKILL_PHASE = {"lanhu-req-extract": "lanhu", "requirement-qa-loop": "qa", "usecase-generator": "generate",
-               "usecase-spec-gate": "specgate", "usecase-challenger": "challenge", "usecase-executor": "run",
-               "usecase-execution-challenger": "exreview", "usecase-feedback-loop": "feedback",
-               "usecase-defect-challenger": "feedback", "usecase-qc": "qc", "usecase-external-compare": "compare"}
+# v1.11（2026-12-11）：改多值——一技能可开多阶段段；补 pipeline/orchestrator；challenger 兼 deliver；
+#                        executor 兼 prep/run；requirement-qa-loop 兼 locate/qa（原 qa 特判并入映射）
+SKILL_PHASE = {"lanhu-req-extract": ("lanhu",), "requirement-qa-loop": ("locate", "qa"),
+               "usecase-generator": ("generate",), "usecase-spec-gate": ("specgate",),
+               "usecase-challenger": ("challenge", "deliver"), "usecase-pipeline": ("deliver",),
+               "usecase-executor": ("prep", "run"), "usecase-execution-challenger": ("exreview",),
+               "usecase-feedback-loop": ("feedback",), "usecase-defect-challenger": ("feedback",),
+               "usecase-qc": ("qc",), "usecase-external-compare": ("compare",),
+               "usecase-orchestrator": ("locate", "qa", "generate")}
 
 
 # ───────── 时间 ─────────
@@ -910,12 +915,12 @@ def cmd_status(a):
         have = {s["phase"] for s in data["closed"] + data["open"]}
         for sid in sids:
             for t, skill in _activity_rows(sid, t_from, now_dt() + timedelta(minutes=5), "skill"):
-                ph = SKILL_PHASE.get(skill)
-                if not ph:
+                phs = SKILL_PHASE.get(skill)
+                if not phs:
                     continue
-                ok = bool(have & ({"qa", "locate"} if ph == "qa" else {ph}))
-                if not ok:
-                    warn.append(f"{fmt_dt(t)[:19]} 调过 {skill}，但「{tag_of(ph, '')}」没有任何计时段——属本需求请补 begin/end 或 miss 申报")
+                if not (have & set(phs)):
+                    names = "／".join(tag_of(p, "") for p in phs)
+                    warn.append(f"{fmt_dt(t)[:19]} 调过 {skill}，但「{names}」没有任何计时段——属本需求请补 begin/end 或 miss 申报")
     for w in sorted(set(warn)):
         print(f"  ⚠ {w}")
     # 闸 C（v1.10）：子轮次对账——阶段级“已计时”不能掩盖子轮缺失
@@ -1202,7 +1207,7 @@ def selftest():
 
 def main(argv=None):
     global _NOW
-    ap = argparse.ArgumentParser(description="阶段计时打点与时间线汇总（计时与时间线规范 v1.8）")
+    ap = argparse.ArgumentParser(description="阶段计时打点与时间线汇总（计时与时间线规范 v1.11）")
     ap.add_argument("--selftest", action="store_true", help="内置自测")
     ap.add_argument("--now", help=argparse.SUPPRESS)            # 自测/演练用：注入时钟
     sub = ap.add_subparsers(dest="cmd")
