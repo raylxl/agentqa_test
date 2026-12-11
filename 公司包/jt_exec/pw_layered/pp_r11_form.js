@@ -39,17 +39,11 @@ function mkForm(page) {
     if (mb) await page.evaluate(() => { const m = document.querySelector('.el-overlay-message-box'); const b = Array.from(m.querySelectorAll('button')).find(x => x.textContent.trim() === '取消'); if (b) b.click(); }).catch(() => {});
     await sleep(800);
     await f.locator('button:has-text("新增")').first().click({ timeout: 12000 });
-    await sleep(2000);
+    await sleep(3000);
   }
   async function fillName(name) {
     const f = f0();
-    await f.evaluate(({ name }) => {
-      const inp = Array.from(document.querySelectorAll('.el-dialog input')).find(i => (i.placeholder || '').includes('报价名称'));
-      if (!inp) throw new Error('no-name-input');
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(inp, name);
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-    }, { name });
+    await f.locator('.el-dialog input[placeholder*="报价名称"]').fill(name, { timeout: 8000 });
   }
   async function pickSelect(idx, optionText) {
     const f = f0();
@@ -68,30 +62,21 @@ function mkForm(page) {
   }
   async function fillDates(start, end) {
     const f = f0();
-    await f.evaluate(({ start, end }) => {
-      const ins = Array.from(document.querySelectorAll('.el-dialog input')).filter(i => /生效日期|失效日期/.test(i.placeholder || ''));
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      const mk = (inp, val) => { setter.call(inp, val); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.blur(); };
-      if (ins[0]) mk(ins[0], start);
-      if (ins[1]) mk(ins[1], end);
-    }, { start, end });
+    await f.locator('.el-dialog input[placeholder*="生效日期"]').fill(start, { timeout: 8000 }).catch(e => console.log('start-fill-err'));
+    await f.locator('.el-dialog input[placeholder*="失效日期"]').fill(end, { timeout: 8000 }).catch(e => console.log('end-fill-err'));
     await sleep(900);
   }
   async function fillDetail(vals) {
-    // vals = [重量结束值, 单价, 最低, 最高]（开始值固定 0 只读）
+    // vals = [重量结束值, 单价, 最低, 最高]——★必须 Playwright 原生 fill(合成 input 事件 Vue v-model 不认)
     const f = f0();
-    return f.evaluate(({ vals }) => {
-      const dlg = document.querySelector('.el-dialog');
-      const tbl = dlg.querySelector('.el-table');
-      if (!tbl) return 'no-tbl';
-      const inputs = Array.from(tbl.querySelectorAll('input'));
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      vals.forEach((v, i) => {
-        if (v === null || v === undefined) return;
-        if (inputs[i]) { setter.call(inputs[i], String(v)); inputs[i].dispatchEvent(new Event('input', { bubbles: true })); }
-      });
-      return 'filled';
-    }, { vals });
+    const inps = f.locator('.el-dialog .el-table input');
+    const n = await inps.count();
+    for (let i = 0; i < Math.min(vals.length, n); i++) {
+      const v = vals[i];
+      if (v === null || v === undefined) continue;
+      await inps.nth(i).fill(String(v), { timeout: 5000 }).catch(e => console.log('det' + i + '-err'));
+    }
+    return 'filled:' + n;
   }
   async function clickConfirm() {
     const f = f0();
@@ -151,15 +136,15 @@ function tc(id, status, detail, evidence) {
   console.log('== ADD-01 ==');
   try {
     await fm.openAdd();
-    await fm.fillName('R11ADD01全字段');
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(2, '贴单即发');   // 特殊属性
     await fm.pickSelect(3, '契约自测客户172'); // 客户(成都客户)
     await fm.pickSelect(4, '成都直营仓');  // 业务仓=客户归属仓
     await fm.pickSelect(5, '西安直营仓');  // 操作仓
+    await fm.fillName('R11ADD01全字段');
     await fm.fillDates('2037-06-01', '2037-06-10');
-    await fm.fillDetail([100.5, 12.3456, null, null]);
+    await fm.fillDetail([100.5, 12.3456, 1, 10]);
     const cap = fm.watch();
     await fm.clickConfirm();
     // 二段明细（册步骤 6 有段2）——段2 需点新增段按钮。本轮先一段提交（核心正向链）
@@ -178,9 +163,9 @@ function tc(id, status, detail, evidence) {
     const results = [];
     // 场景1: 客户空+业务仓空
     await fm.openAdd();
-    await fm.fillName('R11ADD03场景1');
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
+    await fm.fillName('R11ADD03场景1');
     await fm.fillDates('2037-06-11', '2037-06-20');
     await fm.fillDetail([100, 1.5, null, null]);
     const c1 = fm.watch();
@@ -190,10 +175,10 @@ function tc(id, status, detail, evidence) {
     results.push({ s: 1, resp: c1.resps[0] ? JSON.parse(c1.resps[0]).code : 'no-req', row: r1 ? (r1.businessWhName || '空') + '/' + (r1.customerName || '空') : null });
     // 场景2: 客户空+业务仓=武汉
     await fm.openAdd();
-    await fm.fillName('R11ADD03场景2');
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(4, '武汉直营仓');
+    await fm.fillName('R11ADD03场景2');
     await fm.fillDates('2037-06-11', '2037-06-20');
     await fm.fillDetail([100, 1.5, null, null]);
     const c2 = fm.watch();
@@ -203,11 +188,11 @@ function tc(id, status, detail, evidence) {
     results.push({ s: 2, resp: c2.resps[0] ? JSON.parse(c2.resps[0]).code : 'no-req', row: r2 ? (r2.customerName || '空') + '/' + r2.businessWhName : null });
     // 场景3: 客户(成都)+业务仓=成都(归属仓)
     await fm.openAdd();
-    await fm.fillName('R11ADD03场景3');
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(3, '契约自测客户172');
     await fm.pickSelect(4, '成都直营仓');
+    await fm.fillName('R11ADD03场景3');
     await fm.fillDates('2037-06-11', '2037-06-20');
     await fm.fillDetail([100, 1.5, null, null]);
     const c3 = fm.watch();
@@ -226,7 +211,6 @@ function tc(id, status, detail, evidence) {
   try {
     // 观察形态: 业务仓下拉选客户后候选是否过滤（成都客户+选武汉=非归属仓）
     await fm.openAdd();
-    await fm.fillName('R11ADD05观察');
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(3, '契约自测客户172');
@@ -239,6 +223,7 @@ function tc(id, status, detail, evidence) {
       return s ? s.closest('.el-col').textContent.trim().replace('业务仓', '').slice(0, 20) : null;
     });
     // 提交看校验
+    await fm.fillName('R11ADD05观察');
     await fm.fillDates('2037-06-21', '2037-06-30');
     await fm.fillDetail([100, 1.5, null, null]);
     const c5 = fm.watch();
@@ -259,10 +244,10 @@ function tc(id, status, detail, evidence) {
   try {
     // 段1 填 0~100.5; 新增段2 点增段按钮? 先验一段核心: 段1 开始值只读观察 + 段2 交叉拦截
     await fm.openAdd();
-    await fm.fillName('R11ADD08结构');
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(5, '西安直营仓');
+    await fm.fillName('R11ADD08结构');
     await fm.fillDates('2037-07-01', '2037-07-10');
     // 段1 开始值只读观察
     const beginRO = await page.evaluate(() => {
@@ -278,7 +263,7 @@ function tc(id, status, detail, evidence) {
       return { before, after: begin.value, readonly: begin.readOnly || begin.disabled };
     });
     // 填明细（重量结束 100.5 单价 12.3456）
-    await fm.fillDetail([100.5, 12.3456, null, null]);
+    await fm.fillDetail([100.5, 12.3456, 1, 10]);
     const c8 = fm.watch();
     await fm.clickConfirm();
     const r8 = await findRow('R11ADD08结构');
@@ -294,10 +279,10 @@ function tc(id, status, detail, evidence) {
   try {
     // 段数上限观察: 填 4 段需要点 3 次"增段"。先查增段按钮
     await fm.openAdd();
-    await fm.fillName('R11ADD09四段');
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(5, '西安直营仓');
+    await fm.fillName('R11ADD09四段');
     await fm.fillDates('2037-07-11', '2037-07-20');
     // 找增段按钮
     const addSegBtn = await page.evaluate(() => {
@@ -342,10 +327,10 @@ function tc(id, status, detail, evidence) {
   try {
     // 步骤1: 重量 999999.99 单价 999999.9999 应放行
     await fm.openAdd();
-    await fm.fillName('R11ADD13上限');
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(5, '西安直营仓');
+    await fm.fillName('R11ADD13上限');
     await fm.fillDates('2037-07-21', '2037-07-30');
     await fm.fillDetail([999999.99, 999999.9999, null, null]);
     const c13 = fm.watch();
@@ -363,10 +348,10 @@ function tc(id, status, detail, evidence) {
   console.log('== ADD-14 ==');
   try {
     await fm.openAdd();
-    await fm.fillName('R11ADD14保真');
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(5, '西安直营仓');
+    await fm.fillName('R11ADD14保真');
     await fm.fillDates('2037-07-31', '2037-08-09');
     await fm.fillDetail([12, 12, null, null]); // 整数形态: 重量12 单价12
     const c14 = fm.watch();
@@ -390,10 +375,10 @@ function tc(id, status, detail, evidence) {
   try {
     const name256 = 'R11ADD15' + '限'.repeat(249); // 7+249=256
     await fm.openAdd();
-    await fm.fillName(name256);
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(5, '西安直营仓');
+    await fm.fillName(name256);
     await fm.fillDates('2037-08-11', '2037-08-20');
     await fm.fillDetail([100, 1.5, null, null]);
     const c15 = fm.watch();
@@ -405,10 +390,10 @@ function tc(id, status, detail, evidence) {
     // 257 边界（追加字符）
     const name257 = name256 + '超';
     await fm.openAdd();
-    await fm.fillName(name257);
     await fm.pickSelect(0, '业务管理费');
     await fm.pickSelect(1, '总部收业务仓');
     await fm.pickSelect(5, '西安直营仓');
+    await fm.fillName(name257);
     await fm.fillDates('2037-08-11', '2037-08-20');
     await fm.fillDetail([100, 1.5, null, null]);
     const c15b = fm.watch();
