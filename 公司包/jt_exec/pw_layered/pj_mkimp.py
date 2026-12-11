@@ -50,8 +50,11 @@ def mkimp(out_path, rows, extra_strs=None):
         if ix['cust'] is not None: cells += f'<c r="E{i+2}" s="3" t="s"><v>{ix["cust"]}</v></c>'
         if ix['biz'] is not None: cells += f'<c r="F{i+2}" s="3" t="s"><v>{ix["biz"]}</v></c>'
         if ix['op'] is not None: cells += f'<c r="G{i+2}" s="3" t="s"><v>{ix["op"]}</v></c>'
-        cells += f'<c r="H{i+2}" s="4"><v>{r["start"]}</v></c>'
-        cells += f'<c r="I{i+2}" s="4"><v>{r["end"]}</v></c>'
+        # Excel 日期序列天数(1970 epoch → +25569 = 1900 epoch; 官方模板 H2=46023=2026-01-01)
+        exl_start = r["start"] // 86400000 + 25569
+        exl_end = r["end"] // 86400000 + 25569
+        cells += f'<c r="H{i+2}" s="4"><v>{exl_start}</v></c>'
+        cells += f'<c r="I{i+2}" s="4"><v>{exl_end}</v></c>'
         # 明细 4 段×4 值: J~AA (段1 J,K,L,M 段2 N,O,P,Q...)
         colL = ['J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','AA','AB','AC','AD']
         for si, seg in enumerate(r.get('segs', [[100, 1.5, None, None]])):
