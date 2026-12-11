@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """confirmlist_check.py — 《待产品确认清单》机检（交付物规范 §18.5.6，2026-12-10 立）
 
-只管三条硬校验（其余人工复核）：
+只管四条硬校验（其余人工复核）：
   ① [红] Q 编号连续：从 Q1 起无跳号、无重号
   ② [红] 文首计数＝表内实际：头注「P0（N 项）／P1（N 项）／P2（N 项）」与明细表实际行数一致
   ③ [红] 每条 Q 必带原文位置：原文位置列非空，且不能是「需求里没写清」这类无坐标表述
-  ④ [黄] 文首没写优先级计数；[黄] 缺「待答复汇总表」节；[黄] 明细表没有「原文位置」列
+  ④ [红] 范围/排期类问题与「代码未实现」依据禁入：Q 只能问需求原文的歧义/空白/矛盾，
+     「是否纳入本轮／何时上线／是否与某功能同批／代码未实现所以不做」等一律红
+     （§18.5.4：新需求默认属本轮范围；代码库只用于检索事实，不作做不做的判断）
+  [黄] 文首没写优先级计数；缺「待答复汇总表」节；明细表没有「原文位置」列；
+       总览表末列写成「代码核实结论」（应为「需求缺口」）
 
 用法：
   python -X utf8 confirmlist_check.py "<清单md>" [--quiet]
@@ -29,6 +33,19 @@ except Exception:
 
 QRE = re.compile(r"^([A-Za-z])(\d+)$")   # 编号体系允许 Q/N/M/F（规范 §18.5.5 未限定字母）
 HDR_COUNT_RE = re.compile(r"P([012])\s*[（(]\s*(\d+)\s*项")
+
+# ④ 范围/排期类问题禁入（§18.5.4）
+SCOPE_RE = re.compile(
+    r"是否纳入本轮|是否本期上线|本期是否上线|是否排期|后续排期|何时上线|上线时间|"
+    r"是否与.{0,16}同批|做不做|是否要做|要不要做|"
+    r"本轮.{0,8}(做|测|实施)不(做|测|实施)"
+)
+# ④ 代码/系统实现现状不得作为问题依据（代码库只用于检索事实）
+CODE_RE = re.compile(
+    r"(代码|系统|财务仓|caiwu|仓库).{0,28}(未|没有|尚未|还未)(实现|落地|找到实现)|"
+    r"(未|没有|尚未|还未)(实现|落地).{0,28}(所以|因此|故).{0,16}(不做|不测|不纳入|删掉|去掉)|"
+    r"当前(代码|系统)(没有|未)|代码未落"
+)
 
 
 def parse_tables(text):
@@ -137,7 +154,56 @@ def check_text(text):
         if bad:
             red.append("以下 Q 缺可定位的原文位置：" + "、".join(sorted(bad, key=lambda x: int(x[1:]))))
 
-    # ④ 汇总表（标题可能写成「待答复汇总表」或「答复汇总表／8.1 汇总」，认"汇总"即可）
+    # ④ 范围/排期类问题 + 代码实现依据禁入（§18.5.4）
+    banned = []  # (Q编号, 命中短语, 类型)
+    for t in tables:
+        ci_q = col(t["header"], "编号")
+        ci_p = col(t["header"], "优先级")
+        if ci_q is None or ci_p is None:
+            continue
+        ci_topic = col(t["header"], "主题", "问题")
+        ci_gap = col(t["header"], "需求缺口", "缺口")
+        if any("代码核实" in h for h in t["header"]):
+            yellow.append("总览表末列应为「需求缺口」，不得写「代码核实结论」（§18.5.4；代码只作实现参考）")
+        for r in t["rows"]:
+            if ci_q >= len(r) or ci_p >= len(r):
+                continue
+            q = r[ci_q].strip()
+            if not QRE.match(q) or not re.match(r"^P[012]$", r[ci_p].strip().upper()):
+                continue
+            cells = []
+            for ci in (ci_topic, ci_gap):
+                if ci is not None and ci < len(r):
+                    cells.append(r[ci])
+            blob = "；".join(cells)
+            for rx, kind in ((SCOPE_RE, "范围/排期"), (CODE_RE, "代码依据")):
+                mm = rx.search(blob)
+                if mm:
+                    banned.append((q, mm.group(0), kind))
+    for mm in re.finditer(r"(?ms)^#{3,4}\s*([A-Za-z]\d+)\b.*?(?=^#{2,4}\s|\Z)", text):
+        q, block = mm.group(1), mm.group(0)
+        for rx, kind in ((SCOPE_RE, "范围/排期"), (CODE_RE, "代码依据")):
+            hit = rx.search(block)
+            if hit:
+                banned.append((q, hit.group(0), kind))
+    if banned:
+        seen = set()
+        scope_qs, code_qs = [], []
+        for q, phrase, kind in banned:
+            key = (q, kind)
+            if key in seen:
+                continue
+            seen.add(key)
+            item = "%s（“%s”）" % (q, phrase)
+            (scope_qs if kind == "范围/排期" else code_qs).append(item)
+        if scope_qs:
+            red.append("范围/排期类问题禁入（§18.5.4）：" + "、".join(scope_qs) +
+                       "——需求熟悉阶段默认按原文全量理解并设计用例，不问‘做不做/何时上线/是否同批’")
+        if code_qs:
+            red.append("代码/系统实现现状不得作为问题依据（§18.5.4）：" + "、".join(code_qs) +
+                       "——代码库只用于检索事实（菜单/库表/接口/引用方/字段），问题只来自原文歧义/空白/矛盾")
+
+    # ⑤ 汇总表（标题可能写成「待答复汇总表」或「答复汇总表／8.1 汇总」，认"汇总"即可）
     if "汇总表" not in text:
         yellow.append("缺「待答复汇总表」节（§18.5.4-④）")
     return red, yellow
@@ -156,7 +222,7 @@ def report(path):
     for y in yellow:
         print("  WARN " + y)
     if not red and not yellow:
-        print("  OK   三条硬校验全过")
+        print("  OK   四条硬校验全过")
     code = 2 if red else (1 if yellow else 0)
     print("结论：[%s] 红 %d / 黄 %d（0=可提交／1=黄项须人工确认／2=禁提交）"
           % ("RED" if red else ("YELLOW" if yellow else "GREEN"), len(red), len(yellow)))
@@ -168,11 +234,11 @@ GOOD = """# 示例 待产品确认清单
 > P0（2 项）：不答复无法开写用例。
 > P1（1 项）：影响断言与边界。
 
-| 编号 | 优先级 | 主题 | 原文位置 | 代码核实结论 |
+| 编号 | 优先级 | 主题 | 原文位置 | 需求缺口 |
 | --- | --- | --- | --- | --- |
-| Q1 | P0 | 重复性校验是否含维度 | 优化点一 / 1、基本信息 | 不含维度 |
-| Q2 | P0 | 区间重叠判定 | 优化点一 示例第 2 行 | 任意重叠 |
-| Q3 | P1 | 状态枚举 | §二 判定规则 | 0/2/1/-1 |
+| Q1 | P0 | 重复性校验是否含维度 | 优化点一 / 1、基本信息 | 原文未写是否含维度 |
+| Q2 | P0 | 区间重叠判定 | 优化点一 示例第 2 行 | 原文未写首尾相接是否算重叠 |
+| Q3 | P1 | 状态枚举 | §二 判定规则 | 原文未列全状态取值 |
 
 ## 五、待答复汇总表
 
@@ -184,6 +250,11 @@ GOOD = """# 示例 待产品确认清单
 MISMATCH = GOOD.replace("P0（2 项）", "P0（1 项）")
 GAP = GOOD.replace("| Q3 | P1 |", "| Q4 | P1 |")
 NOPOS = GOOD.replace("| 优化点一 示例第 2 行 |", "| 需求里没写清 |")
+SCOPE_BAD = GOOD.replace("| Q3 | P1 | 状态枚举 | §二 判定规则 | 原文未列全状态取值 |",
+                         "| Q3 | P1 | 到期提醒是否纳入本轮 | §二 判定规则 | 原文未写是否本期上线 |")
+CODE_BAD = GOOD.replace("| Q3 | P1 | 状态枚举 | §二 判定规则 | 原文未列全状态取值 |",
+                        "| Q3 | P1 | 状态枚举 | §二 判定规则 | 代码未实现，所以本轮不做 |")
+COLUMN_BAD = GOOD.replace("| 原文位置 | 需求缺口 |", "| 原文位置 | 代码核实结论 |")
 
 
 def selftest():
@@ -197,7 +268,9 @@ def selftest():
 
     tmp = Path(tempfile.mkdtemp(prefix="cl_check_"))
     cases = [("规范样例", GOOD, 0), ("计数不一致", MISMATCH, 2),
-             ("编号跳号", GAP, 2), ("原文位置空", NOPOS, 2)]
+             ("编号跳号", GAP, 2), ("原文位置空", NOPOS, 2),
+             ("范围排期问题", SCOPE_BAD, 2), ("代码依据问题", CODE_BAD, 2),
+             ("总览表列名旧口径", COLUMN_BAD, 1)]
     for name, txt, exp in cases:
         f = tmp / ("%s.md" % name)
         f.write_text(txt, encoding="utf-8")
