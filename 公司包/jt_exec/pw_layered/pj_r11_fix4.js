@@ -38,8 +38,12 @@ const { chromium } = require('playwright');
     startDate: o.st, endDate: o.st + 10 * DAY, dateRange: 'auto', detailModel: 'TIER', menuCode: 301,
     quoteDetailList: [{ beginValue: 0, endValue: 100, unitPrice: 1.5, orderIndex: 1, detailModel: 'TIER' }], remark: 'R11'
   }));
+  const reload = async () => {
+    await page.goto('http://jt-ll.test.ztoeco.com/app/#/warehouse-menu/quote/platformPrice', { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+    await sleep(5000);
+  };
   const uiEditPrice = async (name, price) => {
-    await closeAll();
+    await reload();
     const f = await actFrame();
     await f.locator('input[placeholder="请输入"]').nth(0).fill('').catch(() => {});
     await f.locator('input[placeholder="请输入"]').nth(1).fill(name, { timeout: 8000 });
