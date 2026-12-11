@@ -13,11 +13,13 @@ const { chromium } = require('playwright');
     return await r.text();
   }, { u: GW + path, b: body, t: tok });
   const actFrame = async () => {
+    // 可见查询按钮所在 frame（reload 后 index 漂移——按可见性动态定位）
     for (const f of page.frames()) {
       const ok = await f.evaluate(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.trim() === '查询'); return !!(b && b.offsetParent !== null); }).catch(() => false);
       if (ok) return f;
     }
-    return null;
+    // 兜底: 不可见也返回第一个 platformPrice frame
+    return page.frames().find(f => f.url().includes('platformPrice')) || page.frames()[0];
   };
   const closeAll = async () => {
     const f = await actFrame();
@@ -39,7 +41,7 @@ const { chromium } = require('playwright');
     quoteDetailList: [{ beginValue: 0, endValue: 100, unitPrice: 1.5, orderIndex: 1, detailModel: 'TIER' }], remark: 'R11'
   }));
   const reload = async () => {
-    await page.goto('http://jt-ll.test.ztoeco.com/app/#/warehouse-menu/quote/platformPrice', { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
     await sleep(5000);
   };
   const uiEditPrice = async (name, price) => {
