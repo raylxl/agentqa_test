@@ -136,10 +136,29 @@ async function createOrder(page, p) {
   }
   await modal.locator('button:has-text("确 定"), button:has-text("确定")').first().click();
   await page.waitForTimeout(ui.WAIT.normal);
+
+  // 确定后明细行是异步渲染：首行可能先是空行，直接读会误判「未找到行」
+  // 轮询直到每个 SKU 都出现在明细表里（最多 20s）
+  {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 20000) {
+      let allReady = true;
+      for (const it of items) {
+        const r = page.locator('tbody tr:visible').filter({ hasText: String(it.sku) }).first();
+        if (!(await r.count())) { allReady = false; break; }
+        const txt = ((await r.innerText().catch(() => '')) || '').replace(/\s+/g, '');
+        if (txt.length <= String(it.sku).length + 2) { allReady = false; break; }
+      }
+      if (allReady) break;
+      await page.waitForTimeout(600);
+    }
+  }
   log('已加入 SKU ' + items.map(i => i.sku).join(','));
 
   // 明细行：填「请求数量」。发货数量由 SKU 档案带出，只填它不落库。
-  const dtbl = page.locator('table').filter({ has: page.locator('th', { hasText: '发货数量' }) }).first();
+  // 坑：菜单切换后旧页面的表格仍留在 DOM（display:none），全局 filter 的 .first() 会命中隐藏表，
+  // 导致 tbodyTr=0 而误判「未找到行」。必须限定 :visible。
+  const dtbl = page.locator('table:visible').filter({ has: page.locator('th', { hasText: '发货数量' }) }).first();
   const hs = await ui.headers(page, dtbl);
   const colIdx = {};
   hs.forEach((h, i) => { if (h) colIdx[h] = i; });
