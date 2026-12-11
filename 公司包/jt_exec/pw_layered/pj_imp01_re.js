@@ -29,9 +29,9 @@ const { chromium } = require('playwright');
   const rows = [];
   const made = [];
   for (const nm of ['R11IMP01A', 'R11IMP01B', 'R11IMP01C']) {
-    const j = await page.evaluate(async ({ nm }) => {
-      return await fetch('http://gateway-ll.test.ztoeco.com/phecda/api/cwbms/quotePlatformFee/getPageList', { method: 'POST', headers: H, body: JSON.stringify({ page: 1, pageSize: 10, quoteName: nm }) }).then(r => r.json());
-    }, { nm });
+    const j = await page.evaluate(async ({ nm, headers }) => {
+      return await fetch('http://gateway-ll.test.ztoeco.com/phecda/api/cwbms/quotePlatformFee/getPageList', { method: 'POST', headers: headers, body: JSON.stringify({ page: 1, pageSize: 10, quoteName: nm }) }).then(r => r.json());
+    }, { nm, headers: H });
     const r = ((j.data || {}).items || [])[0];
     if (r) { rows.push({ nm, code: r.quoteCode, audit: r.auditStatus, range: r.dateRange, flow: r.settFlowName }); made.push(r.id); }
     else rows.push({ nm, found: false });
@@ -48,9 +48,9 @@ const { chromium } = require('playwright');
   }) + '\n');
   console.log('登记:', status);
   if (made.length) {
-    const d = await page.evaluate(async ({ ids }) => {
-      return await fetch('http://gateway-ll.test.ztoeco.com/phecda/api/cwbms/quotePlatformFee/delete', { method: 'POST', headers: H, body: JSON.stringify({ deleteIds: ids }) }).then(r => r.json());
-    }, { ids: made });
+    const d = await page.evaluate(async ({ ids, headers }) => {
+      return await fetch('http://gateway-ll.test.ztoeco.com/phecda/api/cwbms/quotePlatformFee/delete', { method: 'POST', headers: headers, body: JSON.stringify({ deleteIds: ids }) }).then(r => r.json());
+    }, { ids: made, headers: H });
     console.log('清理:', d.code);
   }
   await browser.close();
