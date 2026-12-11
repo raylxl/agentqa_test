@@ -189,6 +189,7 @@ function tc(id, status, detail, evidence) {
   await ensureOrg(browser, ORG_A.name);
   await sleep(2000);
   const tokA = await getToken(page);
+  console.log('  [探针] A 视角机构态:', (JSON.parse(await call(page, '/uas/user/queryDetailInfo', { containsOrg: true }, tokA)).data || {}).currentOrgName);
   const rowsA = await fetchAllVisible(page, tokA);
   const e1 = {
     A_view_total: rowsA.length,
@@ -198,6 +199,7 @@ function tc(id, status, detail, evidence) {
   await ensureOrg(browser, ORG_B.name);
   await sleep(2000);
   const tokB = await getToken(page);
+  console.log('  [探针] B 视角机构态:', (JSON.parse(await call(page, '/uas/user/queryDetailInfo', { containsOrg: true }, tokB)).data || {}).currentOrgName);
   const rowsB = await fetchAllVisible(page, tokB);
   e1.B_view_total = rowsB.length;
   e1.C1301_in_B = !!findByCode(rowsB, codeOf.C1301);
