@@ -31,22 +31,26 @@ async function getToken(page) {
   return page.evaluate(() => localStorage.getItem('MICRO_APP_MAIN_TOKEN_KEY'));
 }
 async function ensureOrg(browser, orgName, log) {
-  // 复用 jingtian-org-switch 机制：UI 拟人法，失败降级 changeOrg
+  // 单进程页内切换(2026-12-11 复验实证): changeOrg → 轮询 queryDetailInfo 到目标机构生效。
+  // 弃用 execSync 子进程方案: 多进程 CDP 会话竞争导致 B 机构态读取时序漂移(首轮 FAIL 根因)
   const page = findPage(browser);
-  const node = require('path').join(__dirname, 'pj_org_9335.js');
-  const { execSync } = require('child_process');
-  const out = execSync(`node "${node}" switch ${orgName}`, { encoding: 'utf8', timeout: 120000 });
-  if (!/switch-success|already-on-org/.test(out)) throw new Error('org-switch fail: ' + out.slice(-200));
-  // 轮询机构态生效(API 视角), 最多 30s —— 2026-12-11 复核教训: 切换后固定 sleep 4s 不足,
-  // 后端 session 机构态滞后 → 首批 FAIL 系时序问题(人工复核: 武汉视角下同类行全不可见=过滤正确)
-  for (let i = 0; i < 30; i++) {
-    await sleep(1000);
-    try {
-      const det = JSON.parse(await call(page, '/uas/user/queryDetailInfo', { containsOrg: true }, await getToken(page)));
-      if (det.data && det.data.currentOrgName === orgName) { log && log(`机构已就位 ${orgName}(${i + 1}s)`); return out; }
-    } catch (e) {}
-  }
-  throw new Error('机构态未生效: ' + orgName);
+  const r = await page.evaluate(async ({ gw, name }) => {
+    const token = localStorage.getItem('MICRO_APP_MAIN_TOKEN_KEY');
+    const det = await fetch(gw + '/uas/user/queryDetailInfo', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: token, authtoken: token, PlatformCode: 'ZTOCC_PLATFORM_001', 'client-Type': 'pc' }, body: JSON.stringify({ containsOrg: true }) }).then(r => r.json());
+    if (det.data && det.data.currentOrgName === name) return { ok: true, already: true };
+    const org = (det.data.organizes || []).find(o => o.orgName === name);
+    if (!org) return { ok: false, err: 'org-not-found:' + name };
+    const sw = await fetch(gw + '/uas/auth/changeOrg/' + org.orgCode, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: token, authtoken: token, PlatformCode: 'ZTOCC_PLATFORM_001', 'client-Type': 'pc' }, body: '{}' }).then(r => r.text());
+    for (let i = 0; i < 25; i++) {
+      await new Promise(r => setTimeout(r, 1000));
+      const d2 = await fetch(gw + '/uas/user/queryDetailInfo', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: token, authtoken: token, PlatformCode: 'ZTOCC_PLATFORM_001', 'client-Type': 'pc' }, body: JSON.stringify({ containsOrg: true }) }).then(r => r.json());
+      if (d2.data && d2.data.currentOrgName === name) return { ok: true, via: 'changeOrg+poll(' + (i + 1) + 's)' };
+    }
+    return { ok: false, err: 'poll-timeout', sw: sw.slice(0, 80) };
+  }, { gw: GW, name: orgName });
+  if (!r.ok) throw new Error('org-switch fail: ' + JSON.stringify(r));
+  log && log(`机构已就位 ${orgName} ${r.already ? '(already)' : '(' + r.via + ')'}`);
+  return r;
 }
 function findPage(browser) {
   return browser.contexts()[0].pages().reverse().find(p => p.url().includes('platformPrice'));
@@ -121,7 +125,7 @@ function tc(id, status, detail, evidence) {
 (async () => {
   const RUN = 'PP-R9-20261210';
   log({ run_start: true, run_id: RUN, at: new Date().toISOString(), round: 'R9-SEC', channel: 'ui+api', note: 'SEC 数据权限章（机构切换线·A=上海仓/B=武汉直营仓映射）' });
-  const browser = await chromium.connectOverCDP(CDP, { timeout: 15000 });
+  const browser = await chromium.connectOverCDP(CDP, { timeout: 60000 });
   const page = findPage(browser);
   if (!page) throw new Error('无 platformPrice 页签');
   await page.bringToFront().catch(() => {});
