@@ -61,6 +61,15 @@ const SHARED_RUNS = {
     ],
     desc: '一次跑完整主流程，输出 16 个节点的状态时间线',
   },
+  // PDA 复核：脚本一次跑完「扫单→扫商品封箱→提交→结果核对」全链路，
+  // 三条用例是同一动作的三个断言点，分开跑会把单子重复复核（第 2、3 次必失败）。
+  // needsOrder：订单号从 flow-state 产物里取（readyForReview=true 的那单）。
+  'pda-review': {
+    script: 'pda-review-inpage.js',
+    covers: ['MF-08-01', 'MF-08-02', 'MF-08-03'],
+    needsOrder: true,
+    desc: 'PDA 复核全链路（需 S 组先产出待复核单）',
+  },
 };
 
 /** 分析型脚本 → 依赖的上游产物 */
@@ -81,6 +90,35 @@ const DB_CASES = new Set([
   'MF-06-01', 'MF-06-04',
   'MF-09-18', 'MF-10-18',
 ]);
+
+/**
+ * 纯诊断型脚本：只 print 结论、不产 JSON 文件。
+ * 判「跑通即通过」，不找产物（否则永远 ERROR）。
+ */
+const DIAGNOSTIC_SCRIPTS = new Set([
+  'box-recon-root.py',   // 定位导出漏箱根因，结论打印在控制台
+  'box-recon-extra.py',  // 承运公司翻译不一致排查，同上
+]);
+
+/**
+ * 分析型用例的判定字段（同一脚本覆盖多条用例、但断言点不同时必须指定）
+ *
+ * 为什么需要：`plan-export-compare.js` 一次产出 4 个数组
+ * （missing=漏导行 / diffs=列或行值差异 / qtyDiffs=数量差异），
+ * MF-10-12/13/14 分别只关心其中一个。不指定就都读 `diffs`，判定会串味。
+ */
+const VERDICT_FIELD = {
+  'MF-10-12': 'missing',     // 导出覆盖度：只看漏了哪些行
+  'MF-10-13': 'diffs',       // 导出列 vs 页面列：看列差异
+  'MF-10-14': 'diffs',       // 导出行值 vs 接口值：看行值差异
+  'MF-10-10': 'calcDiffs',   // 三列折算：看折算差异
+  'MF-10-15': 'diffs',       // 货主/门店乱码：看字段差异
+  'MF-09-11': 'missingCodes', // 导出覆盖度（出库箱）
+  'MF-09-12': 'diffs',
+  'MF-09-13': 'diffs',
+  'MF-09-14': 'diffs',
+  'MF-09-16': 'diffs',
+};
 
 /** 反查：用例 ID → 共享执行组名 */
 function sharedRunOf(caseId) {
@@ -168,6 +206,13 @@ function main() {
       runScript: sr ? SHARED_RUNS[sr].script : (scripts[0] || null),
       runnable: !!(sr || scripts.length),
       needsArtifacts: needs,
+      // 需要业务参数（如 pda-review-inpage.js 的 --order）时标记，
+      // 订单号由执行器从 flow-state 产物动态取，不写死（每次运行都变）
+      needsOrder: !!(sr && SHARED_RUNS[sr].needsOrder),
+      // 分析型用例读产物的哪个数组来判定（同脚本多用例时必填）
+      verdictField: VERDICT_FIELD[id] || null,
+      // 纯诊断脚本：只 print 不落盘，跑通即通过
+      diagnostic: DIAGNOSTIC_SCRIPTS.has(sr ? SHARED_RUNS[sr].script : (scripts[0] || '')) || false,
     });
   }
 
@@ -186,19 +231,19 @@ function main() {
     byType[c.type] = (byType[c.type] || 0) + 1;
   }
 
-  // 去重后的实际执行次数
-  const toRun = new Set();
-  for (const c of cases) {
-    if (!c.runnable) continue;
-    toRun.add(c.sharedRun ? `shared:${c.sharedRun}` : `script:${c.runScript}`);
-  }
+  // 实际执行脚本数：共享组算 1 次，独立用例各算 1 次
+  // 注意：不能按脚本名去重。多条用例复用同一脚本（如 box-recon-final.py 被 4 条用）
+  // 时仍需各跑一遍，按名去重会虚报省下的时间。
+  const sharedNames = new Set(cases.filter(c => c.runnable && c.sharedRun).map(c => c.sharedRun));
+  const independN = cases.filter(c => c.runnable && !c.sharedRun).length;
+  const toRunN = independN + sharedNames.size;
 
   console.log(`\n生成 manifest: ${out}`);
   console.log(`用例总数: ${cases.length}`);
   console.log(`可执行: ${cases.filter(c => c.runnable).length} / 需人工或DB: ${cases.filter(c => !c.runnable).length}`);
   console.log(`\n按组: ${Object.entries(byGroup).sort().map(([k, v]) => `${k}=${v}`).join(' ')}`);
   console.log(`按类型: ${Object.entries(byType).sort().map(([k, v]) => `${k}=${v}`).join(' ')}`);
-  console.log(`\n⭐ 去重后实际执行脚本数: ${toRun.size}（原始映射 ${cases.filter(c => c.scripts.length).length} 次）`);
+  console.log(`\n⭐ 实际执行脚本数: ${toRunN}（独立 ${independN} + 共享组 ${sharedNames.size}；若不共享需 ${cases.filter(c => c.runnable).length} 次）`);
 
   const shared = cases.filter(c => c.sharedRun);
   if (shared.length) {

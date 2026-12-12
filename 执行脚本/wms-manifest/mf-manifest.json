@@ -11,7 +11,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-00-02",
@@ -27,7 +30,10 @@
     "sharedRun": null,
     "runScript": "base-config-snapshot.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-00-03",
@@ -43,7 +49,10 @@
     "sharedRun": null,
     "runScript": "base-config-snapshot.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-00-04",
@@ -57,7 +66,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-00-05",
@@ -71,7 +83,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-01-01",
@@ -87,7 +102,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-01-02",
@@ -103,7 +121,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-02-01",
@@ -119,7 +140,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-02-02",
@@ -135,7 +159,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-03-01",
@@ -151,7 +178,10 @@
     "sharedRun": "wave-idem",
     "runScript": "wave-run-verify.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-03-02",
@@ -167,7 +197,10 @@
     "sharedRun": "wave-idem",
     "runScript": "wave-run-verify.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-04-01",
@@ -183,7 +216,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-04-02",
@@ -199,7 +235,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-05-01",
@@ -215,7 +254,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-05-02",
@@ -231,7 +273,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-06-01",
@@ -245,7 +290,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-06-02",
@@ -261,7 +309,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-06-03",
@@ -277,7 +328,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-06-04",
@@ -291,7 +345,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-06-05",
@@ -307,7 +364,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-07-01",
@@ -324,7 +384,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-07-02",
@@ -340,7 +403,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-07-03",
@@ -356,7 +422,10 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-08-01",
@@ -371,10 +440,13 @@
       "h5-probe.js",
       "scan-order-raw.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "pda-review",
     "runScript": "pda-review-inpage.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": true,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-08-02",
@@ -387,10 +459,13 @@
     "scripts": [
       "pda-review-inpage.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "pda-review",
     "runScript": "pda-review-inpage.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": true,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-08-03",
@@ -404,10 +479,13 @@
       "pda-review-inpage.js",
       "order-status.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "pda-review",
     "runScript": "pda-review-inpage.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": true,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-00",
@@ -425,7 +503,10 @@
     "runnable": true,
     "needsArtifacts": [
       "api-box-now.json"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": true
   },
   {
     "id": "MF-09-01",
@@ -441,7 +522,10 @@
     "sharedRun": null,
     "runScript": "tc136.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-02",
@@ -457,7 +541,10 @@
     "sharedRun": null,
     "runScript": "tc137.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-03",
@@ -473,7 +560,10 @@
     "sharedRun": null,
     "runScript": "tc138.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-04",
@@ -489,7 +579,10 @@
     "sharedRun": null,
     "runScript": "tc139-threshold.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-05",
@@ -505,7 +598,10 @@
     "sharedRun": null,
     "runScript": "tc139-140b.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-06",
@@ -521,7 +617,10 @@
     "sharedRun": null,
     "runScript": "box-column-list.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-07",
@@ -538,7 +637,10 @@
     "sharedRun": null,
     "runScript": "tc141.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-08",
@@ -554,7 +656,10 @@
     "sharedRun": null,
     "runScript": "box-verify-shop.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-09",
@@ -570,7 +675,10 @@
     "sharedRun": null,
     "runScript": "box-status-800.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-10",
@@ -587,7 +695,10 @@
     "sharedRun": null,
     "runScript": "box-dl-recon3.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-11",
@@ -608,7 +719,10 @@
       "api-box-now.json",
       "page-box-now.json",
       "downloads/*.xlsx"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "missingCodes",
+    "diagnostic": false
   },
   {
     "id": "MF-09-12",
@@ -628,7 +742,10 @@
       "api-box-now.json",
       "page-box-now.json",
       "downloads/*.xlsx"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "diffs",
+    "diagnostic": false
   },
   {
     "id": "MF-09-13",
@@ -648,7 +765,10 @@
       "api-box-now.json",
       "page-box-now.json",
       "downloads/*.xlsx"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "diffs",
+    "diagnostic": false
   },
   {
     "id": "MF-09-14",
@@ -667,7 +787,10 @@
     "needsArtifacts": [
       "api-box-now.json",
       "downloads/*.xlsx"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "diffs",
+    "diagnostic": true
   },
   {
     "id": "MF-09-15",
@@ -683,7 +806,10 @@
     "sharedRun": null,
     "runScript": "tc143c.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-16",
@@ -703,7 +829,10 @@
       "api-box-now.json",
       "page-box-now.json",
       "downloads/*.xlsx"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "diffs",
+    "diagnostic": false
   },
   {
     "id": "MF-09-17",
@@ -720,7 +849,10 @@
     "sharedRun": null,
     "runScript": "tc144.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-09-18",
@@ -734,7 +866,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-00",
@@ -751,7 +886,10 @@
     "sharedRun": null,
     "runScript": "plan-recon4.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-01",
@@ -768,7 +906,10 @@
     "sharedRun": null,
     "runScript": "plan-recon4.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-02",
@@ -785,7 +926,10 @@
     "sharedRun": null,
     "runScript": "plan-recon4.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-03",
@@ -801,7 +945,10 @@
     "sharedRun": null,
     "runScript": "plan-scan-cases.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-04",
@@ -817,7 +964,10 @@
     "sharedRun": null,
     "runScript": "plan-tab-behavior.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-05",
@@ -833,7 +983,10 @@
     "sharedRun": null,
     "runScript": "plan-fetch-all.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-06",
@@ -849,7 +1002,10 @@
     "sharedRun": null,
     "runScript": "plan-fetch-full.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-07",
@@ -865,7 +1021,10 @@
     "sharedRun": null,
     "runScript": "plan-stat-verify.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-08",
@@ -882,7 +1041,10 @@
     "sharedRun": null,
     "runScript": "plan-stat-verify.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-09",
@@ -898,7 +1060,10 @@
     "sharedRun": null,
     "runScript": "plan-compare2.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-10",
@@ -916,7 +1081,10 @@
     "runnable": true,
     "needsArtifacts": [
       "api-plan-full.json"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "calcDiffs",
+    "diagnostic": false
   },
   {
     "id": "MF-10-11",
@@ -933,7 +1101,10 @@
     "sharedRun": null,
     "runScript": "plan-export-run.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-12",
@@ -952,7 +1123,10 @@
     "needsArtifacts": [
       "api-plan-full.json",
       "downloads/*.xlsx"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "missing",
+    "diagnostic": false
   },
   {
     "id": "MF-10-13",
@@ -971,7 +1145,10 @@
     "needsArtifacts": [
       "api-plan-full.json",
       "downloads/*.xlsx"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "diffs",
+    "diagnostic": false
   },
   {
     "id": "MF-10-14",
@@ -990,7 +1167,10 @@
     "needsArtifacts": [
       "api-plan-full.json",
       "downloads/*.xlsx"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "diffs",
+    "diagnostic": false
   },
   {
     "id": "MF-10-15",
@@ -1010,7 +1190,10 @@
     "needsArtifacts": [
       "api-plan-full.json",
       "downloads/*.xlsx"
-    ]
+    ],
+    "needsOrder": false,
+    "verdictField": "diffs",
+    "diagnostic": false
   },
   {
     "id": "MF-10-16",
@@ -1026,7 +1209,10 @@
     "sharedRun": null,
     "runScript": "plan-cond-verify.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-17",
@@ -1042,7 +1228,10 @@
     "sharedRun": null,
     "runScript": "plan-fetch-all.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-10-18",
@@ -1056,7 +1245,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-00",
@@ -1070,7 +1262,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-01",
@@ -1087,7 +1282,10 @@
     "sharedRun": null,
     "runScript": "alloc-priority-probe.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-02",
@@ -1101,7 +1299,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-03",
@@ -1115,7 +1316,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-04",
@@ -1129,7 +1333,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-05",
@@ -1145,7 +1352,10 @@
     "sharedRun": null,
     "runScript": "alloc-dup-check.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-06",
@@ -1159,7 +1369,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-07",
@@ -1173,7 +1386,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-08",
@@ -1187,7 +1403,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-09",
@@ -1201,7 +1420,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-10",
@@ -1215,7 +1437,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-11",
@@ -1231,7 +1456,10 @@
     "sharedRun": null,
     "runScript": "alloc-multi-hit.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-12",
@@ -1245,7 +1473,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-13",
@@ -1259,7 +1490,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-14",
@@ -1273,7 +1507,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-15",
@@ -1287,7 +1524,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-16",
@@ -1304,7 +1544,10 @@
     "sharedRun": null,
     "runScript": "plan-alloc-filter.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-17",
@@ -1318,7 +1561,10 @@
     "sharedRun": null,
     "runScript": null,
     "runnable": false,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   },
   {
     "id": "MF-11-18",
@@ -1335,6 +1581,9 @@
     "sharedRun": null,
     "runScript": "alloc-match-test.js",
     "runnable": true,
-    "needsArtifacts": []
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "diagnostic": false
   }
 ]

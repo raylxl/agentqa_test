@@ -42,6 +42,109 @@ const OUT_DIR = path.join(E2E, '../../reports/e2e');
 /** 组内是否允许并发：S 组有强依赖，必须串行 */
 const SERIAL_GROUPS = new Set(['S']);
 
+/**
+ * 分析型脚本 → 结论判定规则
+ *
+ * ★ 为什么需要这张表：
+ *   所有 `analyze` 类脚本（plan-db-compare.js / plan-calc-check.js / box-recon-*.py ...）
+ *   **都没有 process.exit / sys.exit**，跑完一律返回 0。
+ *   于是执行器把它们全判成 PASS —— 哪怕脚本里算出了 250 处差异。
+ *   这是「假通过」，比失败更危险：报告显示全绿，实际缺陷被埋了。
+ *
+ * 判定口径：脚本把结论写到 reports/<file>，执行器读该字段，
+ *   字段为空/0 → PASS；非空 → FAIL（并记录差异条数）。
+ *   只认结构化字段，不 grep 控制台输出（输出格式随时会变）。
+ */
+const ANALYZE_VERDICT = {
+  // 文件 → 判定字段（数组为空即通过）
+  'plan-db-compare.json': { field: 'diffs', desc: 'DB vs 接口差异' },
+  'plan-calc-check.json': { field: 'calcDiffs', desc: '数量折算差异' },
+  'plan-export-compare.json': { field: 'missing', desc: '导出漏行' },
+  'box-recon-final.json': { field: 'missingCodes', desc: '导出漏箱' },
+};
+
+/**
+ * 读分析产物，给出 PASS/FAIL。
+ * 找不到产物文件 → ERROR（不是 PASS！产物缺失说明脚本没真跑成功）。
+ *
+ * 判定字段来源（优先级从高到低）：
+ *   1. manifest 里该用例显式写的 `verdictField`（同一脚本覆盖多条用例时必用）
+ *   2. ANALYZE_VERDICT 里按产物文件名登记的字段
+ *   3. 通用候选字段自动探测
+ *
+ * 例外：`diagnostic: true` 的用例是纯诊断脚本（只 print 不落盘），
+ *   跑通即算通过，不找产物。这类脚本的结论要人看控制台输出。
+ */
+function analyzeVerdict(script, verdictField) {
+  const base = path.basename(script).replace(/\.(js|py)$/, '');
+  // 产物在 automation/reports（e2e 的上一级），不是项目根的 reports
+  const repDir = path.join(E2E, '../reports');
+  if (!fs.existsSync(repDir)) {
+    return { status: 'ERROR', note: 'reports 目录不存在', diffs: -1, file: null };
+  }
+
+  const norm = (s) => s.replace(/[-_]/g, '').toLowerCase();
+  const files = fs.readdirSync(repDir).filter(f => f.endsWith('.json'));
+  const hit = files.find(f => f === `${base}.json`)
+    || files.find(f => norm(f) === norm(`${base}.json`))
+    || files.find(f => norm(f).startsWith(norm(base)));
+
+  if (!hit) {
+    return { status: 'ERROR', note: `未找到分析产物 ${base}.json`, diffs: -1, file: null };
+  }
+
+  const p = path.join(repDir, hit);
+  let j;
+  try {
+    j = JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (e) {
+    return { status: 'ERROR', note: `产物解析失败: ${hit}`, diffs: -1, file: hit };
+  }
+
+  const rule = ANALYZE_VERDICT[hit] || {};
+  const field = verdictField
+    || rule.field
+    || ['diffs', 'missing', 'calcDiffs', 'missingCodes', 'fails', 'errors']
+      .find(f => Array.isArray(j[f]));
+
+  if (!field) {
+    const age = Math.round((Date.now() - fs.statSync(p).mtimeMs) / 1000);
+    return { status: 'OK', note: `${hit} 无可判定字段（产物 ${age}s 前更新）`, diffs: 0, file: hit };
+  }
+
+  const v = j[field];
+  const n = Array.isArray(v) ? v.length : (typeof v === 'number' ? v : (v ? 1 : 0));
+  // 文案按字段名取，不按文件取——同一产物里 missing 和 diffs 含义完全不同
+  const FIELD_DESC = {
+    missing: '导出漏行',
+    missingCodes: '导出漏箱',
+    diffs: '字段/行值差异',
+    qtyDiffs: '数量差异',
+    calcDiffs: '折算差异',
+    planDiffs: '计划数量差异',
+  };
+  const desc = FIELD_DESC[field] || rule.desc || field;
+  return {
+    // FAIL = 脚本跑通了、断言不成立（检出真实缺陷）。与 ERROR（跑不起来）必须分开统计，
+    // 否则「环境问题」和「产品缺陷」会混在一个失败数里，看不出该找研发还是找运维。
+    status: n === 0 ? 'OK' : 'FAIL',
+    note: n === 0 ? `${desc} 0 处` : `${desc} ${n} 处`,
+    diffs: n,
+    file: hit,
+    field,
+  };
+}
+
+/**
+ * 组间执行顺序（不是字母序！）
+ *
+ * A 配置检查、C 出库箱、D 出库计划、E 配货模式 都是只读/独立造数，跑在前面。
+ * S 主流程必须早于 B PDA 复核：S 把单子推到「待复核」是 B 的前置条件。
+ * 若按字母序 A→B→C→D→E→S，B 会在 S 之前跑，永远扫不到单（必然 FAIL，
+ * 且会被误判成「PDA 复核功能坏了」）。
+ */
+const GROUP_ORDER = ['A', 'C', 'D', 'E', 'S', 'B'];
+
 function parseArgs(argv) {
   const a = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -97,10 +200,61 @@ async function startChrome() {
  *   2. 超时后先 SIGTERM，3s 后 SIGKILL 兜底
  *   3. 用 `Promise.race` 强制返回，不依赖子进程真的退出
  */
-function runScript(script, timeoutMs = 600000) {
+/**
+ * 按扩展名选解释器。
+ *
+ * 历史坑：执行器早期一律用 `node` 启动，6 个 Python 分析脚本（box-recon-*.py）
+ * 直接被 node 当 JS 解析，报 `SyntaxError: Unexpected string` + 一段
+ * `at Function.executeUserEntryPoint [as runMain]` 堆栈——看着像脚本坏了，
+ * 实际是解释器选错。判断脚本语言只看扩展名，不要猜。
+ */
+function resolveInterp(script) {
+  const ext = path.extname(script).toLowerCase();
+  if (ext === '.py') return process.env.WMS_PYTHON || 'python';
+  if (ext === '.ps1') return 'powershell';
+  if (ext === '.sh') return 'bash';
+  return 'node';
+}
+
+/**
+ * 为脚本自动推导运行参数。
+ *
+ * 背景：`pda-review-inpage.js` 必须传 `--order <订单号>`，否则直接 exit(1) 只打印用法。
+ * 早期 manifest 里 B 组 3 条用例均无参数，导致必然失败——但失败原因是「没给参数」，
+ * 与 PDA 复核功能好坏无关，属建模缺口。
+ *
+ * 取数规则（按优先级）：
+ *   1. manifest 里显式写的 `args` 数组，原样使用
+ *   2. 脚本声明了 `needsOrder: true` → 从最近的 flow-state-*.json 里取
+ *      最后一条 `readyForReview === true` 的订单号（就是 S 组刚推到「待复核」的那单）
+ *
+ * 为什么从产物取而不是写死订单号：订单号每次运行都变，写死必然过期。
+ */
+function resolveScriptArgs(c) {
+  if (Array.isArray(c.args) && c.args.length) return c.args;
+  if (!c.needsOrder) return [];
+
+  const repDir = path.join(E2E, '../reports');
+  if (!fs.existsSync(repDir)) return [];
+  const files = fs.readdirSync(repDir)
+    .filter(f => /^flow-state-.*\.json$/.test(f))
+    .map(f => ({ f, m: fs.statSync(path.join(repDir, f)).mtimeMs }))
+    .sort((a, b) => b.m - a.m);
+
+  for (const { f } of files) {
+    try {
+      const j = JSON.parse(fs.readFileSync(path.join(repDir, f), 'utf8'));
+      if (j.readyForReview && j.orderNo) return ['--order', j.orderNo];
+    } catch (e) { /* 跳过坏产物 */ }
+  }
+  return [];
+}
+
+function runScript(script, timeoutMs = 600000, extraArgs = []) {
   return new Promise((resolve) => {
     const t0 = Date.now();
-    const p = spawn('node', [path.join(E2E, script)], {
+    const interp = resolveInterp(script);
+    const p = spawn(interp, [path.join(E2E, script), ...extraArgs], {
       cwd: E2E,
       env: { ...process.env, WMS_CDP_PORT: String(PORT) },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -177,27 +331,32 @@ async function runCase(c, timeoutMs, cache, coverCount) {
   // 共享执行：查缓存，没有则跑一次
   if (c.sharedRun) {
     const key = `shared:${c.sharedRun}`;
+    // ★ 必须缓存 Promise，不能缓存结果。
+    //   组内并发时 3 条用例几乎同时进到这里，若先 await 再 set，
+    //   三者都会看到 cache.has()===false，各跑一遍 → 共享执行失效。
+    //   实测：B 组 3 条并发时跑了 3 次（8.9/9.0/9.1s），本该只跑 1 次。
     if (!cache.has(key)) {
       const t0 = Date.now();
-      const r = await runScript(c.runScript, timeoutMs);
-      const rec = {
-        id: `[shared]${c.sharedRun}`,
-        module: c.module,
-        priority: c.priority,
-        title: `${c.runScript}（共享执行，覆盖多条用例）`,
-        group: c.group,
-        dur: Date.now() - t0,
-        status: r.code === 0 ? 'OK' : 'ERROR',
-        scripts: [r],
-        error: r.code === 0 ? '' : r.tail,
-        shared: true,
-      };
-      cache.set(key, rec);
-      // 输出共享执行的耗时（只算一次）
-      const mark = rec.status === 'OK' ? '✓' : '✗';
-      console.log(`  [共享] ${mark} ${c.sharedRun.padEnd(12)} ${fmtDur(rec.dur).padStart(7)}  ${c.runScript}（覆盖 ${coverCount} 条用例）`);
+      const p = runScript(c.runScript, timeoutMs, resolveScriptArgs(c)).then(r => {
+        const rec = {
+          id: `[shared]${c.sharedRun}`,
+          module: c.module,
+          priority: c.priority,
+          title: `${c.runScript}（共享执行，覆盖多条用例）`,
+          group: c.group,
+          dur: Date.now() - t0,
+          status: r.code === 0 ? 'OK' : 'ERROR',
+          scripts: [r],
+          error: r.code === 0 ? '' : r.tail,
+          shared: true,
+        };
+        const mark = rec.status === 'OK' ? '✓' : '✗';
+        console.log(`  [共享] ${mark} ${c.sharedRun.padEnd(12)} ${fmtDur(rec.dur).padStart(7)}  ${c.runScript}（覆盖 ${coverCount} 条用例）`);
+        return rec;
+      });
+      cache.set(key, p);
     }
-    const shared = cache.get(key);
+    const shared = await cache.get(key);
     // 分发结果：每条用例的耗时记为 0（不重复计），但保留状态
     return {
       id: c.id,
@@ -214,14 +373,49 @@ async function runCase(c, timeoutMs, cache, coverCount) {
   }
 
   // 独立执行
+  // 注意：只有主脚本（c.runScript）需要业务参数（如 --order），
+  // 辅助脚本（h5-probe.js / scan-order-raw.js）是纯采集，传 --order 反而会报错。
   const t0 = Date.now();
   const results = [];
   for (const s of c.scripts) {
-    const r = await runScript(s, timeoutMs);
+    const r = await runScript(s, timeoutMs, s === c.runScript ? resolveScriptArgs(c) : []);
     results.push(r);
     if (r.code !== 0) break;
   }
   const failed = results.filter(r => r.code !== 0);
+
+  // 分析型用例：退出码恒为 0，必须读产物才能判定（否则全是假通过）
+  if (c.type === 'analyze' && !failed.length) {
+    // 纯诊断脚本（只 print 不落盘）：跑通即通过，结论需人看控制台
+    if (c.diagnostic) {
+      return {
+        id: c.id,
+        module: c.module,
+        priority: c.priority,
+        title: c.title,
+        group: c.group,
+        dur: Date.now() - t0,
+        status: 'OK',
+        scripts: results,
+        error: '',
+        verdict: '诊断脚本已执行（结论见控制台输出）',
+      };
+    }
+    const v = analyzeVerdict(c.runScript, c.verdictField);
+    return {
+      id: c.id,
+      module: c.module,
+      priority: c.priority,
+      title: c.title,
+      group: c.group,
+      dur: Date.now() - t0,
+      status: v.status,
+      scripts: results,
+      error: v.status === 'OK' ? '' : v.note,
+      verdict: v.note,
+    };
+  }
+
   return {
     id: c.id,
     module: c.module,
@@ -293,14 +487,19 @@ function fmtDur(ms) {
   console.log(`  WMS 用例执行器  |  ${serial ? '串行基线' : `并行 ${concurrency} 并发`}`);
   console.log(`  用例 ${all.length} 条 | 分组 ${[...new Set(all.map(c => c.group))].sort().join(',')}`);
 
-  // 统计去重后的实际执行次数
-  const uniqueRuns = new Set();
+  // 统计实际执行次数。
+  // ★ 只对「共享执行」去重，独立用例一律按条数算——哪怕它们用同一个脚本。
+  //   反例（曾经算错）：`box-recon-final.py` 被 4 条用例引用，按脚本名去重会算成 1 次，
+  //   但这 4 条必须各跑一遍（每次断言点不同）。少算会虚报省下的时间。
+  const sharedGroups = new Set();
+  let independentN = 0;
   for (const c of all) {
     if (!c.runnable) continue;
-    uniqueRuns.add(c.sharedRun ? `shared:${c.sharedRun}` : `script:${c.runScript}`);
+    if (c.sharedRun) sharedGroups.add(c.sharedRun);
+    else independentN++;
   }
-  const sharedCount = all.filter(c => c.sharedRun).length;
-  console.log(`  实际执行 ${uniqueRuns.size} 次（${sharedCount} 条用例走共享执行）`);
+  const execN = independentN + sharedGroups.size;
+  console.log(`  实际执行 ${execN} 次（独立 ${independentN} 次 + 共享组 ${sharedGroups.size} 个）`);
   console.log(`${'='.repeat(70)}\n`);
 
   const chrome = await startChrome();
@@ -338,7 +537,12 @@ function fmtDur(ms) {
     for (const c of stageCases) (byGroup[c.group] = byGroup[c.group] || []).push(c);
 
     // 逐组执行；组间串行（避免造数互相干扰），组内按 SERIAL_GROUPS 决定并发
-    for (const g of Object.keys(byGroup).sort()) {
+    // 组序按 GROUP_ORDER，未列出的组排在最后（保持稳定顺序）
+    const orderedGroups = Object.keys(byGroup).sort((x, y) => {
+      const ix = GROUP_ORDER.indexOf(x), iy = GROUP_ORDER.indexOf(y);
+      return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy) || x.localeCompare(y);
+    });
+    for (const g of orderedGroups) {
       const cases = byGroup[g];
       const limit = (serial || SERIAL_GROUPS.has(g)) ? 1 : concurrency;
       console.log(`\n--- 组 ${g}（${cases.length} 条，并发 ${limit}）---`);
@@ -356,14 +560,21 @@ function fmtDur(ms) {
   const total = Date.now() - t0;
   const allCases = Object.values(report.groups).flatMap(g => g.cases);
   const okCount = allCases.filter(c => c.status === 'OK').length;
+  // 三态：OK 通过 / FAIL 检出缺陷 / ERROR 跑不起来无法判定
+  const failCount = allCases.filter(c => c.status === 'FAIL').length;
+  const errCount = allCases.filter(c => c.status === 'ERROR').length;
 
   report.totalDuration = total;
   report.total = allCases.length;
   report.ok = okCount;
-  report.failed = allCases.length - okCount;
+  report.failed = failCount;
+  report.error = errCount;
 
   console.log(`\n${'='.repeat(70)}`);
-  console.log(`  总耗时: ${fmtDur(total)}   |   通过 ${okCount}/${allCases.length}`);
+  console.log(`  总耗时: ${fmtDur(total)}`);
+  console.log(`  通过 ${okCount}/${allCases.length}` +
+    (failCount ? `  |  检出缺陷 ${failCount}` : '') +
+    (errCount ? `  |  执行异常 ${errCount}` : ''));
   console.log(`${'='.repeat(70)}\n`);
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -372,17 +583,23 @@ function fmtDur(ms) {
   fs.writeFileSync(outFile, JSON.stringify(report, null, 2), 'utf8');
   console.log(`报告: ${outFile}`);
 
-  // 失败的清单
-  const fails = allCases.filter(c => c.status !== 'OK');
+  // 失败清单：把「检出缺陷」和「执行异常」分开列，处置方向完全不同
+  const fails = allCases.filter(c => c.status === 'FAIL');
+  const errs = allCases.filter(c => c.status === 'ERROR');
+
   if (fails.length) {
-    console.log('\n失败用例:');
-    fails.forEach(f => console.log(`  ${f.id} ${f.title.slice(0, 40)}\n    ${f.error.slice(0, 200)}`));
+    console.log('\n检出缺陷（脚本跑通、断言不成立 → 找研发）:');
+    fails.forEach(f => console.log(`  ${f.id} ${f.title.slice(0, 40)}\n    ${(f.verdict || f.error).slice(0, 200)}`));
+  }
+  if (errs.length) {
+    console.log('\n执行异常（脚本未跑通 → 先查环境/产物/参数）:');
+    errs.forEach(f => console.log(`  ${f.id} ${f.title.slice(0, 40)}\n    ${f.error.slice(0, 200)}`));
   }
 
   // 收尾：关掉主控 chrome
   try { chrome.proc.kill('SIGTERM'); } catch (e) {}
   await new Promise(r => setTimeout(r, 1500));
-  process.exit(fails.length ? 1 : 0);
+  process.exit((fails.length + errs.length) ? 1 : 0);
 })().catch(e => {
   console.error('\n[执行器失败]', e.message);
   process.exit(2);

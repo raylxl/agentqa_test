@@ -86,3 +86,6 @@ _exec_artifacts/
 公司包/skills/wms-pc-ops/runtime/shots/
 .chrome-cdp-9335/
 .chrome-cdp-9335/
+
+# chrome profile 临时备份（调试用，不入库）
+.chrome-cdp.local-bak/
