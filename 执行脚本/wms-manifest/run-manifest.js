@@ -39,8 +39,42 @@ const CHROME = process.env.WMS_CHROME
   || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT_DIR = path.join(E2E, '../../reports/e2e');
 
+/** 本轮起始时间戳，用于判断分析脚本读的产物是不是本轮采的 */
+const RUN_START = Date.now();
+
 /** 组内是否允许并发：S 组有强依赖，必须串行 */
 const SERIAL_GROUPS = new Set(['S']);
+
+/**
+ * 互斥组：同一互斥组的用例必须**串行**，不能并发。
+ *
+ * ★ 为什么需要（2026-12-12 用户要求）：
+ *   「尽量拆分用例没有关联性；如有关联功能但场景不一样，数据单独造，不要使用同一个数据」。
+ *
+ *   两类用例需要互斥：
+ *   1. **会写数据的用例**（新增/删除/禁用配置、提交导出任务、下单）
+ *      —— 并发时互相踩数据。例如 E 组 3 个脚本都会「新增配货模式配置」，
+ *      并发跑会撞同名/同编码唯一校验，把彼此搞成失败。
+ *   2. **读同一份可变数据的用例**
+ *      —— 前一条改了数据，后一条的断言基准就变了。
+ *
+ *   两类用例如果**不共享数据**（各造各的），可以放不同互斥组，各自串行但组间并行。
+ *   如果确实共用同一份数据，必须放在同一个互斥组里串行。
+ */
+const MUTEX_GROUPS = [
+  // 配货模式配置：这 3 个脚本都会新增/改动配置，共用同一套配置表，必须串行
+  ['MF-11-01', 'MF-11-05', 'MF-11-11'],
+  // 导出任务：提交后要等异步闭环，并发会抢同一个导出队列
+  ['MF-09-10'],
+];
+
+/** 用例 id → 互斥组序号（无则 null） */
+function mutexOf(id) {
+  for (let i = 0; i < MUTEX_GROUPS.length; i++) {
+    if (MUTEX_GROUPS[i].includes(id)) return i;
+  }
+  return null;
+}
 
 /**
  * 分析型脚本 → 结论判定规则
@@ -62,6 +96,50 @@ const ANALYZE_VERDICT = {
   'plan-export-compare.json': { field: 'missing', desc: '导出漏行' },
   'box-recon-final.json': { field: 'missingCodes', desc: '导出漏箱' },
 };
+
+/**
+ * 产物新鲜度校验
+ *
+ * ★ 为什么必须有：
+ *   分析型脚本读的是「上一次采集」的产物。如果产物太旧，比对的其实是
+ *   「新 DB vs 旧快照」，会报出一堆假差异，且看着非常像产品缺陷。
+ *   实测（2026-12-12）：`api-plan-full.json` 16:41 生成，18:16 才跑比对，
+ *   期间主流程又下了单，结果报「请求数量差 10 处、整数差 2 处」——
+ *   全是快照过期导致的假差异，差点当缺陷报给研发。
+ *
+ * ★ 阈值怎么定：不能用「本轮启动时间」，否则单跑比对时刚采的产物也会被判过期
+ *   （实测：采集完 2 分钟就单跑比对，报「早 2 分钟」）。
+ *   改为「产物 age 上限」：默认 60 分钟，可用 WMS_ARTIFACT_TTL_MIN 覆盖。
+ *   整轮跑（stage0 采完立刻 stage1）天然满足；手工单跑比对时给足窗口。
+ */
+const ARTIFACT_TTL_MIN = Number(process.env.WMS_ARTIFACT_TTL_MIN || 60);
+
+function checkArtifactFreshness(script) {
+  const base = path.basename(script).replace(/\.(js|py)$/, '');
+  const repDir = path.join(E2E, '../reports');
+  if (!fs.existsSync(repDir)) return null;
+
+  // 分析脚本读的上游快照
+  const INPUTS = {
+    'plan-db-compare': ['api-plan-full.json'],
+    'plan-calc-check': ['api-plan-full.json'],
+    'plan-export-compare': ['api-plan-full.json'],
+    'box-recon-final': ['api-box-now.json', 'page-box-now.json'],
+    'box-recon-extra': ['api-box-now.json'],
+    'box-recon-root': ['api-box-now.json'],
+  };
+  const inputs = INPUTS[base] || [];
+  const stale = [];
+  for (const f of inputs) {
+    const p = path.join(repDir, f);
+    if (!fs.existsSync(p)) continue;
+    const ageMin = (Date.now() - fs.statSync(p).mtimeMs) / 60000;
+    if (ageMin > ARTIFACT_TTL_MIN) {
+      stale.push(`${f}（已 ${Math.round(ageMin)} 分钟，超 ${ARTIFACT_TTL_MIN} 分钟）`);
+    }
+  }
+  return stale.length ? stale : null;
+}
 
 /**
  * 读分析产物，给出 PASS/FAIL。
@@ -256,7 +334,15 @@ function runScript(script, timeoutMs = 600000, extraArgs = []) {
     const interp = resolveInterp(script);
     const p = spawn(interp, [path.join(E2E, script), ...extraArgs], {
       cwd: E2E,
-      env: { ...process.env, WMS_CDP_PORT: String(PORT) },
+      env: {
+        ...process.env,
+        WMS_CDP_PORT: String(PORT),
+        // ★ 让 closeBrowser() 关完 tab 后主动退出进程。
+        //   没有这个，CDP 模式下 playwright 的连接句柄会占着事件循环，
+        //   脚本"跑完但不结束"，只能等超时强杀（实测 MF-11-01 卡 60 分钟，
+        //   wave-idem 卡过 20 小时）。
+        WMS_EXIT_ON_CLOSE: '1',
+      },
       stdio: ['ignore', 'pipe', 'pipe'],
       detached: true,   // 关键：独立进程组，便于整组杀
     });
@@ -401,6 +487,23 @@ async function runCase(c, timeoutMs, cache, coverCount) {
         verdict: '诊断脚本已执行（结论见控制台输出）',
       };
     }
+    // 先查产物新鲜度：过期就判 ERROR，别把"快照旧"报成"产品缺陷"
+    const stale = checkArtifactFreshness(c.runScript);
+    if (stale) {
+      return {
+        id: c.id,
+        module: c.module,
+        priority: c.priority,
+        title: c.title,
+        group: c.group,
+        dur: Date.now() - t0,
+        status: 'ERROR',
+        scripts: results,
+        error: `上游产物过期：${stale.join('、')} —— 先重跑采集脚本再比对`,
+        verdict: '产物过期，结论不可信',
+      };
+    }
+
     const v = analyzeVerdict(c.runScript, c.verdictField);
     return {
       id: c.id,
@@ -544,15 +647,53 @@ function fmtDur(ms) {
     });
     for (const g of orderedGroups) {
       const cases = byGroup[g];
-      const limit = (serial || SERIAL_GROUPS.has(g)) ? 1 : concurrency;
-      console.log(`\n--- 组 ${g}（${cases.length} 条，并发 ${limit}）---`);
+      const baseLimit = (serial || SERIAL_GROUPS.has(g)) ? 1 : concurrency;
+      console.log(`\n--- 组 ${g}（${cases.length} 条，并发 ${baseLimit}）---`);
       const gt = Date.now();
-      const res = await pool(cases, limit, c => runCase(c, timeoutMs, sharedCache, cases.filter(x => x.sharedRun === c.sharedRun).length), onDone);
+
+      // 组内再分两批：无互斥冲突的可并发；互斥组各自串行
+      //
+      // 为什么要拆：组内全是「关联功能但场景不同」的用例时，
+      // 直接并发会互相踩数据（E 组 3 个脚本都新增配货模式配置，撞唯一校验）。
+      // 用户要求「数据单独造，不要共用同一份数据」——做不到完全隔离时，
+      // 最低限度是把写数据的用例串起来，读数据的可以并发。
+      const mutexBuckets = new Map();   // mutexIdx → cases[]
+      const freeCases = [];
+      for (const c of cases) {
+        const m = mutexOf(c.id);
+        if (m === null) freeCases.push(c);
+        else {
+          if (!mutexBuckets.has(m)) mutexBuckets.set(m, []);
+          mutexBuckets.get(m).push(c);
+        }
+      }
+
+      const res = [];
+      // ① 互斥组：各自串行（limit=1），互斥组之间也串行，避免跨组共表冲突
+      for (const [mi, mcases] of [...mutexBuckets.entries()].sort((a, b) => a[0] - b[0])) {
+        if (mcases.length > 1) {
+          console.log(`  [互斥${mi}] ${mcases.map(c => c.id).join(',')} 串行执行（共用数据，防冲突）`);
+        }
+        res.push(...await pool(mcases, 1,
+          c => runCase(c, timeoutMs, sharedCache, cases.filter(x => x.sharedRun === c.sharedRun).length),
+          onDone));
+      }
+      // ② 无互斥冲突的用例：按 baseLimit 并发
+      if (freeCases.length) {
+        res.push(...await pool(freeCases, baseLimit,
+          c => runCase(c, timeoutMs, sharedCache, cases.filter(x => x.sharedRun === c.sharedRun).length),
+          onDone));
+      }
+
       const gDur = Date.now() - gt;
       const okN = res.filter(r => r.status === 'OK').length;
+      const failN = res.filter(r => r.status === 'FAIL').length;
+      const errN = res.filter(r => r.status === 'ERROR').length;
       // 组耗时口径：共享执行只算一次（用实际 wall clock，不累加各用例 dur）
-      console.log(`组 ${g} 完成: ${okN}/${res.length} 通过，耗时 ${fmtDur(gDur)}`);
-      report.groups[`${stage}-${g}`] = { stage, group: g, duration: gDur, total: res.length, ok: okN, cases: res };
+      console.log(`组 ${g} 完成: ${okN}/${res.length} 通过` +
+        (failN ? `，检出缺陷 ${failN}` : '') + (errN ? `，执行异常 ${errN}` : '') +
+        `，耗时 ${fmtDur(gDur)}`);
+      report.groups[`${stage}-${g}`] = { stage, group: g, duration: gDur, total: res.length, ok: okN, fail: failN, error: errN, cases: res };
       report.stages[stage] = (report.stages[stage] || 0) + gDur;
     }
   }

@@ -57,6 +57,20 @@ async function closeBrowser() {
     if (_page) await _page.close().catch(() => {});
     if (_browserRef) await _browserRef.close().catch(() => {});
     _page = null; _ctx = null; _browserRef = null;
+
+    // ★ CDP 模式下必须主动退出进程。
+    //
+    // 为什么：`browser.close()` 只是断开 WebSocket，Node 的事件循环仍被
+    // Playwright 的连接句柄占着，进程永不退出。表现是脚本"跑完了但不结束"，
+    // 执行器只能靠超时兜底强杀——实测 M F-11-01 卡到 60 分钟后才被判定，
+    // wave-idem 更跨夜挂了 20 小时。
+    //
+    // 为什么默认不退出：单独手工跑脚本时要保持进程活着看日志。
+    // 只有执行器（run-manifest.js）通过 WMS_EXIT_ON_CLOSE=1 显式要求时才退。
+    if (process.env.WMS_EXIT_ON_CLOSE === '1') {
+      // 给 stdout 一点时间 flush，避免最后几行日志被吞掉
+      setTimeout(() => process.exit(0), 300);
+    }
     return;
   }
   if (_ctx && !_ctx.isClosed()) await _ctx.close().catch(() => {});
