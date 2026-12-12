@@ -1,0 +1,351 @@
+/**
+ * TC_163 / TC_165：下单打标配货模式 ↔ 创建波次选波次规则 的校验一致性
+ *
+ * ★ 业务规则（用户 2026-12-12 口述）
+ *   下单时按配货模式规则给订单打标（shipment_plan.allocation_mode_code）。
+ *   创建波次时选波次规则，规则自身也绑定了配货模式。两者必须一致：
+ *     - 一致   → 允许创建波次
+ *     - 不一致 → 拦截 OFC_INSIDE_B2B_WAVE_0025
+ *       「加入波次的出库计划配货模式与波次规则配置的配货模式不一致」
+ *
+ * ★ 基准数据（2026-12-12 直查 ztocc_ofc_base_1.b2b_wave_rule 确认）
+ *   仓库 57009 下「绑定了 DP01 标准配货」的规则仅两条：
+ *     19018  卢传奇波次规则-标准   type=1 B2B批拣  ← 正向用
+ *     13000  B2B波次规则            type=1 B2B批拣
+ *   未绑定（allocation_mode_code=''）的：
+ *     13002  集货波次-联调测试     type=1 B2B批拣  ← 负向用
+ *   注：集货A区波次规则/1/按单拣选 等 type≠1，不在 B2B批拣规则页可见范围
+ *
+ * ★ 无打标货主的选择（2026-12-12 实测踩坑）
+ *   原计划用「仓链测试货主」(64027)，但该货主**在出库订单页的货主下拉里搜不到**
+ *   （库里 status=1 存在，页面下拉无此项，疑似已被移出该仓可选范围）。
+ *   改用「zwb测试货主1」(68074)：下拉可见、6 个 SKU、且不命中任何 allocation_mode
+ *   规则（当前 4 条规则只指向 OWNER_ID 64029 / 67006），因此打标必为空。
+ *   下单选 SKU：SKU2504210000001（托盘测试）。
+ *
+ * ★★ 关键坑（2026-12-12 第 4 次修正，前面三次全是误判）★★
+ *   1. 点「创建波次」**必须先勾选订单行**，否则静默无反应（不弹窗、不提示）。
+ *   2. 波次规则选择界面是**整页跳转的独立列表页**（标题「创建波次」+ 副标题
+ *      「已选择 N 单,请选择波次规则」+ 表格「序号/波次规则名称/波次类型」），
+ *      **不是 modal、不是 drawer**。此前一直在 .ant-modal / .ant-drawer 里找规则行，
+ *      所以永远 modals=0 —— 这是三次失败的唯一根因。
+ *   3. 规则行必须从**整页 tbody** 定位（ui.rowTexts / tbody tr:visible），不能限定弹窗。
+ *   4. 勾选后必须回读「已选 N 条」，不能假定点一下生效（实测会静默失败）。
+ *   5. 负向拦截后点「返 回」再进正向时，**上一次的勾选可能残留**，
+ *      导致正向也算进错误规则 → 假失败。进入规则页后先断言「已选 0 条」。
+ *   6. 不要用「请选择波次规则」判断是否仍在规则页——那是标题常驻文案，
+ *      会造成 100% 假拦截（create-wave.js 里已踩过）。
+ *
+ * ★ 数据隔离：每轮现场生成订单号（WAVE+时间戳后8位），不共用历史数据。
+ */
+const path = require('path');
+const fs = require('fs');
+const LIB = 'C:/Users/User/.workbuddy/skills/wms-pc-ops/scripts/lib';
+const { getPage, closeBrowser, gotoMenu } = require(path.join(LIB, 'session'));
+const order = require(path.join(LIB, 'order'));
+const ui = require(path.join(LIB, 'ui'));
+const env = require(path.join(LIB, 'env'));
+
+const OUT = 'C:/Users/User/WorkBuddy/2026-11-26-13-33-16/automation/reports/tc163-wave-rule-match.json';
+
+const SKU = 'SKU2405080001001';
+const OWNER = '北京测试货主2号';
+// 无打标货主：down下可见 + 有 SKU + 不命中任何配货模式规则
+const OWNER_NO_MODE = 'zwb测试货主1';
+const SKU_NO_MODE = 'SKU2504210000001';
+const RULE_MATCH = '卢传奇波次规则-标准';
+const RULE_MISMATCH = '集货波次-联调测试';
+const ERR_CODE = 'OFC_INSIDE_B2B_WAVE_0025';
+const ERR_TEXT = '配货模式';
+
+const ts = () => String(Date.now()).slice(-8);
+
+// --only=163 | 165：只跑其中一条，便于执行器按用例独立判定（产物也分开落）
+const ONLY = (() => {
+  const a = process.argv.find((x) => x.indexOf('--only=') === 0);
+  return a ? a.split('=')[1] : '';
+})();
+
+(async () => {
+  const page = await getPage();
+  const out = { at: new Date().toISOString(), asserts: [], logs: [], createCalls: [] };
+  const push = (id, d, pass, actual) => {
+    out.asserts.push({ id, desc: d, pass: !!pass, actual });
+    console.log(`[${pass ? 'PASS' : 'FAIL'}] ${id} ${d}\n      ${actual}`);
+  };
+  const log = (s) => { out.logs.push(s); console.log(s); };
+
+  // 只抓创建波次接口，避免规则分页/查询接口污染判定
+  page.on('response', async (res) => {
+    const u = res.url();
+    if (!/b2b\/wave\/create/.test(u)) return;
+    let body = null;
+    try { body = await res.json(); } catch (e) {}
+    out.createCalls.push({
+      url: u.split('?')[0].replace(/^https:\/\/[^/]+/, ''),
+      code: body && body.code,
+      msg: body && body.msg,
+      success: body && body.success,
+      at: new Date().toISOString(),
+    });
+  });
+
+  /** 回首页重置（避免弹窗/规则页残留） */
+  const reset = async () => {
+    await page.keyboard.press('Escape').catch(() => {});
+    await page.goto(env.loadConfig().baseUrl + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(2200);
+    await page.waitForLoadState('networkidle').catch(() => {});
+  };
+
+  /** 下单 → 查出库计划 → 返回计划单号与打标配货模式 */
+  const createOrder = async (qty, owner, sku) => {
+    await reset();
+    const no = 'WAVE' + ts();
+    const o = await order.createOrder(page, { orderNo: no, sku: sku || SKU, reqQty: String(qty), owner });
+    const p = await order.queryPlan(page, no);
+
+    // queryPlan 不返回计划单号，从行文本提取 BH 开头计划号
+    let planCode = p.planCode;
+    if (!planCode) {
+      const hit = p.rows.find((r) => r.text.includes(no));
+      const m = hit && hit.text.match(/BH\d{10,}/);
+      planCode = m ? m[0] : '';
+    }
+    return {
+      orderNo: no, planCode, planMode: p.planMode,
+      orderStatus: o.status, saveToasts: o.toasts,
+      planRow: (p.rows.find((r) => r.text.includes(no)) || {}).text || '',
+    };
+  };
+
+  /** 读出规则页上「已选 N 条」；读不到返回 -1 */
+  const readSelected = async () => {
+    const body = (await page.locator('body').innerText().catch(() => '')) || '';
+    const m = body.match(/已选\s*(\d+)\s*条/);
+    return m ? Number(m[1]) : -1;
+  };
+
+  /**
+   * 出库计划页：搜索计划号 → 勾选 → 点第2个「创建波次」→ 选规则 → 确定
+   * @returns { blocked, created, toasts, selectedBefore, selectedAfter, ruleRow, ... }
+   */
+  const createWave = async (planCode, ruleName) => {
+    const r = { planCode, ruleName, steps: [] };
+    const s = (x) => { r.steps.push(x); };
+
+    await gotoMenu(['出库', '出库计划'], { settle: 4000 });
+    await page.waitForTimeout(1500);
+
+    // 搜索计划单号
+    const search = page.locator('textarea.order-code-search__textarea:visible').first();
+    if (!(await search.count())) {
+      r.error = '未找到计划单号搜索框';
+      return r;
+    }
+    await search.fill(planCode);
+    await page.waitForTimeout(300);
+    await page.locator('button:visible').filter({ hasText: /^查\s*询$/ }).first().click();
+    await page.waitForTimeout(4000);
+
+    // 勾选目标行
+    const row = page.locator('tbody tr:visible').filter({ hasText: planCode }).first();
+    if (!(await row.count())) { r.error = '未查到计划行 ' + planCode; return r; }
+    r.planRow = ((await row.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+    const cb = row.locator('.ant-checkbox-input, input[type=checkbox]').first();
+    if (await cb.count()) await cb.check({ force: true }).catch(async () => {
+      await row.locator('.ant-checkbox-wrapper').first().click({ force: true });
+    });
+    else await row.click({ position: { x: 18, y: 18 } });
+    await page.waitForTimeout(900);
+    r.orderChecked = (await row.locator('.ant-checkbox-checked').count().catch(() => 0)) > 0;
+    s(`订单勾选=${r.orderChecked}`);
+    if (!r.orderChecked) { r.error = '订单行勾选失败'; return r; }
+
+    // 点从左到右第 2 个「创建波次」（按 x 排序，不靠 DOM 顺序）
+    const btns = page.locator('button:visible:has-text("创建波次")');
+    const n = await btns.count();
+    if (n < 2) { r.error = `「创建波次」按钮只有 ${n} 个`; return r; }
+    const geo = [];
+    for (let i = 0; i < n; i++) {
+      const b = await btns.nth(i).boundingBox();
+      geo.push({ i, x: b ? b.x : 0 });
+    }
+    geo.sort((a, b) => a.x - b.x);
+    r.waveBtnGeo = geo;
+    await btns.nth(geo[1].i).click();
+    await page.waitForTimeout(3200);
+
+    // ── 规则选择页（整页表格，不是弹窗）
+    const body1 = ((await page.locator('body').innerText().catch(() => '')) || '').replace(/\s+/g, ' ');
+    r.isRulePage = /请选择波次规则/.test(body1);
+    s(`进入规则页=${r.isRulePage}`);
+    if (!r.isRulePage) { r.error = '未进入波次规则选择页'; return r; }
+    r.rulePageHeaders = await ui.headers(page).catch(() => []);
+
+    r.selectedBefore = await readSelected();
+    s(`初始已选=${r.selectedBefore} 条`);
+
+    // 定位规则行（整页 tbody 里按名称精确匹配）
+    const ruleRow = page.locator('tbody tr:visible')
+      .filter({ hasNotText: '已选择' })
+      .filter({ hasText: ruleName })
+      .first();
+    if (!(await ruleRow.count())) {
+      r.error = '规则行未找到: ' + ruleName;
+      r.availableRules = (await ui.rowTexts(page)).map((x) => x.text);
+      return r;
+    }
+    r.ruleRow = ((await ruleRow.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+
+    // 勾选：多策略兜底，每步回读「已选 N 条」
+    const tries = [
+      async () => ruleRow.locator('.ant-checkbox-input, input[type=checkbox]').first().check({ force: true }),
+      async () => ruleRow.locator('.ant-checkbox-wrapper').first().click({ force: true }),
+      async () => ruleRow.locator('td').first().click({ force: true }),
+      async () => ruleRow.click({ position: { x: 18, y: 18 } }),
+    ];
+    for (const act of tries) {
+      await act().catch(() => {});
+      await page.waitForTimeout(ui.WAIT.short);
+      if (await readSelected() === 1) break;
+    }
+    r.selectedAfter = await readSelected();
+    s(`勾选后已选=${r.selectedAfter} 条`);
+    if (r.selectedAfter !== 1) {
+      r.error = `规则勾选未生效（已选 ${r.selectedAfter} 条），可能残留上次勾选`;
+      return r;
+    }
+
+    // 点确定
+    const ok = page.locator('button:visible').filter({ hasText: /^确\s*定$/ }).last();
+    if (!(await ok.count())) { r.error = '规则页未找到确定按钮'; return r; }
+    const beforeCalls = out.createCalls.length;
+    await ok.click();
+    await page.waitForTimeout(5000);
+
+    r.toasts = await ui.readToasts(page);
+    r.createCalls = out.createCalls.slice(beforeCalls);
+
+    const errToast = r.toasts.some((t) => t.includes(ERR_TEXT) || /不一致/.test(t));
+    const apiBlocked = r.createCalls.some((c) => String(c.code) === ERR_CODE
+      || String(c.code || '').indexOf('OFC_INSIDE_B2B_WAVE') === 0);
+    const apiOk = r.createCalls.some((c) => c.success === true || String(c.code) === '200');
+
+    // 是否离开规则页 = 创建成功（口径：规则表格消失 / 出现波次号）
+    const body2 = ((await page.locator('body').innerText().catch(() => '')) || '').replace(/\s+/g, ' ');
+    r.stillOnRulePage = /请选择波次规则/.test(body2) && !/已创建成功/.test(body2);
+    const waveNo = (body2.match(/B2BN?WAVE\d{10,}/g) || [])[0] || '';
+
+    r.blocked = !!(errToast || apiBlocked);
+    r.created = !!(apiOk && !r.blocked);
+    r.toastText = r.toasts.join(' | ');
+    r.waveNo = waveNo;
+    s(`blocked=${r.blocked} created=${r.created} toasts=${JSON.stringify(r.toasts)}`);
+
+    // 退出规则页，避免残留影响下一条
+    const back = page.locator('button:visible').filter({ hasText: /^返\s*回$/ }).last();
+    if (await back.count()) { await back.click().catch(() => {}); await page.waitForTimeout(2000); }
+    return r;
+  };
+
+  // ==================== TC_163：有打标订单 ====================
+  if (!ONLY || ONLY === '163') {
+  console.log('\n========== TC_163：有打标订单（北京测试货主2号） ==========');
+  const o1 = await createOrder(11, OWNER);
+  log(`订单 ${o1.orderNo} → 计划 ${o1.planCode}，配货模式=${JSON.stringify(o1.planMode)}`);
+  log(`计划行: ${o1.planRow.slice(0, 260)}`);
+  out.order1 = o1;
+
+  push('TC163-1', '下单后出库计划打标为「标准配货」',
+    !!(o1.planMode && o1.planMode.includes('标准配货')),
+    `planMode=${JSON.stringify(o1.planMode)}`);
+
+  if (o1.planCode) {
+    // 步骤 2：选未绑定配货模式的规则 → 期望拦截
+    console.log('\n--- TC163-2：选未绑定配货模式的规则（期望拦截）---');
+    const m1 = await createWave(o1.planCode, RULE_MISMATCH);
+    log(`步骤: ${m1.steps.join(' | ')}`);
+    out.tc163_2 = m1;
+    push('TC163-2', `配货模式不一致（规则「${RULE_MISMATCH}」未绑定）应拦截创建波次`,
+      m1.blocked,
+      m1.error
+        ? `**未能验证**：${m1.error}`
+        : `拦截=${m1.blocked} 提示=${JSON.stringify(m1.toastText)} 接口=${JSON.stringify(m1.createCalls)}`);
+
+    // 步骤 3：选绑定 DP01 的规则 → 期望放行
+    console.log('\n--- TC163-3：选绑定 DP01 的规则（期望放行）---');
+    const m2 = await createWave(o1.planCode, RULE_MATCH);
+    log(`步骤: ${m2.steps.join(' | ')}`);
+    out.tc163_3 = m2;
+    push('TC163-3', `配货模式一致（规则「${RULE_MATCH}」绑定 DP01）应创建波次成功`,
+      m2.created,
+      m2.error
+        ? `**未能验证**：${m2.error}`
+        : `创建成功=${m2.created} 拦截=${m2.blocked} 波次号=${m2.waveNo || '未取到'} 提示=${JSON.stringify(m2.toastText)}`);
+  }
+  }  // end ONLY 163
+
+  // ==================== TC_165：无打标订单 ====================
+  if (!ONLY || ONLY === '165') {
+  console.log('\n========== TC_165：无打标订单（zwb测试货主1） ==========');
+  const o2 = await createOrder(11, OWNER_NO_MODE, SKU_NO_MODE);
+  log(`订单 ${o2.orderNo} → 计划 ${o2.planCode}，配货模式=${JSON.stringify(o2.planMode)}`);
+  log(`计划行: ${o2.planRow.slice(0, 260)}`);
+  out.order2 = o2;
+
+  push('TC165-0', `货主「${OWNER_NO_MODE}」无规则命中 → 配货模式应为空`,
+    (!o2.planMode || o2.planMode === '-' || String(o2.planMode).trim() === ''),
+    `planMode=${JSON.stringify(o2.planMode)} 下单=${o2.orderStatus}`);
+
+  if (o2.planCode) {
+    console.log('\n--- TC165-3：无打标 + 选绑定 DP01 的规则（期望拦截）---');
+    const n1 = await createWave(o2.planCode, RULE_MATCH);
+    log(`步骤: ${n1.steps.join(' | ')}`);
+    out.tc165_3 = n1;
+    push('TC165-3', '无配货模式订单选「绑定了配货模式」的规则应被拦截',
+      n1.blocked,
+      n1.error
+        ? `**未能验证**：${n1.error}`
+        : `拦截=${n1.blocked} 提示=${JSON.stringify(n1.toastText)} 接口=${JSON.stringify(n1.createCalls)}`);
+
+    console.log('\n--- TC165-2：无打标 + 选未绑定规则（期望放行）---');
+    const n2 = await createWave(o2.planCode, RULE_MISMATCH);
+    log(`步骤: ${n2.steps.join(' | ')}`);
+    out.tc165_2 = n2;
+    push('TC165-2', '无配货模式订单选「未绑定配货模式」的规则应放行',
+      n2.created,
+      n2.error
+        ? `**未能验证**：${n2.error}`
+        : `创建成功=${n2.created} 拦截=${n2.blocked} 波次号=${n2.waveNo || '未取到'} 提示=${JSON.stringify(n2.toastText)}`);
+  }
+  }  // end ONLY 165
+
+  const pass = out.asserts.filter((x) => x.pass).length;
+  out.summary = `${pass}/${out.asserts.length} 通过`;
+  // 执行器约定：fails 只放「脚本跑通但断言不成立」的项，用 verdictField='fails' 判定
+  out.fails = out.asserts.filter((x) => !x.pass);
+  out.only = ONLY || 'all';
+
+  // --only 模式下产物另落一份，避免与全量跑的产物互相覆盖、mtime 混淆
+  const outPath = ONLY ? OUT.replace(/\.json$/, `-${ONLY}.json`) : OUT;
+
+  fs.writeFileSync(outPath, JSON.stringify(out, null, 2), 'utf8');
+  console.log('\n' + '='.repeat(70));
+  console.log('汇总:', out.summary);
+  console.log('OUT=' + outPath);
+
+  await closeBrowser();
+  // ★ 分析型脚本：断言不成立 → 退出码仍为 0，结论由产物 fails 字段表达。
+  //   以 1 退出会被执行器归为 ERROR（脚本没跑通），把产品缺陷误报成环境问题。
+  process.exit(0);
+})().catch(async (e) => {
+  console.error('FAIL:', e.message);
+  console.error(String(e.stack || '').slice(0, 1500));
+  try {
+    const p = ONLY ? OUT.replace(/\.json$/, `-${ONLY}.json`) : OUT;
+    fs.writeFileSync(p, JSON.stringify({ error: e.message, stack: String(e.stack || ''), only: ONLY || 'all' }, null, 2), 'utf8');
+  } catch (x) {}
+  await closeBrowser();
+  process.exit(2);
+});

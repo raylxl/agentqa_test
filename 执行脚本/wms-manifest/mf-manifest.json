@@ -1585,5 +1585,89 @@
     "needsOrder": false,
     "verdictField": null,
     "diagnostic": false
+  },
+  {
+    "id": "MF-12-01",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "下单打标配货模式 ↔ 创建波次选波次规则 校验一致（含反向）",
+    "group": "E",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "tc163-wave-rule-match.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc163-wave-rule-match.js",
+    "runnable": true,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "fails",
+    "diagnostic": false,
+    "args": [
+      "--only=163"
+    ]
+  },
+  {
+    "id": "MF-12-02",
+    "module": "MF-12",
+    "priority": "P1",
+    "title": "无配货模式订单只能选无配货模式的波次规则",
+    "group": "E",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "tc163-wave-rule-match.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc163-wave-rule-match.js",
+    "runnable": true,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "fails",
+    "diagnostic": false,
+    "args": [
+      "--only=165"
+    ]
+  },
+  {
+    "id": "MF-12-03",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "SKU 全部为整箱时配货模式清空+自动取号+承运单号复制",
+    "group": "E",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "tc164-fullbox-clear-mode.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc164-fullbox-clear-mode.js",
+    "runnable": true,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "fails",
+    "diagnostic": false,
+    "args": []
+  },
+  {
+    "id": "MF-12-04",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "B2B 拣货完成后状态由作业流程点亮节点决定",
+    "group": "E",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "tc166-workflow-status.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc166-workflow-status.js",
+    "runnable": true,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "fails",
+    "diagnostic": false,
+    "args": []
   }
 ]
