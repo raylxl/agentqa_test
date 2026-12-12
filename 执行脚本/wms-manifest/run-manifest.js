@@ -98,6 +98,24 @@ const ANALYZE_VERDICT = {
 };
 
 /**
+ * 分析型脚本的输入产物 → 哪个采集脚本负责产出它。
+ *
+ * ★ 为什么需要这张表：
+ *   有些采集脚本（如 box-snapshot-now.js）没有映射到任何用例——它只负责抓快照，
+ *   本身不承载断言。但 C 组 4 个分析用例全都读它产出的 api-box-now.json。
+ *   结果整轮跑完，stage 0 没人调它，stage 1 读到 53 小时前的旧快照，
+ *   4 条用例全报"产物过期"（实测 2026-12-12：3196 分钟）。
+ *
+ *   这不是脚本坏，是**依赖没建模**。产物过期时自动补一次采集，
+ *   比报 ERROR 让人手工处理更接近"一键跑"的目标。
+ */
+const ARTIFACT_PRODUCER = {
+  'api-box-now.json': 'box-snapshot-now.js',
+  'page-box-now.json': 'box-snapshot-now.js',
+  'api-plan-full.json': 'plan-fetch-full.js',
+};
+
+/**
  * 产物新鲜度校验
  *
  * ★ 为什么必须有：
@@ -139,6 +157,17 @@ function checkArtifactFreshness(script) {
     }
   }
   return stale.length ? stale : null;
+}
+
+/** 过期产物 → 需要补跑的采集脚本（去重、保持顺序） */
+function producersFor(staleList) {
+  const out = [];
+  for (const s of staleList || []) {
+    const f = s.split('（')[0];
+    const prod = ARTIFACT_PRODUCER[f];
+    if (prod && !out.includes(prod)) out.push(prod);
+  }
+  return out;
 }
 
 /**
@@ -413,7 +442,7 @@ function killGroup(pid, signal) {
  *   不仅浪费 15×5 分钟，还会因「前一条已推进到终态」导致后续全部超时失败。
  * - **独立执行**：正常跑自己的脚本。
  */
-async function runCase(c, timeoutMs, cache, coverCount) {
+async function runCase(c, timeoutMs, cache, coverCount, refreshed) {
   // 共享执行：查缓存，没有则跑一次
   if (c.sharedRun) {
     const key = `shared:${c.sharedRun}`;
@@ -487,8 +516,29 @@ async function runCase(c, timeoutMs, cache, coverCount) {
         verdict: '诊断脚本已执行（结论见控制台输出）',
       };
     }
-    // 先查产物新鲜度：过期就判 ERROR，别把"快照旧"报成"产品缺陷"
-    const stale = checkArtifactFreshness(c.runScript);
+    // 先查产物新鲜度：过期自动补采集；补不起来才判 ERROR
+    let stale = checkArtifactFreshness(c.runScript);
+    if (stale) {
+      const prods = producersFor(stale);
+      if (prods.length) {
+        for (const prod of prods) {
+          // ★ 缓存 Promise 而非结果：4 条分析用例并发进入时，
+          //   若先 await 再 set，四者都看到 has()===false，会各采一遍
+          //   （实测补采集跑了 3 次，每条 36s，白烧 72s）。
+          if (!refreshed.has(prod)) {
+            console.log(`  [补采集] ${prod}（因 ${c.id} 的产物过期）`);
+            refreshed.set(prod, runScript(prod, timeoutMs, []).then(rr => {
+              const mark = rr.code === 0 ? '✓' : '✗';
+              console.log(`  [补采集] ${mark} ${prod} ${fmtDur(rr.dur)}` +
+                (rr.code === 0 ? '' : ` 失败：${rr.tail.slice(0, 100)}`));
+              return rr;
+            }));
+          }
+          await refreshed.get(prod);
+        }
+        stale = checkArtifactFreshness(c.runScript);   // 补完再查一次
+      }
+    }
     if (stale) {
       return {
         id: c.id,
@@ -499,7 +549,7 @@ async function runCase(c, timeoutMs, cache, coverCount) {
         dur: Date.now() - t0,
         status: 'ERROR',
         scripts: results,
-        error: `上游产物过期：${stale.join('、')} —— 先重跑采集脚本再比对`,
+        error: `上游产物过期：${stale.join('、')} —— 采集中脚本未能刷新，请手工处理`,
         verdict: '产物过期，结论不可信',
       };
     }
@@ -613,6 +663,8 @@ function fmtDur(ms) {
   let done = 0;
   /** 共享执行缓存：同一 sharedRun 只跑一次 */
   const sharedCache = new Map();
+  /** 本轮补跑过的采集脚本：脚本名 → Promise<结果>（缓存 Promise，防并发重复跑） */
+  const refreshed = new Map();
 
   const onDone = (r) => {
     done++;
@@ -675,13 +727,13 @@ function fmtDur(ms) {
           console.log(`  [互斥${mi}] ${mcases.map(c => c.id).join(',')} 串行执行（共用数据，防冲突）`);
         }
         res.push(...await pool(mcases, 1,
-          c => runCase(c, timeoutMs, sharedCache, cases.filter(x => x.sharedRun === c.sharedRun).length),
+          c => runCase(c, timeoutMs, sharedCache, cases.filter(x => x.sharedRun === c.sharedRun).length, refreshed),
           onDone));
       }
       // ② 无互斥冲突的用例：按 baseLimit 并发
       if (freeCases.length) {
         res.push(...await pool(freeCases, baseLimit,
-          c => runCase(c, timeoutMs, sharedCache, cases.filter(x => x.sharedRun === c.sharedRun).length),
+          c => runCase(c, timeoutMs, sharedCache, cases.filter(x => x.sharedRun === c.sharedRun).length, refreshed),
           onDone));
       }
 
