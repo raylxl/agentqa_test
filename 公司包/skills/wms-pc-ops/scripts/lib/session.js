@@ -7,28 +7,58 @@ const { loadConfig, resolvePlaywright } = require('./env');
 
 let _ctx = null;
 let _page = null;
+let _browserRef = null;
 
 /**
  * 取得登录态页面。复用同一 context，多次调用不重复开窗。
+ *
+ * 两种模式：
+ * - **独占模式**（默认）：launchPersistentContext 拉起自己的 chrome。profile 独占锁，
+ *   同一时刻只能有一个进程，**无法并行**。
+ * - **CDP 共享模式**：设 `WMS_CDP_PORT` 环境变量后，连接到主控已启动的 chrome 实例的
+ *   默认 context，各进程各开一个 page（tab）。cookies/localStorage 天然共享，
+ *   无需重新注入登录态，**可多进程并行**。
+ *
+ * 并行改造的原因：profile 是 272MB 的独占锁，多进程启动会 exitCode=21 直接失败。
+ * 详见 `references/06-并行执行与耗时采集.md`。
+ *
  * @param {object} opts { fresh: 是否强制新建 context }
  */
 async function getPage(opts = {}) {
   if (_page && !_ctx.isClosed() && !opts.fresh) return _page;
   const cfg = loadConfig();
   const { chromium } = resolvePlaywright();
-  _ctx = await chromium.launchPersistentContext(cfg.browserProfile, {
-    channel: cfg.channel,
-    headless: cfg.headless,
-    viewport: cfg.viewport,
-    args: ['--disable-blink-features=AutomationControlled'],
-  });
-  _page = _ctx.pages()[0] || await _ctx.newPage();
+
+  const cdpPort = process.env.WMS_CDP_PORT;
+  if (cdpPort) {
+    // CDP 共享模式：连主控 chrome，用默认 context（带登录态），只新开 tab
+    const browser = await chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`);
+    _ctx = browser.contexts()[0] || await browser.newContext();
+    _page = await _ctx.newPage();
+    _browserRef = browser;
+  } else {
+    _ctx = await chromium.launchPersistentContext(cfg.browserProfile, {
+      channel: cfg.channel,
+      headless: cfg.headless,
+      viewport: cfg.viewport,
+      args: ['--disable-blink-features=AutomationControlled'],
+    });
+    _page = _ctx.pages()[0] || await _ctx.newPage();
+  }
+
   _page.setDefaultTimeout(25000);
   _page.setDefaultNavigationTimeout(60000);
   return _page;
 }
 
 async function closeBrowser() {
+  // CDP 模式下只关自己的 tab 与连接，不能关掉主控 chrome（其它 worker 还在用）
+  if (process.env.WMS_CDP_PORT) {
+    if (_page) await _page.close().catch(() => {});
+    if (_browserRef) await _browserRef.close().catch(() => {});
+    _page = null; _ctx = null; _browserRef = null;
+    return;
+  }
   if (_ctx && !_ctx.isClosed()) await _ctx.close().catch(() => {});
   _ctx = null; _page = null;
 }

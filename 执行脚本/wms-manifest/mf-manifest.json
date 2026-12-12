@@ -1,0 +1,1340 @@
+[
+  {
+    "id": "MF-00-01",
+    "module": "MF-00",
+    "priority": "P0",
+    "title": "出库计划必须已打配货模式",
+    "group": "A",
+    "type": "db",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-00-02",
+    "module": "MF-00",
+    "priority": "P0",
+    "title": "波次规则绑定关系与订单打标一致",
+    "group": "A",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "base-config-snapshot.js"
+    ],
+    "sharedRun": null,
+    "runScript": "base-config-snapshot.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-00-03",
+    "module": "MF-00",
+    "priority": "P0",
+    "title": "PDA 功能配置存在且参数正确",
+    "group": "A",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "base-config-snapshot.js"
+    ],
+    "sharedRun": null,
+    "runScript": "base-config-snapshot.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-00-04",
+    "module": "MF-00",
+    "priority": "P0",
+    "title": "作业流程已点亮复核节点",
+    "group": "A",
+    "type": "db",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-00-05",
+    "module": "MF-00",
+    "priority": "P1",
+    "title": "仓库货主权限与库存就绪",
+    "group": "A",
+    "type": "db",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-01-01",
+    "module": "MF-01",
+    "priority": "P0",
+    "title": "新建出库订单并生成出库计划",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-01-02",
+    "module": "MF-01",
+    "priority": "P0",
+    "title": "出库计划三列数量折算正确",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-02-01",
+    "module": "MF-02",
+    "priority": "P0",
+    "title": "从出库计划创建波次",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-02-02",
+    "module": "MF-02",
+    "priority": "P0",
+    "title": "创建波次后出库计划状态变为「波次中」",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-03-01",
+    "module": "MF-03",
+    "priority": "P0",
+    "title": "波次创建即为「已运行」，运行按钮为幂等确认",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "wave-run-verify.js"
+    ],
+    "sharedRun": "wave-idem",
+    "runScript": "wave-run-verify.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-03-02",
+    "module": "MF-03",
+    "priority": "P1",
+    "title": "重复运行波次不产生副作用",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "wave-run-verify.js"
+    ],
+    "sharedRun": "wave-idem",
+    "runScript": "wave-run-verify.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-04-01",
+    "module": "MF-04",
+    "priority": "P0",
+    "title": "释放波次并生成拣货任务",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-04-02",
+    "module": "MF-04",
+    "priority": "P0",
+    "title": "释放后出库计划状态变为「待拣货」",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-05-01",
+    "module": "MF-05",
+    "priority": "P0",
+    "title": "完成任务拣货",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-05-02",
+    "module": "MF-05",
+    "priority": "P0",
+    "title": "拣货完成后出库计划转入「待复核」——**主流程终点**",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-06-01",
+    "module": "MF-06",
+    "priority": "P0",
+    "title": "打标数据落库核对",
+    "group": "S",
+    "type": "db",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-06-02",
+    "module": "MF-06",
+    "priority": "P0",
+    "title": "建波后库存分配核对",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-06-03",
+    "module": "MF-06",
+    "priority": "P0",
+    "title": "释放后拣货任务与计划数量一致",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-06-04",
+    "module": "MF-06",
+    "priority": "P0",
+    "title": "拣货完成后明细状态核对",
+    "group": "S",
+    "type": "db",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-06-05",
+    "module": "MF-06",
+    "priority": "P0",
+    "title": "状态链路完整性核对",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-07-01",
+    "module": "MF-07",
+    "priority": "P0",
+    "title": "状态码与展示文案映射",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "order-status.js",
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-07-02",
+    "module": "MF-07",
+    "priority": "P0",
+    "title": "状态变化时序不可逆",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-07-03",
+    "module": "MF-07",
+    "priority": "P1",
+    "title": "状态变化的触发条件与前置动作对应",
+    "group": "S",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "flow-state-trace.js"
+    ],
+    "sharedRun": "flow-main",
+    "runScript": "flow-state-trace.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-08-01",
+    "module": "MF-08",
+    "priority": "P0",
+    "title": "扫单进入复核",
+    "group": "B",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "pda-review-inpage.js",
+      "h5-probe.js",
+      "scan-order-raw.js"
+    ],
+    "sharedRun": null,
+    "runScript": "pda-review-inpage.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-08-02",
+    "module": "MF-08",
+    "priority": "P0",
+    "title": "扫商品与封箱提交",
+    "group": "B",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "pda-review-inpage.js"
+    ],
+    "sharedRun": null,
+    "runScript": "pda-review-inpage.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-08-03",
+    "module": "MF-08",
+    "priority": "P0",
+    "title": "完成复核与结果核对",
+    "group": "B",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "pda-review-inpage.js",
+      "order-status.js"
+    ],
+    "sharedRun": null,
+    "runScript": "pda-review-inpage.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-00",
+    "module": "MF-09",
+    "priority": "P0",
+    "title": "跑前数据就绪检查",
+    "group": "C",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "box-recon-root.py"
+    ],
+    "sharedRun": null,
+    "runScript": "box-recon-root.py",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-box-now.json"
+    ]
+  },
+  {
+    "id": "MF-09-01",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "首次进入是否自动加载 + 默认排序",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc136.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc136.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-02",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "查询条件数量与组合收敛",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc137.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc137.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-03",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "巴枪扫描回车自动查询",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc138.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc138.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-04",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "查询结果上限 2 万条",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc139-threshold.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc139-threshold.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-05",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "查询超时 50 秒提示",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc139-140b.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc139-140b.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-06",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "结果列数量与列设置",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "box-column-list.js"
+    ],
+    "sharedRun": null,
+    "runScript": "box-column-list.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-07",
+    "module": "MF-09",
+    "priority": "P0",
+    "title": "列口径与 DB 逐列比对",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc141.js",
+      "box-db-check.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc141.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-08",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "「运输服务商」列渲染",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "box-verify-shop.js"
+    ],
+    "sharedRun": null,
+    "runScript": "box-verify-shop.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-09",
+    "module": "MF-09",
+    "priority": "P2",
+    "title": "出库箱状态文案翻译",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "box-status-800.js"
+    ],
+    "sharedRun": null,
+    "runScript": "box-status-800.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-10",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "导出任务提交与异步闭环",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "box-dl-recon3.js",
+      "box-dl-get.js"
+    ],
+    "sharedRun": null,
+    "runScript": "box-dl-recon3.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-11",
+    "module": "MF-09",
+    "priority": "P0",
+    "title": "导出覆盖度必须与列表一致",
+    "group": "C",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "box-recon-final.py",
+      "box-recon-root.py"
+    ],
+    "sharedRun": null,
+    "runScript": "box-recon-final.py",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-box-now.json",
+      "page-box-now.json",
+      "downloads/*.xlsx"
+    ]
+  },
+  {
+    "id": "MF-09-12",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "导出列与页面列一致性",
+    "group": "C",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "box-recon-final.py"
+    ],
+    "sharedRun": null,
+    "runScript": "box-recon-final.py",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-box-now.json",
+      "page-box-now.json",
+      "downloads/*.xlsx"
+    ]
+  },
+  {
+    "id": "MF-09-13",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "导出行值 vs 接口值",
+    "group": "C",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "box-recon-final.py"
+    ],
+    "sharedRun": null,
+    "runScript": "box-recon-final.py",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-box-now.json",
+      "page-box-now.json",
+      "downloads/*.xlsx"
+    ]
+  },
+  {
+    "id": "MF-09-14",
+    "module": "MF-09",
+    "priority": "P2",
+    "title": "「承运公司」同一列内翻译不一致",
+    "group": "C",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "box-recon-extra.py"
+    ],
+    "sharedRun": null,
+    "runScript": "box-recon-extra.py",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-box-now.json",
+      "downloads/*.xlsx"
+    ]
+  },
+  {
+    "id": "MF-09-15",
+    "module": "MF-09",
+    "priority": "P2",
+    "title": "勾选行导出是否生效",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc143c.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc143c.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-16",
+    "module": "MF-09",
+    "priority": "P1",
+    "title": "导出内部自洽性",
+    "group": "C",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "box-recon-final.py"
+    ],
+    "sharedRun": null,
+    "runScript": "box-recon-final.py",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-box-now.json",
+      "page-box-now.json",
+      "downloads/*.xlsx"
+    ]
+  },
+  {
+    "id": "MF-09-17",
+    "module": "MF-09",
+    "priority": "P0",
+    "title": "非默认箱详情按箱过滤",
+    "group": "C",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc144.js",
+      "tc144-detail-api.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc144.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-09-18",
+    "module": "MF-09",
+    "priority": "P3",
+    "title": "数据质量附带检查",
+    "group": "C",
+    "type": "db",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-00",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "跑前数据就绪检查",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-recon4.js",
+      "plan-fetch-full.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-recon4.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-01",
+    "module": "MF-10",
+    "priority": "P1",
+    "title": "默认加载与默认条件",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-recon4.js",
+      "plan-fetch-full.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-recon4.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-02",
+    "module": "MF-10",
+    "priority": "P1",
+    "title": "查询条件清单与覆盖度",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-recon4.js",
+      "plan-recon5.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-recon4.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-03",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "单号搜索区（扫码/多值/5 种单号）",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-scan-cases.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-scan-cases.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-04",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "状态按钮组行为（toggle 而非单选）",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-tab-behavior.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-tab-behavior.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-05",
+    "module": "MF-10",
+    "priority": "P1",
+    "title": "分页与 size 上限",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-fetch-all.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-fetch-all.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-06",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "时间范围是隐式必带条件",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-fetch-full.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-fetch-full.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-07",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "状态统计口径（statusStatistics）",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-stat-verify.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-stat-verify.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-08",
+    "module": "MF-10",
+    "priority": "P1",
+    "title": "summary 汇总的\"整数/零数\"口径与表格不一致",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-stat-verify.js",
+      "plan-summary-root.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-stat-verify.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-09",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "页面表格 vs 接口逐列比对",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-compare2.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-compare2.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-10",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "数量三列折算与 DB 明细重算",
+    "group": "D",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "plan-calc-check.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-calc-check.js",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-plan-full.json"
+    ]
+  },
+  {
+    "id": "MF-10-11",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "导出链路与请求体携带筛选条件",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-export-run.js",
+      "plan-dl2.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-export-run.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-12",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "导出覆盖度",
+    "group": "D",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "plan-export-compare.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-export-compare.js",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-plan-full.json",
+      "downloads/*.xlsx"
+    ]
+  },
+  {
+    "id": "MF-10-13",
+    "module": "MF-10",
+    "priority": "P1",
+    "title": "导出列 vs 页面列",
+    "group": "D",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "plan-export-compare.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-export-compare.js",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-plan-full.json",
+      "downloads/*.xlsx"
+    ]
+  },
+  {
+    "id": "MF-10-14",
+    "module": "MF-10",
+    "priority": "P1",
+    "title": "导出行值 vs 接口值",
+    "group": "D",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "plan-export-compare.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-export-compare.js",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-plan-full.json",
+      "downloads/*.xlsx"
+    ]
+  },
+  {
+    "id": "MF-10-15",
+    "module": "MF-10",
+    "priority": "P1",
+    "title": "货主/门店名乱码",
+    "group": "D",
+    "type": "analyze",
+    "stage": 1,
+    "scripts": [
+      "plan-db-compare.js",
+      "plan-export-compare.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-db-compare.js",
+    "runnable": true,
+    "needsArtifacts": [
+      "api-plan-full.json",
+      "downloads/*.xlsx"
+    ]
+  },
+  {
+    "id": "MF-10-16",
+    "module": "MF-10",
+    "priority": "P1",
+    "title": "数据权限隔离",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-cond-verify.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-cond-verify.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-17",
+    "module": "MF-10",
+    "priority": "P2",
+    "title": "空条件与超大 size 的组合风险",
+    "group": "D",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-fetch-all.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-fetch-all.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-10-18",
+    "module": "MF-10",
+    "priority": "P0",
+    "title": "计划状态与主流程节点的一致性",
+    "group": "D",
+    "type": "db",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-00",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "配置页跑前检查",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-01",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "新增配置的必填项与默认值",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "alloc-priority-probe.js",
+      "alloc-disable-match.js"
+    ],
+    "sharedRun": null,
+    "runScript": "alloc-priority-probe.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-02",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "优先级字段的取值范围与校验",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-03",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "编码唯一性校验",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-04",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "名称唯一性校验—— 用户提出的关键验点",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-05",
+    "module": "MF-11",
+    "priority": "P1",
+    "title": "名称首尾空格可绕过唯一校验",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "alloc-dup-check.js"
+    ],
+    "sharedRun": null,
+    "runScript": "alloc-dup-check.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-06",
+    "module": "MF-11",
+    "priority": "P2",
+    "title": "编码与名称双重复时的提示优先级",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-07",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "配置引用保护：被出库单据引用时不可停用",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-08",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "无引用配置可正常停用",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-09",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "停用后下单获取不到该配置",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-10",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "启用后立即参与匹配且按优先级抢占",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-11",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "多命中时的优先级裁决",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "alloc-multi-hit.js"
+    ],
+    "sharedRun": null,
+    "runScript": "alloc-multi-hit.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-12",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "货主不一致时匹配不到",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-13",
+    "module": "MF-11",
+    "priority": "P1",
+    "title": "匹配不到时的兜底行为",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-14",
+    "module": "MF-11",
+    "priority": "P1",
+    "title": "规则按 ID 存储，货主改名后规则不跟随",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-15",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "删除/停用配置对历史订单无回溯影响",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-16",
+    "module": "MF-11",
+    "priority": "P1",
+    "title": "出库计划页「配货模式」只可看不可筛",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "plan-alloc-filter.js",
+      "plan-alloc-filter2.js"
+    ],
+    "sharedRun": null,
+    "runScript": "plan-alloc-filter.js",
+    "runnable": true,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-17",
+    "module": "MF-11",
+    "priority": "P1",
+    "title": "配置页查询能力",
+    "group": "E",
+    "type": "manual",
+    "stage": 0,
+    "scripts": [],
+    "sharedRun": null,
+    "runScript": null,
+    "runnable": false,
+    "needsArtifacts": []
+  },
+  {
+    "id": "MF-11-18",
+    "module": "MF-11",
+    "priority": "P0",
+    "title": "主流程联动：每单必须校验配货模式落标",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "alloc-match-test.js",
+      "alloc-enable-effect.js"
+    ],
+    "sharedRun": null,
+    "runScript": "alloc-match-test.js",
+    "runnable": true,
+    "needsArtifacts": []
+  }
+]

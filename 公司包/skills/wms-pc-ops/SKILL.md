@@ -95,6 +95,32 @@ node wms.js probe      # 只看当前是否已登录
 
 > **该列表页没有删除按钮**，只能启用/停用。造数请用 `DPQA`/`DPQC` 这类专属前缀，便于事后识别与停用，避免污染 `DP03` 等公共配置。
 
+### 并行执行（83 条用例批量跑）
+
+| 命令 | 说明 |
+|---|---|
+| `run-manifest` | manifest 驱动并行执行器，按组并行、两阶段（采集→分析），输出逐用例耗时 |
+| `build-manifest` | 从用例册 Markdown 重新生成 manifest（新增/改动用例后跑） |
+
+```bash
+cd automation/e2e
+
+node run-manifest.js                    # 全量并行（默认 3 并发）
+node run-manifest.js --serial            # 串行基线（算提速比用）
+node run-manifest.js --group C,D         # 只跑指定组
+node run-manifest.js --concurrency 4     # 指定并发度
+```
+
+**核心原理**：profile 是 272MB 独占锁，多进程起 chrome 会 `exitCode=21`。
+执行器改为**主控起一个 chrome + 各 worker 连 CDP 各开 tab**，
+`session.js` 靠环境变量 `WMS_CDP_PORT` 自动切换，**历史脚本零改动**。
+实测 3 并发提速 **1.97x**（61.8s → 31.3s）。
+
+⚠️ **S 组（主流程）必须串行**——下单→建波→释放→拣货有强依赖，并行会报「单号不存在」。
+⚠️ **分析型脚本（11 条）必须等 stage 0 采集完**，否则 500ms 内全失败（读不到产物）。
+
+详见 `references/06-并行执行与耗时采集.md`。
+
 ### SKU 档案
 
 | 命令 | 说明 |
@@ -136,6 +162,7 @@ READY_FOR_REVIEW=true  STATUS=OK
 | 踩过的坑与误判（含成因） | `references/03-踩坑与误判.md` |
 | 业务口径：快照、引用保护、打标 | `references/04-业务口径与验收.md` |
 | 命令参数与输出字段 | `references/05-命令手册.md` |
+| 并行执行、CDP 共享、耗时采集口径 | `references/06-并行执行与耗时采集.md` |
 
 ## 与其他 skill 的关系
 
