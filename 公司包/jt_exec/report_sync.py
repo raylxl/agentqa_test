@@ -47,11 +47,13 @@ def _load_ledger(p):
 
 
 def _norm_row(x):
-    """字段名归一（不改原值）：tc/tc_id→id、verdict→status（"PASS（放行）"这类带括注的取首词）
+    """字段名归一（不改原值）：tc/tc_id/case_id→id、verdict→status（"PASS（放行）"这类带括注的取首词）
     2026-12-11 实证：R11 新写入的 JSONL 行只有 tc_id、无 tc/id，本脚本此前直接 KeyError 崩掉
+    2026-12-14 实证：账本重导出后 54 行 tc 为空、只有 case_id（经纬度导出器口径漂移），
+    而 tc 键存在但值为空时上面的 get(k) 判空继续找下一个才对——case_id 必须一并纳入候选，
     ——账本字段名差异同样不该成为绕过收尾校验的理由。"""
     if 'id' not in x:
-        for k in ('tc', 'tc_id'):
+        for k in ('tc', 'tc_id', 'case_id'):
             if x.get(k):
                 x['id'] = str(x[k]); break
     if 'status' not in x and 'verdict' in x:
