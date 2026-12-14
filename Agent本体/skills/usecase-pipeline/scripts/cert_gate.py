@@ -28,6 +28,8 @@ def main():
     ap.add_argument("book", help="用例册 md 路径")
     ap.add_argument("--dir", help="证书查找目录（默认=册所在目录）")
     ap.add_argument("--allow-legacy", action="store_true", help="历史豁免册放行（只警告，须在报告注明）")
+    ap.add_argument("--require-precheck-fields", action="store_true",
+                    help="要求证书含『预检结果』『质疑轮次』字段（新册用；旧证书配 --allow-legacy）")
     a = ap.parse_args()
 
     book = Path(a.book)
@@ -41,6 +43,15 @@ def main():
     if hits:
         latest = hits[-1]
         note = f"（共 {len(hits)} 份，最新 v{re.search(r'_v([\\d.]+)', latest.stem).group(1) if re.search(r'_v([\\d.]+)', latest.stem) else '?'}）" if len(hits) > 1 else ""
+        if a.require_precheck_fields:
+            text = latest.read_text(encoding="utf-8", errors="replace")
+            missing = [k for k in ("预检结果", "质疑轮次") if k not in text]
+            if missing:
+                if a.allow_legacy:
+                    print(f"[WARN] 证书缺字段 {missing}，--allow-legacy 放行（须在报告注明旧证书）")
+                else:
+                    print(f"[红] 证书 {latest.name} 缺字段 {missing}——新册须含预检结果/质疑轮次；旧证书加 --allow-legacy")
+                    sys.exit(4)
         print(f"[OK ] 完成证书：{latest.name}{note}")
         sys.exit(0)
     if a.allow_legacy:

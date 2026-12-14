@@ -1,0 +1,39 @@
+{
+  "name": "快运 充值 12.24",
+  "req_doc": "需求文档/财务需求2026_快运_充值_12.24_v3.md",
+  "understanding": "需求文档/财务需求2026_快运_充值_12.24_需求理解说明_v5.md",
+  "checklist": "需求文档/财务需求2026_快运_充值_12.24_待产品确认清单.md",
+  "domain_std": "需求文档/充值_用例编写标准_v1.md",
+  "menu": "充值2",
+  "menu_path": "冷链财务管理 › 充值提现 › 充值2",
+  "batch": "12.24",
+  "tenant": "冷链快运",
+  "account": "陆潇雷",
+  "book_stem": "财务需求2026_快运_充值_12.24",
+  "req_id": "FIN-2026-KUAIYUN-RECHARGE-12.24",
+  "tier": "完整档",
+  "key_risks": "收款机构取错/渠道矩阵串档/校验优先级错误/费率与收款方错误/结算4条错误/连点重复",
+  "scope": "弹框（收款机构/渠道方式/协议）、线上校验、按主体费率、列表、结算交易记录",
+  "samples": "220303/220309/220304/220310/610000/220301/220313/220323/220367/610203/220302/999999",
+  "date_window": "执行当日",
+  "cust_prefix": "TESTCZ",
+  "chapters": [
+    {"no": "01", "name": "收款机构与弹框字段", "prefix": "CZ1", "target": "10~13", "coverage": "收款机构取值7类/取不到/只读/字段隐藏/流水号时点/业务域"},
+    {"no": "02", "name": "渠道、支付方式与协议", "prefix": "CZ2", "target": "9~11", "coverage": "矩阵四格/联动/icon/回显/协议"},
+    {"no": "03", "name": "校验判定与时序", "prefix": "CZ3", "target": "12~14", "coverage": "打开即判/优先级/名单制替代/置灰/旁路"},
+    {"no": "04", "name": "充值与手续费账单", "prefix": "CZ4", "target": "6~8", "coverage": "2410/2620/费率/收款方"},
+    {"no": "05", "name": "结算交易记录与到账", "prefix": "CZ5", "target": "6~8", "coverage": "4条结构/余额/幂等/补单"},
+    {"no": "06", "name": "列表、查询与导出", "prefix": "CZ6", "target": "6~8", "coverage": "隐藏/新增列/查询/导出/历史"},
+    {"no": "07", "name": "金额边界与按钮防重", "prefix": "CZ7", "target": "10~12", "coverage": "最小/最大/舍入/连点/未支付"}
+  ],
+  "risks": [
+    {"id": "R-01", "desc": "收款机构取错/取不到", "level": "high", "min": "P0", "chapter": "01", "depth": "功能级"},
+    {"id": "R-02", "desc": "渠道/方式矩阵串档", "level": "high", "min": "P0", "chapter": "02", "depth": "功能级"},
+    {"id": "R-03", "desc": "校验优先级/时点错误", "level": "high", "min": "P0", "chapter": "03", "depth": "流程级"},
+    {"id": "R-04", "desc": "费率/收款方错误", "level": "high", "min": "P0", "chapter": "04", "depth": "金额级"},
+    {"id": "R-05", "desc": "结算4条结构错误", "level": "high", "min": "P0", "chapter": "05", "depth": "金额级"},
+    {"id": "R-06", "desc": "列表/查询/导出不符", "level": "medium", "min": "P1", "chapter": "06", "depth": "功能级"},
+    {"id": "R-07", "desc": "金额边界/连点错误", "level": "high", "min": "P0", "chapter": "07", "depth": "边界级"}
+  ],
+  "date": "2026-12-14"
+}

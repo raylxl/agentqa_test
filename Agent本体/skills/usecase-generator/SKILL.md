@@ -49,6 +49,8 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 
 ## 1. BRIEF 组装与三矩阵前置
 
+1.0 **骨架一键（2026-12-14）**：非接口传参类需求先跑 `python -X utf8 "../usecase-pipeline/scripts/gen_scaffold_generic.py" --config <scaffold.json> --outdir <分章目录> --dry-run`，确认后去 `--dry-run` 写盘（自动备份）；接口传参类用 `gen_scaffold.py`。骨架只出 BRIEF/导语/PRE/修改记录/治理 JSON 五件，不豁免 §1 公共铁律内嵌与 1a/1b。
+
 1. 读 `../usecase-pipeline/references/brief-and-prompts.md` 填入本需求路径作为子代理公共段；**必须内嵌进每个 prompt，只给路径＝未分发**（必嵌：条目格式与优先级体系、执行设计纪律、方法选择与覆盖矩阵、族/专项标准按需引用、判重和风险—覆盖深度/NFR矩阵、可执行写法边界——正本章节清单由 {standards} 解析，降级=通用包 §1/§2/§6.2/§11）。避免把历史方法矩阵或旧 P0/P1/P2 映射当现行口径。
 1a. **策略卡先行**：BRIEF 首行必须写入口档位、关键风险、P0/P1/P2/P3预估、全谱系测/不测理由、执行集、入口/出口条件；没有策略卡和风险—覆盖深度矩阵不得派发分章代理。
 1b. **基础数据说明先行（2026-12-09 用户拍板）**：组装册前，从《需求理解说明》第 15 章“菜单与数据落点”抄入成册 MD 的 `## 基础数据说明` 章节（`### 菜单与页面` / `### 数据库表` / `### 读写链路` / `### 核验状态`）——**随用例册，不单独成文件**；**不写 TC 编号、不计条、不参与执行**。`md2xlsx` 会将该章节落为同名 sheet。理解说明缺第 15 章时先补，不得跳过或另建文件。
@@ -62,13 +64,20 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 
 **每批 ≤8 章**（批内同消息并发、整批返回再发下一批；15+ 章一次并发撞 1302 限流实测 48min，8+7 分批约 28min）。约束：只许 Read 理解说明与域标准、**禁读其他用例文件**；Write 到 `{paths.用例文件}\{naming.分章目录模式}\NN_前缀.md`；只回报统计不贴正文。撞限章合并 ≤4 章小批重发。全批完成后抽读一份确认**竖排**格式（《MD用例册格式与展示标准_v1》§二 九行模板；2026-12-07 用户拍板规范形态＝竖排，横排只读不写），再对各分章跑读册契约机检（`scripts/md_casebook_lint.py <分章md...> --strict`，零错误才进组装）；格式跑偏用 SendMessage 让该章代理就地整改，主流程不手改。
 
+**口径卡派发（2026-12-14 增，实测省约 20%~40% 生成时间）**：理解说明 >30KB 时，分章 prompt **不要求代理通读全文**——改用"口径卡"（`../usecase-pipeline/assets/interface-param-scaffold.md` §六：本章覆盖要求／取值与不传口径／阻断口径／证据行号／本章边界，约 3~5KB），并附兜底句"完整理解说明在 `<路径>`，口径卡与原文冲突时以原文为准"。代理仍禁读用例文件目录其它文件。
+
+**门禁并行（2026-12-14 增）**：lint(分章)／lint(成册)／assemble／governance 四道校验可用 `../usecase-pipeline/scripts/gate_all.py` 一次并行跑（语义与串行完全一致，仅省 20~30 秒）。**gate_all 的 `--book` 必填，需已成册；分章阶段先只跑 `md_casebook_lint --part --strict`，成册后再 gate_all（见 §3）。**
+
 ## 3. 组装与结构门禁（脚本）
 
 ```bash
 # 流水线组装（规范形态＝竖排；--intro/--pre/--footer 用相对文件名时须在分章目录内执行）
 python ../usecase-pipeline/scripts/assemble.py --dir "<分章目录>" --check-only
 python ../usecase-pipeline/scripts/assemble.py --dir "<分章目录>" --out "<成册md>" --title "..." \
-  --intro-file 导语.md --pre-file PRE.md --footer-file 修改记录.md
+  --intro-file _导语.md --pre-file _PRE.md --footer-file _修改记录.md
+# 成册落盘后：四道门禁并行（--letters 必须显式传，勿依赖默认 Q/FMN）
+python ../usecase-pipeline/scripts/gate_all.py --book "<成册md>" --chapter-dir "<分章目录>" \
+  --governance "<治理.json>" --strategy-card "<BRIEF.md>" --letters <拍板字母集>
 ```
 
 结构门禁＝重号/断号/表结构/判断依据/计数自洽等，全零才全绿；编号字母集、历史豁免和组装入口从公司 profile 解析。**读册契约机检**（2026-12-07 起两个组装引擎内置，正本=《MD用例册格式与展示标准_v1》§七）：禁用级（L 开头：用例行不被派生链识别、表格行未封口、格内半角竖线、标题与表格间有 `---` 等）即拒绝组装；规范级（W 开头：横排、五级标题、节头不带“章号.节号”、格内反引号等）新需求计为错误，存量册重装加 `--lint-warn` 只提醒。**承载条铁则**：TC-SYS/TC-DEF/TC-IMP/TC-CHG 块判断依据必须挂`老用例编号：`或`原用例无对应：…`（assemble.py 机器拦；**初版册的系统守护条同样适用**，标『原用例无对应：初版系统守护条』）；正本=《{standards.L6_闭环}》§13.3 第 2 条（2026-11-19 真机：规则原只在闭环标准的修订场景述，generator 侧未述，门禁红了"不明所以"）。**治理正本＝治理 JSON**（风险—TC/执行集/P0123/阶段 readiness 由校验器硬门；策略卡是派生视图；设计/验证阶段允许 awaiting_environment，执行阶段必须 ready）。
@@ -94,7 +103,7 @@ python -X utf8 "{paths.Agent本体}/tools/case_library.py" bridge \
 
 ## 4. 产出移交（→ usecase-challenger）
 
-移交三样：①成册初稿（＋分章目录路径）②BRIEF 公共段全文＋章节规划 ③三矩阵（含逐格归属）。移交后**禁再自行改动**；质疑方违例清单回来后在**分章源**上当轮根治、重组装、复审总条数。
+移交四样：①成册初稿（＋分章目录路径）②BRIEF 公共段全文＋章节规划 ③三矩阵（含逐格归属）④**治理 JSON 路径**（供 challenger 预检/gate_all 使用，缺则预检降级 BLOCKED）。移交后**禁再自行改动**；质疑方违例清单回来后在**分章源**上当轮根治、重组装、复审总条数。
 
 ## 通用组装脚本（2026-11-09 立·B 方案根治）
 `scripts/assemble_universal.py` = 通用组装、结构门禁和统计摘要引擎；每个需求只提供轻量配置，不在本体复制公司路径或业务常量。
