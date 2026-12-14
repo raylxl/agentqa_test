@@ -46,6 +46,13 @@ for line in md.splitlines():
         if line.startswith('#### ') or line.startswith('## '): cur = None
         else: segs[cur].append(line)
 done_n = 0
+# target=ledger/report 的落点文件：账本此处尚未加载（下面 ② 段才 load），独立就地读一份，避免顺序耦合
+try:
+    _wb_rows = [] if ledger == '-' else json.load(io.open(ledger, encoding='utf-8'))
+except Exception:
+    _wb_rows = []
+_rep_path = next((a for a in sys.argv[1:] if a.endswith('.md') and ('测试报告' in a or '_报告' in a) and a != md_path), None)
+md_report = io.open(_rep_path, encoding='utf-8').read() if _rep_path and os.path.exists(_rep_path) else ''
 for x in wb:
     if x.get('status') != 'done': continue
     done_n += 1
@@ -53,6 +60,28 @@ for x in wb:
     if not x.get('new'):
         # 空 new=形态类回写无锚点值——逃逸通道（质检 R3 复检指出），直接红牌要求补锚点
         reds.append(f"① done 条目 {tc} 无锚点值（new 为空）——形态类回写也必须给可 grep 的锚点词（如拍板口径关键短语），禁空值逃逸")
+        continue
+    # 2026-12-14 实证：WB-07 的落点是【账本】而非用例正本（补 evidence.modifyBy_probe 取证），
+    # 若仍按正本 grep 必然假红「正本该条实文无此值」。故引入落点 target 字段：
+    #   target=ledger  → 到账本 entry 的 evidence/detail 实文 grep 锚点（仍验实文，只是换文件）
+    #   target=report  → 到报告 md 实文 grep
+    #   缺省（正本）  → 原行为不变，禁把该字段当逃逸通道：target 仅接受 ledger/report/doc 三个白名单值，
+    #                   其它任意值一律红牌（防止随手写个 target 就绕过锚点校验）。
+    target = x.get('target') or 'doc'
+    if target not in ('doc', 'ledger', 'report'):
+        reds.append(f"① done 条目 {tc} 的 target={target!r} 不在白名单（doc/ledger/report）——禁自造落点绕过锚点校验")
+        continue
+    if target == 'ledger':
+        ent = next((y for y in _wb_rows if str(y.get('tc') or y.get('case_id') or y.get('tc_id') or y.get('id') or '') == tc), None)
+        body = '' if ent is None else json.dumps(ent.get('evidence'), ensure_ascii=False) + '\n' + str(ent.get('detail') or '')
+        if not body:
+            reds.append(f"① 台账 done 条目 {tc}（target=ledger）在账本无对应条目——编号写错或账本未保存")
+        elif val not in body:
+            reds.append(f"① 台账 done 条目 {tc} 声明已回写 {x.get('field')}→{val}，但账本该条 evidence/detail 实文无此值——声明与事实不符！")
+        continue
+    if target == 'report':
+        if val not in md_report:
+            reds.append(f"① 报告 done 条目 {tc} 声明已回写 {x.get('field')}→{val}，但报告实文无此值——声明与事实不符！")
         continue
     body = '\n'.join(segs.get(tc, []))
     if not body: reds.append(f"① done 条目 {tc} 在正本无对应段落（编号写错或被移除）")
