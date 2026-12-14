@@ -47,9 +47,13 @@ def _load_ledger(p):
 
 
 def _norm_row(x):
-    """字段名归一（不改原值）：tc→id、verdict→status（"PASS（放行）"这类带括注的取首词）"""
-    if 'id' not in x and 'tc' in x:
-        x['id'] = str(x['tc'])
+    """字段名归一（不改原值）：tc/tc_id→id、verdict→status（"PASS（放行）"这类带括注的取首词）
+    2026-12-11 实证：R11 新写入的 JSONL 行只有 tc_id、无 tc/id，本脚本此前直接 KeyError 崩掉
+    ——账本字段名差异同样不该成为绕过收尾校验的理由。"""
+    if 'id' not in x:
+        for k in ('tc', 'tc_id'):
+            if x.get(k):
+                x['id'] = str(x[k]); break
     if 'status' not in x and 'verdict' in x:
         v = str(x['verdict'])
         x['status'] = v.split('（')[0].split('(')[0].strip()
@@ -78,13 +82,15 @@ if _rt_pass or _rt_pend:
     print(f'（复测轮披露：PASS(复测) {len(_rt_pass)} 条／挂起·待复验 {len(_rt_pend)} 条——判定标准§5.1，两轮证据见失败用例报告）')
 
 # 账本最新落账日期（用于收尾声明校验）
-max_ts = max((x.get('ts') or '') for x in seen.values()) if seen else ''
+# 2026-12-14 实证：平台价格册的账本行用 at（UTC Z）而非 ts，此前只认 ts 会跌进"文件 mtime 兜底"分支
+# ——重新导出账本（内容未变、只是重写文件）就会被判"存在未收尾执行轮"假红。故按 ts → at 顺序取。
+max_ts = max((x.get('ts') or x.get('at') or '') for x in seen.values()) if seen else ''
 # 账本行不带时间戳时不能默认“生效前”（空串比任何生效时刻都小＝⑥⑦⑧全部被豁免，静默放行）——
 # 2026-11-26 实证：快运税务信息维护账本行无 ts 字段。改用账本文件修改时间兜底（北京时间），并如实标明依据。
-_TS_SRC = '账本行 ts'
+_TS_SRC = '账本行 ts/at'
 if not max_ts:
     max_ts = datetime.datetime.fromtimestamp(os.path.getmtime(ledger)).strftime('%Y-%m-%dT%H:%M:%S')
-    _TS_SRC = '账本文件修改时间（账本行无 ts 字段）'
+    _TS_SRC = '账本文件修改时间（账本行无 ts/at 字段）'
 max_day = max_ts[:10]
 
 print(f'=== 账本汇总（{ledger} · {round_name}）===')
