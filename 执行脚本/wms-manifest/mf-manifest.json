@@ -2302,7 +2302,7 @@
     "priority": "P0",
     "title": "【场景B】有配货模式 + 有散件 + 复核点亮(91051) → 走复核，停在「待复核」",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2313,10 +2313,15 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167B-0",
+      "TC167B-1"
+    ],
+    "verdictFile": "tc167-review-matrix-B.json",
+    "args": [
+      "--case=B"
+    ],
     "diagnostic": false
   },
   {
@@ -2325,7 +2330,7 @@
     "priority": "P0",
     "title": "【场景C】有配货模式 + 全整箱无散件 + 复核点亮(91051) → 复核被自动跳过，直达「出库完成」",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2336,10 +2341,15 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167C-0",
+      "TC167C-1"
+    ],
+    "verdictFile": "tc167-review-matrix-C.json",
+    "args": [
+      "--case=C"
+    ],
     "diagnostic": false
   },
   {
@@ -2348,7 +2358,7 @@
     "priority": "P0",
     "title": "【场景D】货主无配货模式 + 复核点亮(91029/91030) → 跳过复核（配货模式优先于节点配置）",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2359,10 +2369,16 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167D-0",
+      "TC167D-1",
+      "TC167D-2"
+    ],
+    "verdictFile": "tc167-review-matrix-D.json",
+    "args": [
+      "--case=D"
+    ],
     "diagnostic": false
   },
   {
@@ -2371,7 +2387,7 @@
     "priority": "P1",
     "title": "三场景交叉回归：C/D 必须「无 400 停留」，B 必须「有 400」",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2382,10 +2398,17 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167ALL-0",
+      "TC167ALL-1",
+      "TC167ALL-2",
+      "TC167ALL-3"
+    ],
+    "verdictFile": "tc167-review-matrix-all.json",
+    "args": [
+      "--case=all"
+    ],
     "diagnostic": false
   },
   {
@@ -2394,7 +2417,7 @@
     "priority": "P1",
     "title": "兜底流程命中校验：无专属流程的货主必须落到 `owner_id=0` 的 91024/91025",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2405,10 +2428,16 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167FB-1",
+      "TC167FB-2",
+      "TC167FB-3"
+    ],
+    "verdictFile": "tc167-review-matrix-fallback.json",
+    "args": [
+      "--case=fallback"
+    ],
     "diagnostic": false
   },
   {
