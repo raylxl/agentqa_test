@@ -10,9 +10,9 @@ const api = JSON.parse(fs.readFileSync(path.join(REPORT, 'api-plan-full.json'), 
 const apiRows = api.rows;
 
 const pyScript = `
-import pymysql, json, sys
+import pymysql, json, sys, os
 conn = pymysql.connect(host='10.7.76.141', port=3306, user='ztoccwms_rw',
-    password='S8%PuO5n39TQVSvUN1_#ghY3', charset='utf8mb4',
+    password=os.environ['WMS_DB_PASSWORD'], charset='utf8mb4',
     connect_timeout=15, cursorclass=pymysql.cursors.DictCursor)
 cur = conn.cursor(); cur.execute('USE ztocc_ofc_inside_1')
 codes = json.loads(sys.argv[1])

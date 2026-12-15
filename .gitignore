@@ -89,3 +89,6 @@ _exec_artifacts/
 
 # chrome profile 临时备份（调试用，不入库）
 .chrome-cdp.local-bak/
+# 2026-12-15：Chrome 用户配置目录（含 Cookies / Login Data / Local Storage 登录态），
+# 由 launch_chrome_9333.ps1 / launch_chrome_9333_mac.sh --user-data-dir 生成，永不入仓
+.chrome-cdp/
