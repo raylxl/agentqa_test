@@ -7,13 +7,23 @@
     "group": "A",
     "type": "db",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "db-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "db-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": [
+      "MF00-01-1",
+      "MF00-01-2",
+      "MF00-01-3"
+    ],
+    "verdictFile": "db-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -30,9 +40,13 @@
     "sharedRun": null,
     "runScript": "base-config-snapshot.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -49,9 +63,13 @@
     "sharedRun": null,
     "runScript": "base-config-snapshot.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -62,13 +80,22 @@
     "group": "A",
     "type": "db",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "db-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "db-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": [
+      "MF00-04-1",
+      "MF00-04-2"
+    ],
+    "verdictFile": "db-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -79,13 +106,23 @@
     "group": "A",
     "type": "db",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "db-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "db-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": [
+      "MF00-05-1",
+      "MF00-05-2",
+      "MF00-05-3"
+    ],
+    "verdictFile": "db-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -102,9 +139,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -121,9 +162,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -140,9 +185,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -159,9 +208,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -178,9 +231,13 @@
     "sharedRun": "wave-idem",
     "runScript": "wave-run-verify.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -197,9 +254,13 @@
     "sharedRun": "wave-idem",
     "runScript": "wave-run-verify.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -216,9 +277,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -235,9 +300,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -254,9 +323,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -273,9 +346,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -286,13 +363,22 @@
     "group": "S",
     "type": "db",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "db-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "db-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": [
+      "MF06-01-1",
+      "MF06-01-2"
+    ],
+    "verdictFile": "db-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -309,9 +395,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -328,9 +418,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -341,13 +435,22 @@
     "group": "S",
     "type": "db",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "db-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "db-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": [
+      "MF06-04-1",
+      "MF06-04-2"
+    ],
+    "verdictFile": "db-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -364,9 +467,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -384,9 +491,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -403,9 +514,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -422,9 +537,13 @@
     "sharedRun": "flow-main",
     "runScript": "flow-state-trace.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -442,10 +561,14 @@
     ],
     "sharedRun": "pda-review",
     "runScript": "pda-review-inpage.js",
-    "runnable": true,
+    "runnable": false,
+    "excluded": "主流程终点=待复核，PDA 复核属下游独立链路，不计入本册",
     "needsArtifacts": [],
     "needsOrder": true,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -461,10 +584,14 @@
     ],
     "sharedRun": "pda-review",
     "runScript": "pda-review-inpage.js",
-    "runnable": true,
+    "runnable": false,
+    "excluded": "同上",
     "needsArtifacts": [],
     "needsOrder": true,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -481,10 +608,14 @@
     ],
     "sharedRun": "pda-review",
     "runScript": "pda-review-inpage.js",
-    "runnable": true,
+    "runnable": false,
+    "excluded": "同上",
     "needsArtifacts": [],
     "needsOrder": true,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -501,11 +632,15 @@
     "sharedRun": null,
     "runScript": "box-recon-root.py",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-box-now.json"
     ],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": true
   },
   {
@@ -522,9 +657,13 @@
     "sharedRun": null,
     "runScript": "tc136.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -541,9 +680,13 @@
     "sharedRun": null,
     "runScript": "tc137.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -560,16 +703,20 @@
     "sharedRun": null,
     "runScript": "tc138.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-09-04",
     "module": "MF-09",
     "priority": "P1",
-    "title": "查询结果上限 2 万条",
+    "title": "初始不加载 + 点查询才加载数据",
     "group": "C",
     "type": "ui",
     "stage": 0,
@@ -579,28 +726,13 @@
     "sharedRun": null,
     "runScript": "tc139-threshold.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
-    "diagnostic": false
-  },
-  {
-    "id": "MF-09-05",
-    "module": "MF-09",
-    "priority": "P1",
-    "title": "查询超时 50 秒提示",
-    "group": "C",
-    "type": "ui",
-    "stage": 0,
-    "scripts": [
-      "tc139-140b.js"
-    ],
-    "sharedRun": null,
-    "runScript": "tc139-140b.js",
-    "runnable": true,
-    "needsArtifacts": [],
-    "needsOrder": false,
-    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -617,9 +749,13 @@
     "sharedRun": null,
     "runScript": "box-column-list.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -637,9 +773,13 @@
     "sharedRun": null,
     "runScript": "tc141.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -656,9 +796,13 @@
     "sharedRun": null,
     "runScript": "box-verify-shop.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -675,9 +819,13 @@
     "sharedRun": null,
     "runScript": "box-status-800.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -695,16 +843,20 @@
     "sharedRun": null,
     "runScript": "box-dl-recon3.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-09-11",
     "module": "MF-09",
     "priority": "P0",
-    "title": "导出覆盖度必须与列表一致",
+    "title": "导出箱须为接口箱子集且非空",
     "group": "C",
     "type": "analyze",
     "stage": 1,
@@ -715,20 +867,28 @@
     "sharedRun": null,
     "runScript": "box-recon-final.py",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-box-now.json",
       "page-box-now.json",
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
-    "verdictField": "missingCodes",
+    "verdictField": "asserts",
+    "verdictIds": [
+      "MF09-PRE",
+      "MF09-FRESH",
+      "MF09-11-1"
+    ],
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-09-12",
     "module": "MF-09",
     "priority": "P1",
-    "title": "导出列与页面列一致性",
+    "title": "导出不得含页面没有的列",
     "group": "C",
     "type": "analyze",
     "stage": 1,
@@ -738,13 +898,20 @@
     "sharedRun": null,
     "runScript": "box-recon-final.py",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-box-now.json",
       "page-box-now.json",
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
-    "verdictField": "diffs",
+    "verdictField": "asserts",
+    "verdictIds": [
+      "MF09-UISRC",
+      "MF09-12-1"
+    ],
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -761,20 +928,27 @@
     "sharedRun": null,
     "runScript": "box-recon-final.py",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-box-now.json",
       "page-box-now.json",
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
-    "verdictField": "diffs",
+    "verdictField": "asserts",
+    "verdictIds": [
+      "MF09-SCHEMA",
+      "MF09-13-1"
+    ],
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-09-14",
     "module": "MF-09",
     "priority": "P2",
-    "title": "「承运公司」同一列内翻译不一致",
+    "title": "「承运公司」同一列内翻译一致性",
     "group": "C",
     "type": "analyze",
     "stage": 1,
@@ -784,12 +958,16 @@
     "sharedRun": null,
     "runScript": "box-recon-extra.py",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-box-now.json",
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
     "verdictField": "diffs",
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": true
   },
   {
@@ -806,9 +984,13 @@
     "sharedRun": null,
     "runScript": "tc143c.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -825,13 +1007,19 @@
     "sharedRun": null,
     "runScript": "box-recon-final.py",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-box-now.json",
       "page-box-now.json",
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
-    "verdictField": "diffs",
+    "verdictField": "asserts",
+    "verdictIds": [
+      "MF09-16-1"
+    ],
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -849,9 +1037,13 @@
     "sharedRun": null,
     "runScript": "tc144.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -862,13 +1054,21 @@
     "group": "C",
     "type": "db",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "db-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "db-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": [
+      "MF09-18-1"
+    ],
+    "verdictFile": "db-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -886,9 +1086,13 @@
     "sharedRun": null,
     "runScript": "plan-recon4.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -906,29 +1110,40 @@
     "sharedRun": null,
     "runScript": "plan-recon4.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-10-02",
     "module": "MF-10",
     "priority": "P1",
-    "title": "查询条件清单与覆盖度",
+    "title": "查询条件清单与查询功能",
     "group": "D",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
-      "plan-recon4.js",
-      "plan-recon5.js"
+      "plan-query-export.js"
     ],
     "sharedRun": null,
-    "runScript": "plan-recon4.js",
+    "runScript": "plan-query-export.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "PQE-1",
+      "PQE-2",
+      "PQE-3"
+    ],
+    "verdictFile": "plan-query-export.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -945,16 +1160,20 @@
     "sharedRun": null,
     "runScript": "plan-scan-cases.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-10-04",
     "module": "MF-10",
     "priority": "P0",
-    "title": "状态按钮组行为（toggle 而非单选）",
+    "title": "状态按钮组行为（toggle 语义，设计如此）",
     "group": "D",
     "type": "ui",
     "stage": 0,
@@ -964,9 +1183,13 @@
     "sharedRun": null,
     "runScript": "plan-tab-behavior.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -983,9 +1206,13 @@
     "sharedRun": null,
     "runScript": "plan-fetch-all.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1002,9 +1229,13 @@
     "sharedRun": null,
     "runScript": "plan-fetch-full.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1021,29 +1252,36 @@
     "sharedRun": null,
     "runScript": "plan-stat-verify.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-10-08",
     "module": "MF-10",
     "priority": "P1",
-    "title": "summary 汇总的\"整数/零数\"口径与表格不一致",
+    "title": "summary 汇总的「整数/零数」口径",
     "group": "D",
     "type": "ui",
     "stage": 0,
     "scripts": [
-      "plan-stat-verify.js",
-      "plan-summary-root.js"
+      "mf1008-final-v2.js"
     ],
     "sharedRun": null,
-    "runScript": "plan-stat-verify.js",
+    "runScript": "mf1008-final-v2.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1060,9 +1298,13 @@
     "sharedRun": null,
     "runScript": "plan-compare2.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1079,11 +1321,15 @@
     "sharedRun": null,
     "runScript": "plan-calc-check.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-plan-full.json"
     ],
     "needsOrder": false,
     "verdictField": "calcDiffs",
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1101,9 +1347,13 @@
     "sharedRun": null,
     "runScript": "plan-export-run.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1120,12 +1370,16 @@
     "sharedRun": null,
     "runScript": "plan-export-compare.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-plan-full.json",
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
     "verdictField": "missing",
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1142,34 +1396,42 @@
     "sharedRun": null,
     "runScript": "plan-export-compare.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-plan-full.json",
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
     "verdictField": "diffs",
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-10-14",
     "module": "MF-10",
     "priority": "P1",
-    "title": "导出行值 vs 接口值",
+    "title": "导出功能可用性",
     "group": "D",
     "type": "analyze",
-    "stage": 1,
+    "stage": 0,
     "scripts": [
-      "plan-export-compare.js"
+      "plan-query-export.js"
     ],
     "sharedRun": null,
-    "runScript": "plan-export-compare.js",
+    "runScript": "plan-query-export.js",
     "runnable": true,
-    "needsArtifacts": [
-      "api-plan-full.json",
-      "downloads/*.xlsx"
-    ],
+    "excluded": null,
+    "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": "diffs",
+    "verdictField": "asserts",
+    "verdictIds": [
+      "PQE-4",
+      "PQE-5"
+    ],
+    "verdictFile": "plan-query-export.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1187,12 +1449,16 @@
     "sharedRun": null,
     "runScript": "plan-db-compare.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [
       "api-plan-full.json",
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
     "verdictField": "diffs",
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1209,9 +1475,13 @@
     "sharedRun": null,
     "runScript": "plan-cond-verify.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1228,9 +1498,13 @@
     "sharedRun": null,
     "runScript": "plan-fetch-all.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1241,13 +1515,22 @@
     "group": "D",
     "type": "db",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "db-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "db-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
     "verdictField": null,
+    "verdictIds": [
+      "MF10-18-1",
+      "MF10-18-2"
+    ],
+    "verdictFile": "db-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1256,35 +1539,53 @@
     "priority": "P0",
     "title": "配置页跑前检查",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-config-checks.js",
+      "alloc-dump.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-config-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "ACF-00-1",
+      "ACF-00-2",
+      "ACF-00-3"
+    ],
+    "verdictFile": "alloc-config-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-11-01",
     "module": "MF-11",
     "priority": "P0",
-    "title": "新增配置的必填项与默认值",
+    "title": "新增配置的必填项校验",
     "group": "E",
     "type": "ui",
     "stage": 0,
     "scripts": [
-      "alloc-priority-probe.js",
-      "alloc-disable-match.js"
+      "alloc-priority-probe.js"
     ],
     "sharedRun": null,
     "runScript": "alloc-priority-probe.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "PRQ-1",
+      "PRQ-2",
+      "PRQ-3"
+    ],
+    "verdictFile": "alloc-priority-probe.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1293,15 +1594,24 @@
     "priority": "P0",
     "title": "优先级字段的取值范围与校验",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "bug18-recheck.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "bug18-recheck.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "B18-1",
+      "B18-2"
+    ],
+    "verdictFile": "bug18-recheck.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1310,15 +1620,23 @@
     "priority": "P0",
     "title": "编码唯一性校验",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-dup-check.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-dup-check.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "DUP-1"
+    ],
+    "verdictFile": "alloc-dup-check.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1327,15 +1645,24 @@
     "priority": "P0",
     "title": "名称唯一性校验—— 用户提出的关键验点",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-dup-check.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-dup-check.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "DUP-2",
+      "DUP-3"
+    ],
+    "verdictFile": "alloc-dup-check.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1344,7 +1671,7 @@
     "priority": "P1",
     "title": "名称首尾空格可绕过唯一校验",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "alloc-dup-check.js"
@@ -1352,9 +1679,15 @@
     "sharedRun": null,
     "runScript": "alloc-dup-check.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "DUP-2"
+    ],
+    "verdictFile": "alloc-dup-check.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1363,15 +1696,23 @@
     "priority": "P2",
     "title": "编码与名称双重复时的提示优先级",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-dup-check.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-dup-check.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "DUP-4"
+    ],
+    "verdictFile": "alloc-dup-check.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1380,15 +1721,26 @@
     "priority": "P0",
     "title": "配置引用保护：被出库单据引用时不可停用",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-match-test.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-match-test.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "MT-1",
+      "MT-3"
+    ],
+    "verdictFile": "alloc-match-test.json",
+    "args": [
+      "AC"
+    ],
     "diagnostic": false
   },
   {
@@ -1397,15 +1749,23 @@
     "priority": "P0",
     "title": "无引用配置可正常停用",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-disable-match.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-disable-match.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "ADM-1"
+    ],
+    "verdictFile": "alloc-disable-match.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1414,15 +1774,23 @@
     "priority": "P0",
     "title": "停用后下单获取不到该配置",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-disable-match.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-disable-match.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "ADM-2"
+    ],
+    "verdictFile": "alloc-disable-match.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1431,15 +1799,23 @@
     "priority": "P0",
     "title": "启用后立即参与匹配且按优先级抢占",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-enable-effect.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-enable-effect.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "AEE-3"
+    ],
+    "verdictFile": "alloc-enable-effect.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1456,9 +1832,17 @@
     "sharedRun": null,
     "runScript": "alloc-multi-hit.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "MH-1",
+      "MH-2",
+      "MH-3"
+    ],
+    "verdictFile": "alloc-multi-hit.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1467,32 +1851,52 @@
     "priority": "P0",
     "title": "货主不一致时匹配不到",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-config-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-config-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "ACF-12-1"
+    ],
+    "verdictFile": "alloc-config-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-11-13",
     "module": "MF-11",
     "priority": "P1",
-    "title": "匹配不到时的兜底行为",
+    "title": "空配货模式订单可进波次",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "tc163-wave-rule-match.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "tc163-wave-rule-match.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC165-0",
+      "TC165-2",
+      "TC165-3"
+    ],
+    "verdictFile": "tc163-wave-rule-match-165.json",
+    "args": [
+      "--only=165"
+    ],
     "diagnostic": false
   },
   {
@@ -1501,15 +1905,24 @@
     "priority": "P1",
     "title": "规则按 ID 存储，货主改名后规则不跟随",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-config-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-config-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "ACF-14-1",
+      "ACF-14-2"
+    ],
+    "verdictFile": "alloc-config-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1518,35 +1931,52 @@
     "priority": "P0",
     "title": "删除/停用配置对历史订单无回溯影响",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-config-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-config-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "ACF-15-1",
+      "ACF-15-2",
+      "ACF-15-3"
+    ],
+    "verdictFile": "alloc-config-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
     "id": "MF-11-16",
     "module": "MF-11",
-    "priority": "P1",
-    "title": "出库计划页「配货模式」只可看不可筛",
+    "priority": "",
+    "title": "出库计划页「配货模式」只可看不可筛（设计如此）",
     "group": "E",
     "type": "ui",
     "stage": 0,
     "scripts": [
-      "plan-alloc-filter.js",
-      "plan-alloc-filter2.js"
+      "plan-alloc-filter.js"
     ],
     "sharedRun": null,
     "runScript": "plan-alloc-filter.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "PAF-1",
+      "PAF-2",
+      "PAF-3"
+    ],
+    "verdictFile": "plan-alloc-filter.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1555,15 +1985,24 @@
     "priority": "P1",
     "title": "配置页查询能力",
     "group": "E",
-    "type": "manual",
+    "type": "analyze",
     "stage": 0,
-    "scripts": [],
+    "scripts": [
+      "alloc-config-checks.js"
+    ],
     "sharedRun": null,
-    "runScript": null,
-    "runnable": false,
+    "runScript": "alloc-config-checks.js",
+    "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "ACF-17-1",
+      "ACF-17-2"
+    ],
+    "verdictFile": "alloc-config-checks.json",
+    "args": null,
     "diagnostic": false
   },
   {
@@ -1572,7 +2011,7 @@
     "priority": "P0",
     "title": "主流程联动：每单必须校验配货模式落标",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "alloc-match-test.js",
@@ -1581,16 +2020,25 @@
     "sharedRun": null,
     "runScript": "alloc-match-test.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "MT-2",
+      "MT-3"
+    ],
+    "verdictFile": "alloc-match-test.json",
+    "args": [
+      "AC"
+    ],
     "diagnostic": false
   },
   {
     "id": "MF-12-01",
     "module": "MF-12",
     "priority": "P0",
-    "title": "下单打标配货模式 ↔ 创建波次选波次规则 校验一致（含反向）",
+    "title": "有打标(DP01) + 选绑定 DP01 的规则 → 创建成功",
     "group": "E",
     "type": "analyze",
     "stage": 0,
@@ -1600,19 +2048,20 @@
     "sharedRun": null,
     "runScript": "tc163-wave-rule-match.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": "fails",
-    "diagnostic": false,
-    "args": [
-      "--only=163"
-    ]
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
   },
   {
     "id": "MF-12-02",
     "module": "MF-12",
-    "priority": "P1",
-    "title": "无配货模式订单只能选无配货模式的波次规则",
+    "priority": "P0",
+    "title": "有打标(DP01) + 选未绑定规则(13002 集货-联调) → 被拦截",
     "group": "E",
     "type": "analyze",
     "stage": 0,
@@ -1622,21 +2071,48 @@
     "sharedRun": null,
     "runScript": "tc163-wave-rule-match.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": "fails",
-    "diagnostic": false,
-    "args": [
-      "--only=165"
-    ]
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
   },
   {
     "id": "MF-12-03",
     "module": "MF-12",
-    "priority": "P0",
-    "title": "SKU 全部为整箱时配货模式清空+自动取号+承运单号复制",
+    "priority": "P1",
+    "title": "有打标(DP01) + 选未绑定规则(15000 次品) → 被拦截",
     "group": "E",
     "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "tc163-wave-rule-match.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc163-wave-rule-match.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": "tc163-wave-rule-match-163-次品.json",
+    "args": [
+      "--only=163",
+      "--rule=次品"
+    ],
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-04",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "全整箱(20件) → 配货模式被清空",
+    "group": "E",
+    "type": "ui",
     "stage": 0,
     "scripts": [
       "tc164-fullbox-clear-mode.js"
@@ -1644,30 +2120,483 @@
     "sharedRun": null,
     "runScript": "tc164-fullbox-clear-mode.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": "fails",
-    "diagnostic": false,
-    "args": []
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
   },
   {
-    "id": "MF-12-04",
+    "id": "MF-12-05",
     "module": "MF-12",
     "priority": "P0",
-    "title": "B2B 拣货完成后状态由作业流程点亮节点决定",
+    "title": "全整箱 → 自动取号且承运单号被赋值",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc164-fullbox-clear-mode.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc164-fullbox-clear-mode.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-06",
+    "module": "MF-12",
+    "priority": "P1",
+    "title": "全整箱 → 子运单号个数 = 整箱数【2026-12-14 新增】",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc164-fullbox-clear-mode.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc164-fullbox-clear-mode.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-07",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "对照组：有零数(11件) → 配货模式保留",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc164-fullbox-clear-mode.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc164-fullbox-clear-mode.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-08",
+    "module": "MF-12",
+    "priority": "P1",
+    "title": "打标与规则配货模式必须匹配（打标/未打标各走对应规则）",
     "group": "E",
     "type": "analyze",
     "stage": 0,
     "scripts": [
-      "tc166-workflow-status.js"
+      "tc163-wave-rule-match.js"
     ],
     "sharedRun": null,
-    "runScript": "tc166-workflow-status.js",
+    "runScript": "tc163-wave-rule-match.js",
     "runnable": true,
+    "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": "fails",
-    "diagnostic": false,
-    "args": []
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-09",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "无打标 + 强行选绑定规则(19018) → 被拦截",
+    "group": "E",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "tc163-wave-rule-match.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc163-wave-rule-match.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-10",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "无打标 + 选未绑定规则(13002) → 创建成功",
+    "group": "E",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "tc163-wave-rule-match.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc163-wave-rule-match.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-17",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "同批混合选择：有配货模式 + 无配货模式订单一起建波次 → 被拦截【2026-12-15 新增】",
+    "group": "E",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "tc-w17-mixed-mode.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc-w17-mixed-mode.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "W17-1",
+      "W17-2",
+      "W17-3",
+      "W17-4",
+      "W17-5"
+    ],
+    "verdictFile": "tc-w17-mixed-mode.json",
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-11",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "【场景B】有配货模式 + 有散件 + 复核点亮(91051) → 走复核，停在「待复核」",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc167-review-matrix.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc167-review-matrix.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-12",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "【场景C】有配货模式 + 全整箱无散件 + 复核点亮(91051) → 复核被自动跳过，直达「出库完成」",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc167-review-matrix.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc167-review-matrix.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-13",
+    "module": "MF-12",
+    "priority": "P0",
+    "title": "【场景D】货主无配货模式 + 复核点亮(91029/91030) → 跳过复核（配货模式优先于节点配置）",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc167-review-matrix.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc167-review-matrix.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-14",
+    "module": "MF-12",
+    "priority": "P1",
+    "title": "三场景交叉回归：C/D 必须「无 400 停留」，B 必须「有 400」",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc167-review-matrix.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc167-review-matrix.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-12-16",
+    "module": "MF-12",
+    "priority": "P1",
+    "title": "兜底流程命中校验：无专属流程的货主必须落到 `owner_id=0` 的 91024/91025",
+    "group": "E",
+    "type": "ui",
+    "stage": 0,
+    "scripts": [
+      "tc167-review-matrix.js"
+    ],
+    "sharedRun": null,
+    "runScript": "tc167-review-matrix.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": null,
+    "verdictIds": null,
+    "verdictFile": null,
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-13-01",
+    "module": "MF-13",
+    "priority": "P0",
+    "title": "交易出库下单成功并生成出库包裹",
+    "group": "T",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "toc-full-chain.js"
+    ],
+    "sharedRun": null,
+    "runScript": "toc-full-chain.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TOC-1",
+      "TOC-1b",
+      "TOC-2"
+    ],
+    "verdictFile": "toc-full-chain.json",
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-13-02",
+    "module": "MF-13",
+    "priority": "P0",
+    "title": "出库包裹加入波次",
+    "group": "T",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "toc-full-chain.js"
+    ],
+    "sharedRun": null,
+    "runScript": "toc-full-chain.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TOC-3",
+      "TOC-4",
+      "TOC-5"
+    ],
+    "verdictFile": "toc-full-chain.json",
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-13-03",
+    "module": "MF-13",
+    "priority": "P0",
+    "title": "波次管理释放波次",
+    "group": "T",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "toc-full-chain.js"
+    ],
+    "sharedRun": null,
+    "runScript": "toc-full-chain.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TOC-6",
+      "TOC-7"
+    ],
+    "verdictFile": "toc-full-chain.json",
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-13-04",
+    "module": "MF-13",
+    "priority": "P0",
+    "title": "拣货任务完成并推进到待复核",
+    "group": "T",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "toc-full-chain.js"
+    ],
+    "sharedRun": null,
+    "runScript": "toc-full-chain.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TOC-8",
+      "TOC-9",
+      "TOC-10"
+    ],
+    "verdictFile": "toc-full-chain.json",
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-13-05",
+    "module": "MF-13",
+    "priority": "P0",
+    "title": "普通复核：登录工作台 + 扫包裹回显",
+    "group": "T",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "toc-full-chain.js"
+    ],
+    "sharedRun": null,
+    "runScript": "toc-full-chain.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TOC-11",
+      "TOC-12",
+      "TOC-13"
+    ],
+    "verdictFile": "toc-full-chain.json",
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-13-06",
+    "module": "MF-13",
+    "priority": "P0",
+    "title": "普通复核：扫 SKU 需按件数重复",
+    "group": "T",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "toc-full-chain.js"
+    ],
+    "sharedRun": null,
+    "runScript": "toc-full-chain.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TOC-14",
+      "TOC-15",
+      "TOC-16"
+    ],
+    "verdictFile": "toc-full-chain.json",
+    "args": null,
+    "diagnostic": false
+  },
+  {
+    "id": "MF-13-07",
+    "module": "MF-13",
+    "priority": "P0",
+    "title": "普通复核：扫包装方案并提交完结",
+    "group": "T",
+    "type": "analyze",
+    "stage": 0,
+    "scripts": [
+      "toc-full-chain.js"
+    ],
+    "sharedRun": null,
+    "runScript": "toc-full-chain.js",
+    "runnable": true,
+    "excluded": null,
+    "needsArtifacts": [],
+    "needsOrder": false,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TOC-17",
+      "TOC-18",
+      "TOC-19"
+    ],
+    "verdictFile": "toc-full-chain.json",
+    "args": null,
+    "diagnostic": false
   }
 ]

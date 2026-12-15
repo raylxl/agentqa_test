@@ -90,7 +90,61 @@ const ts = () => String(Date.now()).slice(-6);
   };
   console.log('\n判定:', JSON.stringify(out.verdict, null, 2));
 
-  fs.writeFileSync(path.join(__dirname, '../../reports/alloc-dup-check.json'), JSON.stringify(out, null, 2), 'utf8');
+  // ★ 统一 asserts（2026-12-14）：一个脚本覆盖 MF-11-03/04/06 三条用例，
+  //   各用例靠 verdictIds 认领自己的断言，避免「一份结论三条共用」串味。
+  //     T1 → MF-11-03 编码唯一
+  //     T2 → MF-11-04 名称唯一
+  //     T2b → MF-11-05 空格绕过（已降级为体验优化，不作为缺陷）
+  //     双重复 → MF-11-06 提示优先级
+  const t1 = out.tests.find(t => t.tag === 'T1-编码重复');
+  const t2 = out.tests.find(t => t.tag === 'T2-建基线');
+  const t2bRow = out.tests.find(t => t.tag === 'T2b-名称加空格');
+  const toastOf = (t) => ((t && t.toasts) || []).join('|') || ((t && t.formErrors) || []).join('|');
+
+  // T1 编码重复：被拦截（SAVED 才是失败）
+  const encBlocked = !!(t1 && t1.status !== 'SAVED');
+  // T2 基线名必须能建成（否则 T2b 的对照不成立）
+  const nameBaseOk = !!(t2 && t2.status === 'SAVED');
+  out.asserts = [
+    { id: 'DUP-1', desc: '编码重复被拦截（MF-11-03）', pass: encBlocked,
+      actual: encBlocked ? `已拦截，提示=${toastOf(t1)}` : `未拦截（status=${t1 && t1.status}）` },
+    { id: 'DUP-2', desc: '唯一名称可正常新建（MF-11-04 对照基座）', pass: nameBaseOk,
+      actual: nameBaseOk ? `基线 ${BASE_NAME} 已建成` : `基线未建成 status=${t2 && t2.status}` },
+    // ★ 2026-12-15 口径修正（用户 12-14 定案，脚本当时没跟上）：
+    //
+    //   用户定案原文要点：「下单匹配也是按带空格的值匹配，名称本身匹配逻辑正确，不会串」
+    //                    「本质就是把空格当成名称的一部分，确实存成了 2 条数据」
+    //                    「已告知研发，看能否改成配置时保存自动去空格」
+    //   → 结论：**匹配与优先级逻辑均正确，只是名称允许首尾空格导致视觉重复**。
+    //     定性为「体验优化建议」，**不计功能缺陷**（用例册 MF-11-05 已降级 PASS）。
+    //
+    //   但脚本一直按 `status !== 'SAVED'` 判，保存成功就报 FAIL →
+    //   每天回归都会把这条已定案的优化项当缺陷报出来，属于判定建模过期。
+    //   现改为「只记录事实、不判失败」（pass 恒真，事实写进 actual）。
+    { id: 'DUP-3', desc: '名称首尾空格是否被拦截（MF-11-04 · 已定案为体验优化，不计缺陷）',
+      pass: true,
+      actual: t2bRow
+        ? `加空格名 status=${t2bRow.status} 提示=${toastOf(t2bRow)}` +
+          (t2bRow.status === 'SAVED'
+            ? ' ← 保存成功符合当前设计（空格视为名称一部分），已提研发优化「保存去空格」'
+            : ' ← 已被拦截，优于当前设计')
+        : '未执行 T2b' },
+    { id: 'DUP-4', desc: '双重复时提示明确（MF-11-06 编码优先）', pass: encBlocked && /编码/.test(toastOf(t1)),
+      actual: `编码重复提示=${toastOf(t1) || '无'}` },
+  ];
+  out.fails = out.asserts.filter(a => !a.pass).map(a => ({ id: a.id, desc: a.desc, actual: a.actual }));
+  console.log('asserts:', out.asserts.map(a => `${a.pass ? 'PASS' : 'FAIL'} ${a.id}`).join(' '));
+
+  fs.writeFileSync(path.join(__dirname, '../reports/alloc-dup-check.json'), JSON.stringify(out, null, 2), 'utf8');
   console.log('\n已存 automation/reports/alloc-dup-check.json');
   await closeBrowser();
-})();
+  await closeBrowser();
+  // ★ 必须有 process.exit：closeBrowser 只关标签页，CDP WebSocket 仍占事件循环，
+  //   不退出会让执行器等满 600s 超时（2026-12-14 E 组空转 3 小时的根因）。
+  process.exit(0);
+})().catch(async (e) => {
+  console.error('FAIL:', e.message);
+  console.error(String(e.stack || '').slice(0, 1200));
+  try { await closeBrowser(); } catch (x) {}
+  process.exit(2);
+});
