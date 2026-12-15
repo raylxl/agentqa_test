@@ -976,7 +976,7 @@
     "priority": "P2",
     "title": "勾选行导出是否生效",
     "group": "C",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc143c.js"
@@ -987,9 +987,13 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "verdictFile": "tc143c.json",
     "args": null,
     "diagnostic": false
   },
