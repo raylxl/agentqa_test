@@ -473,7 +473,7 @@ function acceptanceGate(A, manifest, logger) {
   {
     const vh = await liveFrame.evaluate(() => window.innerHeight).catch(() => 936);
     let ok = false, last = '';
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 30; i++) {   // 2026-12-14 回归实测：轮询 0.8s 无收益（三菜单 collect 耗时持平/略慢 2s），回滚 2s
       const s = await liveFrame.evaluate(() => ({
         h: document.documentElement.scrollHeight, n: (() => { let c = 0; document.querySelectorAll('[id$="_text"]').forEach(el => { const t = (el.innerText || '').trim(); if (!t) return; const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) c++; }); return c; })(),
       })).catch(() => null);
@@ -658,6 +658,10 @@ function acceptanceGate(A, manifest, logger) {
         const h = await liveFrame.$(`[data-lanhu-panel="${pi}"]`).catch(() => null);
         const el = h || null;
         if (el) {
+          // G100j（2026-12-15）：面板远在画布下方时，Playwright 截图会即时滚动合成，Axure 文本尚未重绘 →
+          // 截到“表头/首行空白”的半渲染面板（四道闸门不查图内容，会放行）。先滚入视口并等一次重绘再截。
+          await el.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
+          await page.waitForTimeout(1000);
           // G89：横向可滚动的面板（列表 mockup 的"列表明细"可视 959 宽、内容 3718 宽）——元素截图只拍得到可视部分，
           // 右侧十余列永远拍不到；iframe 外的内容也拍不到（"撑开面板"实测右半空白）。做法：面板按步横向滚动逐条截图，
           // 再按各自的滚动位置拼成整表一张（至多 8 条）。
@@ -837,8 +841,23 @@ function acceptanceGate(A, manifest, logger) {
           const b64 = im.src.split(',')[1];
           if (b64) buf = Buffer.from(b64, 'base64');
         } else {
-          const resp = await page.context().request.get(im.src, { timeout: 20000 });
-          if (resp.ok()) buf = await resp.body();
+          // 图片 hash 缓存（2026-12-14）：axure 图 URL 内容寻址（md5__<hash>），命中本地缓存直接复用
+          const hm = im.src.match(/md5__([0-9a-f]+)/);
+          const cacheFile = hm ? path.join(__dirname, 'out', 'img_cache', hm[1] + '.png') : null;
+          if (cacheFile && fs.existsSync(cacheFile)) {
+            const cb = fs.readFileSync(cacheFile);
+            if (cb.length > 2000 && cb[0] === 0x89 && cb[1] === 0x50) {
+              buf = cb;
+              logger.info(`图片缓存命中 ${file}（${cb.length}B）`);
+            }
+          }
+          if (!buf) {
+            const resp = await page.context().request.get(im.src, { timeout: 20000 });
+            if (resp.ok()) buf = await resp.body();
+            if (buf && buf.length > 2000 && buf[0] === 0x89 && buf[1] === 0x50 && cacheFile) {
+              try { fs.mkdirSync(path.dirname(cacheFile), { recursive: true }); fs.writeFileSync(cacheFile, buf); } catch (_) {}
+            }
+          }
         }
         if (buf && buf.length > 2000 && buf[0] === 0x89 && buf[1] === 0x50) { // PNG 魔数校验
           fs.writeFileSync(path.join(imgDir, file), buf);

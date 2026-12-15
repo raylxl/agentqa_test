@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""八道 hook 的"直连 vs 网关"逐字 parity（方案 A 的验收项 5）。
+"""各道 hook 的"直连 vs 网关"逐字 parity（方案 A 的验收项 5）。
 
 对每个 hook：
   直连 = python <hook 脚本>            （宿主 ZCode 的调用形态）
@@ -39,6 +39,7 @@ PAYLOADS = {
     "turn_in_trace": {"hook_event_name": "UserPromptSubmit", "prompt": "parity 测试", "session_id": "parity-test"},
     "turn_out_trace": {"hook_event_name": "Stop", "session_id": "parity-test"},
     "session_memory_context": {"hook_event_name": "SessionStart", "session_id": "parity-test"},
+    "qa_stop_close": {"hook_event_name": "Stop", "session_id": "parity-test"},
 }
 
 

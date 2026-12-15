@@ -286,16 +286,20 @@ def run_menu(row, a):
         fm = re.search(r'流程图去向: (.*)', text)
         st['gates']['collect']['flow'] = fm.group(1).strip() if fm else ''
 
-    rc, text = sh([sys.executable, VERIFY, md, imgdir], lg('verify'), timeout=120)
+    # verify + fidelity 两离线闸并行（2026-12-14 优化：判定语义不变，仅重叠等待；任一红即按原顺序报）
+    import concurrent.futures as _cf
+    with _cf.ThreadPoolExecutor(max_workers=2) as _ex:
+        _fv = _ex.submit(lambda: sh([sys.executable, VERIFY, md, imgdir], lg('verify'), timeout=120))
+        _ff = _ex.submit(lambda: sh([sys.executable, FIDELITY, '--doc', md, '--menu', menu], lg('fidelity'), timeout=300))
+        rc, text = _fv.result()
+        rc_f, text_f = _ff.result()
     st['gates']['verify'] = {'rc': rc}
     if rc != 0:
         st['reason'] = ['文件校验红'] + fail_lines(text)
         return st
-
-    rc, text = sh([sys.executable, FIDELITY, '--doc', md, '--menu', menu], lg('fidelity'), timeout=300)
-    st['gates']['fidelity'] = {'rc': rc}
-    if rc != 0:
-        st['reason'] = ['文字忠实闸红'] + fail_lines(text)
+    st['gates']['fidelity'] = {'rc': rc_f}
+    if rc_f != 0:
+        st['reason'] = ['文字忠实闸红'] + fail_lines(text_f)
         return st
 
     t0 = time.time()
@@ -458,6 +462,30 @@ def cmd_report(a):
         if t.get('old_only'):
             L.append('- 旧文档有、新文档没有（%d）：%s' % (len(t['old_only']), ' ｜ '.join(x[:40] for x in t['old_only'][:40])))
         L.append('')
+    # ── 差异段对比（2026-12-14 接线 req_diff_report）：旧版=库内现行正本（st['old']，按菜单配置 fname 取，改名场景同样正确）；新版=本次暂存件
+    DIFFREP = os.path.join(HERE, 'req_diff_report.py')
+    diff_dir = os.path.join(a.stage, 'diff_reports')
+    diff_lines = []
+    for no in sorted(rows):
+        st = states.get(no)
+        if not st or st.get('state') != 'ok':
+            continue
+        old_path = os.path.join(a.lib, st.get('old') or '')
+        new_path = os.path.join(a.stage, str(no), st.get('new') or '')
+        if not (st.get('old') and st.get('new') and os.path.exists(old_path) and os.path.exists(new_path)):
+            diff_lines.append('- [%02d] %s：跳过（旧版或新版缺失）' % (no, rows[no]['menu']))
+            continue
+        os.makedirs(diff_dir, exist_ok=True)
+        out = os.path.join(diff_dir, '%02d_%s.md' % (no, re.sub(r'[\\/:*?"<>|]', '_', rows[no]['menu'])[:40]))
+        try:
+            p = subprocess.run([sys.executable, DIFFREP, '--old', old_path, '--new', new_path, '--out', out],
+                               capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=180)
+            verdict = '零差异（无需传导）' if p.returncode == 0 else '有差异（呈报拍板：哪些传导用例）'
+            diff_lines.append('- [%02d] %s：%s → `diff_reports/%s`' % (no, rows[no]['menu'], verdict, os.path.basename(out)))
+        except Exception as e:
+            diff_lines.append('- [%02d] %s：对比失败（%s）' % (no, rows[no]['menu'], str(e)[:80]))
+    if diff_lines:
+        L += ['', '## 差异段对比（旧版=入库前库内现行正本；新版=本次暂存件；逐份报告见 diff_reports/）', ''] + diff_lines
     open(os.path.join(a.stage, 'report.md'), 'w', encoding='utf-8').write('\n'.join(L))
     cnt = {}
     for it in rep:
