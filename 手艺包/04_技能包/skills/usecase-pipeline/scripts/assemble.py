@@ -13,7 +13,7 @@ import re, os, glob, argparse, sys, io, json, tempfile, subprocess
 
 def _find_company_cfg():
     """公司配置定位（2026-11-14 目录化重构·改名免疫）：环境变量 AGENT_COMPANY_JSON →
-    技能根上级的 agent-company.json（旧部署位）→ 同级各目录内同名文件（同级配置目录，改名不影响）。"""
+    技能根上级的 agent-company.json（旧部署位）→ 同级各目录内同名文件（公司包，目录改名不影响）。"""
     env = os.environ.get("AGENT_COMPANY_JSON")
     if env and os.path.isfile(env):
         return env
@@ -33,8 +33,8 @@ def _find_company_cfg():
 
 
 def _load_company_whitelists():
-    """公司白名单外置（2026-11-13 参数化）：agent-company.json（workspace .zcode/ 或环境变量定位）的「白名单」节。
-    缺文件=空集（新部署无历史豁免）。等价性由部署侧快照校验守护。"""
+    """公司白名单外置（2026-11-13 参数化）：workspace 公司包/agent-company.json 的「白名单」节。
+    缺文件=空集（新部署无历史豁免）。等价性由 公司包/param_check.py 快照校验守护。"""
     cfgp = _find_company_cfg()
     ids, dirs_ = [], []
     try:
@@ -79,7 +79,7 @@ def mk_pollute(letters):
     return re.compile(r'(?:^|[^A-Za-z0-9])[' + letters + r']\d{1,3}(?![0-9A-Za-z])')
 
 def check_form_13_3(fn, lines):
-    """修订形态门禁（执行反馈闭环标准 §13.3，2026-11-07 分册 v2.1 事故立）：
+    """修订形态门禁（执行反馈闭环标准 §13.3，2026-11-07 仓内 v2.1 事故立）：
     禁删正文留空位 / 禁标题挂修订标记 / 失效标识三要素齐备 / 承载条挂老用例编号。"""
     bad = []
     n = len(lines)
@@ -97,7 +97,7 @@ def check_form_13_3(fn, lines):
             bad.append(f"{base}:{idx+1} 划线缺〔已失效〕尾标: {l[:50]}")
         if has_tag and not has_del:
             bad.append(f"{base}:{idx+1} 失效尾标缺标题划线: {l[:50]}")
-        if re.match(r"^#### TC-(SYS|DEF|CHG)-", l) and not has_tag:  # IMP 前缀与导入功能用例 TC-IMP 碰撞故不纳入（2026-11-07 实测误报）
+        if re.match(r"^#### TC-(SYS|DEF|CHG)-", l) and not has_tag:  # IMP 前缀与导入功能用例 TC-IMP 碰撞故不纳入（2026-11-07 平台/配送实测误报）
             blk = []
             for j in range(idx + 1, min(idx + 15, n)):
                 if lines[j].startswith("#### "):
@@ -157,7 +157,7 @@ def main():
     if a.historical_exempt:
         folder = os.path.basename(os.path.normpath(a.dir))
         if folder not in HISTORICAL_ALLOWLIST_DIRS:
-            print(f'!! 历史豁免仅允许登记的存量历史册目录使用: {folder}'); sys.exit(2)
+            print(f'!! 历史豁免仅允许登记的存量八册目录使用: {folder}'); sys.exit(2)
     manifest = a.governance_manifest or ''
     if manifest:
         if not os.path.exists(manifest):
@@ -247,7 +247,7 @@ def main():
                     rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{m7.group(1)} 七列行列数={len(cells)}≠7")
                     continue
                 if '（源：' not in cells[6] and '（源:' not in cells[6]:
-                    rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{m7.group(1)} 判定依据无源引用")
+                    rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{m7.group(1)} 判定依据无源引用（判断依据格必须含全角「（源：…）」括注，例：（源：理解说明 §2.1／拍板 N8））")
                 for ci in (3, 4, 5):
                     if fm_re.search(cells[ci]):
                         rep["poll"].append(f"{os.path.basename(fn)}:{idx} {m7.group(1)} 第{ci+1}格含编号: {cells[ci][:50]}")
@@ -266,7 +266,7 @@ def main():
                     continue
                 if tbl == 4 and len(cells) == 5:
                     if '（源：' not in cells[3] and '（源:' not in cells[3]:
-                        rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{cur} 判断依据无源引用")
+                        rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{cur} 判断依据无源引用（判断依据格必须含全角「（源：…）」括注，例：（源：理解说明 §2.1／拍板 N8））")
                     for ci, cell in enumerate(cells[:3]):
                         if fm_re.search(cell):
                             rep["poll"].append(f"{os.path.basename(fn)}:{idx} {cur} 第{ci+1}格含编号: {cell[:50]}")
@@ -281,7 +281,7 @@ def main():
                     lab = cells[0].strip(); val = '|'.join(cells[1:]).strip()
                     got.add(lab)
                     if lab == '判断依据' and '（源：' not in val and '（源:' not in val:
-                        rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{cur} 判断依据无源引用")
+                        rep["bad"].append(f"{os.path.basename(fn)}:{idx}:{cur} 判断依据无源引用（判断依据格必须含全角「（源：…）」括注，例：（源：理解说明 §2.1／拍板 N8））")
                     if lab in ('前置条件', '操作步骤', '预期结果') and fm_re.search(val):
                         rep["poll"].append(f"{os.path.basename(fn)}:{idx} {cur} {lab}含编号: {val[:50]}")
                 continue
@@ -318,7 +318,7 @@ def main():
             elif sec_head is not None: buf.append(l)
             else: res.append(l)
         emit_section(); emit_chapter()
-        # 2026-12-08 修：统计表章名须取回填后的章头（res[0] 实数），旧代码取 lines[0] 原文（带 ?? 占位）→ 统计表全带「（?? 条）」
+        # 2026-12-08 修：统计表章名须取回填后的章头（res[0] 实数），旧代码取 lines[0] 原文（带 ?? 占位）→ 统计表 11 行全带「（?? 条）」
         head_filled = res[0].lstrip('# ').strip() if res else lines[0].lstrip('# ').strip()
         chapters.append((head_filled, total, p, '\n'.join(res).rstrip()))
         grand[0] += total
@@ -421,7 +421,7 @@ def main():
             try: os.remove(gov_tmp)
             except OSError: pass
     tmp_out = a.out + '.tmp'
-    open(tmp_out, 'w', encoding='utf-8').write(candidate)
+    open(tmp_out, 'w', encoding='utf-8', newline='').write(candidate)
     os.replace(tmp_out, a.out)
     print(f'已组装输出: {a.out}')
     if not a.strategy_card:

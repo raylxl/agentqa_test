@@ -421,7 +421,7 @@ def main():
             try: os.remove(gov_tmp)
             except OSError: pass
     tmp_out = a.out + '.tmp'
-    open(tmp_out, 'w', encoding='utf-8').write(candidate)
+    open(tmp_out, 'w', encoding='utf-8', newline='').write(candidate)
     os.replace(tmp_out, a.out)
     print(f'已组装输出: {a.out}')
     if not a.strategy_card:

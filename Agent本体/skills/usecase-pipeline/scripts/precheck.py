@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-"""precheck.py — 门禁前预检统一入口（v1 2026-12-14·只报不改）
+"""precheck.py — 门禁前预检统一入口（v2 2026-12-15·只报不改）
 
-一次跑：lint(分章) / lint(成册) / assemble --check-only / governance / anchor_check / R3_scan。
-六道均为只读脚本；任一非零 → 退出码 1。**预检不替代门禁 A/B**，只减少修复轮次。
+一次跑：lint(分章) / lint(成册) / assemble --check-only / governance / anchor_check / R3_scan
+        / fix_regress（修复回归包：BOM/四格编号/预期跨引用/机制括号/章节计数/导出列/政策键）
+        / policy_key_scan（跨章造数政策键冲突；预检内以 --warn-only 信息位运行）。
+八道均为只读脚本；任一非零 → 退出码 1。**预检不替代门禁 A/B**，只减少修复轮次。
 
 用法：
   python precheck.py --book <成册.md> --chapter-dir <分章目录> --governance <治理.json> \
@@ -19,6 +21,10 @@ ASSEMBLE = os.path.join(HERE, "assemble.py")
 GOV = os.path.join(HERE, "governance_manifest.py")
 ANCHOR = os.path.join(HERE, "anchor_check.py")
 R3 = os.path.join(HERE, "R3_scan.py")
+FIXREG = os.path.join(HERE, "fix_regress.py")
+PKS = os.path.join(HERE, "policy_key_scan.py")
+AMT = os.path.join(HERE, "amount_audit.py")
+R3G = os.path.join(HERE, "r3_group.py")
 
 def run(name, cmd, cwd=None):
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -32,6 +38,8 @@ def main():
     ap.add_argument("--chapter-dir", required=False)
     ap.add_argument("--governance", required=False)
     ap.add_argument("--pre")
+    ap.add_argument("--intro")
+    ap.add_argument("--footer")
     ap.add_argument("--understanding")
     ap.add_argument("--base-data")
     ap.add_argument("--letters", default="Q")
@@ -41,7 +49,7 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
-        for s in (LINT, ASSEMBLE, GOV, ANCHOR, R3):
+        for s in (LINT, ASSEMBLE, GOV, ANCHOR, R3, FIXREG, PKS, AMT, R3G):
             assert os.path.isfile(s), s
         print("[SELFTEST] OK (scripts exist)")
         return
@@ -65,9 +73,17 @@ def main():
          + (["--understanding", a.understanding] if a.understanding else [])
          + (["--base-data", a.base_data] if a.base_data else [])),
         ("R3", [sys.executable, R3, "--book", a.book]),
+        ("fix-regress", [sys.executable, FIXREG, "--book", a.book, "--chapter-dir", a.chapter_dir]
+         + (["--pre", a.pre] if a.pre else [])
+         + (["--intro", a.intro] if a.intro else [])
+         + (["--footer", a.footer] if a.footer else [])
+         + (["--brief", a.strategy_card] if a.strategy_card else [])),
+        ("policy-key", [sys.executable, PKS, "--book", a.book, "--warn-only"]),
+        ("amount-audit", [sys.executable, AMT, "--book", a.book, "--warn-only"]),
+        ("r3-group", [sys.executable, R3G, "--book", a.book]),
     ]
     results = []
-    with cf.ThreadPoolExecutor(max_workers=min(6, len(tasks))) as ex:
+    with cf.ThreadPoolExecutor(max_workers=min(10, len(tasks))) as ex:
         futs = {ex.submit(run, n, c, a.chapter_dir if n == "assemble" else None): n for n, c in tasks}
         for f in cf.as_completed(futs):
             results.append(f.result())
