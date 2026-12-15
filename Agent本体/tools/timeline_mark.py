@@ -37,6 +37,7 @@ import io
 import json
 import os
 import re
+import sqlite3
 import sys
 import tempfile
 import time
@@ -128,7 +129,8 @@ def fmt_dur(ms):
 
 # ───────── 会话与底账 ─────────
 def session_id():
-    return (os.environ.get("ZCODE_SESSION_ID") or os.environ.get("CLAUDE_SESSION_ID") or "").strip()
+    return (os.environ.get("ZCODE_SESSION_ID") or os.environ.get("CLAUDE_SESSION_ID")
+            or os.environ.get("OPENCODE_SESSION_ID") or "").strip()
 
 
 def sid16(s=None):
@@ -213,9 +215,37 @@ def clusters(rows, gap=GAP_S):
     return out
 
 
-def subagent_spans(full_sid, t_to):
-    """子代理运行区间（宿主为每个子代理留的元数据：createdAt~completedAt，UTC）"""
+def opencode_spans(full_sid):
+    """OpenCode 子会话区间：<数据目录>/opencode.db 的 session_v2（parent_id=本会话，时间戳为 epoch ms）"""
+    if not full_sid:
+        return []
+    db = Path(os.environ.get("OPENCODE_DB") or
+              (Path.home() / ".local" / "share" / "opencode" / "opencode.db"))
+    if not db.is_file():
+        return []
     out = []
+    try:
+        con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+        try:
+            rows = con.execute(
+                "select time_created, time_updated from session_v2 where parent_id = ?", (full_sid,))
+            for c, u in rows:
+                if not (c and u and u > c):
+                    continue
+                s = datetime.fromtimestamp(c / 1000, BJ).replace(microsecond=0)
+                e = datetime.fromtimestamp(u / 1000, BJ).replace(microsecond=0)
+                if e > s:
+                    out.append((s, e))
+        finally:
+            con.close()
+    except Exception:
+        pass  # 宿主导出结构缺失/权限不足：不补子代理区间，照常计时
+    return out
+
+
+def subagent_spans(full_sid, t_to):
+    """子代理运行区间（宿主为每个子代理留的元数据：createdAt~completedAt，UTC；OpenCode 走 session_v2）"""
+    out = opencode_spans(full_sid)
     if not full_sid:
         return out
     home = os.environ.get("ZCODE_HOME") or (Path.home() / ".zcode")
@@ -820,6 +850,8 @@ def cmd_begin(a):
                 "round": a.round or "", "run_id": a.run_id or "", "artifact": a.artifact or "", "note": a.note or ""})
     append_row(path, row)
     print(f"⏱ [{tag_of(a.phase, a.round)}] 开始 {fmt_dt(t0)}" + ("（起点取本回合开始）" if snapped else ""))
+    if a.phase == "qa" and not (a.round or "").strip():
+        print("[i] qa 未带 --round：答疑应按“每问/每批一段”打点，建议 --round \"第N批-Qx/Qy\"，否则时间线无法按批对账")
     return 0
 
 
@@ -921,6 +953,10 @@ def cmd_status(a):
                 if not (have & set(phs)):
                     names = "／".join(tag_of(p, "") for p in phs)
                     warn.append(f"{fmt_dt(t)[:19]} 调过 {skill}，但「{names}」没有任何计时段——属本需求请补 begin/end 或 miss 申报")
+    qa_no_round = [s for s in data["closed"]
+                   if s["phase"] == "qa" and not ((s.get("row_end") or {}).get("round") or "").strip()]
+    if qa_no_round:
+        warn.append(f"qa 有 {len(qa_no_round)} 段未带 --round，无法按批对账（答疑应每问/每批一段）")
     for w in sorted(set(warn)):
         print(f"  ⚠ {w}")
     # 闸 C（v1.10）：子轮次对账——阶段级“已计时”不能掩盖子轮缺失
@@ -939,7 +975,10 @@ def cmd_status(a):
             print(f"  ✗ {r}")
         print("结论：[RED] 处置：漏记→ miss 如实申报；起而无终→ 续跑同阶段会自动收口，或补 end；禁事后补造耗时")
         return 1
-    print("结论：[GREEN] 无起而无终，必经段均已计时或申报")
+    if getattr(a, "upto", ""):
+        print("结论：[GREEN] 无起而无终，必经段均已计时或申报")
+    else:
+        print("结论：[GREEN] 无起而无终（未给 --upto：必经段齐全未校验；验门请带 --upto <阶段码>）")
     return 0
 
 

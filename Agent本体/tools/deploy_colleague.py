@@ -236,7 +236,7 @@ def upgrade(new_root: Path, old_root: Path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-rewire", action="store_true", help="跳过接线（本机双环境试验用）")
-    ap.add_argument("--host", help="非交互指定接入宿主（逗号分隔：zcode,workbuddy,claude,codex,codebuddy）")
+    ap.add_argument("--host", help="非交互指定接入宿主（逗号分隔：zcode,workbuddy,claude,codex,codebuddy,opencode）")
     ap.add_argument("--no-zcode", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--skip-deps", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--force", action="store_true", help="允许在 D:\\tester\\ZCodetest 正本目录执行")
@@ -397,8 +397,13 @@ def main():
         hosts.append(("Codex", "九成（.codex\\skills 原生技能目录联接；无工具级 hooks→软闸）", "codex", ["--codex"]))
     if real_use(home / ".codebuddy", ["skills", "config.json", "config.toml", "sessions"]):
         hosts.append(("CodeBuddy", "试验档（仅 CLI/skills 形态接线；IDE 插件版走手艺包三步，兼容性需同事真机复验）", "codebuddy", ["--codebuddy"]))
+    oc_home = Path(os.environ.get("OPENCODE_CONFIG_DIR")
+                   or ((Path(os.environ.get("XDG_CONFIG_HOME") or (home / ".config"))) / "opencode")).expanduser()
+    if real_use(oc_home, ["opencode.json", "opencode.jsonc", "plugins", "skills"]):
+        hosts.append(("OpenCode", "100%（技能走 ~/.claude/skills 兼容源；闸门=自动加载插件位，拦截即中止工具调用）",
+                      "opencode", ["--opencode"]))
     if not hosts and not args.skip_rewire:
-        red(f"未检测到任何宿主（ZCode / WorkBuddy / Claude Code / Codex / CodeBuddy）——安装未完成；装任一后重跑 {LAUNCHER}")
+        red(f"未检测到任何宿主（ZCode / WorkBuddy / Claude Code / Codex / CodeBuddy / OpenCode）——安装未完成；装任一后重跑 {LAUNCHER}")
         sys.exit(1)
     else:
         print(f"    检测到 {len(hosts)} 个宿主（接入与否由你决定）：")

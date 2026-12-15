@@ -42,7 +42,8 @@ def read_stdin():
 
 def sid_of(data):
     """会话标识前 16 位：优先钩子输入里的 session_id，退回宿主注入的环境变量"""
-    s = data.get("session_id") or os.environ.get("CLAUDE_SESSION_ID") or os.environ.get("ZCODE_SESSION_ID") or ""
+    s = (data.get("session_id") or os.environ.get("CLAUDE_SESSION_ID")
+         or os.environ.get("ZCODE_SESSION_ID") or os.environ.get("OPENCODE_SESSION_ID") or "")
     return str(s)[:16] or None
 
 

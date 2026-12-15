@@ -1,0 +1,35 @@
+{
+  "_说明": "接口传参类需求 治理 JSON 骨架（v1 2026-12-14）。用法：复制为 <成册名>_治理.json，替换 {…} 占位；生成阶段 phase=qa，出 TC 后升 design 补 tc_ids/tc_risk_map/execution_plan；readiness=awaiting_environment 直到转测。校验：governance_manifest.py --manifest <json> --md <成册>",
+  "schema_version": "1.0",
+  "requirement": {
+    "id": "{FIN-YYYY-模块-菜单-简码}",
+    "name": "{需求名}",
+    "version": "{批次}",
+    "intake_tier": "standard"
+  },
+  "phase": "qa",
+  "policy": {},
+  "full_spectrum": {
+    "functional": {"decision": "test", "reason": "{接口传参取值/删除字段/校验/回归是核心功能面}"},
+    "ui": {"decision": "test", "reason": "{阻断提示文案可读性（观察级）}"},
+    "performance": {"decision": "not_test", "reason": "纯报文/传参改动无性能面；触发条件=新增批量性能要求"},
+    "security": {"decision": "test", "reason": "{字段删除=合规要求；无新增接口权限面}"},
+    "compatibility": {"decision": "not_test", "reason": "无前端改版/浏览器依赖；触发条件=前端改动时补"},
+    "reliability": {"decision": "test", "reason": "{失败提示与阻断链路（观察级）}"},
+    "accessibility": {"decision": "not_test", "reason": "无新增交互控件；触发条件=新建弹窗时"},
+    "observability": {"decision": "test", "reason": "报文日志取证是判定主通道"}
+  },
+  "risks": [
+    {"risk_id": "R-01", "description": "{字段取真值}未取真实值/串号", "level": "high", "risk_owner": "开发", "impact": 4, "likelihood": 3, "exposure": 3, "minimum_priority": "P0", "test_depth": "报文级", "nfr_dimensions": ["observability"], "execution_set": "full", "residual_risk": "None", "risk_acceptor": "None"},
+    {"risk_id": "R-02", "description": "{字段删除}仍有值（未删净）", "level": "high", "risk_owner": "开发", "impact": 4, "likelihood": 3, "exposure": 2, "minimum_priority": "P0", "test_depth": "报文级", "nfr_dimensions": ["security"], "execution_set": "full", "residual_risk": "None", "risk_acceptor": "None"},
+    {"risk_id": "R-03", "description": "未维护/边界不合规仍可执行（校验缺失）", "level": "high", "risk_owner": "开发", "impact": 4, "likelihood": 2, "exposure": 2, "minimum_priority": "P0", "test_depth": "流程级", "nfr_dimensions": ["functional"], "execution_set": "full", "residual_risk": "None", "risk_acceptor": "None"},
+    {"risk_id": "R-04", "description": "批量操作部分放行（绕过阻断）", "level": "medium", "risk_owner": "开发", "impact": 3, "likelihood": 2, "exposure": 2, "minimum_priority": "P1", "test_depth": "流程级", "nfr_dimensions": ["functional"], "execution_set": "full", "residual_risk": "None", "risk_acceptor": "None"},
+    {"risk_id": "R-05", "description": "特殊场景（红票/特殊能力）漏改", "level": "medium", "risk_owner": "开发", "impact": 3, "likelihood": 3, "exposure": 2, "minimum_priority": "P1", "test_depth": "报文级", "nfr_dimensions": ["functional"], "execution_set": "full", "residual_risk": "None", "risk_acceptor": "None"},
+    {"risk_id": "R-06", "description": "主数据变更后仍取旧值（缓存）", "level": "medium", "risk_owner": "开发", "impact": 3, "likelihood": 1, "exposure": 2, "minimum_priority": "P2", "test_depth": "功能级", "nfr_dimensions": ["functional"], "execution_set": "full", "residual_risk": "None", "risk_acceptor": "None"},
+    {"risk_id": "R-07", "description": "报文无法观测（应用无日志致字段不可取证）", "level": "low", "risk_owner": "测试负责人", "impact": 2, "likelihood": 3, "exposure": 2, "minimum_priority": "P3", "test_depth": "观察项", "nfr_dimensions": ["observability"], "execution_set": "full", "observation": {"metric": "报文日志可取到且含目标字段", "owner": "测试负责人"}, "residual_risk": "{取证依赖实现调整}", "risk_acceptor": "测试负责人"}
+  ],
+  "execution_sets": {
+    "full": {"priorities": ["P0", "P1", "P2", "P3"]}
+  },
+  "readiness": {"status": "awaiting_environment", "note": "{需求}未转测；转测后改 ready 再执行"}
+}

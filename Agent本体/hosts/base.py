@@ -11,7 +11,7 @@ class Capability:
     """能力档位。
 
     kind:
-      native    —— 技能 + 自动闸都可用（ZCode）
+      native    —— 技能 + 自动闸都可用（ZCode / OpenCode）
       pending   —— 有 hook 面但未启用/未验收（Claude Code）
       soft-gate —— 只能装技能，闸门靠 qa_gate.py 手跑（WorkBuddy/Codex/CodeBuddy）
       probe     —— 结构未知，先探测，不强行接线（DSH）

@@ -60,6 +60,7 @@ def runtime_hooks() -> list[str]:
 
 
 def collect() -> dict:
+    from gate.core import DEFERRED_HOOKS as DEFERRED  # noqa: E402
     from gate.core import HOOKS as REGISTRY  # noqa: E402
 
     skill_dirs = [d for d in SKILLS.iterdir() if d.is_dir()]
@@ -98,6 +99,7 @@ def collect() -> dict:
             "运行时注册": rt,
             "注册表投入判定": reg_gate,
             "注册表只记账": reg_trace,
+            "待放开": sorted(DEFERRED),
             "道数": {"闸": len(reg_gate), "记账": len(reg_trace), "合计": len(disk_hooks)},
         },
         "端口": ports,
@@ -116,11 +118,14 @@ def check(inv: dict) -> list[str]:
     if extra:
         reds.append(f"运行时注册但磁盘无脚本：{sorted(extra)}")
 
-    # 2) 磁盘 vs 注册表
+    # 2) 磁盘 vs 注册表（core.DEFERRED_HOOKS 里的属于「有意未注册」，不算漂移）
     reg = set(hk["注册表投入判定"]) | set(hk["注册表只记账"])
-    if reg != set(hk["磁盘脚本"]):
-        reds.append(f"gate 注册表({len(reg)}) 与磁盘脚本({len(hk['磁盘脚本'])}) 不一致："
-                    f"仅注册表={sorted(reg - set(hk['磁盘脚本']))} 仅磁盘={sorted(set(hk['磁盘脚本']) - reg)}")
+    pending = set(hk.get("待放开") or ())
+    unreg = set(hk["磁盘脚本"]) - reg - pending
+    if unreg or (reg - set(hk["磁盘脚本"])) or (pending - set(hk["磁盘脚本"])):
+        reds.append(f"gate 注册表({len(reg)}｜待放开{len(pending)}) 与磁盘脚本({len(hk['磁盘脚本'])}) 不一致："
+                    f"仅注册表={sorted(reg - set(hk['磁盘脚本']))} 仅磁盘未登记={sorted(unreg)} "
+                    f"待放开却没脚本={sorted(pending - set(hk['磁盘脚本']))}")
 
     # 3) README 口径
     subs = {

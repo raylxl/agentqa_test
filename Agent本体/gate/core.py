@@ -66,6 +66,16 @@ HOOKS: dict[str, dict] = {
         "script": "session_memory_context.py", "event": "SessionStart", "role": "trace",
         "stages": ("session",), "desc": "会话开始注入记忆上下文",
     },
+    "qa_stop_close": {
+        "script": "qa_stop_close.py", "event": "Stop", "role": "gate",
+        "stages": ("stop",), "desc": "答疑计时自动收口：回合结束收口本回合打开的 qa 段",
+    },
+}
+
+# 已知有意未注册的 hook（放行不是遗忘）：磁盘有脚本、但暂不投入其它宿主的判定链。
+# qa_timing_gate 是 deny 型闸，先只在 ZCode（~/.zcode/cli/config.json）试跑，稳定后再放开。
+DEFERRED_HOOKS: dict[str, str] = {
+    "qa_timing_gate": "deny 型（编辑待产品确认清单前必须已有打开的 qa 段）；2026-12-15 拍板先在 ZCode 试跑",
 }
 
 GATE_STAGES = ("pre", "post", "stop", "session", "prompt")

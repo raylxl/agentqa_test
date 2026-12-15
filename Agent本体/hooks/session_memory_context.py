@@ -45,13 +45,20 @@ def _client_split(text):
 
 
 def project_memory_dirs():
+    forced = os.environ.get("AGENTQA_MEMORY_DIR")   # 单项目定向（OpenCode 插件按 workspace 解析后传入）
+    if forced:
+        d = Path(forced).expanduser()
+        return [d] if d.is_dir() else []
     home = Path(os.environ.get("ZCODE_HOME") or (Path.home() / ".zcode")).expanduser()
     root = home / "cli" / "memories" / "projects"
     return sorted(root.glob("*/memory")) if root.exists() else []
 
 
-def context_for(d, with_tail=True):
-    """一个项目记忆目录 → 提示串；不需要提示返回空串"""
+def context_for(d, with_tail=True, with_head=False):
+    """一个项目记忆目录 → 提示串；不需要提示返回空串
+
+    with_head：宿主不自动加载 MEMORY.md（如 OpenCode）时，把客户端会加载的那段原文一并注入。
+    """
     idx = d / "MEMORY.md"
     if not idx.is_file():
         return ""
@@ -64,9 +71,11 @@ def context_for(d, with_tail=True):
             continue
         n = len(ENTRY_RX.findall(io.open(d / tgt, encoding="utf-8").read()))
         items.append(f"  · {hook}（{n} 条）→ {d / tgt}")
+    loaded, tail = _client_split(text)
+    if with_head:
+        parts.append("项目记忆总索引（本宿主不自动加载 MEMORY.md，现全文注入；分册索引见下）：\n" + loaded)
     if items:
         parts.append("总索引之外的分类索引（不随会话自动加载），用到对应类别时先读：\n" + "\n".join(items))
-    loaded, tail = _client_split(text)
     if tail:
         warn = f"总索引超过客户端加载上限（{LINES_RED} 行／{CHARS_RED} 字符），后面有 {len(tail.splitlines())} 行不会被自动加载"
         if with_tail:
@@ -81,12 +90,13 @@ def context_for(d, with_tail=True):
 def main():
     try:
         dirs = project_memory_dirs()
-        msgs = [m for m in (context_for(d) for d in dirs) if m]
+        with_head = bool(os.environ.get("AGENTQA_MEMORY_DIR"))   # 定向注入＝宿主不自动加载 MEMORY.md
+        msgs = [m for m in (context_for(d, with_head=with_head) for d in dirs) if m]
         if not msgs:
             return
         out = "\n\n".join(msgs)
         if len(json.dumps({"additionalContext": out}, ensure_ascii=False).encode("utf-8")) > OUT_LIMIT:
-            out = "\n\n".join(m for m in (context_for(d, with_tail=False) for d in dirs) if m)
+            out = "\n\n".join(m for m in (context_for(d, with_tail=False, with_head=with_head) for d in dirs) if m)
         sys.stdout.buffer.write(json.dumps({"additionalContext": out}, ensure_ascii=False).encode("utf-8"))
     except Exception:
         pass   # 尽力而为：钩子出错绝不干扰会话启动

@@ -67,7 +67,8 @@ def locate():
             find_dir(Path("03_检查脚本") / "generic_layer_check.py"))  # 手艺包
 
 
-def wiring(agent, company, workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=True):
+def wiring(agent, company, workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=True,
+           opencode=False):
     """接线表：(联接位置, 物理目标, 说明)。zcode=False 时不改 ZCode 运行位。"""
     w = []
     if zcode:
@@ -82,19 +83,34 @@ def wiring(agent, company, workbuddy=False, claude=False, codex=False, codebuddy
         craft = find_dir(Path("03_检查脚本") / "generic_layer_check.py")
         if craft:
             w.append((WORKSPACE / "通用测试agent包", craft, "手艺包旧名兼容联接"))
-    for flag, base, tag in ((workbuddy, Path(os.path.expanduser("~")) / ".workbuddy" / "skills", "WorkBuddy"),
-                            (claude, CLAUDE_HOME / "skills", "Claude Code"),
-                            (codex, Path(os.path.expanduser("~")) / ".codex" / "skills", "Codex"),
-                            (codebuddy, Path(os.path.expanduser("~")) / ".codebuddy" / "skills", "CodeBuddy")):
-        if not flag:
-            continue
+    def add_skill_links(base, tag):
         for src_dir in (agent / "skills", company / "skills"):
             if src_dir.is_dir():
                 for s in sorted(src_dir.iterdir()):
                     if s.name.startswith((".", "__")) or not s.is_dir() or is_junction(s):
                         continue
                     w.append((base / s.name, s, f"{tag} 宿主技能位：{s.name}"))
-    return w
+
+    for flag, base, tag in ((workbuddy, Path(os.path.expanduser("~")) / ".workbuddy" / "skills", "WorkBuddy"),
+                            (claude, CLAUDE_HOME / "skills", "Claude Code"),
+                            (codex, Path(os.path.expanduser("~")) / ".codex" / "skills", "Codex"),
+                            (codebuddy, Path(os.path.expanduser("~")) / ".codebuddy" / "skills", "CodeBuddy")):
+        if flag:
+            add_skill_links(base, tag)
+    if opencode:
+        # OpenCode 的技能发现走兼容源 ~/.claude/skills（见 hosts/opencode.py）；
+        # 未接 Claude 时也要补这批联接，否则 OpenCode 看不到任何技能。
+        add_skill_links(CLAUDE_HOME / "skills", "OpenCode 兼容")
+        w.append((opencode_home() / "plugins" / "agentqa-gate", agent / "hosts" / "opencode_plugin",
+                  "OpenCode 闸门插件位（启动自动加载，无需改 opencode.json）"))
+    # 同一联接位只留一条（Claude + OpenCode 共用 ~/.claude/skills）
+    seen, uniq = set(), []
+    for item in w:
+        if item[0] in seen:
+            continue
+        seen.add(item[0])
+        uniq.append(item)
+    return uniq
 
 
 def make_junction(link, target):
@@ -175,6 +191,7 @@ def detected_hosts():
 
     2026-12-03：补 .zcode / .dsh（原来只认 4 个，`--auto` 永远纳不全）；路径一律走环境变量优先，
     不再只认 `Path.home()` 下的固定名（L-4 残余）。
+    2026-12-15：补 opencode（配置目录 OPENCODE_CONFIG_DIR / XDG_CONFIG_HOME）。
     """
     home = Path(os.path.expanduser("~"))
 
@@ -189,11 +206,12 @@ def detected_hosts():
             "codex": _dir("CODEX_HOME", ".codex"),
             "codebuddy": _dir("CODEBUDDY_HOME", ".codebuddy"),
             "zcode": _dir("ZCODE_HOME", ".zcode"),
-            "dsh": _dir("DSH_HOME", ".dsh")}
+            "dsh": _dir("DSH_HOME", ".dsh"),
+            "opencode": opencode_home().is_dir()}
 
 
 def print_host_capabilities():
-    """--auto 时列出 6 个宿主与能力档；数量不足 6 即红（验收要求：少一个就算红）。"""
+    """--auto 时列出 7 个宿主与能力档；数量不足 7 即红（验收要求：少一个就算红）。"""
     body = Path(__file__).resolve().parents[1]
     try:
         sys.path.insert(0, str(body))
@@ -212,8 +230,8 @@ def print_host_capabilities():
         cap = ad.capabilities()
         print(f"  {ad.name:10} {'有' if ad.detect() else '无':2} "
               f"{'有' if cap.skills else '无':2} {'有' if cap.hooks else '无':2} {cap.kind}")
-    if len(ads) != 6:
-        print(f"[auto] RED：宿主适配器只有 {len(ads)} 个（应 6 个）")
+    if len(ads) != 7:
+        print(f"[auto] RED：宿主适配器只有 {len(ads)} 个（应 7 个）")
         return False
     return True
 
@@ -298,6 +316,13 @@ CLAUDE_HOME = Path(os.environ.get("CLAUDE_CONFIG_DIR") or os.environ.get("CLAUDE
 CLAUDE_SETTINGS = CLAUDE_HOME / "settings.json"
 
 
+def opencode_home() -> Path:
+    """OpenCode 配置目录：OPENCODE_CONFIG_DIR > XDG_CONFIG_HOME > ~/.config。"""
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg).expanduser() if xdg else (Path(os.path.expanduser("~")) / ".config")
+    return Path(os.environ.get("OPENCODE_CONFIG_DIR") or (base / "opencode")).expanduser()
+
+
 def ensure_claude_hooks(agent):
     """Claude Code 档：把 hooks 七件按 Claude settings.json 格式幂等写入（备份先行）。
     格式已对齐官方（PreToolUse/PostToolUse + matcher 正则 + command）；脚本 stdin 协议与 ZCode 同构度高，
@@ -338,7 +363,7 @@ def ensure_claude_hooks(agent):
         print("  [claude] hooks 配置已齐，无改动")
 
 
-def status(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=True):
+def status(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=True, opencode=False):
     agent, company, craft = locate()
     print(f"workspace：{WORKSPACE}\n  agentqa_test = {AGENT_ROOT}")
     print(f"  Agent本体 = {agent}\n  公司包    = {company}\n  手艺包    = {craft}")
@@ -347,7 +372,7 @@ def status(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=Tr
         print("[RED] 三包定位不全")
         return 1
     print("── 接线 ──")
-    for link, target, note in wiring(agent, company, workbuddy, claude, codex, codebuddy, zcode):
+    for link, target, note in wiring(agent, company, workbuddy, claude, codex, codebuddy, zcode, opencode):
         try:
             ok = is_junction(link) and Path(link).exists() and os.path.samefile(link, target)
         except OSError:
@@ -378,9 +403,9 @@ def status(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=Tr
 
 
 def repair(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=True, adopt_existing=False,
-           claude_hooks=False):
+           claude_hooks=False, opencode=False):
     agent, company, _ = locate()
-    for link, target, _n in wiring(agent, company, workbuddy, claude, codex, codebuddy, zcode):
+    for link, target, _n in wiring(agent, company, workbuddy, claude, codex, codebuddy, zcode, opencode):
         try:
             ok = is_junction(link) and Path(link).exists() and os.path.samefile(link, target)
         except OSError:
@@ -405,7 +430,7 @@ def repair(workbuddy=False, claude=False, codex=False, codebuddy=False, zcode=Tr
         else:
             # Claude hooks 协议尚未完成真机兼容验收；仅接技能，使用软闸，不自动改其 settings.json。
             print("  [claude] 仅接 skills；hooks 未注入（要接加 --claude-hooks，属真机首验项）")
-    return status(workbuddy, claude, codex, codebuddy, zcode)
+    return status(workbuddy, claude, codex, codebuddy, zcode, opencode)
 
 
 def _backup(path):
@@ -511,8 +536,10 @@ def main():
                     help="配合 --claude：把 8 个 hook 写入 Claude settings.json（备份先行）。属真机首验项，默认不注入")
     ap.add_argument("--no-zcode", action="store_true",
                     help="不改 ZCode 运行位/hooks（非 ZCode 宿主选择时使用；仅接宿主参数指定的技能位）")
+    ap.add_argument("--opencode", action="store_true",
+                    help="接入 OpenCode 宿主：建 ~/.config/opencode/plugins/agentqa-gate 联接（技能走 ~/.claude/skills 兼容源，无需另接）")
     ap.add_argument("--auto", action="store_true",
-                    help="宿主自检：按 ~/.workbuddy ~/.claude ~/.codex ~/.codebuddy 是否存在自动启用对应接线档")
+                    help="宿主自检：按 ~/.workbuddy ~/.claude ~/.codex ~/.codebuddy 等是否存在自动启用对应接线档")
     ap.add_argument("--adopt-existing", action="store_true",
                     help="--repair 时收编联接位上的实体目录（内容与本体重合才收编：先备份再改联接；有差异拒绝）")
     ap.add_argument("--rename", nargs=2, metavar=("旧名", "新名"))
@@ -529,10 +556,12 @@ def main():
         a.claude = a.claude or hosts["claude"]
         a.codex = a.codex or hosts["codex"]
         a.codebuddy = a.codebuddy or hosts["codebuddy"]
+        a.opencode = a.opencode or hosts.get("opencode", False)
     zcode = not a.no_zcode
     if a.repair:
-        sys.exit(repair(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode, a.adopt_existing, a.claude_hooks))
-    sys.exit(status(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode))
+        sys.exit(repair(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode, a.adopt_existing, a.claude_hooks,
+                        a.opencode))
+    sys.exit(status(a.workbuddy, a.claude, a.codex, a.codebuddy, zcode, a.opencode))
 
 
 if __name__ == "__main__":
