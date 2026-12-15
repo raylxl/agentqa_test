@@ -54,9 +54,9 @@
       "note": "2026-12-14 流水线提速三件套接线已同步（预检/3轮制/骨架/回写）"
     },
     "usecase-pipeline": {
-      "source_commit": "0a9a237",
-      "projected_at": "2026-12-14",
-      "note": "2026-12-14 流水线提速三件套接线已同步（预检/3轮制/骨架/回写）"
+      "source_commit": "f5b08d7",
+      "projected_at": "2026-12-15",
+      "note": "2026-12-15 理解说明单文件示例路径已同步"
     },
     "usecase-qc": {
       "source_commit": "99b8d8b",
