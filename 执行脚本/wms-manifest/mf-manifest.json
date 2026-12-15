@@ -1567,7 +1567,7 @@
     "priority": "P0",
     "title": "新增配置的必填项校验",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "alloc-priority-probe.js"
@@ -1824,7 +1824,7 @@
     "priority": "P0",
     "title": "多命中时的优先级裁决",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "alloc-multi-hit.js"
@@ -1958,7 +1958,7 @@
     "priority": "",
     "title": "出库计划页「配货模式」只可看不可筛（设计如此）",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "plan-alloc-filter.js"
