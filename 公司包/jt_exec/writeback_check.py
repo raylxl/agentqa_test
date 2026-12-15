@@ -19,8 +19,26 @@ try: sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 except Exception: pass
 
 ledger, md_path, split_dir = sys.argv[1], sys.argv[2], sys.argv[3]
-wb_path = sys.argv[4] if len(sys.argv) > 4 else os.path.join(os.path.dirname(ledger), 'writeback_pending.jsonl')
+# 2026-12-14 修：原缺省 wb_path=dirname(ledger)，而台账常在账本上一级（本册账本在 exec_ledger/ 子目录，
+# 台账在分章根）→ 文件找不到则 wb=[]，①段【整段静默跳过且不打任何警告】，判定区仍报「✓ 全绿」= 假绿。
+# 改为自账本目录向上逐级回退查找；仍找不到时显式打黄，禁止静默。
+if len(sys.argv) > 4:
+    wb_path = sys.argv[4]
+    wb_found = os.path.exists(wb_path)
+else:
+    _cands, _d = [], os.path.dirname(os.path.abspath(ledger))
+    for _ in range(4):
+        _cands.append(os.path.join(_d, 'writeback_pending.jsonl'))
+        _nd = os.path.dirname(_d)
+        if _nd == _d:
+            break
+        _d = _nd
+    wb_path = next((p for p in _cands if os.path.exists(p)), _cands[0])
+    wb_found = wb_path in _cands and os.path.exists(wb_path)
 reds, yellows, greens = [], [], []
+if not wb_found:
+    yellows.append(f'① 未找到 writeback_pending.jsonl（已自账本目录上溯 4 层）——①段未执行，本次结论不含回写锚点校验！'
+                   f'新册首轮回填应建档；老册缺档=待补，勿据此报「回写已完成」')
 
 md = io.open(md_path, encoding='utf-8').read()
 
@@ -52,7 +70,21 @@ try:
 except Exception:
     _wb_rows = []
 _rep_path = next((a for a in sys.argv[1:] if a.endswith('.md') and ('测试报告' in a or '_报告' in a) and a != md_path), None)
+# 2026-12-14 修：调用方通常只传 3 个参数 → _rep_path=None → md_report='' → 所有 target=report 条目
+# 必然假红「报告实文无此值」。改为：显式 --report 优先；否则在用例正本同级目录按报告命名约定自动定位。
+if not _rep_path:
+    _rp = os.environ.get('WB_REPORT') or ''
+    if _rp and os.path.exists(_rp):
+        _rep_path = _rp
+if not _rep_path:
+    _dir, _base = os.path.dirname(os.path.abspath(md_path)), os.path.basename(md_path)
+    _pref = _base.rsplit('_测试用例', 1)[0]
+    _hit = next((os.path.join(_dir, f) for f in sorted(os.listdir(_dir))
+                 if f.startswith(_pref) and '测试报告' in f and f.endswith('.md')), None)
+    _rep_path = _hit
 md_report = io.open(_rep_path, encoding='utf-8').read() if _rep_path and os.path.exists(_rep_path) else ''
+if not md_report:
+    yellows.append('① 未定位到测试报告（target=report 条目无法验锚点）——请用 WB_REPORT=<报告.md> 指定')
 for x in wb:
     if x.get('status') != 'done': continue
     done_n += 1
@@ -83,10 +115,31 @@ for x in wb:
         if val not in md_report:
             reds.append(f"① 报告 done 条目 {tc} 声明已回写 {x.get('field')}→{val}，但报告实文无此值——声明与事实不符！")
         continue
+    # 2026-12-14：target=doc 但落点是【独立说明件】（如 PRE.md）而非 TC 段落时，用 file 指明文件名，
+    # 按该文件全文 grep 锚点（仍验实文，不开口子：file 必须在分章目录内且真实存在）。
+    _f = x.get('file')
+    if target == 'doc' and _f:
+        _fp = os.path.join(split_dir, _f)
+        if not os.path.exists(_fp):
+            reds.append(f"① done 条目 {tc} 的 file={_f!r} 在分章目录不存在——落点文件写错")
+            continue
+        _body = io.open(_fp, encoding='utf-8').read()
+        if val not in _body:
+            reds.append(f"① 说明件 done 条目 {tc} 声明已回写 {x.get('field')}→{val}，但 {_f} 实文无此值——声明与事实不符！")
+        continue
     body = '\n'.join(segs.get(tc, []))
     if not body: reds.append(f"① done 条目 {tc} 在正本无对应段落（编号写错或被移除）")
     elif val not in body: reds.append(f"① done 条目 {tc} 声明已回写 {x.get('field')}→{val}，但正本该条实文无此值——声明与事实不符！")
-if wb: greens.append(f"① 台账 {len(wb)} 条（done {done_n}/pending {len(pending)}）锚点全验" if not pending else '')
+if wb:
+    # 2026-12-14：原措辞恒「锚点全验」，但聚合标签条目（tc 写成 "TC-AUD-01/02/03/06"、"PRE"、"测试报告"）
+    # 与 target=ledger/report 条目并不走正本 grep。措辞必须与实际通过项一致，否则又是「报告比事实乐观」。
+    if pending:
+        pass
+    elif reds:
+        pass  # 有红项时不再发绿牌，避免与 ✗ 并存误导
+    else:
+        greens.append(f"① 台账 {len(wb)} 条（done {done_n}/pending {len(pending)}）锚点全验"
+                      f"（正本 grep + 账本/报告落点）")
 
 # ---- ② 账本启发式兜底 ----
 try:

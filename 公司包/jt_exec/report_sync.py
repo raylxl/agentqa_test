@@ -225,11 +225,21 @@ print(f'  {"✓ 全部轮次块 12 字段齐" if struct_ok else "✗ 存在缺�
 # 台账位置：账本同目录（缺省）或正本同名分章目录；两处都无文件时视为该册尚未启用台账（黄提示不拦）。
 print('\n=== 回写台账校验（硬④）===')
 wb_pending_n = 0
-wb_candidates = [os.path.join(os.path.dirname(ledger), 'writeback_pending.jsonl'),
-                 os.path.join(os.path.splitext(report)[0].rsplit('_测试报告', 1)[0] + '分章', 'writeback_pending.jsonl')]
+# 2026-12-14 修：原两候选路径均错（①账本常在 exec_ledger/ 子目录，取 dirname 少一层；
+# ②分章目录名不可由报告名机械推导——本册是「平台价格分章」，推导成「…_11.30分章」）。
+# 假绿风险：找不到台账只打黄警告，判定区仍报「回写台账 ✓ 清零」。改为自账本目录向上逐级回退查找。
+wb_candidates = []
+_d = os.path.dirname(os.path.abspath(ledger))
+for _ in range(4):
+    wb_candidates.append(os.path.join(_d, 'writeback_pending.jsonl'))
+    _nd = os.path.dirname(_d)
+    if _nd == _d:
+        break
+    _d = _nd
 wb_found = next((p for p in wb_candidates if os.path.exists(p)), None)
 if wb_found is None:
-    print('  ⚠ 未找到 writeback_pending.jsonl（本册台账未建档——新册首轮回填建档，老册下次拍板前必须建档）')
+    print(f'  ⚠ 未找到 writeback_pending.jsonl（已自账本目录上溯 4 层查找：{os.path.dirname(os.path.abspath(ledger))}）；'
+          f'本册台账未建档——新册首轮回填建档，老册下次拍板前必须建档')
 else:
     wbl = []
     for line in io.open(wb_found, encoding='utf-8'):
