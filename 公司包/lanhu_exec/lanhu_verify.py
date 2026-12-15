@@ -35,6 +35,12 @@ def main():
 
     doc = open(a.doc, encoding="utf-8").read()
     base = os.path.dirname(a.doc)
+    # 2026-12-15 修（静默跳过型假绿）：imgdir 不存在时 files=[] → img 检查整段空转，仍打 VERIFY PASS
+    # （实测：传 /tmp/NO_SUCH_IMG_DIR 输出 "IMG_REFS 20 FILES 0 MISSING []" + VERIFY PASS）。
+    # 按坑库口径「找不到输入必打黄/红 + 本段未执行」：硬闸门直接红，不许静默降级。
+    imgdir_missing = bool(a.imgdir) and not os.path.isdir(a.imgdir)
+    if imgdir_missing:
+        print("WARN 图片目录不存在，图片/流程图两段未执行: %s" % a.imgdir)
 
     # 0. G91/G93：围栏代码块（```mermaid 流程图源码）结构校验
     #    ① 围栏必须成对 ② 块内只允许流程图语法行（防残留清理/拼接把语法行删改坏）③ 流程图块数 == 渲染图数
@@ -84,7 +90,8 @@ def main():
     if fence_open or kind == "fenced":
         fence_bad.append("围栏未闭合（``` 开了没关）")
     renders = sorted(f for f in (os.listdir(a.imgdir) if os.path.isdir(a.imgdir) else []) if f.startswith("流程图渲染_") and f.lower().endswith(".png"))
-    print("FLOW blocks", flow_blocks, "renders", len(renders), "hidden", hidden_flow, "fence_bad", fence_bad, "bad_lines", flow_bad[:4])
+    print("FLOW blocks", flow_blocks, "renders", len(renders) if not imgdir_missing else "未执行(图目录不存在)",
+          "hidden", hidden_flow, "fence_bad", fence_bad, "bad_lines", flow_bad[:4])
     markers = [ln.strip()[:40] for ln in vlines if re.match(r'^@@[A-Z]+:\d+@@\s*$', ln.strip())]
 
     # 1. 图片引用 <-> 文件
@@ -94,7 +101,8 @@ def main():
     # G79：孤儿文件检查（图目录有 png 但 MD 未引用=历史迭代尸体，删除或补引用）——防"文件比引用多"的静默膨胀
     referenced = set(os.path.basename(i) for i in imgs)
     orphans = [f for f in files if f.lower().endswith(".png") and f not in referenced]
-    print("IMG_REFS", len(imgs), "FILES", len(files), "MISSING", missing, "ORPHANS", orphans[:6], "..." if len(orphans) > 6 else "")
+    print("IMG_REFS", len(imgs), "FILES", len(files), "MISSING", missing, "ORPHANS", orphans[:6], "..." if len(orphans) > 6 else "",
+          "| 本段未执行(图目录不存在)" if imgdir_missing else "")
 
     # 2. 表格列数一致（按表分组）
     lines = doc.splitlines()
@@ -153,6 +161,8 @@ def main():
 
     # 5. 硬闸门（R14：不一致非零退出，绝不声称完成）——--fix 后仍 MISMATCH 的表也计红
     hard = []
+    if imgdir_missing:
+        hard.append("图片目录不存在，图片/孤儿/流程渲染三段未执行（不得按 PASS 放行）: %s" % a.imgdir)
     if missing:
         hard.append("图片引用缺文件 %d 处: %s" % (len(missing), missing[:3]))
         if orphans:
