@@ -2051,9 +2051,11 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC163-3"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
@@ -2074,9 +2076,11 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC163-2"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
@@ -2097,8 +2101,10 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC163-2"
+    ],
     "verdictFile": "tc163-wave-rule-match-163-次品.json",
     "args": [
       "--only=163",
@@ -2112,20 +2118,22 @@
     "priority": "P0",
     "title": "全整箱(20件) → 配货模式被清空",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc164-fullbox-clear-mode.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "fullbox-matrix",
     "runScript": "tc164-fullbox-clear-mode.js",
     "runnable": true,
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC164-2"
+    ],
+    "verdictFile": "tc164-fullbox-clear-mode.json",
     "args": null,
     "diagnostic": false
   },
@@ -2135,20 +2143,22 @@
     "priority": "P0",
     "title": "全整箱 → 自动取号且承运单号被赋值",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc164-fullbox-clear-mode.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "fullbox-matrix",
     "runScript": "tc164-fullbox-clear-mode.js",
     "runnable": true,
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC164-3"
+    ],
+    "verdictFile": "tc164-fullbox-clear-mode.json",
     "args": null,
     "diagnostic": false
   },
@@ -2158,20 +2168,23 @@
     "priority": "P1",
     "title": "全整箱 → 子运单号个数 = 整箱数【2026-12-14 新增】",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc164-fullbox-clear-mode.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "fullbox-matrix",
     "runScript": "tc164-fullbox-clear-mode.js",
     "runnable": true,
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC164-7",
+      "TC164-8"
+    ],
+    "verdictFile": "tc164-fullbox-clear-mode.json",
     "args": null,
     "diagnostic": false
   },
@@ -2181,20 +2194,22 @@
     "priority": "P0",
     "title": "对照组：有零数(11件) → 配货模式保留",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc164-fullbox-clear-mode.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "fullbox-matrix",
     "runScript": "tc164-fullbox-clear-mode.js",
     "runnable": true,
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC164-5"
+    ],
+    "verdictFile": "tc164-fullbox-clear-mode.json",
     "args": null,
     "diagnostic": false
   },
@@ -2215,9 +2230,12 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC163-2",
+      "TC163-3"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
@@ -2238,9 +2256,11 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC165-3"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
@@ -2261,9 +2281,11 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC165-2"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
