@@ -24,7 +24,7 @@ import re, os, sys, io, json, tempfile, subprocess
 
 def _find_company_cfg():
     """公司配置定位（2026-11-14 目录化重构·改名免疫）：环境变量 AGENT_COMPANY_JSON →
-    技能根上级的 agent-company.json（旧部署位）→ 同级各目录内同名文件（同级配置目录，改名不影响）。"""
+    技能根上级的 agent-company.json（旧部署位）→ 同级各目录内同名文件（公司包，目录改名不影响）。"""
     env = os.environ.get("AGENT_COMPANY_JSON")
     if env and os.path.isfile(env):
         return env
@@ -44,8 +44,8 @@ def _find_company_cfg():
 
 
 def _load_exempt_dirs():
-    """公司白名单外置（2026-11-13 参数化）：agent-company.json（workspace .zcode/ 或环境变量定位）「白名单.历史分章目录」；
-    缺文件=空集。等价性由部署侧快照校验守护。"""
+    """公司白名单外置（2026-11-13 参数化）：公司包/agent-company.json「白名单.历史分章目录」；
+    缺文件=空集。等价性由 公司包/param_check.py 快照校验守护。"""
     cfgp = _find_company_cfg()
     dirs_ = []
     try:
@@ -143,7 +143,8 @@ def _read(path):
     return io.open(path, encoding='utf-8').read()
 
 def _write(path, content):
-    io.open(path, 'w', encoding='utf-8').write(content)
+    # 2026-12-16 修复：Windows 下统一 LF，防 CRLF 污染
+    io.open(path, 'w', encoding='utf-8', newline=chr(10)).write(content)
 
 def _read_or(path, default=''):
     if path and os.path.exists(path):
@@ -224,7 +225,7 @@ def _fill_counts(lines):
             out[i] = CNT_RE.sub('', out[i], count=1).rstrip()   # 无用例的章：去掉「（?? 条）」占位
         title = re.sub(r'^##\s+', '', out[i])
         title = CNT_RE.sub('', title).strip()
-        # 章统计表只放章名：章头若挂了勘误/说明性方括号（如「某需求 十三/十七」），表里不带，保持表格可读
+        # 章统计表只放章名：章头若挂了勘误/说明性方括号（如平台价格 十三/十七），表里不带，保持表格可读
         title = re.sub(r'〔[^〕]*〕', '', title).strip()
         stats.append((title, cnt, tuple(_p_dist(seg))))
     return out, stats
@@ -242,7 +243,7 @@ def run(cfg):
     fm_re = _mk_pollute(cfg.LETTERS)
 
     if cfg.HISTORICAL_EXEMPT and os.path.basename(os.path.normpath(cfg.BASE)) not in HISTORICAL_EXEMPT_DIRS:
-        print('!! HISTORICAL_EXEMPT 仅允许登记的存量历史册目录使用: %s' % cfg.BASE); sys.exit(2)
+        print('!! HISTORICAL_EXEMPT 仅允许登记的存量八册目录使用: %s' % cfg.BASE); sys.exit(2)
 
     # 治理前置门：新需求以治理 JSON 为唯一正本；策略卡仅兼容视图。
     strategy_path = ''
@@ -318,7 +319,7 @@ def run(cfg):
                 if s != list(range(s[0], s[-1] + 1)):
                     report["gaps"].append("%s: TC-%s %d~%d 有断号" % (fn, pre, s[0], s[-1]))
 
-        # 五列表 state 机校验（row5 横排 + 竖排两列双格式；2026-11-11 补竖排分支与 pipeline 版对齐——竖排分册全册误报修复）
+        # 五列表 state 机校验（row5 横排 + 竖排两列双格式；2026-11-11 补竖排分支与 pipeline 版对齐——仓内册竖排全册误报修复）
         LAB5 = ('前置条件', '操作步骤', '预期结果', '判断依据', '测试方法')
         cur = None; state = 0; prev_table = False; vlabels = set()
         def flush(c, s, ln, vlab):
@@ -449,7 +450,7 @@ def run(cfg):
                 report["structure"].append('[结构] 小节号重复 %s（%s）' % (s['sid'], s['src']))
             seen_sid.add(s['sid'])
 
-        # 章序连续性机检（G50/门禁§16，2026-11-17 立；2026-11-17 实测修：分章按 TC 族切→同章节跨文件分布，文件收集序查连续必误报——改为全收集后按 (ch,sec) 排序再查真断号）
+        # 章序连续性机检（G50/门禁§16，2026-11-17 立；2026-11-17 DK-R5 修：分章按 TC 族切→同章节跨文件分布，文件收集序查连续必误报——改为全收集后按 (ch,sec) 排序再查真断号）
         _ch_seq = []
         for s in sections:
             m = re.match(r'^(\d+)\.(\d+)$', s['sid'])
@@ -542,7 +543,9 @@ def run(cfg):
     invalid_count = 0
     for fn in cfg.FILES:
         for l in file_lines[fn]:
-            if l.startswith('#### ') and '〔已失效' in l:
+            # 2026-12-16 修复：~~TC-xxx~~ 墓碑条不计入失效（其不在 total_tc 内，会差 1）
+            # 判据必须与 tc_re 对齐：原来写死 '#### TC-' 前缀，漏掉 '####  TC-12'（多空格）与 '#### TC_074'（下划线）
+            if tc_re.match(l) and '〔已失效' in l:
                 invalid_count += 1
     sys_count = sum(1 for l in file_lines.get(cfg.SYS_FILE, []) if tc_re.match(l)) if cfg.SYS_FILE else 0
     def_count = sum(1 for l in file_lines.get(cfg.DEF_FILE, []) if tc_re.match(l)) if cfg.DEF_FILE else 0
@@ -559,7 +562,7 @@ def run(cfg):
 > | **用例总数** | **{total_tc}** | P0={grand[1]}/P1={grand[2]}/P2={grand[3]}/P3={grand[4]} |
 > | 原始设计用例（一~十六章） | {orig_count} | 首次生成+首轮修复后版本 |
 > | ↳ 已失效 | {invalid_count} | 预期被系统实现推翻，标题标〔已失效〕，场景由增量模块承接 |
-> | ↳ 有效可执行 | {orig_count - invalid_count} | 含首轮已执行+待执行 |
+> | ↳ 有效可执行 | {orig_count - invalid_count} | 含首轮已执行+待执行（计费章） |
 > | 新增·系统与用例不符（SYS） | {sys_count} | 十七章：系统实现与原用例预期不一致的修正用例（挂老用例编号） |
 > | 新增·缺陷数据场景（DEF） | {def_count} | 十八章：缺陷单引入的新增测试场景 |
 > | 新增·实现行为固化（IMP） | {imp_count} | 十九章：需求未定义、系统已实现的合理行为固化 |
@@ -638,7 +641,7 @@ def run(cfg):
         print(f"结构问题: {len(report['structure'])} 处")
         for x in (report['structure'] or [])[:6]: print('  -', str(x)[:110])
         for k, v in collide.items():
-            if len(v) > 1: print(f"撞号: {k} -> {sorted(v)[:4]}")
+            if len(v) > 1: print(f"撞号: {k} -> {sorted(v)[:4]}")   # v 是集合：直接切片会抛 TypeError，致撞号明细打不出来
         sys.exit(1)
     if manifest_path:
         gov_script = _find_gov_script()

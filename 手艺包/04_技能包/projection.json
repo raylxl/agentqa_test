@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "note": "source_commit = 该技能副本最后一次人工复核时的本体 commit；本体该目录在此后有提交即提示重新投影。excluded = 有意不投影的技能（绑定具体工具/公司层接线）。",
   "skills": {
     "requirement-qa-loop": {
-      "source_commit": "f5b08d7",
-      "projected_at": "2026-12-15",
-      "note": "2026-12-15 理解说明改单文件原地更新（无 _v{N}）已同步；旧件兼容回退最高 _vN"
+      "source_commit": "6e6ff99",
+      "projected_at": "2026-12-16",
+      "note": "2026-12-16 复核=副本与本体一致（本次无文件变更）；理解说明单文件原地更新（旧件兼容回退最高 _vN）"
     },
     "usecase-challenger": {
-      "source_commit": "0a9a237",
-      "projected_at": "2026-12-14",
-      "note": "2026-12-14 流水线提速三件套接线已同步（预检/3轮制/骨架/回写）"
+      "source_commit": "6e6ff99",
+      "projected_at": "2026-12-16",
+      "note": "2026-12-16 零风险档 SKILL 同步（预检13项/溯源/覆盖等价/快照）"
     },
     "usecase-defect-challenger": {
       "source_commit": "bc9bb31",
@@ -39,9 +39,9 @@
       "note": "总库 publish 门禁属内部接线，不投影；其余方法已同步"
     },
     "usecase-generator": {
-      "source_commit": "f5b08d7",
-      "projected_at": "2026-12-15",
-      "note": "2026-12-15 理解说明改单文件原地更新（无 _v{N}）已同步；旧件兼容回退最高 _vN"
+      "source_commit": "6e6ff99",
+      "projected_at": "2026-12-16",
+      "note": "2026-12-16 §0.0 gen_start 计时起步 + assemble_universal LF/墓碑计数修复同步"
     },
     "usecase-history-cleanup": {
       "source_commit": "bc9bb31",
@@ -54,9 +54,9 @@
       "note": "2026-12-14 流水线提速三件套接线已同步（预检/3轮制/骨架/回写）"
     },
     "usecase-pipeline": {
-      "source_commit": "0756dca",
-      "projected_at": "2026-12-15",
-      "note": "2026-12-15 管线参考/接口传参资产同步（工作区批次）"
+      "source_commit": "6e6ff99",
+      "projected_at": "2026-12-16",
+      "note": "2026-12-16 SKILL 预检13项/零风险档 + assemble sA~sL 分章 + cert_gate 新旗标/内容校验同步；新增内部专用脚本与 12.24 runbook 未投影"
     },
     "usecase-qc": {
       "source_commit": "99b8d8b",
