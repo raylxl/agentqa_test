@@ -1,0 +1,13 @@
+import { biz, clickTabJS } from './biz_ui.mjs';
+import { readTable, setQuery, clickQuery, clickBtn } from './qry_lib.mjs';
+const {b,qf} = await biz();
+await qf.evaluate(()=>{ document.querySelectorAll('.el-dialog__headerbtn').forEach(x=>{try{x.click()}catch(e){}}); document.querySelectorAll('.el-overlay').forEach(x=>{try{x.style.display='none'}catch(e){}}); });
+await qf.waitForTimeout(400);
+await clickTabJS(qf,'操作/分拣');
+await clickBtn(qf,'重置'); await qf.waitForTimeout(500);
+await clickQuery(qf);
+await qf.waitForTimeout(500);
+const t = await readTable(qf);
+console.log('total=', t.total, 'rows=', t.rows.length);
+for(const r of t.rows.slice(0,3)) console.log(JSON.stringify(r));
+await b.close();

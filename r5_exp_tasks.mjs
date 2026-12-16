@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.connectOverCDP('http://127.0.0.1:9333');
+const p = b.contexts()[0].pages()[0];
+const outer = p.frames()[0];
+let cap=null;
+p.on('response', async r=>{ if(r.url().includes('excelTask/queryPage')){ try{ cap=await r.text(); }catch(e){} } });
+await outer.evaluate(()=>{ const v=(el)=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length); const t=Array.from(document.querySelectorAll('button')).filter(v).find(x=>x.innerText.trim()==='查询'); if(t) t.click(); });
+await p.waitForTimeout(2500);
+console.log((cap||'no cap').slice(0,1200));
+await b.close();
