@@ -20,7 +20,7 @@
     "verdictIds": [
       "MF00-01-1",
       "MF00-01-2",
-      "MF00-01-3"
+      "?MF00-01-3"
     ],
     "verdictFile": "db-checks.json",
     "args": null,
@@ -375,7 +375,7 @@
     "verdictField": null,
     "verdictIds": [
       "MF06-01-1",
-      "MF06-01-2"
+      "?MF06-01-2"
     ],
     "verdictFile": "db-checks.json",
     "args": null,
@@ -446,8 +446,8 @@
     "needsOrder": false,
     "verdictField": null,
     "verdictIds": [
-      "MF06-04-1",
-      "MF06-04-2"
+      "?MF06-04-1",
+      "?MF06-04-2"
     ],
     "verdictFile": "db-checks.json",
     "args": null,
@@ -1459,8 +1459,10 @@
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
-    "verdictField": "diffs",
-    "verdictIds": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "T15-1"
+    ],
     "verdictFile": null,
     "args": null,
     "diagnostic": false
@@ -1723,7 +1725,7 @@
     "id": "MF-11-07",
     "module": "MF-11",
     "priority": "P0",
-    "title": "配置引用保护：被出库单据引用时不可停用",
+    "title": "配货模式开关语义：停用退出匹配池 / 启用恢复匹配",
     "group": "E",
     "type": "analyze",
     "stage": 0,

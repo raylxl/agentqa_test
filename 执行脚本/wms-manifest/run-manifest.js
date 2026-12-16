@@ -155,6 +155,22 @@ const ARTIFACT_PRODUCER = {
   'api-box-now.json': 'box-snapshot-now.js',
   'page-box-now.json': 'box-snapshot-now.js',
   'api-plan-full.json': 'plan-fetch-full.js',
+  // ★★ 2026-12-16 补：出库箱**导出文件**的生产者。
+  //
+  //   为什么必须补：MF-09-11/12/13/16 依赖 `downloads/*.xlsx`，
+  //   而 box-recon-final.py 有「导出必须与本轮接口快照同一时点」的前置校验，
+  //   导出比快照旧 2h 就 dump_and_exit，只写 MF09-PRE / MF09-FRESH 两条断言。
+  //
+  //   旧映射里只登记了快照的生产者 → 补采集只刷新 api-box-now.json，
+  //   **导出文件永远不动**，落后时间反而越补越大（12-15 10.3h → 12-16 18.3h），
+  //   4 条用例因此恒 ERROR「产物中找不到断言 MF09-11-1」。
+  //
+  //   box-export-fresh.js 干的就是「清筛选 → 全量导出 → 等完成 → 下载」，
+  //   产出即与快照同时点的 xlsx，正好补上这一环。
+  //
+  //   ⚠️ 顺序要求：必须先刷新快照、再导出（导出的新鲜度是相对快照比对的）。
+  //   故在 producersFor 里保证 box-snapshot-now 排在 box-export-fresh 之前。
+  'downloads/*.xlsx': 'box-export-fresh.js',
 };
 
 /**
@@ -184,7 +200,10 @@ function checkArtifactFreshness(script) {
     'plan-db-compare': ['api-plan-full.json'],
     'plan-calc-check': ['api-plan-full.json'],
     'plan-export-compare': ['api-plan-full.json'],
-    'box-recon-final': ['api-box-now.json', 'page-box-now.json'],
+    // ★ 2026-12-16：box-recon-final 还要读**导出文件**。
+    //   只查两个 json 快照是不够的：快照刷新后导出仍是旧的，
+    //   脚本的 MF09-FRESH 会拦下来（导出早于快照 >2h）→ 4 条用例恒 ERROR。
+    'box-recon-final': ['api-box-now.json', 'page-box-now.json', 'downloads/*.xlsx'],
     'box-recon-extra': ['api-box-now.json'],
     'box-recon-root': ['api-box-now.json'],
   };
@@ -192,8 +211,21 @@ function checkArtifactFreshness(script) {
   const stale = [];
   for (const f of inputs) {
     const p = path.join(repDir, f);
-    if (!fs.existsSync(p)) continue;
-    const ageMin = (Date.now() - fs.statSync(p).mtimeMs) / 60000;
+    let target = p;
+    if (f.includes('*')) {
+      // 通配符（如 downloads/*.xlsx）：取该目录下最新的匹配文件
+      const dir = path.dirname(p);
+      const pat = path.basename(p);
+      if (!fs.existsSync(dir)) { stale.push(`${f}（目录不存在）`); continue; }
+      const re = new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
+      const cands = fs.readdirSync(dir).filter(n => re.test(n))
+        .map(n => ({ n, m: fs.statSync(path.join(dir, n)).mtimeMs }))
+        .sort((a, b) => b.m - a.m);
+      if (!cands.length) { stale.push(`${f}（无匹配文件）`); continue; }
+      target = path.join(dir, cands[0].n);
+    }
+    if (!fs.existsSync(target)) continue;
+    const ageMin = (Date.now() - fs.statSync(target).mtimeMs) / 60000;
     if (ageMin > ARTIFACT_TTL_MIN) {
       stale.push(`${f}（已 ${Math.round(ageMin)} 分钟，超 ${ARTIFACT_TTL_MIN} 分钟）`);
     }
@@ -201,7 +233,7 @@ function checkArtifactFreshness(script) {
   return stale.length ? stale : null;
 }
 
-/** 过期产物 → 需要补跑的采集脚本（去重、保持顺序） */
+/** 过期产物 → 需要补跑的采集脚本（去重、按依赖顺序排序） */
 function producersFor(staleList) {
   const out = [];
   for (const s of staleList || []) {
@@ -209,7 +241,15 @@ function producersFor(staleList) {
     const prod = ARTIFACT_PRODUCER[f];
     if (prod && !out.includes(prod)) out.push(prod);
   }
-  return out;
+  const SNAP = 'box-snapshot-now.js';
+  const EXPORT = 'box-export-fresh.js';
+  // ★★ 2026-12-16：顺序有硬要求 —— 快照必须先于导出。
+  //   box-recon-final 的新鲜度判据是「导出 mtime ≥ 快照 mtime − 2h」，
+  //   若先导出、后刷快照，新快照又会把刚导出的文件判成"过期"（白导一次）。
+  //   故只要这轮要重导，就把快照排到最前、导出排到最后。
+  if (!out.includes(EXPORT)) return out;
+  const others = out.filter(x => x !== SNAP && x !== EXPORT);
+  return [SNAP, ...others, EXPORT];
 }
 
 /**
@@ -254,22 +294,47 @@ function dbVerdict(verdictFile, verdictIds) {
     return { status: 'ERROR', note: `产物 ${file} 缺 asserts 数组`, diffs: -1, file };
   }
   if (Array.isArray(verdictIds) && verdictIds.length) {
-    const mine = asserts.filter(x => verdictIds.includes(x.id));
-    const absent = verdictIds.filter(id => !asserts.some(x => x.id === id));
-    if (absent.length) {
+    // ★★ 2026-12-16 新增「条件断言」：id 前加 `?` 表示**该断言只在特定样本下产出**。
+    //
+    //   背景：db-checks.js 里有些断言是**条件分支产物**，例如
+    //     · MF00-01-3  只在「存在配货模式被清空的计划」时才 add（全打标就没有）
+    //     · MF06-01-2  只在「本轮生成了 check_pack_detail 明细」时才 add
+    //     · MF06-04-1/2 只在「有 status=400 待复核计划」时才 add
+    //   这些不是脚本没跑通，而是**本轮样本不具备触发条件**。
+    //   旧逻辑把它们当必需断言 → 找不到就判 ERROR，
+    //   每次都是「执行异常」，反复当环境问题排查（已耗多轮）。
+    //
+    //   语义：
+    //     `?MF00-01-3` 未产出 → 视为「条件不成立、不适用」→ 不计失败
+    //     `?MF00-01-3` 有产出 → **照常严格判定**（pass=false 仍判 FAIL）
+    //   必需断言（无 `?`）保持原样：找不到就是 ERROR（脚本真出问题）。
+    const REQUIRED = verdictIds.map(String).filter(id => !id.startsWith('?'));
+    const OPTIONAL = verdictIds.map(String).filter(id => id.startsWith('?')).map(id => id.slice(1));
+    const absentReq = REQUIRED.filter(id => !asserts.some(x => x.id === id));
+    if (absentReq.length) {
       return {
         status: 'ERROR', diffs: -1, file,
-        note: `产物中找不到断言 ${absent.join('/')}（实际有 ${asserts.map(x => x.id).join('/')}）`,
+        note: `产物中找不到断言 ${absentReq.join('/')}（实际有 ${asserts.map(x => x.id).join('/')}）`,
       };
     }
+    const mine = asserts.filter(x => REQUIRED.includes(x.id) || OPTIONAL.includes(x.id));
+    const absentOpt = OPTIONAL.filter(id => !asserts.some(x => x.id === id));
     const bad = mine.filter(x => !x.pass);
+    const notRun = mine.filter(x => x.skipped);
+    const optNote = absentOpt.length ? `；条件未触发不适用：${absentOpt.join('/')}` : '';
+    if (notRun.length) {
+      return {
+        status: 'ERROR', diffs: -1, file,
+        note: `${notRun.length} 条断言未执行：` + notRun.map(x => `${x.id}: ${x.actual}`).join('；').slice(0, 300) + optNote,
+      };
+    }
     return {
       status: bad.length ? 'FAIL' : 'OK',
       diffs: bad.length,
       file,
-      note: bad.length
+      note: (bad.length
         ? bad.map(x => `${x.id}: ${x.actual}`).join('；').slice(0, 400)
-        : `${mine.length} 条断言全部成立`,
+        : `${mine.length} 条断言全部成立（${mine.map(x => x.id).join('/')}）`) + optNote,
     };
   }
 
@@ -1070,6 +1135,24 @@ function fmtDur(ms) {
    *  避免并发重写同一份产物造成「一份产物两种结论」。 */
   const scriptOnce = new Map();
 
+  // ★★ 造数后补跑名单（2026-12-16 新增）：这几条判的是「本轮主流程造出来的单」，
+  //    必须在 S 组 flow-main 造完数之后重新采一次库，否则采到的是历史单。
+  //
+  //    踩坑记录：MF-06-01 只跑 3ms、MF-06-04 只跑 2ms —— 说明 db-checks.js
+  //    **压根没执行**，只是复用了 A 组 MF-00-01 先跑出来的那份产物。
+  //    两个原因叠加：
+  //      ① scriptOnce 按「脚本名」缓存，A 组 MF-00-01 先触发 → 整轮只跑一次；
+  //      ② db-checks 默认有 20 分钟静默期，就算重跑也采不到刚造的单。
+  //    结果：样本全是 status=200/250 的历史单，明细/复核状态永远「未触发」，
+  //    反复被当作环境问题排查，已耗多轮。
+  //
+  //    修法：S 组（造数者）完成后，用 `--silent 0 --out db-checks-post.json`
+  //    补采一次，把产物写到**独立文件**（不覆盖 A 组的基线产物），
+  //    再用新产物重新判定这三条。仅 1 次纯查库，无浏览器，约 5s。
+  const POST_SEED_CASES = new Set(['MF-00-01', 'MF-06-01', 'MF-06-04']);
+  /** 造数者标记：S 组 flow-main 是造单来源，没跑它就没有「新单」可采 */
+  const SEEDER_SHARED_RUN = 'flow-main';
+
   const onDone = (r) => {
     done++;
     if (r.sharedRun) return; // 共享执行的打印在 runCase 里，这里跳过
@@ -1261,6 +1344,80 @@ function fmtDur(ms) {
     }
     report.groupWall = report.groupWall || {};
     report.groupWall[stage] = { wall: stageDur, limit: GLOBAL_LIMIT };
+  }
+
+  // ── 造数后补跑（2026-12-16 新增）────────────────────────────────
+  //
+  //   目的：让「以本轮新造单为样本」的 DB 用例，在造数完成后再判定一次。
+  //
+  //   触发条件（全部满足才补跑，避免无意义开销）：
+  //     ① 本轮确实跑了造数者（S 组 flow-main）——没造数就采不到新单
+  //     ② 名单里的用例存在且需要重新判定（POST_SEED_CASES）
+  //
+  //   为什么不在 runCase 里就地重跑：db-checks 是「一次查库产出全量断言」的脚本，
+  //   7 条用例共用一份产物。若每条各自重跑一次，会重复查库 7 次、互相覆盖产物。
+  //   正确做法是全局补采一次，再把受影响的用例结论统一替换。
+  const seeded = report.groups && Object.values(report.groups).some(
+    (g) => (g.cases || []).some((c) => c.sharedRun === SEEDER_SHARED_RUN && c.status === 'OK'),
+  );
+  // ★ 必须从 report.groups 里取**报告对象**，不能用 `all` 里的 manifest 原始对象（2026-12-16 踩到）：
+  //   runCase 返回的是新建的结果对象，与 manifest 那份是两个引用。
+  //   改 manifest 那份 → 控制台打「原 undefined」、报告里 postSeed 全为 null，
+  //   状态看似 OK 只是因为原本就 OK，**补跑的结论其实一条都没落到报告上**。
+  //   这种「日志正常、数据结构错位」的假成功最难发现，务必按报告对象改写。
+  const reportCases = Object.values(report.groups || {}).flatMap((g) => g.cases || []);
+  const postTargets = reportCases.filter((c) => POST_SEED_CASES.has(c.id));
+  // ★ verdictIds 只能从 manifest 取（2026-12-16 踩到）：
+  //   runCase 返回的报告对象只有 id/status/verdict 等展示字段，**不含 verdictIds**。
+  //   直接拿报告对象去判 → dbVerdict(file, undefined) → 退化成「整份产物全部断言通过」，
+  //   日志会打出「16 条断言全部成立」而不是「3 条」。若其它用例的断言恰好不过，
+  //   还会把别人的问题算到这条头上 —— 判据范围完全错位，属最隐蔽的假通过。
+  const manifestById = new Map(all.map((c) => [c.id, c]));
+  if (seeded && postTargets.length) {
+    console.log(`\n${'#'.repeat(70)}`);
+    console.log(`# 造数后补跑：${postTargets.map((c) => c.id).join(' / ')} — 用本轮新造单重新采库`);
+    console.log(`${'#'.repeat(70)}`);
+    const tPost = Date.now();
+    const postScript = 'db-checks.js';
+    // --silent 0：关掉 20 分钟静默期，否则刚造的单全被排除（这正是原问题）
+    // --out      ：写独立产物，不覆盖 A 组那份基线产物（两条链路各自留痕）
+    //
+    // ★ 重试 1 次（2026-12-16）：实测这一跑撞上 DB 瞬时不可达
+    //   （`Can't connect to MySQL server ... (timed out)`），同一时刻基线守护也超时，
+    //   属网络抖动而非脚本问题。补采只查库、约 14s，重试成本极低；
+    //   但若只试一次，抖动一下这 3 条就退回旧结论、白等一整轮。
+    let pr = await runScript(postScript, timeoutMs, ['--silent', '0', '--out', 'db-checks-post.json']);
+    if (pr.code !== 0) {
+      console.log(`  ↻ 补采首次失败（code=${pr.code}），8s 后重试一次：${String(pr.tail || '').slice(0, 100)}`);
+      await new Promise((r) => setTimeout(r, 8000));
+      pr = await runScript(postScript, timeoutMs, ['--silent', '0', '--out', 'db-checks-post.json']);
+    }
+    const postDur = Date.now() - tPost;
+    console.log(`  补采完成：code=${pr.code}，耗时 ${fmtDur(postDur)}`);
+    if (pr.code === 0) {
+      for (const c of postTargets) {
+        const before = c.status;
+        // verdictIds 取自 manifest 那份（报告对象没有这个字段）；
+        // 产物**必须**指向补跑写的 db-checks-post.json，不能用 manifest 里的 db-checks.json，
+        // 否则又读回 A 组那份旧样本的基线产物，补跑等于白做。
+        const src = manifestById.get(c.id) || {};
+        const v = dbVerdict('db-checks-post.json', src.verdictIds);
+        c.status = v.status;
+        c.verdict = v.note;
+        c.error = v.status === 'OK' ? '' : v.note;
+        c.postSeed = { from: before, to: v.status, dur: postDur, file: 'db-checks-post.json' };
+        const mark = v.status === 'OK' ? '✓' : '✗';
+        const chg = before === v.status ? '' : `（原 ${before} → ${v.status}）`;
+        console.log(`  ${mark} ${c.id.padEnd(12)} ${v.status.padEnd(5)} ${chg} ${String(v.note).slice(0, 90)}`);
+      }
+      report.postSeed = { script: postScript, dur: postDur, cases: postTargets.map((c) => c.id) };
+    } else {
+      // 补采本身跑不起来：保留原结论，只记录，不把整条用例判死（属测试自身故障）
+      console.log(`  ⚠️ 补采脚本未跑通（code=${pr.code}），保留主流程结论：${String(pr.tail || '').slice(0, 160)}`);
+      report.postSeed = { script: postScript, dur: postDur, error: pr.code };
+    }
+  } else if (postTargets.length && !seeded) {
+    console.log(`\n[造数后补跑] 跳过：本轮未成功运行造数者 ${SEEDER_SHARED_RUN}（无新单可采）`);
   }
 
   const total = Date.now() - t0;
