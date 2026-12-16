@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+import fs from 'fs';
+const b = await chromium.connectOverCDP('http://127.0.0.1:9333');
+const p = b.contexts()[0].pages()[0];
+const outer = p.frames()[0];
+const out = '/tmp/exp/sec_a_export.xlsx';
+let body=null;
+p.on('response', async r=>{ if(r.url().includes('getFileUrl')){ try{ body=await r.json(); }catch(e){} } });
+await outer.evaluate(()=>{ const rows=Array.from(document.querySelectorAll('.el-table-v2__row')); for(const row of rows){ const sp=Array.from(row.querySelectorAll('span')).find(x=>x.innerText.trim()==='下载'); if(sp){ (sp.closest('button')||sp).click(); return; } } });
+await outer.waitForTimeout(5000);
+const url = body && (body.result||(body.data&&body.data.url));
+if(url){ const r=await fetch(url); fs.writeFileSync(out, Buffer.from(await r.arrayBuffer())); console.log('saved', out, fs.statSync(out).size); } else console.log('no url', JSON.stringify(body).slice(0,200));
+await b.close();
