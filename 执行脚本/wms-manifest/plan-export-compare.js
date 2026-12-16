@@ -215,11 +215,22 @@ console.log('\n=== 导出覆盖度 ===');
 //   导出之后才新建的计划，导出里当然没有 —— 这是时点差，不是「漏导出」。
 //   实测 20:27 的导出 vs 20:5x 的接口，13 个「缺失」计划全部是 20:31 之后新建的，
 //   若不分时点直接报「漏导出 13 个」，就是纯假缺陷。
+//
+// ★ 缓冲 60s（2026-12-16 补）：不能用 `t > pickMtime` 硬比。
+//   mtime 是**文件写完**的时刻，而数据是更早开始查询的；
+//   落在「查询开始 ~ 文件写完」这个窗口里推的单，同样不在导出里，但不是漏导。
+//   实测 BH20261216071439：推单 09:58:13、导出 mtime 09:58:19，只差 6 秒，
+//   按硬比会被判成「真漏导」，实际是导出正在生成时又进来一单。
 const _pushOf = r => String(r.pushOrderTime || '').replace('T', ' ').slice(0, 19);
+const _mtMs = Date.parse(String(pickMtime).replace(' ', 'T') + '+08:00');
+const EXPORT_BUFFER_MS = 60 * 1000;
 const missingAfterExport = missing.filter(k => {
   const r = apiByPlan.get(k);
   const t = r ? _pushOf(r) : '';
-  return t && t > pickMtime;                 // 导出之后推单 → 时点差，放过
+  if (!t) return false;
+  const tMs = Date.parse(t.replace(' ', 'T') + '+08:00');
+  if (Number.isNaN(tMs) || Number.isNaN(_mtMs)) return t > pickMtime;   // 解析失败退回字符串比较
+  return tMs >= _mtMs - EXPORT_BUFFER_MS;      // 导出写完前 60s 内推的单 → 时点差，放过
 });
 const missingReal = missing.filter(k => !missingAfterExport.includes(k));
 console.log('缺失合计 =', missing.length, '| 其中导出后新建（时点差，不报）=', missingAfterExport.length,

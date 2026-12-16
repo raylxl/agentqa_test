@@ -1,0 +1,13 @@
+import { biz } from './biz_ui.mjs';
+import { readTable, setQuery, clickQuery, clickBtn } from './qry_lib.mjs';
+const {b,qf} = await biz();
+await qf.evaluate(()=>{ document.querySelectorAll('.el-dialog__headerbtn').forEach(x=>{try{x.click()}catch(e){}}); document.querySelectorAll('.el-overlay').forEach(x=>{try{x.style.display='none'}catch(e){}}); });
+await qf.waitForTimeout(400);
+await clickBtn(qf,'重置'); await qf.waitForTimeout(400);
+const t0 = await readTable(qf);
+console.log('初始列表 total=', t0.total, 'rows=', t0.rows.length);
+await setQuery(qf,'quoteName','IMP01-分拣-1216D');
+await clickQuery(qf);
+const t = await readTable(qf);
+console.log('命中:', t.total, JSON.stringify(t.rows));
+await b.close();

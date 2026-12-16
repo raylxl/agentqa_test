@@ -66,6 +66,17 @@ const ONLY = (() => {
   return a ? a.split('=')[1] : '';
 })();
 
+// --rule=<规则名>：负向用例换一条「未绑定配货模式」的规则来验拦截。
+//
+// 为什么需要：TC163-2 只验了 13002「集货波次-联调测试」一条未绑定规则。
+// MF-12-02 验 13002、MF-12-03 验 15000「次品」——两次验不同规则，
+// 才能排除「只对某一条规则生效」的偶然性（用户明确要求排除偶然性）。
+// 若写死 13002，两条用例的断言完全相同，等于只测了一遍。
+const RULE_OVERRIDE = (() => {
+  const a = process.argv.find((x) => x.indexOf('--rule=') === 0);
+  return a ? a.slice('--rule='.length) : '';
+})();
+
 (async () => {
   const page = await getPage();
   const out = { at: new Date().toISOString(), asserts: [], logs: [], createCalls: [] };
@@ -263,15 +274,17 @@ const ONLY = (() => {
 
   if (o1.planCode) {
     // 步骤 2：选未绑定配货模式的规则 → 期望拦截
-    console.log('\n--- TC163-2：选未绑定配货模式的规则（期望拦截）---');
-    const m1 = await createWave(o1.planCode, RULE_MISMATCH);
+    const mism = RULE_OVERRIDE || RULE_MISMATCH;
+    console.log(`\n--- TC163-2：选未绑定配货模式的规则「${mism}」（期望拦截）---`);
+    const m1 = await createWave(o1.planCode, mism);
     log(`步骤: ${m1.steps.join(' | ')}`);
     out.tc163_2 = m1;
-    push('TC163-2', `配货模式不一致（规则「${RULE_MISMATCH}」未绑定）应拦截创建波次`,
+    out.ruleUsed = mism;
+    push('TC163-2', `配货模式不一致（规则「${mism}」未绑定）应拦截创建波次`,
       m1.blocked,
       m1.error
         ? `**未能验证**：${m1.error}`
-        : `拦截=${m1.blocked} 提示=${JSON.stringify(m1.toastText)} 接口=${JSON.stringify(m1.createCalls)}`);
+        : `规则=${mism} 拦截=${m1.blocked} 提示=${JSON.stringify(m1.toastText)} 接口=${JSON.stringify(m1.createCalls)}`);
 
     // 步骤 3：选绑定 DP01 的规则 → 期望放行
     console.log('\n--- TC163-3：选绑定 DP01 的规则（期望放行）---');
@@ -327,8 +340,15 @@ const ONLY = (() => {
   out.fails = out.asserts.filter((x) => !x.pass);
   out.only = ONLY || 'all';
 
-  // --only 模式下产物另落一份，避免与全量跑的产物互相覆盖、mtime 混淆
-  const outPath = ONLY ? OUT.replace(/\.json$/, `-${ONLY}.json`) : OUT;
+  // --only 模式下产物另落一份，避免与全量跑的产物互相覆盖、mtime 混淆。
+  //
+  // ★ --rule 也必须进文件名（2026-12-13 修复）：
+  //   MF-12-02 用 13002、MF-12-03 用 15000「次品」，两者 ONLY 都是 163，
+  //   原来都写到 `-163.json` —— 并发或先后执行时后者覆盖前者，
+  //   MF-12-02 读到的可能是 MF-12-03 的产物，结论随执行顺序漂移。
+  //   文件名带上规则标签后，两份产物各自独立，判定不再互相污染。
+  const ruleTag = RULE_OVERRIDE ? `-${RULE_OVERRIDE.replace(/[^\w\u4e00-\u9fa5]+/g, '')}` : '';
+  const outPath = ONLY ? OUT.replace(/\.json$/, `-${ONLY}${ruleTag}.json`) : OUT;
 
   fs.writeFileSync(outPath, JSON.stringify(out, null, 2), 'utf8');
   console.log('\n' + '='.repeat(70));
@@ -343,8 +363,11 @@ const ONLY = (() => {
   console.error('FAIL:', e.message);
   console.error(String(e.stack || '').slice(0, 1500));
   try {
-    const p = ONLY ? OUT.replace(/\.json$/, `-${ONLY}.json`) : OUT;
-    fs.writeFileSync(p, JSON.stringify({ error: e.message, stack: String(e.stack || ''), only: ONLY || 'all' }, null, 2), 'utf8');
+    // 命名必须与正常分支完全一致（含 --rule 标签），否则失败产物会落到另一份文件，
+    // 执行器读到的是上一次成功产物 → 把崩溃误判成通过。
+    const ruleTag = RULE_OVERRIDE ? `-${RULE_OVERRIDE.replace(/[^\w\u4e00-\u9fa5]+/g, '')}` : '';
+    const p = ONLY ? OUT.replace(/\.json$/, `-${ONLY}${ruleTag}.json`) : OUT;
+    fs.writeFileSync(p, JSON.stringify({ error: e.message, stack: String(e.stack || ''), only: ONLY || 'all', rule: RULE_OVERRIDE || '' }, null, 2), 'utf8');
   } catch (x) {}
   await closeBrowser();
   process.exit(2);

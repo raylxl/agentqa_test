@@ -18,7 +18,9 @@
  * ★ 数据范围：一律只用「本轮自造」数据（create_time 在 LOOKBACK 小时内），
  *   不用历史脏数据当判据。样本为空时报 ERROR（不是 PASS）——没数据不等于通过。
  *
- * 用法：node db-checks.js [--hours 6]
+ * 用法：node db-checks.js [--hours 6] [--silent 20] [--owner 64029] [--wh 57009] [--creator 卢传奇]
+ *
+ *   --silent 0   关掉静默期（造数完成后补跑必传；默认 20 分钟会排除刚造的单）
  */
 const fs = require('fs');
 const path = require('path');
@@ -111,8 +113,17 @@ const OWNER = ARG('--owner', '64029');
 const WH = ARG('--wh', '57009');
 const CREATOR = ARG('--creator', '卢传奇');
 
+// ★ 静默期可配（2026-12-16 新增）：默认 20 分钟，**补跑时必须传 0**。
+//
+//   静默期的本意是「避开正在写入/正在走流程的单据」，只在**跑批开头做基线扫描**时成立。
+//   但 MF-06-01 / MF-06-04 要判的恰恰是「本轮主流程造完并走到待复核」的那批单——
+//   它们 create_time 就在几分钟前，20 分钟静默期会把它们**全部排除**，
+//   于是采样里只剩历史单，明细/状态核对永远「未触发」。
+//   → 造数完成后由执行器补跑时传 --silent 0，让新单立即进入样本。
+const SILENT_MIN = Number(ARG('--silent', '20'));
+
 const W = `p.create_time >= DATE_SUB(NOW(), INTERVAL ${HOURS} HOUR)
-           AND p.create_time <= DATE_SUB(NOW(), INTERVAL 20 MINUTE)
+           ${SILENT_MIN > 0 ? `AND p.create_time <= DATE_SUB(NOW(), INTERVAL ${SILENT_MIN} MINUTE)` : ''}
            AND p.owner_id = ${Number(OWNER)} AND p.warehouse_id = ${Number(WH)}
            ${CREATOR === 'all' ? '' : `AND p.created_by = '${CREATOR.replace(/'/g, "''")}'`}`;
 
@@ -397,8 +408,27 @@ if (!plans.length) {
   const pqtyOf = new Map((d.req || []).map(r => [r.pid, num(r.pqty)]));
 
   if (!rows.length) {
-    add('MF06-01-1', false, '本轮样本未生成 check_pack_detail 明细',
-      '下单后应生成复核明细（PDA 复核链路的准入条件）', { hint: '属 MF-08 下游，主流程不等它' });
+    // ★★ 2026-12-16 修正判据（此前恒判 FAIL，属判据错不是功能坏）
+    //
+    //   check_pack_detail 是**拣货完成后**（计划 status≥300）才生成的复核明细，
+    //   下单时（status=200）根本不会产生。而 MF-06-01 的核对时点写的是「MF-01 下单后」，
+    //   这时拿「必须已生成明细」去判，注定失败。
+    //   实测 12-16：本轮 4 条样本全是 status=200/250，无一条走到待复核，
+    //   但库中 check_pack_detail 共 1130 行、计划 125646 在 09:56 正常生成 2 行
+    //   → 明细功能是好的，只是**本轮样本没到那个节点**。
+    //
+    //   正确口径：按样本达到的最深状态决定是否适用——
+    //     有 status≥300 的样本却仍无明细 → 才 FAIL（真缺陷）
+    //     全部样本都 <300        → 不适用（skipped，属样本条件不足）
+    const deep = plans.filter(p => num(p.status) >= 300);
+    if (deep.length) {
+      add('MF06-01-1', false,
+        `${deep.length} 条样本已达 status≥300 却无 check_pack_detail 明细（如 ${deep.slice(0, 2).map(p => p.code).join('/')}）`,
+        '拣货完成后应生成复核明细');
+    } else {
+      add('MF06-01-1', false, `本轮 ${plans.length} 条样本均未到 status≥300（实际 ${[...new Set(plans.map(p => p.status))].join('/')}），复核明细尚未生成，本项不适用`,
+        '明细在拣货完成后生成；样本未到该节点时不计失败', { skipped: true });
+    }
   } else {
     const byPid = new Map();
     for (const r of rows) {
@@ -587,9 +617,14 @@ if (!plans.length) {
 const fails = out.asserts.filter(a => !a.pass);
 const repDir = path.join(__dirname, '../reports');
 fs.mkdirSync(repDir, { recursive: true });
-fs.writeFileSync(path.join(repDir, 'db-checks.json'), JSON.stringify(out, null, 2), 'utf8');
+// ★ 产物文件名可配（2026-12-16 新增）：造数后补跑要写**独立产物**，不能覆盖基线那份。
+//   同一个 db-checks.js 在跑批里被调用两次：开场基线扫描（静默 20min）与
+//   主流程造数后补跑（静默 0）。若都写 db-checks.json，后跑的会覆盖先跑的，
+//   A 组那 3 条用例的判定基准就跟着变了 —— 产物必须各自留痕。
+const OUT_NAME = ARG('--out', 'db-checks.json');
+fs.writeFileSync(path.join(repDir, OUT_NAME), JSON.stringify(out, null, 2), 'utf8');
 
-console.log(`\n样本: ${plans.length} 条计划（近 ${HOURS}h，含 20min 静默期）`);
+console.log(`\n样本: ${plans.length} 条计划（近 ${HOURS}h${SILENT_MIN > 0 ? `，含 ${SILENT_MIN}min 静默期` : '，无静默期'}）`);
 console.log(`断言: ${out.asserts.length - fails.length}/${out.asserts.length} 通过`);
 for (const a of out.asserts) {
   console.log(`  ${a.pass ? 'PASS' : 'FAIL'}  ${a.id.padEnd(12)} ${a.actual.slice(0, 110)}`);
@@ -598,7 +633,7 @@ if (out.recordedFacts.length) {
   console.log('\n记录事实（不判缺陷）:');
   out.recordedFacts.slice(0, 6).forEach(f => console.log('  · ' + f.slice(0, 150)));
 }
-console.log(`\nOUT=${path.join(repDir, 'db-checks.json')}`);
+console.log(`\nOUT=${path.join(repDir, OUT_NAME)}`);
 
 // 本脚本是分析型：结论在 asserts 里，执行器读 asserts 判定。
 // 退出码恒 0（对齐既有 analyze 类脚本约定），异常时非 0。

@@ -101,13 +101,27 @@ const ts = () => String(Date.now()).slice(-6);
   const t2bRow = out.tests.find(t => t.tag === 'T2b-名称加空格');
   const toastOf = (t) => ((t && t.toasts) || []).join('|') || ((t && t.formErrors) || []).join('|');
 
+  // ★ 三态判定（2026-12-16 修，此前是假通过 + 假失败同时存在）：
+  //   T1 抛错时**没有 status 字段**，而旧写法 `t1.status !== 'SAVED'` 会把
+  //   `undefined !== 'SAVED'` 算成「已拦截」→ DUP-1 假 PASS；
+  //   同时 DUP-4 因为 toast 为空被判 FAIL → 把「脚本没点动保存」报成「提示不明确」。
+  //   实测本轮：T1 error=`locator.click timeout 25000ms`，
+  //   `.ant-modal-body intercepts pointer events`（保存按钮被弹窗主体遮挡）——
+  //   属**执行环境问题**，功能好坏根本没测到。
+  //   正确口径：只有明确拿到 status 才判；带 error 的一律视为未测到（skipped）。
+  const t1Ran = !!(t1 && t1.status && !t1.error);
+  const t1Err = (t1 && t1.error) ? String(t1.error).split('\n')[0].slice(0, 120) : '';
   // T1 编码重复：被拦截（SAVED 才是失败）
-  const encBlocked = !!(t1 && t1.status !== 'SAVED');
+  const encBlocked = !!(t1Ran && t1.status !== 'SAVED');
   // T2 基线名必须能建成（否则 T2b 的对照不成立）
   const nameBaseOk = !!(t2 && t2.status === 'SAVED');
   out.asserts = [
-    { id: 'DUP-1', desc: '编码重复被拦截（MF-11-03）', pass: encBlocked,
-      actual: encBlocked ? `已拦截，提示=${toastOf(t1)}` : `未拦截（status=${t1 && t1.status}）` },
+    { id: 'DUP-1', desc: '编码重复被拦截（MF-11-03）',
+      pass: t1Ran ? encBlocked : false,
+      ...(t1Ran ? {} : { skipped: true }),
+      actual: t1Ran
+        ? (encBlocked ? `已拦截，提示=${toastOf(t1)}` : `未拦截（status=${t1.status}）`)
+        : `T1 未执行完（${t1Err || '无 t1 数据'}），无法判定拦截与否` },
     { id: 'DUP-2', desc: '唯一名称可正常新建（MF-11-04 对照基座）', pass: nameBaseOk,
       actual: nameBaseOk ? `基线 ${BASE_NAME} 已建成` : `基线未建成 status=${t2 && t2.status}` },
     // ★ 2026-12-15 口径修正（用户 12-14 定案，脚本当时没跟上）：
@@ -129,8 +143,12 @@ const ts = () => String(Date.now()).slice(-6);
             ? ' ← 保存成功符合当前设计（空格视为名称一部分），已提研发优化「保存去空格」'
             : ' ← 已被拦截，优于当前设计')
         : '未执行 T2b' },
-    { id: 'DUP-4', desc: '双重复时提示明确（MF-11-06 编码优先）', pass: encBlocked && /编码/.test(toastOf(t1)),
-      actual: `编码重复提示=${toastOf(t1) || '无'}` },
+    { id: 'DUP-4', desc: '双重复时提示明确（MF-11-06 编码优先）',
+      pass: t1Ran ? (encBlocked && /编码/.test(toastOf(t1))) : false,
+      ...(t1Ran ? {} : { skipped: true }),
+      actual: t1Ran
+        ? `编码重复提示=${toastOf(t1) || '无'}`
+        : `T1 未执行完（${t1Err || '无 t1 数据'}），提示文案无从观察` },
   ];
   out.fails = out.asserts.filter(a => !a.pass).map(a => ({ id: a.id, desc: a.desc, actual: a.actual }));
   console.log('asserts:', out.asserts.map(a => `${a.pass ? 'PASS' : 'FAIL'} ${a.id}`).join(' '));

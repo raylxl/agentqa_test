@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.connectOverCDP('http://127.0.0.1:9333');
+const p = b.contexts()[0].pages()[0];
+const outer = p.frames()[0];
+const all=[];
+p.on('request', r=>{ const u=r.url(); if(u.includes('gateway-ll')||u.includes('ztoeco')) all.push(r.method()+' '+u.slice(0,150)+' '+(r.postData()||'').slice(0,150)); });
+await outer.evaluate(()=>{ const v=(el)=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length); const t=Array.from(document.querySelectorAll('button')).filter(v).find(x=>x.innerText.trim()==='查询'); if(t) t.click(); });
+await p.waitForTimeout(2500);
+console.log(all.join('\n').slice(0,2000));
+await b.close();

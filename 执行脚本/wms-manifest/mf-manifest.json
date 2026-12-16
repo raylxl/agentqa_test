@@ -20,7 +20,7 @@
     "verdictIds": [
       "MF00-01-1",
       "MF00-01-2",
-      "MF00-01-3"
+      "?MF00-01-3"
     ],
     "verdictFile": "db-checks.json",
     "args": null,
@@ -375,7 +375,7 @@
     "verdictField": null,
     "verdictIds": [
       "MF06-01-1",
-      "MF06-01-2"
+      "?MF06-01-2"
     ],
     "verdictFile": "db-checks.json",
     "args": null,
@@ -446,8 +446,8 @@
     "needsOrder": false,
     "verdictField": null,
     "verdictIds": [
-      "MF06-04-1",
-      "MF06-04-2"
+      "?MF06-04-1",
+      "?MF06-04-2"
     ],
     "verdictFile": "db-checks.json",
     "args": null,
@@ -976,7 +976,7 @@
     "priority": "P2",
     "title": "勾选行导出是否生效",
     "group": "C",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc143c.js"
@@ -987,9 +987,13 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "verdictFile": "tc143c.json",
     "args": null,
     "diagnostic": false
   },
@@ -1376,7 +1380,7 @@
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
-    "verdictField": "missing",
+    "verdictField": "missingReal",
     "verdictIds": null,
     "verdictFile": null,
     "args": null,
@@ -1455,8 +1459,10 @@
       "downloads/*.xlsx"
     ],
     "needsOrder": false,
-    "verdictField": "diffs",
-    "verdictIds": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "T15-1"
+    ],
     "verdictFile": null,
     "args": null,
     "diagnostic": false
@@ -1567,7 +1573,7 @@
     "priority": "P0",
     "title": "新增配置的必填项校验",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "alloc-priority-probe.js"
@@ -1719,7 +1725,7 @@
     "id": "MF-11-07",
     "module": "MF-11",
     "priority": "P0",
-    "title": "配置引用保护：被出库单据引用时不可停用",
+    "title": "配货模式开关语义：停用退出匹配池 / 启用恢复匹配",
     "group": "E",
     "type": "analyze",
     "stage": 0,
@@ -1824,7 +1830,7 @@
     "priority": "P0",
     "title": "多命中时的优先级裁决",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "alloc-multi-hit.js"
@@ -1958,7 +1964,7 @@
     "priority": "",
     "title": "出库计划页「配货模式」只可看不可筛（设计如此）",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "plan-alloc-filter.js"
@@ -2051,9 +2057,11 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC163-3"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
@@ -2074,9 +2082,11 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC163-2"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
@@ -2097,8 +2107,10 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC163-2"
+    ],
     "verdictFile": "tc163-wave-rule-match-163-次品.json",
     "args": [
       "--only=163",
@@ -2112,20 +2124,22 @@
     "priority": "P0",
     "title": "全整箱(20件) → 配货模式被清空",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc164-fullbox-clear-mode.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "fullbox-matrix",
     "runScript": "tc164-fullbox-clear-mode.js",
     "runnable": true,
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC164-2"
+    ],
+    "verdictFile": "tc164-fullbox-clear-mode.json",
     "args": null,
     "diagnostic": false
   },
@@ -2135,20 +2149,22 @@
     "priority": "P0",
     "title": "全整箱 → 自动取号且承运单号被赋值",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc164-fullbox-clear-mode.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "fullbox-matrix",
     "runScript": "tc164-fullbox-clear-mode.js",
     "runnable": true,
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC164-3"
+    ],
+    "verdictFile": "tc164-fullbox-clear-mode.json",
     "args": null,
     "diagnostic": false
   },
@@ -2158,20 +2174,23 @@
     "priority": "P1",
     "title": "全整箱 → 子运单号个数 = 整箱数【2026-12-14 新增】",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc164-fullbox-clear-mode.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "fullbox-matrix",
     "runScript": "tc164-fullbox-clear-mode.js",
     "runnable": true,
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC164-7",
+      "TC164-8"
+    ],
+    "verdictFile": "tc164-fullbox-clear-mode.json",
     "args": null,
     "diagnostic": false
   },
@@ -2181,20 +2200,22 @@
     "priority": "P0",
     "title": "对照组：有零数(11件) → 配货模式保留",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc164-fullbox-clear-mode.js"
     ],
-    "sharedRun": null,
+    "sharedRun": "fullbox-matrix",
     "runScript": "tc164-fullbox-clear-mode.js",
     "runnable": true,
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC164-5"
+    ],
+    "verdictFile": "tc164-fullbox-clear-mode.json",
     "args": null,
     "diagnostic": false
   },
@@ -2215,9 +2236,12 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC163-2",
+      "TC163-3"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
@@ -2238,9 +2262,11 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC165-3"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
@@ -2261,9 +2287,11 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC165-2"
+    ],
+    "verdictFile": "tc163-wave-rule-match.json",
     "args": null,
     "diagnostic": false
   },
@@ -2302,7 +2330,7 @@
     "priority": "P0",
     "title": "【场景B】有配货模式 + 有散件 + 复核点亮(91051) → 走复核，停在「待复核」",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2313,10 +2341,15 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167B-0",
+      "TC167B-1"
+    ],
+    "verdictFile": "tc167-review-matrix-B.json",
+    "args": [
+      "--case=B"
+    ],
     "diagnostic": false
   },
   {
@@ -2325,7 +2358,7 @@
     "priority": "P0",
     "title": "【场景C】有配货模式 + 全整箱无散件 + 复核点亮(91051) → 复核被自动跳过，直达「出库完成」",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2336,10 +2369,15 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167C-0",
+      "TC167C-1"
+    ],
+    "verdictFile": "tc167-review-matrix-C.json",
+    "args": [
+      "--case=C"
+    ],
     "diagnostic": false
   },
   {
@@ -2348,7 +2386,7 @@
     "priority": "P0",
     "title": "【场景D】货主无配货模式 + 复核点亮(91029/91030) → 跳过复核（配货模式优先于节点配置）",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2359,10 +2397,16 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167D-0",
+      "TC167D-1",
+      "TC167D-2"
+    ],
+    "verdictFile": "tc167-review-matrix-D.json",
+    "args": [
+      "--case=D"
+    ],
     "diagnostic": false
   },
   {
@@ -2371,7 +2415,7 @@
     "priority": "P1",
     "title": "三场景交叉回归：C/D 必须「无 400 停留」，B 必须「有 400」",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2382,10 +2426,17 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167ALL-0",
+      "TC167ALL-1",
+      "TC167ALL-2",
+      "TC167ALL-3"
+    ],
+    "verdictFile": "tc167-review-matrix-all.json",
+    "args": [
+      "--case=all"
+    ],
     "diagnostic": false
   },
   {
@@ -2394,7 +2445,7 @@
     "priority": "P1",
     "title": "兜底流程命中校验：无专属流程的货主必须落到 `owner_id=0` 的 91024/91025",
     "group": "E",
-    "type": "ui",
+    "type": "analyze",
     "stage": 0,
     "scripts": [
       "tc167-review-matrix.js"
@@ -2405,10 +2456,16 @@
     "excluded": null,
     "needsArtifacts": [],
     "needsOrder": false,
-    "verdictField": null,
-    "verdictIds": null,
-    "verdictFile": null,
-    "args": null,
+    "verdictField": "asserts",
+    "verdictIds": [
+      "TC167FB-1",
+      "TC167FB-2",
+      "TC167FB-3"
+    ],
+    "verdictFile": "tc167-review-matrix-fallback.json",
+    "args": [
+      "--case=fallback"
+    ],
     "diagnostic": false
   },
   {

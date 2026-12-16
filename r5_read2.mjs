@@ -1,0 +1,10 @@
+import { biz } from './biz_ui.mjs';
+import { readTable, setQuery, clickQuery, clickBtn } from './qry_lib.mjs';
+const {b,qf} = await biz();
+await clickBtn(qf,'重置'); await qf.waitForTimeout(500);
+await setQuery(qf,'quoteName','IMP01-操作-1216E');
+await clickQuery(qf);
+const t = await readTable(qf);
+console.log('total=', t.total);
+for(const r of t.rows) console.log(JSON.stringify(r));
+await b.close();
