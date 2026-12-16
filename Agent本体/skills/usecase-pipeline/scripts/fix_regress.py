@@ -40,11 +40,12 @@ except Exception:  # pragma: no cover
     pks = None
 
 POLLUTE_RE = re.compile(r"\bQ\d+\b|\bN\d+\b|\bR-\d+\b|§|依据需求原文|拍板")
-XREF_RE = re.compile(r"TC-[A-Za-z0-9-]+|(?<![0-9-])0[1-8]-\d{2}(?![0-9])")
+# 2026-12-16 修：裸 `NN-NN` 会把「机构 01-02」「批次 03-15」误判跨引用（实测硬性 FAIL）；加语境前缀约束
+XREF_RE = re.compile(r"TC-[A-Za-z0-9-]+|(?:见|同|参照|参见|参考)\s*0[1-8]-\d{2}(?![0-9])")
 MECH_RE = re.compile(r"（[^）]{0,80}(数值框|左开右闭|按段独立|按段|幂等|置历史|逻辑删除|不补零|四舍五入|机制|start<|≤end|按政策\+段)[^）]{0,80}）")
 EXPORT_RE = re.compile(r"(累计|扣款|使用记录)[^。；\n]{0,18}?(\d+)\s*列")
 EXPORT_EXPECT = {"累计": 18, "扣款": 29, "使用记录": 7}
-TC_SPLIT = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）\s*$")
+TC_SPLIT = re.compile(r"(?m)^####\s+(?:~~)?(TC-[A-Za-z0-9-]+)(?:~~)?\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*〔.*〕)?\s*$")
 CELL_RE = re.compile(r"(?m)^\|\s*(前置条件|操作步骤|预期结果|判断依据|测试方法)\s*\|\s*(.*?)\s*\|\s*$")
 
 
@@ -72,23 +73,28 @@ def iter_blocks(text):
 
 def check_counts(text):
     errs = []
-    chapters = list(re.finditer(r"(?m)^##\s+(\d{2})、(.*?)（(\d+)\s*条）\s*$", text))
+    chapters = list(re.finditer(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*?)（(\d+)\s*条）(?:\s*〔.*〕)?\s*$", text))
     for i, m in enumerate(chapters):
-        end = chapters[i + 1].start() if i + 1 < len(chapters) else len(text)
+        nxt = re.search(r"(?m)^##\s+", text[m.end():])
+        end = m.end() + nxt.start() if nxt else len(text)
         actual = len(re.findall(r"(?m)^####\s+TC-", text[m.end():end]))
         if int(m.group(3)) != actual:
             errs.append("章 %s 声明 %s 条、实际 %d 条" % (m.group(1), m.group(3), actual))
-    sections = list(re.finditer(r"(?m)^###\s+(\d{2}\.\d+)\s+(.*?)（(\d+)\s*条）\s*$", text))
+    sections = list(re.finditer(r"(?m)^###\s+(\d{2}\.\d+)", text))
     for i, m in enumerate(sections):
         end = sections[i + 1].start() if i + 1 < len(sections) else len(text)
-        nxt_ch = re.search(r"(?m)^##\s+\d{2}、", text[m.end():end])
+        nxt_ch = re.search(r"(?m)^##\s+", text[m.end():end])
         if nxt_ch:
             end = m.end() + nxt_ch.start()
+        line_end = text.find("\n", m.start())
+        line = text[m.start():line_end]
+        cm = re.search(r"（(\d+)\s*条", line)
+        if not cm:
+            continue
         actual = len(re.findall(r"(?m)^####\s+TC-", text[m.end():end]))
-        if int(m.group(3)) != actual:
-            errs.append("节 %s 声明 %s 条、实际 %d 条" % (m.group(1), m.group(3), actual))
+        if int(cm.group(1)) != actual:
+            errs.append("节 %s 声明 %s 条、实际 %d 条" % (m.group(1), cm.group(1), actual))
     return errs
-
 
 def check_crlf(paths):
     bad = []
@@ -110,7 +116,7 @@ def check_budget(brief_path, text):
     targets = {}
     for m in re.finditer(r"(?m)^\|\s*(\d{2})\s*\|[^|]*\|[^|]*\|[^|]*\|\s*(\d+)\s*[~\-]\s*(\d+)\s*\|", brief):
         targets[m.group(1)] = (int(m.group(2)), int(m.group(3)))
-    chapters = list(re.finditer(r"(?m)^##\s+(\d{2})、(.*?)（(\d+)\s*条）\s*$", text))
+    chapters = list(re.finditer(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*?)（(\d+)\s*条）(?:\s*〔.*〕)?\s*$", text))
     for i, m in enumerate(chapters):
         end = chapters[i + 1].start() if i + 1 < len(chapters) else len(text)
         actual = len(re.findall(r"(?m)^####\s+TC-", text[m.end():end]))
@@ -179,7 +185,7 @@ def main(argv=None):
     if not a.book or not os.path.isfile(a.book):
         print("[ERROR] --book 不存在")
         return 2
-    chapters = sorted(glob.glob(os.path.join(a.chapter_dir or "", "[0-9][0-9]_*.md"))) if a.chapter_dir else []
+    chapters = [p for p in sorted(glob.glob(os.path.join(a.chapter_dir or "", "*.md"))) if not os.path.basename(p).startswith("_")] if a.chapter_dir else []
     files = [a.book, a.pre, a.intro, a.footer] + chapters
     bom = check_bom(files)
     # 成册由组装脚本生成（现已写 LF）；CRLF 只查分章源与随行文件

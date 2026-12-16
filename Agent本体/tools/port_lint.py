@@ -40,6 +40,7 @@ COMMENT_PREFIX = ("//", "*", "/*", "#", "<!--", "--")
 ALLOW_FILES = {
     "fix_round2_account.py": "一次性用例文本修复脚本：9333 为用例正文描述，非端口调用",
     "fix_round3_account.py": "一次性用例文本修复脚本：9333 为用例正文描述，非端口调用",
+    "_add_base_sheet.py": "一次性 Excel 基础数据表生成脚本：9333 为表格文本里的环境标注（菜单实测/线上 URL），非端口调用",
 }
 
 

@@ -28,6 +28,7 @@ import agent_paths  # noqa: E402
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "_mig", "_归档区", "_git归档",
              ".playwright-cli", "venv", ".venv"}
 SKIP_DIR_PREFIX = ("_backup", ".chrome-cdp", ".headless", "profile")
+# 2026-12-16：部分 Chrome profile 目录名是 "testerZCodetest.chrome-cdp-9340"（不以 .chrome-cdp 开头），用子串兜底
 SKIP_SUFFIX = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".rar",
                ".7z", ".exe", ".dll", ".pyd", ".so", ".pack", ".idx", ".jar", ".xlsx",
                ".xls", ".docx", ".pptx", ".mp4", ".woff", ".woff2", ".ttf", ".eot",
@@ -39,7 +40,7 @@ def scan(root: Path) -> list[dict]:
     bad = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames
-                       if d not in SKIP_DIRS and not d.startswith(SKIP_DIR_PREFIX)]
+                       if d not in SKIP_DIRS and not d.startswith(SKIP_DIR_PREFIX) and ".chrome-cdp" not in d]
         for fn in filenames:
             p = Path(dirpath) / fn
             if p.suffix.lower() in SKIP_SUFFIX:
@@ -69,7 +70,7 @@ def scan_ps1_bom(root: Path) -> list[dict]:
     bad = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames
-                       if d not in SKIP_DIRS and not d.startswith(SKIP_DIR_PREFIX)]
+                       if d not in SKIP_DIRS and not d.startswith(SKIP_DIR_PREFIX) and ".chrome-cdp" not in d]
         for fn in filenames:
             if not fn.lower().endswith(".ps1"):
                 continue
@@ -147,4 +148,3 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

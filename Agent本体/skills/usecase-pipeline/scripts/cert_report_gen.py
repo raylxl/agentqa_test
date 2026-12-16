@@ -28,8 +28,8 @@ import sys
 DEFAULT_TIMELINE_DIR = r"D:/tester/ZCodetest/需求用例库/用例文件/计时"
 PHASE_LABEL = {"lanhu": "蓝湖采集", "locate": "定位", "qa": "需求答疑", "generate": "用例生成",
                "challenge": "用例质疑", "deliver": "交付准备"}
-TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）\s*$")
-CH_RE = re.compile(r"(?m)^##\s+(\d{2})、(.*?)（(\d+)\s*条）\s*$")
+TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*〔.*〕)?\s*$")
+CH_RE = re.compile(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*?)（(\d+)\s*条）\s*$")
 
 
 def _read(p):
@@ -57,8 +57,16 @@ def book_stats(book):
 
 
 def gov_stats(gov_path):
-    g = json.load(io.open(gov_path, encoding="utf-8-sig"))
+    """治理 JSON 读取 + 校验；非法/非对象返回 None（由 main 判 rc=2，不抛栈）"""
+    try:
+        g = json.load(io.open(gov_path, encoding="utf-8-sig"))
+    except (ValueError, OSError):
+        return None
+    if not isinstance(g, dict):
+        return None
     req = g.get("requirement", {})
+    if not isinstance(req, dict):
+        return None
     return {
         "id": req.get("id", ""), "name": req.get("name", ""), "version": req.get("version", ""),
         "tier": req.get("intake_tier", ""), "phase": g.get("phase", ""),
@@ -95,7 +103,8 @@ def timeline_stats(path):
 
 def _backup(path):
     if os.path.isfile(path):
-        bak = path + ".bak_" + _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+        # 毫秒级：同秒两次运行不再覆盖上一份备份
+        bak = path + ".bak_" + _dt.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         shutil.copy2(path, bak)
         return bak
     return None
@@ -121,8 +130,8 @@ def build_cert(b, g, t, args):
     lines.append("")
     lines.append("## 一、生成工序")
     lines.append("")
-    lines.append("公共规则内嵌 BRIEF＋三矩阵前置 → 分章子代理并行生成 → 主流程组装（计数/查重/断号/读册契约/污染/撞号）→ 门禁前预检（lint 分章／lint 成册／assemble／governance／anchor／R3／fix_regress／policy_key_scan，共 10 项）→ 内容门禁两员独立（A 覆盖度四源／B 红线与质量）→ 修复循环 → 收敛。")
-    lines.append("**预检结果**：脚本 10 项全绿；命中/清零/挂账：{ 待填 }。")
+    lines.append("公共规则内嵌 BRIEF＋三矩阵前置 → 分章子代理并行生成 → 主流程组装（计数/查重/断号/读册契约/污染/撞号）→ 门禁前预检（lint 分章／lint 成册／assemble／governance／challenger-preflight／provenance／coverage-parity／anchor／R3／fix_regress／policy_key_scan／amount_audit／r3_group，共 13 项）→ 内容门禁两员独立（A 覆盖度四源／B 红线与质量）→ 修复循环 → 收敛。")
+    lines.append("**预检结果**：脚本 13 项全绿；命中/清零/挂账：{ 待填 }。")
     lines.append("**质疑轮次**：%s（标准/完整档不低于 3 轮：2 全量+1 聚焦；轮3 后有新增则追加聚焦轮）" % rounds_txt)
     lines.append("")
     lines.append("## 二、九项尺子结果")
@@ -162,6 +171,21 @@ def build_cert(b, g, t, args):
     lines.append("- 转测校准 { n } 项以「观察」句式内嵌；{ 待填 }。")
     lines.append("- XMind / Excel：{ 未生成，待指令 / 已生成差异=0 }。")
     lines.append("- 分章源与脚本在 `用例文件\\{菜单}分章\\`，可重放；治理 JSON 为机器正本。")
+    lines.append("")
+    lines.append("## 六、覆盖等价")
+    lines.append("")
+    if getattr(args, "first_version", False):
+        # 与 cert_gate --first-version 契约对齐：证书须注明「首版无基线」才可豁免
+        lines.append("- 基线：**首版无基线**（无上一版已签发册）；结果：覆盖等价门豁免；缺失 P0/P1：0；批准项：0。")
+        lines.append("- 机检：`coverage_parity.py` 未跑（首版）；报告：无；首版豁免须在报告注明。")
+    else:
+        lines.append("- 基线：{ 上一版已签发册 }；结果：{ 覆盖等价/缺口 }；缺失 P0/P1：{ }；批准项：{ }。")
+        lines.append("- 机检：`coverage_parity.py` 退出码 { }；报告：{ }；未批准硬性=0 才可签发。")
+    lines.append("")
+    lines.append("## 七、溯源")
+    lines.append("")
+    lines.append("- 每条 TC 判断依据含 `（源：…）`；`provenance_check.py` 硬性=0；`provenance_index.md` 已生成（TC→需求 v4/答疑/交互稿/理解说明/域标准/拍板）。")
+    lines.append("- 旧版本引用（如理解说明 v2/v13）已列入提醒；迁移/豁免记录：{ }。")
     lines.append("")
     lines.append("| 版本 | 日期 | 说明 |")
     lines.append("| --- | --- | --- |")
@@ -239,7 +263,12 @@ def write_out(path, text, dry):
     bak = _backup(path)
     if bak:
         print("[BAK] %s" % bak)
-    io.open(path, "w", encoding="utf-8", newline="").write(text)
+    # 原子写：先写同目录 .tmp 再 os.replace，中断/磁盘满不会留半截证书
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with io.open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    os.replace(tmp, path)
     print("[OK ] %s" % path)
 
 
@@ -315,6 +344,8 @@ def main(argv=None):
     ap.add_argument("--checklist")
     ap.add_argument("--domain-std")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--first-version", action="store_true",
+                    help="首版无基线：证书『覆盖等价』节写『首版无基线』（配 cert_gate --first-version）")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest:
@@ -326,7 +357,14 @@ def main(argv=None):
         print("[ERROR] 至少给 --out-cert 或 --out-report")
         return 2
     b = book_stats(a.book)
+    # 2026-12-16 堵 fail-open：解析 0 条时原来照常签发「0 条」证书（且满是 { 待填 }），空册可交付
+    if b["total"] == 0:
+        print("[ERROR] 册内解析到 0 条 TC——拒绝签发（检查标题格式：#### TC-xxx 标题（P0）与编码）")
+        return 2
     g = gov_stats(a.governance)
+    if g is None:
+        print("[ERROR] 治理 JSON 不可解析或结构不符（顶层与 requirement 须为对象）")
+        return 2
     tf = a.timeline_file
     if not tf and a.timeline_id:
         cand = sorted(glob.glob(os.path.join(a.timeline_dir, a.timeline_id + "_timeline.jsonl")))

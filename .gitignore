@@ -85,7 +85,8 @@ _exec_artifacts/
 公司包/skills/wms-pc-ops/runtime/reports/
 公司包/skills/wms-pc-ops/runtime/shots/
 .chrome-cdp-9335/
-.chrome-cdp-9335/
+# 2026-12-16: 通配整个根级 chrome 登录态目录（原来只写死 9335，.chrome-cdp-2/ .chrome-cdp-9338/ 漏网进 status）
+.chrome-cdp-*/
 
 # chrome profile 临时备份（调试用，不入库）
 .chrome-cdp.local-bak/

@@ -143,7 +143,8 @@ def _read(path):
     return io.open(path, encoding='utf-8').read()
 
 def _write(path, content):
-    io.open(path, 'w', encoding='utf-8').write(content)
+    # 2026-12-16 修复：Windows 下统一 LF，防 CRLF 污染
+    io.open(path, 'w', encoding='utf-8', newline=chr(10)).write(content)
 
 def _read_or(path, default=''):
     if path and os.path.exists(path):
@@ -542,7 +543,9 @@ def run(cfg):
     invalid_count = 0
     for fn in cfg.FILES:
         for l in file_lines[fn]:
-            if l.startswith('#### ') and '〔已失效' in l:
+            # 2026-12-16 修复：~~TC-xxx~~ 墓碑条不计入失效（其不在 total_tc 内，会差 1）
+            # 判据必须与 tc_re 对齐：原来写死 '#### TC-' 前缀，漏掉 '####  TC-12'（多空格）与 '#### TC_074'（下划线）
+            if tc_re.match(l) and '〔已失效' in l:
                 invalid_count += 1
     sys_count = sum(1 for l in file_lines.get(cfg.SYS_FILE, []) if tc_re.match(l)) if cfg.SYS_FILE else 0
     def_count = sum(1 for l in file_lines.get(cfg.DEF_FILE, []) if tc_re.match(l)) if cfg.DEF_FILE else 0

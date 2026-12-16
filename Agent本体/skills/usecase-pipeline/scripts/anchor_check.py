@@ -27,7 +27,7 @@ def load_book(book, chapter_dir):
     if book:
         return read(book)
     if chapter_dir:
-        return "\n".join(read(p) for p in sorted(glob.glob(os.path.join(chapter_dir, "1[0-9]_*.md"))))
+        return "\n".join(read(p) for p in sorted([p for p in glob.glob(os.path.join(chapter_dir, "*.md")) if not os.path.basename(p).startswith("_")]))
     raise SystemExit("[ERROR] 需 --book 或 --chapter-dir")
 
 def blocks(text):
@@ -86,10 +86,17 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         selftest(); return
+    if a.book and not os.path.isfile(a.book):
+        print("[ERROR] 册不存在：%s" % a.book)
+        sys.exit(2)
     try:
         book = load_book(a.book, a.chapter_dir)
     except SystemExit:
         raise
+    # 2026-12-16 堵 fail-open：输入为空时原来 rc=0「命中 0 条」，等同门禁没跑
+    if not book.strip():
+        print("[ERROR] 输入为空（%s）——锚点无从比对，判输入错而不是全绿" % (a.book or a.chapter_dir))
+        sys.exit(2)
     ref = "\n".join(read(p) for p in (a.pre, a.understanding, a.base_data))
     if not ref.strip():
         print("[WARN] 未提供 --pre/--understanding/--base-data，锚点无法比对（记 BLOCKED，不阻塞 A/B）")
