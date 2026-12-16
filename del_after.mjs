@@ -1,0 +1,10 @@
+import { biz } from './biz_ui.mjs';
+import { readTable, setQuery, clickQuery, clickBtn } from './qry_lib.mjs';
+const {b,qf} = await biz();
+await clickBtn(qf,'重置'); await qf.waitForTimeout(400);
+await setQuery(qf,'quoteName','SELF-DEL03-1216');
+await clickQuery(qf);
+const t=await readTable(qf);
+console.log('复查行数:', t.rows.length, 'total:', t.total);
+console.log('含暂无数据:', await qf.evaluate(()=>document.body.innerText.includes('暂无数据')));
+await b.close();
