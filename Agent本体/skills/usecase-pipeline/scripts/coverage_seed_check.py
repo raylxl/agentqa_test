@@ -29,14 +29,27 @@ def load_seed(path):
 
 
 def chapter_texts(chapter_dir):
+    """章码 → 章节文本。
+
+    2026-12-17 扩容（七菜单全量重跑准备时实测）：原只认 `NN_CZ1.md` 一种命名，
+    税务 `01_TITLE_审批流程标题.md`、平台/配送 `sA_前置与新增.md` 全部解析不到
+    （texts 为空 → exit 2），与 assertion_strength_check 已支持的三类命名不一致。
+    现兼容三类：`NN_CODE.md` / `NN_CODE_名称.md` / `sX_名称.md`（含 s0/sCHG）。
+    """
+    patterns = (
+        re.compile(r"^\d+_([A-Za-z0-9]+)\.md$"),
+        re.compile(r"^\d+_([A-Za-z0-9]+)_.+\.md$"),
+        re.compile(r"^(s[0-9A-Za-z]+)_.+\.md$"),
+    )
     texts = {}
     for fn in sorted(os.listdir(chapter_dir)):
         if not fn.endswith(".md") or fn.startswith("_"):
             continue
-        m = re.match(r"^\d+_([A-Za-z0-9]+)\.md$", fn)
-        if not m:
-            continue
-        texts[m.group(1)] = io.open(os.path.join(chapter_dir, fn), encoding="utf-8").read()
+        for pat in patterns:
+            m = pat.match(fn)
+            if m:
+                texts[m.group(1)] = io.open(os.path.join(chapter_dir, fn), encoding="utf-8").read()
+                break
     return texts
 
 
