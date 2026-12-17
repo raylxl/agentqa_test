@@ -7,7 +7,8 @@
 本闸把"证书文件存在"变成机器判据，堵"门禁全绿即交付"（首例：外部参考价 236 条未经质疑）。
 
 用法：
-  python cert_gate.py <用例册md路径> [--dir <证书目录，默认册同目录>] [--allow-legacy]
+  python cert_gate.py <用例册md路径> [--dir <证书目录，默认册同目录>] [--require-precheck-fields]
+         [--require-rounds] [--require-coverage-parity] [--require-provenance] [--first-version] [--allow-legacy]
 退出码：0=证书在；3=无证书（禁入执行段/交付）；2=参数/路径错
 命名正本=真实签发形：<族前缀>_用例完成证书_v{N}.md（变体 …_完成证书_v1.md，如全流程场景册）；
 族前缀=册名去掉 _测试用例/_用例册/_全流程场景用例_vN 尾段。
@@ -58,6 +59,20 @@ def section_verdict(text, name, hint):
     return None
 
 
+def rounds_err(text):
+    """质疑轮次硬门（2026-12-17）：>=3 轮且含全量轮。防 4→3 轮制后把轮次砍到 2 轮或留空壳。
+    轮标记两种写法：轮N / N 轮；取最大编号与不同轮号数。None=通过。"""
+    body = section_body(text, "质疑轮次")
+    if body is None:
+        return "缺『质疑轮次』节——须写轮1 全量/轮2 全量/轮3 聚焦的轮次链"
+    nums = {int(x) for x in re.findall(r"轮\s*(\d+)", body)} | {int(x) for x in re.findall(r"(\d+)\s*轮", body)}
+    if len(nums) < 3 and (max(nums) if nums else 0) < 3:
+        return f"『质疑轮次』少于 3 轮（只见轮号 {sorted(nums) or '无'}）——3 轮制底线：2 全量＋1 聚焦"
+    if "全量" not in body:
+        return "『质疑轮次』缺全量轮（须有轮1 全量 A/B）"
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("book", help="用例册 md 路径")
@@ -65,6 +80,8 @@ def main():
     ap.add_argument("--allow-legacy", action="store_true", help="历史豁免册放行（只警告，须在报告注明）")
     ap.add_argument("--require-precheck-fields", action="store_true",
                     help="要求证书含『预检结果』『质疑轮次』字段（新册用；旧证书配 --allow-legacy）")
+    ap.add_argument("--require-rounds", action="store_true",
+                    help="要求『质疑轮次』>=3 轮且含全量轮（3 轮制底线；旧证书配 --allow-legacy）")
     ap.add_argument("--require-coverage-parity", action="store_true",
                     help="要求证书含『覆盖等价』结论（与上一版已签发册对比；新册用）")
     ap.add_argument("--require-provenance", action="store_true",
@@ -93,6 +110,15 @@ def main():
                     print("[WARN] %s——--allow-legacy 放行（须在报告注明旧证书）" % "；".join(errs))
                 else:
                     print("[红] 证书 %s：%s；旧证书加 --allow-legacy" % (latest.name, "；".join(errs)))
+                    sys.exit(4)
+        if a.require_rounds:
+            text = latest.read_text(encoding="utf-8", errors="replace")
+            err = rounds_err(text)
+            if err:
+                if a.allow_legacy:
+                    print("[WARN] %s——--allow-legacy 放行（须在报告注明旧证书）" % err)
+                else:
+                    print(f"[红] 证书 {latest.name}：{err}；旧证书加 --allow-legacy")
                     sys.exit(4)
         if a.require_coverage_parity:
             text = latest.read_text(encoding="utf-8", errors="replace")

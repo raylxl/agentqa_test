@@ -122,9 +122,9 @@ python -X utf8 "{paths.pipeline_assets}/scripts/precheck.py" ... --lint-warn
 python -X utf8 "{paths.pipeline_assets}/scripts/cert_report_gen.py" \
   --book "<成册>" --governance "<治理.json>" --timeline-id "<册名>" \
   --out-cert "<证书>" --out-report "<报告>"
-python -X utf8 "{paths.pipeline_assets}/scripts/cert_gate.py" "<成册>" --require-precheck-fields --require-coverage-parity --require-provenance  # 首版加 --first-version 并在证书注明“首版无基线”
+python -X utf8 "{paths.pipeline_assets}/scripts/cert_gate.py" "<成册>" --require-precheck-fields --require-rounds --require-coverage-parity --require-provenance  # 首版加 --first-version 并在证书注明“首版无基线”
 ```
-- 证书必须含「预检结果」（13 项）、「质疑轮次」（轮1 全量/轮2 全量/轮3 聚焦）、「覆盖等价」「溯源」；逐条 grep 声称的整改是否真实存在。
+- 证书必须含「预检结果」（13 项）、「质疑轮次」（轮1 全量/轮2 全量/轮3 聚焦；`--require-rounds` 机检 ≥3 轮且含全量轮）、「覆盖等价」「溯源」；逐条 grep 声称的整改是否真实存在。
 - 轮3 仍有新硬性→追加轮4 聚焦；不得把“轮3 有新增”写成收敛。
 
 ## 8. 时间预算（60~70 分钟）

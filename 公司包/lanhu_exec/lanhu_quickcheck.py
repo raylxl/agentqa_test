@@ -5,10 +5,12 @@
 本脚本把它与**上次采集缓存**（collect_cache/<菜单>/<时间戳>/leaves_text.txt，忠实闸源）
 和**结构化清单**（out/manifests/<文档>.json 的 realImgs/sections）比对：
 
-  ZERO_DIFF（退出码 0）：文本归一化后完全一致，且图片数/章节数与清单一致
+  ZERO_DIFF（退出码 0）：文本归一化后完全一致，图片数/章节数与清单一致，且**图片 md5 集合一致**
+      （2026-12-17 加固：原版只比图片数，同数换图会漏判；清单须带 imageMd5，旧清单无该字段→降级）
       → 本次重采可走快路径：只登记"确认+改名/文档头更新"，不深采、不跑四闸门；
         仍需出《差异报告》（req_diff_report.py）留"零差异"证据。
-  DIFF（退出码 1）：文本有差异，或图片数/章节数与清单不一致
+  ZERO_DIFF_TEXT（退出码 0，降级不可免深采）：文本零差异，但缺清单或图片 md5 无法核对。
+  DIFF（退出码 1）：文本有差异，或图片数/章节数/md5 与清单不一致
       → 交深采（collect_lanhu_req.js 全流程 + 四道闸门）。
   ERROR（退出码 2）：输入缺失（无快检 meta / 无采集缓存）→ 按深采处理。
 
@@ -154,8 +156,21 @@ def compare(menu: str, live_meta_path=None, cache_root=DEFAULT_CACHE_ROOT,
         img_ok = int(meta.get("imgCount") or 0) == base_imgs
         sec_ok = len(meta.get("headings") or []) == base_secs
 
-    if text_equal and (img_ok is None or (img_ok and sec_ok)):
-        verdict = "ZERO_DIFF" if img_ok is not None else "ZERO_DIFF_TEXT"
+    # 图片 md5 集合比对（2026-12-17 加固）：清单 imageMd5 与快检 meta.imgs(non-hidden).md5 排序后须相等；
+    # 任一侧缺 md5（旧清单/图 URL 非内容寻址）→ None 降级，不得判 ZERO_DIFF
+    base_md5 = manifest.get("imageMd5") if manifest is not None else None
+    live_imgs = [i for i in (meta.get("imgs") or []) if not i.get("hidden")]
+    live_md5 = sorted(str(i.get("md5") or "") for i in live_imgs)
+    if (isinstance(base_md5, list) and len(base_md5) == len(live_imgs)
+            and all(str(x or "") for x in base_md5) and all(live_md5)):
+        md5_ok = sorted(str(x) for x in base_md5) == live_md5
+    else:
+        md5_ok = None
+
+    if md5_ok is False:
+        verdict = "DIFF"          # md5 明确不一致=有差异，不是降级
+    elif text_equal and (img_ok is None or (img_ok and sec_ok)):
+        verdict = "ZERO_DIFF" if (img_ok is not None and md5_ok is True) else "ZERO_DIFF_TEXT"
     else:
         verdict = "DIFF"
 
@@ -169,7 +184,8 @@ def compare(menu: str, live_meta_path=None, cache_root=DEFAULT_CACHE_ROOT,
                  "live_sha256": sha256(live_txt), "cache_sha256": sha256(cache_txt)},
         "img": {"live": meta.get("imgCount"), "baseline": (manifest or {}).get("realImgs"),
                 "equal": img_ok, "hidden_live": meta.get("hiddenImgs"),
-                "hidden_baseline": (manifest or {}).get("hiddenImgs")},
+                "hidden_baseline": (manifest or {}).get("hiddenImgs"),
+                "md5_equal": md5_ok, "live_md5_count": len(live_md5)},
         "sections": {"live": len(meta.get("headings") or []), "baseline": (manifest or {}).get("sections"),
                      "equal": sec_ok},
     }
@@ -189,6 +205,8 @@ def render(res) -> str:
         i, s = res["img"], res["sections"]
         L.append("  图片：快检 %s / 清单 %s（%s）｜隐藏 %s / %s"
                  % (i["live"], i["baseline"], "一致" if i["equal"] else "不一致", i["hidden_live"], i["hidden_baseline"]))
+        md5_txt = {True: "一致", False: "不一致", None: "无法核对（清单缺 imageMd5 或快检图无 md5 → 降级）"}[i.get("md5_equal")]
+        L.append("  图片 md5：快检 %s 张（%s）" % (i.get("live_md5_count"), md5_txt))
         L.append("  章节：快检 %s / 清单 %s（%s）"
                  % (s["live"], s["baseline"], "一致" if s["equal"] else "不一致"))
     else:
@@ -198,7 +216,7 @@ def render(res) -> str:
     if res["verdict"] == "ZERO_DIFF":
         L.append("  → 快路径：只登记「确认+改名/文档头更新」＋差异报告（零差异证据），不深采")
     elif res["verdict"] == "ZERO_DIFF_TEXT":
-        L.append("  → 文本零差异；图片/章节未核对——人工确认无图变更后可走快路径，否则深采")
+        L.append("  → 文本零差异；图片 md5/章节未核对（降级）——不得直接免深采；需深采回填清单(imageMd5)后再判")
     else:
         L.append("  → 交深采（collect_lanhu_req.js 全流程 + 四道闸门）")
     return "\n".join(L)
@@ -219,30 +237,35 @@ def selftest():
     src = "993|100|span|||一、配送价格（配送费、快递费）\n1050|100|span|||配送费按重量段计费\n2000|50|input|||中通冷链"
     (cache_dir / "leaves_text.txt").write_text(src + "\n", encoding="utf-8")
     mf_root.mkdir(parents=True)
-    (mf_root / "doc.json").write_text(json.dumps({"menu": menu, "realImgs": 3, "hiddenImgs": 0, "sections": 1}, ensure_ascii=False), encoding="utf-8")
+    mf_doc = mf_root / "doc.json"
+    mf_doc.write_text(json.dumps({"menu": menu, "realImgs": 3, "hiddenImgs": 0, "sections": 1,
+                                  "imageMd5": ["h1", "h2", "h3"]}, ensure_ascii=False), encoding="utf-8")
 
-    def mk_live(name, text, img=3, heads=1):
+    def mk_live(name, text, img=3, heads=1, md5s=None):
         d = qc_root / sm / name
         d.mkdir(parents=True)
         (d / "leaves_text.txt").write_text(text + "\n", encoding="utf-8")
+        if md5s is None:
+            md5s = ["h1", "h2", "h3"][:img] if img <= 3 else ["h%d" % k for k in range(1, img + 1)]
         (d / "meta.json").write_text(json.dumps({"menu": menu, "outDir": str(d), "imgCount": img,
                                                  "hiddenImgs": 0,
+                                                 "imgs": [{"md5": m, "hidden": False} for m in md5s],
                                                  "headings": ["一、配送价格（配送费、快递费）"] * heads},
                                                 ensure_ascii=False), encoding="utf-8")
         return d / "meta.json"
 
     cases = []
-    # 1) 零差异（同样文本，空白不同也能归一化；不动 ||| 分隔符）
+    # 1) 零差异（同样文本，空白不同也能归一化；不动 ||| 分隔符；md5 集合一致）
     m1 = mk_live("2026-12-15T10-00-00", src.replace("配送费按重量段计费", "配送费 按 重量段 计费"))
-    r = compare(menu, m1, cache_root, None, qc_root)
+    r = compare(menu, m1, cache_root, mf_doc, qc_root)
     cases.append(("零差异", r["verdict"] == "ZERO_DIFF"))
     # 2) 文本差异
     m2 = mk_live("2026-12-15T10-01-00", src.replace("配送费按重量段计费", "配送费按单一口价计费"))
-    r = compare(menu, m2, cache_root, None, qc_root)
+    r = compare(menu, m2, cache_root, mf_doc, qc_root)
     cases.append(("文本差异", r["verdict"] == "DIFF" and not r["text"]["equal"]))
     # 3) 图片数不一致 → DIFF
     m3 = mk_live("2026-12-15T10-02-00", src, img=5)
-    r = compare(menu, m3, cache_root, None, qc_root)
+    r = compare(menu, m3, cache_root, mf_doc, qc_root)
     cases.append(("图片数不一致", r["verdict"] == "DIFF" and r["img"]["equal"] is False))
     # 4) 无采集缓存 → ValueError
     try:
@@ -270,6 +293,19 @@ def selftest():
     # 7) sourceLines 归一化（input 行/空行）
     txt = source_lines_text("1|2|span|||甲\n\n3|4|input|||乙 丙\n")
     cases.append(("sourceLines 归一化", txt == "甲\n乙丙"))
+    # 8) 图片数相同但 md5 不同 → DIFF（2026-12-17 加固：同数换图不得判零差异）
+    m8 = mk_live("2026-12-15T10-03-00", src, md5s=["h1", "h2", "x"])
+    r = compare(menu, m8, cache_root, mf_doc, qc_root)
+    cases.append(("图片同数换图→DIFF", r["verdict"] == "DIFF" and r["img"]["md5_equal"] is False))
+    # 9) 旧清单无 imageMd5 → 降级 ZERO_DIFF_TEXT（不得免深采）
+    mf_doc.write_text(json.dumps({"menu": menu, "realImgs": 3, "hiddenImgs": 0, "sections": 1}, ensure_ascii=False), encoding="utf-8")
+    try:
+        m9 = mk_live("2026-12-15T10-04-00", src)
+        r = compare(menu, m9, cache_root, mf_doc, qc_root)
+        cases.append(("旧清单缺 imageMd5→降级", r["verdict"] == "ZERO_DIFF_TEXT" and r["img"]["md5_equal"] is None))
+    finally:
+        mf_doc.write_text(json.dumps({"menu": menu, "realImgs": 3, "hiddenImgs": 0, "sections": 1,
+                                      "imageMd5": ["h1", "h2", "h3"]}, ensure_ascii=False), encoding="utf-8")
 
     bad = 0
     for name, okk in cases:
