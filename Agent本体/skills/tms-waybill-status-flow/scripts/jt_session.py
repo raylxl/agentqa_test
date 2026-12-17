@@ -9,7 +9,7 @@ token 技能的默认账号是 总部测试账号（手机号见 credentials.jso
 账号来源（按序）：
   1. 环境变量 JT_ACCOUNTS（JSON 字符串：{"7890": {"user":"..","pass":".."}}）
   2. 同目录 accounts.json（本地文件，不入库）
-  3. 内置兜底：13764213409 / 123456（卢传奇阜阳一级网点 7890，测试专用）
+  3. 内置兜底：读环境变量 JT_TEST_USER / JT_TEST_PASSWORD（测试账号，不写死在仓内）
 """
 from __future__ import annotations
 
@@ -25,10 +25,12 @@ TENANT_ID = 1  # 冷链快运（总部），造数回切首选
 HERE = os.path.dirname(os.path.abspath(__file__))
 ACCOUNTS_FILE = os.path.join(HERE, "accounts.json")
 
-# 测试环境固定测试账号（口令 123456，老板测试号，仅测试环境可用）
+# 测试账号不落仓：优先 JT_ACCOUNTS / accounts.json，兜底读环境变量（2026-12-17 脱敏）
+_TEST_USER = os.environ.get("JT_TEST_USER", "")
+_TEST_PASS = os.environ.get("JT_TEST_PASSWORD", "")
 FALLBACK = {
-    "_default": {"user": "13764213409", "pass": "123456"},
-    "7890": {"user": "13764213409", "pass": "123456"},      # 卢传奇阜阳一级网点
+    "_default": {"user": _TEST_USER, "pass": _TEST_PASS},
+    "7890": {"user": _TEST_USER, "pass": _TEST_PASS},      # 阜阳一级网点（测试专用）
 }
 
 

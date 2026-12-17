@@ -54,9 +54,9 @@
       "note": "2026-12-17 重投影：验门增 cert_audit；副本与本体一致"
     },
     "usecase-pipeline": {
-      "source_commit": "3dffc81",
+      "source_commit": "5dcfafb",
       "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：预检15项/cert_gate 复签与选证修正/cert_audit/certificate.tpl 修复记录须列TC（脚本注释已泛化）；内部脚本与 12.24 runbook 仍不投影；12-17 既有公司举例已泛化（过公司词表）"
+      "note": "2026-12-17 重投影：预检15项/cert_gate 复签与选证修正/cert_audit/certificate.tpl 修复记录须列TC（脚本注释已泛化）；内部脚本与 12.24 runbook 仍不投影；12-17 既有公司举例已泛化（过公司词表）；12-17 合入远端 0d161ce 后复核副本=本体（diff 0），盖章 5dcfafb"
     },
     "usecase-qc": {
       "source_commit": "99b8d8b",
@@ -76,6 +76,12 @@
   },
   "excluded": {
     "lanhu-axure-pull": "绑定蓝湖/Axure 具体工具，不投影",
-    "lanhu-req-extract": "绑定蓝湖需求采集工具，不投影"
+    "lanhu-req-extract": "绑定蓝湖需求采集工具，不投影",
+    "jingtian-token": "公司专属（鲸天/TMS 接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-arbitration-flow": "公司专属（鲸天/TMS 接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-error-regression": "公司专属（鲸天/TMS 接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-qa-kit": "公司专属（鲸天/TMS 接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-waybill-record": "公司专属（鲸天/TMS 接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-waybill-status-flow": "公司专属（鲸天/TMS 接线与账号），不进通用手艺包；2026-12-17 远端合入时登记"
   }
 }

@@ -78,9 +78,10 @@ GET /waybills/web/waybill/details?waybillNo=<单号>
 
 ```json
 {
-  "7890":   {"user": "13764213409", "pass": "123456"},
-  "400001": {"user": "13xxxxxxxxx", "pass": "xxxxxx"}
+  "7890":   {"user": "<测试账号手机号>", "pass": "<测试口令>"},
+  "400001": {"user": "<测试账号手机号>", "pass": "<测试口令>"}
 }
+> 账号/口令不得写进仓内：放 accounts.json（不入库）或 JT_ACCOUNTS 环境变量；兜底读 JT_TEST_USER / JT_TEST_PASSWORD。
 ```
 
 或用环境变量 `JT_ACCOUNTS`（JSON 字符串）。没配到专用账号会退到 `_default`。

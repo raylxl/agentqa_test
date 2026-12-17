@@ -7,7 +7,7 @@
 
 | 目录 | 是什么 | 出门规则 |
 |---|---|---|
-| `Agent本体\` | 运行本体：**19 个技能目录**（16 个流程技能 + 3 个环境技能联接）+ **10 个 hook**（判定闸：正本拦截/重读提醒/拍板对账/记忆守卫 + 回合收口 qa_stop_close；记账与注入：工具时刻/回合起/回合止/会话记忆注入；另有 qa_timing_gate 已落盘、待放开）+ `tools\qa_gate.py`（宿主无关闸门 CLI：check/hook/list/selftest）+ `tools\gen_inventory.py`（技能/hook/端口口径单源，三方比对）+ `tools\secrets_audit.py`（源码凭证明文门禁）+ `tools\projection_check.py`（本体→手艺包投影漂移）+ `tools\verify_copies.py`（副本按角色比对）+ `tools\metrics_quality.py`（质量度量可算集）+ `tools\rewire.py`（接线与改名）+ `pack_for_colleague.py`（历史兼容出包器，现行分发走 Git）+ `memory_health_check.py`（记忆体检）+ `migrate_paths.py`（换机路径换算）+ `timeline_check.py`（计时校验） | 参数化后可出门；hooks 逻辑通用 |
+| `Agent本体\` | 运行本体：**25 个技能目录**（22 个流程技能 + 3 个环境技能联接）+ **10 个 hook**（判定闸：正本拦截/重读提醒/拍板对账/记忆守卫 + 回合收口 qa_stop_close；记账与注入：工具时刻/回合起/回合止/会话记忆注入；另有 qa_timing_gate 已落盘、待放开）+ `tools\qa_gate.py`（宿主无关闸门 CLI：check/hook/list/selftest）+ `tools\gen_inventory.py`（技能/hook/端口口径单源，三方比对）+ `tools\secrets_audit.py`（源码凭证明文门禁）+ `tools\projection_check.py`（本体→手艺包投影漂移）+ `tools\verify_copies.py`（副本按角色比对）+ `tools\metrics_quality.py`（质量度量可算集）+ `tools\rewire.py`（接线与改名）+ `pack_for_colleague.py`（历史兼容出包器，现行分发走 Git）+ `memory_health_check.py`（记忆体检）+ `migrate_paths.py`（换机路径换算）+ `timeline_check.py`（计时校验） | 参数化后可出门；hooks 逻辑通用 |
 | `手艺包\` | 通用方法论分发件（标准 v4.0/接口 v1.2 + 提示词与模板八件 + 机检 + 十四技能通用副本），git 管理 | **发版机检全绿才出门**（零公司数据） |
 | `公司包\` | 公司家底：agent-company.json（公司适配 48+ 值）+ agent-secrets.json（**明文账密/DB 连接唯一落点**）+ 词表 + param_check + 9 个环境/业务技能 | **整包永不出门**（已列禁发清单） |
 
