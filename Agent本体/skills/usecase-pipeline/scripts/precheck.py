@@ -5,8 +5,8 @@
         / fix_regress（修复回归包：BOM/四格编号/预期跨引用/机制括号/章节计数/导出列/政策键）
         / policy_key_scan（跨章造数政策键冲突；预检内以 --warn-only 信息位运行）。
 全部为只读脚本；任一非零 → 退出码 1。**预检不替代门禁 A/B**，只减少修复轮次。
-门数：传 --baseline-book 时 13 道；不传（新需求首版）时 coverage-parity 跳过，实跑 12 道。
---skip-gates 只跳过 lint 分章 / lint 成册 / assemble / governance 四道，内容门 8 道照跑。
+门数：满配 15 道 = 基础 13 道 + 条件 2 道；基础 13 = 四道门禁 + 9 内容门（challenger-preflight/provenance/anchor/R3/fix-regress/policy-key/amount-audit/r3-group/coverage-parity；不传 --baseline-book 时 coverage-parity 跳过实跑 12 道）；条件 2 = coverage-seed（传 --seed 时）/ assertion-strength（传 --assertion-rules 时）。声明常量 FULL_GATE_COUNT 供 skill_lint 对账。
+--skip-gates 只跳过 lint 分章 / lint 成册 / assemble / governance 四道，内容门照跑。
 分章目录里的本地 _assemble.py 不会被预检代跑（它会写活源成册），请单独执行。
 
 用法：
@@ -16,6 +16,8 @@
   python precheck.py --selftest
 """
 import argparse, concurrent.futures as cf, glob, json, os, re, subprocess, sys
+
+FULL_GATE_COUNT = 15  # 满配门数（基础 13 + 条件 coverage-seed/assertion-strength 2）；skill_lint 对账以此为准
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS_ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))

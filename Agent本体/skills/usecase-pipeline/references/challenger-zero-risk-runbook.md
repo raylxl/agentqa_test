@@ -40,7 +40,7 @@ python -X utf8 "{paths.pipeline_assets}/scripts/precheck.py" \
   --letters <拍板字母集> --strategy-card "<BRIEF>" --lint-warn
 ```
 
-预检现含 **13 项**：lint 分章/成册、assemble、governance、challenger-preflight、provenance、coverage-parity、anchor、R3、fix_regress、policy_key、amount_audit、r3_group。
+预检满配 **15 项** = 基础 13（lint 分章/成册、assemble、governance、challenger-preflight、provenance、coverage-parity、anchor、R3、fix_regress、policy_key、amount_audit、r3_group）＋ 条件 2（`--seed` coverage-seed / `--assertion-rules` assertion-strength；2026-12-17 增）。
 
 ```bash
 # 覆盖等价门（有上一版已签发册时硬门；新需求首版记 BLOCKED 跳过）
@@ -123,15 +123,16 @@ python -X utf8 "{paths.pipeline_assets}/scripts/cert_report_gen.py" \
   --book "<成册>" --governance "<治理.json>" --timeline-id "<册名>" \
   --out-cert "<证书>" --out-report "<报告>"
 python -X utf8 "{paths.pipeline_assets}/scripts/cert_gate.py" "<成册>" --require-precheck-fields --require-rounds --require-coverage-parity --require-provenance  # 首版加 --first-version 并在证书注明“首版无基线”
+python -X utf8 "{paths.pipeline_assets}/scripts/cert_audit.py" "<成册>" --chapter-dir "<分章目录>" --require-claims  # 2026-12-17 加：声称真实性抽检（声称 TC 存在性/条数与优先级对账/轮次复核；新册修复记录零 TC 声称即红=退回补证）
 ```
-- 证书必须含「预检结果」（13 项）、「质疑轮次」（轮1 全量/轮2 全量/轮3 聚焦；`--require-rounds` 机检 ≥3 轮且含全量轮）、「覆盖等价」「溯源」；逐条 grep 声称的整改是否真实存在。
+- 证书必须含「预检结果」（15 项满配，写明本次实跑项数/命中/清零/挂账）、「质疑轮次」（轮1 全量/轮2 全量/轮3 聚焦；`--require-rounds` 机检 ≥3 轮且含全量轮）、「覆盖等价」「溯源」；逐条声称的整改须真实存在，由 `cert_audit.py` 独立抽检（声称 TC 存在性/条数优先级对账/轮次）——红=退回补证。
 - 轮3 仍有新硬性→追加轮4 聚焦；不得把“轮3 有新增”写成收敛。
 
 ## 8. 时间预算（60~70 分钟）
 
 | 阶段 | 动作 | 预算 |
 | --- | --- | ---: |
-| 1 | 预检 13 项 + 基线影响清单 + 覆盖等价 + 溯源索引 | 8~13 分 |
+| 1 | 预检 15 项满配 + 基线影响清单 + 覆盖等价 + 溯源索引 | 8~13 分 |
 | 2 | 快照 + sha256 | 1 分 |
 | 3 | 轮1 全量 A/B（并行） | 20~25 分 |
 | 4 | 轮1 修复 + 重组装 + 门禁 | 15~20 分 |

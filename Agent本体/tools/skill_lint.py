@@ -40,7 +40,11 @@ PRECHECK_CLAIM_RX = re.compile(r"(?:预检|precheck)[^\d\n]{0,8}?(\d+)\s*(?:项|
 def _precheck_declared() -> int | None:
     if not PRECHECK_PY.is_file():
         return None
-    m = re.search(r"传\s*--baseline-book\s*时\s*(\d+)\s*道", PRECHECK_PY.read_text(encoding="utf-8", errors="replace"))
+    src = PRECHECK_PY.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"^FULL_GATE_COUNT\s*=\s*(\d+)", src, re.M)   # 首选代码常量（防 docstring 漂移）
+    if m:
+        return int(m.group(1))
+    m = re.search(r"传\s*--baseline-book\s*时\s*(\d+)\s*道", src)
     return int(m.group(1)) if m else None
 
 
