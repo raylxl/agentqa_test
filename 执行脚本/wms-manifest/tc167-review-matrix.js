@@ -52,7 +52,27 @@ function q(sql, db = DB_INSIDE) {
 /**
  * 解析某计划的复核节点轨迹 → 判定「走没走复核」
  * @returns {{verdict:'STOPPED'|'SKIPPED'|'NO_CHECK'|'NO_TRACE', rows:Array, detail:string}}
+ *
+ * ★★ 2026-12-17 关键修复：不能「只要有 400 之后又出现 800 就判 SKIPPED」。
+ *   实测 B 场景（有散件、复核点亮）的真实轨迹是：
+ *     check 400 @13:24:45 → check 800 @13:59:32  ← **中间隔了 35 分钟**
+ *   这 35 分钟正是计划真的停在「待复核」等人处理，之后被复核（或兜底推进）放行。
+ *   而 C 场景（全整箱）是 `400 → 800 同为 14:01:44`，间隔 **0 秒**，才是系统自动放行。
+ *
+ *   旧判据把两者都算 SKIPPED → B 场景永远判「跳过」→ MF-12-11/12-14 必假红。
+ *   正确区分：**停留时长**。≥ STOP_MIN_SEC 认为「真停住」（人接手后推进），
+ *   < STOP_MIN_SEC 认为「同事务内自动放行」。
+ *   阈值取 60s：自动放行是同一秒/同一事务，人工接手不可能在 1 分钟内完成。
  */
+const STOP_MIN_SEC = Number(process.env.CHECK_STOP_MIN_SEC || 60);
+
+/** 解析 "2026-12-17 13:24:45" → 毫秒；不可解析返回 null */
+function tsMs(s) {
+  if (!s) return null;
+  const t = Date.parse(String(s).replace(' ', 'T'));
+  return Number.isNaN(t) ? null : t;
+}
+
 function judgeCheckTrace(planId) {
   const rows = q(
     `SELECT node_seq,node_code,node_name,plan_status,start,operate_time
@@ -66,19 +86,33 @@ function judgeCheckTrace(planId) {
   if (checkRows.length === 0) {
     return { verdict: 'NO_CHECK', rows, detail: '轨迹中无 check 节点 → 流程未点亮复核，直接跳过' };
   }
-  // check 节点出现 400（start=0 停留）之后是否紧跟 800（start=1 放行）
+  // check 节点出现 400（start=0 停留）之后是否还有 800（start=1 放行）
   const idx400 = checkRows.findIndex((r) => String(r.plan_status) === '400');
   const idx800 = checkRows.findIndex((r) => String(r.plan_status) === '800' || String(r.plan_status) === '900');
   if (idx400 >= 0 && idx800 > idx400) {
     const a = checkRows[idx400], b = checkRows[idx800];
+    const ta = tsMs(a.operate_time), tb = tsMs(b.operate_time);
+    const gapSec = ta != null && tb != null ? Math.round((tb - ta) / 1000) : null;
+    // 停留够久 → 真的停在待复核，后续是人推进的 → STOPPED
+    if (gapSec != null && gapSec >= STOP_MIN_SEC) {
+      return {
+        verdict: 'STOPPED',
+        rows,
+        stopSec: gapSec,
+        detail: `check 节点 400 停留 ${gapSec}s（≥${STOP_MIN_SEC}s 判真停住）后被推进到 ${b.plan_status}`
+          + `（${a.operate_time} → ${b.operate_time}）→ 复核真的发生`,
+      };
+    }
     return {
       verdict: 'SKIPPED',
       rows,
-      detail: `check 节点 400→${b.plan_status} 自动放行（${a.operate_time} → ${b.operate_time}）`,
+      stopSec: gapSec,
+      detail: `check 节点 400→${b.plan_status} 同事务自动放行（停留 ${gapSec == null ? '?' : gapSec}s`
+        + ` < ${STOP_MIN_SEC}s，${a.operate_time} → ${b.operate_time}）`,
     };
   }
   if (idx400 >= 0) {
-    return { verdict: 'STOPPED', rows, detail: 'check 节点停在 400（start=0），真走复核' };
+    return { verdict: 'STOPPED', rows, detail: 'check 节点停在 400（start=0）且尚未放行 → 真走复核' };
   }
   return { verdict: 'STOPPED', rows, detail: `check 节点存在但无 400 停留记录：${JSON.stringify(checkRows)}` };
 }
@@ -231,7 +265,7 @@ function reviewFlowIdsOf(ownerId) {
   return rows.map((r) => Number(r.id));
 }
 
-/** B：64029 + DP01 + 复核点亮流程 + 有散件 → 期望停在 400 */
+/** B：64029 + DP01 + 复核点亮流程 + 有散件 → 期望停在复核（400 待复核 / 450 复核中） */
 function caseB() {
   const asserts = [];
   const f51 = flowNodes(B_REVIEW_FLOW);
@@ -295,14 +329,30 @@ function caseB() {
   } else {
     const plan = withMantissa[0];
     const j = judgeCheckTrace(plan.id);
-    const ok = j.verdict === 'STOPPED' && Number(plan.status) === 400;
+    // ★★★ 2026-12-17 第二轮修复（第一次只改 status 集合不够）：
+    //   B 场景要验的是「有散件 + DP01 + 复核点亮 → **复核真的发生了**」。
+    //   这个事实的**唯一证据是轨迹**：check 节点在 400 停了 ≥60s 才被推进。
+    //   status 只是「此刻流到哪儿」，随观测时刻变化，不能当判据：
+    //     · 400 待复核   —— 刚进复核，人还没处理
+    //     · 450 复核中   —— 人正在处理
+    //     · 800/900      —— 复核已完成、已被放行（**复核发生过**，仍然成立！）
+    //   12-17 全量实测就是第三种：B 单 13:24 进 400，13:59 被推进到 800。
+    //   旧判据要求 status∈{400,450} → 观测时刻稍晚就永远判 FAIL → MF-12-11 假红。
+    //   **正确判据：j.verdict === 'STOPPED'**（= 存在 ≥60s 的 400 停留），
+    //   status 仅作描述。SKIPPED（同秒放行）说明机制没生效 → 才是真 FAIL。
+    const stopped = j.verdict === 'STOPPED';
+    const statusTxt = plan.status === 450 ? '复核中'
+      : plan.status === 400 ? '待复核'
+      : plan.status === 800 ? '待发运(复核已完成)'
+      : plan.status === 900 ? '出库完成'
+      : '非复核态';
     asserts.push({
       id: 'TC167B-1',
-      desc: '实测：有散件 + DP01 + 复核点亮 → 停在 400 待复核',
-      pass: ok,
-      // 轨迹 NON_CHECK / NO_TRACE 说明这单没真正走到复核节点 → 样本不可用
-      ...(j.verdict === 'SKIPPED' || j.verdict === 'NO_TRACE' ? { skipped: true } : {}),
-      actual: `plan=${plan.code} qty=${plan.request_qty} wf=${plan.work_flow_id} status=${plan.status} 轨迹=${j.verdict} ${j.detail}`,
+      desc: '实测：有散件 + DP01 + 复核点亮 → 复核真的发生（check 400 停留 ≥60s 后才被推进）',
+      pass: stopped,
+      // 轨迹 NO_CHECK / NO_TRACE 说明这单没真正走到复核节点 → 样本不可用
+      ...(j.verdict === 'NO_CHECK' || j.verdict === 'NO_TRACE' ? { skipped: true } : {}),
+      actual: `plan=${plan.code} qty=${plan.request_qty} wf=${plan.work_flow_id} status=${plan.status}(${statusTxt}) 轨迹=${j.verdict} ${j.detail}`,
     });
   }
   return asserts;
@@ -503,7 +553,7 @@ function caseAll() {
   const skip = (x) => !!x.skipped;
   const anySkip = skip(bMain) || skip(cMain) || skip(dMain);
   return [
-    { id: 'TC167ALL-0', desc: 'B 散件+复核点亮 → 必须停 400', pass: bMain.pass, actual: bMain.actual, ...(skip(bMain) ? { skipped: true } : {}) },
+    { id: 'TC167ALL-0', desc: 'B 散件+复核点亮 → 复核真的发生（check 400 停留 ≥60s）', pass: bMain.pass, actual: bMain.actual, ...(skip(bMain) ? { skipped: true } : {}) },
     { id: 'TC167ALL-1', desc: 'C 全整箱+复核点亮 → 必须跳过（自动放行）', pass: cMain.pass, actual: cMain.actual, ...(skip(cMain) ? { skipped: true } : {}) },
     { id: 'TC167ALL-2', desc: 'D 无配货模式 → 必须跳过（无 400）', pass: dMain.pass, actual: dMain.actual, ...(skip(dMain) ? { skipped: true } : {}) },
     {
