@@ -25,7 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent_paths  # noqa: E402
 
 JT = Path(agent_paths.resolve("jt_chrome") or "D:/tester/ZCodetest/jt_chrome")
-SKILL = JT.parent / "agentqa_test" / "公司包" / "skills" / "zbase-log-query" / "scripts" / "zlog_query.js"
+_PKG = Path(__file__).resolve().parents[2]
+SKILL = _PKG / "公司包" / "skills" / "zbase-log-query" / "scripts" / "zlog_query.js"
 OUT_DIR = Path(agent_paths.resolve("ai_test") or "D:/tester/ZCodetest/AiTest")
 
 

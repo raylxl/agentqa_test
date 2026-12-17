@@ -236,7 +236,7 @@ def upgrade(new_root: Path, old_root: Path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-rewire", action="store_true", help="跳过接线（本机双环境试验用）")
-    ap.add_argument("--host", help="非交互指定接入宿主（逗号分隔：zcode,workbuddy,claude,codex,codebuddy,opencode）")
+    ap.add_argument("--host", help="非交互指定接入宿主（逗号分隔：zcode,workbuddy,claude,codex,codebuddy）")
     ap.add_argument("--no-zcode", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--skip-deps", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--force", action="store_true", help="允许在 D:\\tester\\ZCodetest 正本目录执行")
@@ -342,6 +342,23 @@ def main():
         sys.exit(1)
     ok("内嵌路径已全量换算为本目录（原件备份在 _migrate_backup_*\\）")
 
+    # ── 3.5 本机路径覆盖（2026-12-11：git 克隆/换机后 agent-company.json 里仍是打包人绝对路径）──
+    #     migrate_paths 只认两个历史根，认不出 C:/Users/<别人>/... 这类路径；
+    #     这里生成 agent-company.local.json 做机器级覆盖，共享正本保持原样以便 git pull。
+    print("── 本机路径覆盖 ──")
+    ilp = HERE / "init_local_paths.py"
+    if ilp.is_file():
+        r = subprocess.run([sys.executable, str(ilp), "--workspace", str(ROOT).replace("\\", "/")],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        lines = [x for x in (r.stdout or "").strip().splitlines() if x.strip()]
+        print("\n".join("    " + x for x in lines[-4:]))
+        if r.returncode == 0:
+            ok("agent-company.local.json 已按本机路径生成（共享正本未改动，可继续 git pull）")
+        else:
+            print("    [黄] 本机路径覆盖未完成（见上方输出）——路径可能指向打包人机器")
+    else:
+        print("    [跳过] 未找到 init_local_paths.py（老版本包）")
+
     # ── 4. 文档通用化（包内说明文档的 D:\tester\ZCodetest 字样改为本目录，同事看到的就是自己的路径）──
     print("── 文档通用化 ──")
     root_win = str(ROOT).replace("/", "\\")
@@ -397,13 +414,8 @@ def main():
         hosts.append(("Codex", "九成（.codex\\skills 原生技能目录联接；无工具级 hooks→软闸）", "codex", ["--codex"]))
     if real_use(home / ".codebuddy", ["skills", "config.json", "config.toml", "sessions"]):
         hosts.append(("CodeBuddy", "试验档（仅 CLI/skills 形态接线；IDE 插件版走手艺包三步，兼容性需同事真机复验）", "codebuddy", ["--codebuddy"]))
-    oc_home = Path(os.environ.get("OPENCODE_CONFIG_DIR")
-                   or ((Path(os.environ.get("XDG_CONFIG_HOME") or (home / ".config"))) / "opencode")).expanduser()
-    if real_use(oc_home, ["opencode.json", "opencode.jsonc", "plugins", "skills"]):
-        hosts.append(("OpenCode", "100%（技能走 ~/.claude/skills 兼容源；闸门=自动加载插件位，拦截即中止工具调用）",
-                      "opencode", ["--opencode"]))
     if not hosts and not args.skip_rewire:
-        red(f"未检测到任何宿主（ZCode / WorkBuddy / Claude Code / Codex / CodeBuddy / OpenCode）——安装未完成；装任一后重跑 {LAUNCHER}")
+        red(f"未检测到任何宿主（ZCode / WorkBuddy / Claude Code / Codex / CodeBuddy）——安装未完成；装任一后重跑 {LAUNCHER}")
         sys.exit(1)
     else:
         print(f"    检测到 {len(hosts)} 个宿主（接入与否由你决定）：")

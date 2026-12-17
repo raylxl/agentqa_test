@@ -30,6 +30,10 @@ def _find_company_cfg():
     cand = os.path.join(base, "agent-company.json")
     if os.path.isfile(cand):
         return cand
+    # 专家包布局（2026-12-04）：技能扁平置于 <包根>/skills 时，配置在 <包根>/公司包/ 下
+    pkg_cand = os.path.join(base, "公司包", "agent-company.json")
+    if os.path.isfile(pkg_cand):
+        return pkg_cand
     parent = os.path.join(base, "..")
     try:
         for name in sorted(os.listdir(parent)):

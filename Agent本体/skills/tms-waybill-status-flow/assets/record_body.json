@@ -1,0 +1,350 @@
+{
+  "testFlag": "test",
+  "productTypeCode": "PRODUCT_JHD",
+  "temperatureRangeCode": "FREEZE",
+  "serviceTypeCode": "DELIVERY",
+  "pickTypeCode": null,
+  "waybillNo": null,
+  "customerNo": null,
+  "consigneeEmployeeName": "上海青浦一级网点测试",
+  "pickTypeName": null,
+  "productClass": "冷链快运(原零担/小件)",
+  "temperatureRangeName": "冷冻",
+  "serviceTypeName": "派送",
+  "productClassCode": "PRODUCT_GRPOUP_LLKY",
+  "consigneeEmployeeCode": "4000010002",
+  "consigneeEmployeeMobile": "13764213409",
+  "waybillTime": "",
+  "sourceCode": "WEB_SITE",
+  "returnTypeName": null,
+  "returnNo": "",
+  "returnType": null,
+  "returnTypeCode": null,
+  "returnWaybillRemark": null,
+  "remark": "自动化测试",
+  "sender": {
+    "senderName": "上海1",
+    "senderCompany": "上海1",
+    "senderMobile": "18261616364",
+    "senderPhone": null,
+    "sendAddr": [
+      {
+        "code": "340000",
+        "name": "安徽省"
+      },
+      {
+        "code": "341200",
+        "name": "阜阳市"
+      },
+      {
+        "code": "341226",
+        "name": "颍上县"
+      },
+      {
+        "code": "341226100000",
+        "name": "慎城镇"
+      }
+    ],
+    "senderFullAddress": "安徽省阜阳市颍上县管仲街",
+    "legalPerson": "ALL",
+    "sendOrgName": "卢传奇阜阳一级网点-自动化测试-勿动",
+    "usedPackFlag": null,
+    "sendOrgCode": "7890",
+    "legalPersonCode": "ALL",
+    "senderId": "539",
+    "senderCustomerCode": "9000031638",
+    "addressId": 1501,
+    "senderTag": "GEN",
+    "senderAddress": "安徽省阜阳市颍上县管仲街",
+    "senderProvinceCode": "340000",
+    "senderCityCode": "341200",
+    "senderAreaCode": "341226",
+    "senderTownCode": "341226100000",
+    "lon": "116.26825990436",
+    "lat": "32.639569932736",
+    "pickTypeCode": null,
+    "pickTypeName": null,
+    "senderNationCode": "CN",
+    "senderNationName": "中国",
+    "senderPostcode": "",
+    "senderLocation": "116.26825990436,32.639569932736",
+    "sendSpecialAreas": [],
+    "senderProvinceName": "安徽省",
+    "senderCityName": "阜阳市",
+    "senderAreaName": "颍上县",
+    "senderTownName": "慎城镇"
+  },
+  "consignee": {
+    "consigneeName": "安徽1",
+    "consigneeCompany": "安徽1",
+    "consigneeMobile": "18056868110",
+    "consigneePhone": null,
+    "consigneeAddr": [
+      {
+        "code": "340000",
+        "name": "安徽省"
+      },
+      {
+        "code": "340100",
+        "name": "合肥市"
+      },
+      {
+        "code": "340111",
+        "name": "包河区"
+      },
+      {
+        "code": "340111008000",
+        "name": "滨湖世纪社区街道"
+      }
+    ],
+    "consigneeFullAddress": "安徽省合肥市包河区中山路180号合肥师范附属小学第三小学(贵阳路校区)",
+    "map": null,
+    "consigneeExplain": null,
+    "sendDistance": "376.63",
+    "dispatchOrgName": "卢传奇合肥一级网点--ZDH-WD",
+    "sellSelectOrgTag": 2,
+    "sendNotice": null,
+    "siteInfo": null,
+    "dispatchBelongOrgName": "卢传奇合肥一级网点--ZDH-WD",
+    "parentCenterOrgName": "卢传奇安徽分拨中心（zdh勿动）",
+    "dispatchOrgCode": "436780",
+    "dispatchBelongOrgCode": "436780",
+    "insteadDispatchOrgCode": null,
+    "consigneeId": "1715",
+    "consigneeCustomerCode": "966865",
+    "addressId": 4431,
+    "consigneeTag": "GEN",
+    "consigneeAddress": "安徽省合肥市包河区中山路180号合肥师范附属小学第三小学(贵阳路校区)",
+    "consigneeProvinceCode": "340000",
+    "consigneeCityCode": "340100",
+    "consigneeAreaCode": "340111",
+    "consigneeTownCode": "340111008000",
+    "lon": "117.277206",
+    "lat": "31.726636",
+    "parentBmsCenterOrgCode": "300001",
+    "parentBmsCenterOrgName": "上海财务中心CS",
+    "parentCenterOrgCode": "412345",
+    "dispatchSpecialAreas": [
+      {
+        "areaCode": null,
+        "areaName": null,
+        "specialAreasType": null,
+        "specialAreaAddress": null
+      }
+    ],
+    "orgLon": "121.201641",
+    "orgLat": "31.230271",
+    "centerDistance": "1446.39",
+    "serviceTypeCode": "DELIVERY",
+    "serviceTypeName": "派送",
+    "deliverTypeName": "派送",
+    "deliverTypeCode": "DELIVERY",
+    "truckTypeName": null,
+    "consigneeNationCode": "CN",
+    "consigneeNationName": "中国",
+    "terminalTransportType": "SELF_OWNED",
+    "pickOrgAddress": null,
+    "appointmentDeliverTime": "",
+    "appointmentDeliverEndTime": "",
+    "floorLevel": "",
+    "hallTag": "",
+    "consigneePostcode": "",
+    "consigneeLocation": "117.277206,31.726636",
+    "consigneeProvinceName": "安徽省",
+    "consigneeCityName": "合肥市",
+    "consigneeAreaName": "包河区",
+    "consigneeTownName": "滨湖世纪社区街道"
+  },
+  "goods": {
+    "goodsName": "1",
+    "goodsType": "预制菜",
+    "packageTypeName": "泡沫箱",
+    "goodsDetails": null,
+    "totalSettlementVolume": "1",
+    "totalActWeight": "601",
+    "totalSettlementWeight": "601",
+    "totalCargoCount": "1",
+    "isStackable": null,
+    "goodsCode": "37",
+    "packageTypeCode": "泡沫箱",
+    "goodsLines": [
+      {
+        "goodsName": "1",
+        "goodsType": "预制菜",
+        "goodsCode": "37",
+        "packageTypeName": "泡沫箱",
+        "goodsCount": "1",
+        "actWeight": "1",
+        "volume": "1",
+        "settlementWeight": "333.00",
+        "lengthUnit": "cm"
+      }
+    ],
+    "spec": ""
+  },
+  "cost": {
+    "paymentWayInfo": [
+      {
+        "payType": "CASH",
+        "amount": 1
+      }
+    ],
+    "costItems": [
+      {
+        "costCode": "Y",
+        "costName": "运费",
+        "cost": 0,
+        "costType": 1
+      },
+      {
+        "costCode": "SM",
+        "costName": "申明价值",
+        "cost": 1,
+        "costType": 1
+      },
+      {
+        "costCode": "OTHER",
+        "costName": "其他费用",
+        "cost": 0,
+        "costType": 1
+      },
+      {
+        "costCode": "YS",
+        "costName": "应收帐款",
+        "cost": 0,
+        "costType": 1
+      },
+      {
+        "costCode": "DJ",
+        "costName": "定金",
+        "cost": 0,
+        "costType": 1
+      },
+      {
+        "costCode": "30",
+        "costName": "加收转运费",
+        "cost": 1332,
+        "costType": 2
+      },
+      {
+        "costCode": "50",
+        "costName": "二级出港服务费",
+        "cost": 1332,
+        "costType": 2
+      },
+      {
+        "costCode": "40",
+        "costName": "派件费",
+        "cost": 1332,
+        "costType": 2
+      },
+      {
+        "costCode": "20",
+        "costName": "转运费",
+        "cost": 33.3,
+        "costType": 2
+      },
+      {
+        "costCode": "80",
+        "costName": "保价费",
+        "cost": 999,
+        "costType": 2
+      },
+      {
+        "costCode": "90",
+        "costName": "管理服务费",
+        "cost": 666,
+        "costType": 2
+      },
+      {
+        "costCode": "60",
+        "costName": "二级进港服务费",
+        "cost": 1332,
+        "costType": 2
+      },
+      {
+        "costCode": "170",
+        "costName": "进仓服务费",
+        "cost": 0,
+        "costType": 2
+      },
+      {
+        "costCode": "110",
+        "costName": "到付款手续费",
+        "cost": 0,
+        "costType": 2
+      },
+      {
+        "costCode": "900",
+        "costName": "小网干线费",
+        "cost": 0,
+        "costType": 2
+      },
+      {
+        "costCode": "901",
+        "costName": "小网派件费",
+        "cost": 0,
+        "costType": 2
+      },
+      {
+        "costCode": "190",
+        "costName": "特殊派件费",
+        "cost": 0,
+        "costType": 2
+      },
+      {
+        "costCode": "902",
+        "costName": "小网操作费",
+        "cost": 0,
+        "costType": 2
+      },
+      {
+        "costCode": "240",
+        "costName": "包装服务费",
+        "cost": 0,
+        "costType": 2
+      },
+      {
+        "costCode": "70",
+        "costName": "操作费",
+        "cost": 66.6,
+        "costType": 2
+      },
+      {
+        "costCode": "825",
+        "costName": "集配站操作费",
+        "cost": 0,
+        "costType": 2
+      }
+    ]
+  },
+  "productTypeName": "鲸惠达",
+  "tagCode": "NON",
+  "serviceAppreciationCode": "NON",
+  "serviceAppreciation": "无",
+  "downPaymentBack": null,
+  "policyCode": null,
+  "channelCode": "",
+  "channelName": "",
+  "tagExtend": null,
+  "customerQuot": [],
+  "weightRatioId": null,
+  "settledWeightMethod": 1,
+  "weightRatio": 333,
+  "isInsuredPrice": "1",
+  "totalReCheckWeight": null,
+  "straightFlag": null,
+  "refrigerantPackagings": [],
+  "tripartiteSegmentCode": null,
+  "omsToken": null,
+  "routeId": "69d6fcfd0b952b511241d819",
+  "routeType": "100",
+  "punctualServiceTag": null,
+  "allRouteHourTime": null,
+  "branchFenceTag": null,
+  "isStackable": null,
+  "reverseFlag": "0",
+  "reverseType": null,
+  "reverseOrgCode": null,
+  "reverseSource": null
+}
