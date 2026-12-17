@@ -295,7 +295,9 @@ def lint_file(path: Path) -> dict:
 
 
 def _is_candidate(path: Path) -> bool:
-    if path.suffix.lower() not in (".md", ".csv"):
+    if path.suffix.lower() == ".csv":
+        return bool(NAME_BUTTON.match(path.name))
+    if path.suffix.lower() != ".md":
         return False
     if path.name == "00_索引.md":
         return "菜单" in path.parent.name
