@@ -41,6 +41,8 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 ——单命令完成 `begin --phase generate` 并打印检查清单；`--check` 退出码 1＝未开段，**禁开写**。
 （背景：2026-12-16 平台价格 12.24 生成段漏打点，只能 miss 申报 unknown；本脚本把"begin 先于一切读写"做成可执行前置，不再靠记忆。）
 
+**生成段自动收口（2026-12-17 增，堵 miss 漏打点）**：每个需求的 `_assemble.py` 设 `cfg.AUTO_TIMELINE_ID = "<册名>"`——`assemble_universal` 在组装全绿后**自动 `timeline_mark end --phase generate --artifact <成册> --evidence "assemble 全绿·N 条"`**，不再依赖人记得收口；未开段/已收口时只告警不阻断（组装成功不因计时失败回退）。动因=复跑 v1 与验证跑两次生成段漏 end，正式 net 只能 unknown；设了 AUTO_TIMELINE_ID 后 status 直接 GREEN。
+
 | 输入 | 位置约定 | 判据 |
 | --- | --- | --- |
 | **角色自检（L0）** | 《{standards.L0_角色}》（{paths.标准体系}） | 六层能力姿态＋**本任务全谱系清单**（功能/UI/性能/兼容/安全/体验：测哪几维、不测哪几维及理由；无明确要求的维度主动提出建议）；结论与标准定位结论并列记入 BRIEF 首行 |
