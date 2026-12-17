@@ -41,6 +41,8 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 ——单命令完成 `begin --phase generate` 并打印检查清单；`--check` 退出码 1＝未开段，**禁开写**。
 （背景：2026-12-16 平台价格 12.24 生成段漏打点，只能 miss 申报 unknown；本脚本把"begin 先于一切读写"做成可执行前置，不再靠记忆。）
 
+**生成段自动收口（2026-12-17 增，堵 miss 漏打点）**：每个需求的 `_assemble.py` 设 `cfg.AUTO_TIMELINE_ID = "<册名>"`——`assemble_universal` 在组装全绿后**自动 `timeline_mark end --phase generate --artifact <成册> --evidence "assemble 全绿·N 条"`**，不再依赖人记得收口；未开段/已收口时只告警不阻断（组装成功不因计时失败回退）。动因=复跑 v1 与验证跑两次生成段漏 end，正式 net 只能 unknown；设了 AUTO_TIMELINE_ID 后 status 直接 GREEN。
+
 | 输入 | 位置约定 | 判据 |
 | --- | --- | --- |
 | **角色自检（L0）** | 《{standards.L0_角色}》（{paths.标准体系}） | 六层能力姿态＋**本任务全谱系清单**（功能/UI/性能/兼容/安全/体验：测哪几维、不测哪几维及理由；无明确要求的维度主动提出建议）；结论与标准定位结论并列记入 BRIEF 首行 |
@@ -77,6 +79,14 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 **门禁并行（2026-12-14 增）**：lint(分章)／lint(成册)／assemble／governance 四道校验可用 `../usecase-pipeline/scripts/gate_all.py` 一次并行跑（语义与串行完全一致，仅省 20~30 秒）。**gate_all 的 `--book` 必填，需已成册；分章阶段先只跑 `md_casebook_lint --part --strict`，成册后再 gate_all（见 §3）。**
 
 ## 3. 组装与结构门禁（脚本）
+
+**覆盖种子检查（2026-12-17 增，首版漏覆盖的机器抓手）**：组装前先跑
+`python -X utf8 "../usecase-pipeline/scripts/coverage_seed_check.py" --chapter-dir "<分章目录>" --seed "_coverage_seed.json"`
+——seed 由 BRIEF §四 覆盖要求生成（`{章: [机构编码/样本名/关键枚举值,...]}`），每个 token 必须在本章 md 出现；缺失即红、先补条再组装。动因=充值 12.24 复跑 01 章漏 220313/220301 两样本、03 章漏未维护/四重命中，轮1 才被 A 门禁抓出，返工约 15 分钟。
+
+**断言强度检查（2026-12-17 增，种子检查的下一层）**：种子只保证"样本出现"，管不住"断言强度"——首版可能提到 220313 却没断言"不显示自身平台账户"。组装前再跑
+`python -X utf8 "../usecase-pipeline/scripts/assertion_strength_check.py" --chapter-dir "<分章目录>" --rules "../usecase-pipeline/references/assertion_rules.<域>.json"`
+——规则库把三轮质疑抓出的内容损失（如充值域 G1 自身排除/G2 支付方式优先/G3 汇付端到端/G4 拦截后余额/G9 费率符号/G11 对手机构/G13 未支付关闭状态）固化为 `{id, chapter, pattern, min|max, scope, severity, desc}`；`scope` 支持 body（标题/前置/步骤/预期，排除判断依据与测试方法）/steps/expected，负向规则用 `max=0`。缺失即红、先补断言再组装。动因=充值验证跑 80 条在断言强度检查下仍抓出 2 项（合资一级自身排除缺失、操作步骤残留"只读库"）。
 
 ```bash
 # 流水线组装（规范形态＝竖排；--intro/--pre/--footer 用相对文件名时须在分章目录内执行）
