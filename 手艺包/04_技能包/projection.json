@@ -11,7 +11,7 @@
     "usecase-challenger": {
       "source_commit": "3dffc81",
       "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：提速四纪律/预检15项/cert_audit 接线；副本与本体一致"
+      "note": "2026-12-17 重投影：提速四纪律/预检15项/cert_audit 接线同步，公司案例已泛化（充值→某需求）；语义与本体一致、逐字有泛化差异"
     },
     "usecase-defect-challenger": {
       "source_commit": "bc9bb31",
@@ -41,7 +41,7 @@
     "usecase-generator": {
       "source_commit": "3dffc81",
       "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：并入覆盖种子/断言强度/生成段自动收口；章节规划通用化差异保留"
+      "note": "2026-12-17 重投影：并入生成段自动收口；覆盖种子/断言强度属内部脚本与公司案例，未投影；章节规划通用化差异保留"
     },
     "usecase-history-cleanup": {
       "source_commit": "bc9bb31",
@@ -56,7 +56,7 @@
     "usecase-pipeline": {
       "source_commit": "3dffc81",
       "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：预检15项/cert_gate 复签与选证修正/cert_audit/certificate.tpl 修复记录须列TC；内部脚本与 12.24 runbook 仍不投影"
+      "note": "2026-12-17 重投影：预检15项/cert_gate 复签与选证修正/cert_audit/certificate.tpl 修复记录须列TC（脚本注释已泛化）；内部脚本与 12.24 runbook 仍不投影"
     },
     "usecase-qc": {
       "source_commit": "99b8d8b",

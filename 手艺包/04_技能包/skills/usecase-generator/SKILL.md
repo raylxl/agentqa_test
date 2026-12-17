@@ -80,13 +80,7 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 
 ## 3. 组装与结构门禁（脚本）
 
-**覆盖种子检查（2026-12-17 增，首版漏覆盖的机器抓手）**：组装前先跑
-`python -X utf8 "../usecase-pipeline/scripts/coverage_seed_check.py" --chapter-dir "<分章目录>" --seed "_coverage_seed.json"`
-——seed 由 BRIEF §四 覆盖要求生成（`{章: [机构编码/样本名/关键枚举值,...]}`），每个 token 必须在本章 md 出现；缺失即红、先补条再组装。动因=充值 12.24 复跑 01 章漏 220313/220301 两样本、03 章漏未维护/四重命中，轮1 才被 A 门禁抓出，返工约 15 分钟。
 
-**断言强度检查（2026-12-17 增，种子检查的下一层）**：种子只保证"样本出现"，管不住"断言强度"——首版可能提到 220313 却没断言"不显示自身平台账户"。组装前再跑
-`python -X utf8 "../usecase-pipeline/scripts/assertion_strength_check.py" --chapter-dir "<分章目录>" --rules "../usecase-pipeline/references/assertion_rules.<域>.json"`
-——规则库把三轮质疑抓出的内容损失（如充值域 G1 自身排除/G2 支付方式优先/G3 汇付端到端/G4 拦截后余额/G9 费率符号/G11 对手机构/G13 未支付关闭状态）固化为 `{id, chapter, pattern, min|max, scope, severity, desc}`；`scope` 支持 body（标题/前置/步骤/预期，排除判断依据与测试方法）/steps/expected，负向规则用 `max=0`。缺失即红、先补断言再组装。动因=充值验证跑 80 条在断言强度检查下仍抓出 2 项（合资一级自身排除缺失、操作步骤残留"只读库"）。
 
 ```bash
 # 流水线组装（规范形态＝竖排；--intro/--pre/--footer 用相对文件名时须在分章目录内执行）

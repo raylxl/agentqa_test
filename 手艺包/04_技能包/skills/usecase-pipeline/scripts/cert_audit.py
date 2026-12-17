@@ -46,7 +46,7 @@ HEAD_PRI_RX = re.compile(r"P0\s*=\s*(\d+).*?P1\s*=\s*(\d+).*?P2\s*=\s*(\d+).*?P3
 
 def find_cert(book: Path):
     """按册名找证书：优先『完成证书/收敛证书』正式件，再取最高 _vN（防同目录『验证跑』等
-    旁支证书按字典序被误选——2026-12-17 实测充值册目录同时有 v1~v5 与『验证跑_v1』）"""
+    旁支证书按字典序被误选——2026-12-17 实测某册目录同时有 v1~v5 与『验证跑_v1』）"""
     m = re.match(r"^(.*?)[_](?:测试用例|用例册|全流程场景用例)(?:_.+?)?[_]?v[\d.]+$", book.stem)
     prefix = (m.group(1) if m else book.stem)
     hits = list(book.parent.glob(f"{prefix}*证书*.md"))
