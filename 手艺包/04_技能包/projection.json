@@ -24,9 +24,9 @@
       "note": "12-07 竖排/横排双形态已同步"
     },
     "usecase-executor": {
-      "source_commit": "3dffc81",
+      "source_commit": "6e650c6",
       "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：0.7 增 cert_audit（--require-claims 新册）；通用化差异保留"
+      "note": "2026-12-17 复核远端 0d161ce + 本地 12-17：已同步 0.0 菜单逻辑/cert_audit(0.7)；远端新增 6.75 虚假PASS禁令等公司化内容留在本体，通用副本既有通用化差异保留（diff≈155行），不逐字同步"
     },
     "usecase-external-compare": {
       "source_commit": "bc9bb31",
