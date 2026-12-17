@@ -100,7 +100,7 @@ def scan() -> dict:
 
 def manifests_check() -> list[str]:
     """采集清单 → 磁盘缺项（目录不存在则返回空，不误红）。"""
-    base = Path("D:/tester/ZCodetest/agentqa_test/公司包/lanhu_exec/out/manifests")
+    base = Path(__file__).resolve().parents[2] / "公司包" / "lanhu_exec" / "out" / "manifests"
     if not base.is_dir():
         return []
     names = {p.name for p in root().glob("*.md")}
