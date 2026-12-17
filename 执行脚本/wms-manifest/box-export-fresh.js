@@ -181,9 +181,18 @@ const TEMPLATE = '出库箱信息导出';       // 全量模板（不要选「�
   //      取点击之后新增的最后一个下载（即目标行的文件）。
   //   ③ 仍按**行文本**定位，不用索引（面板刷新会漂移）。
   const got = [];
+  const dlLog = [];
   const onDl = async (dl) => {
     const p = path.join(DL, dl.suggestedFilename());
-    await dl.saveAs(p).catch(() => {});
+    // ★ 2026-12-17：原来 `.catch(() => {})` 把 saveAs 的失败**静默吞掉**，
+    //   导致「文件没落盘」被记成「脚本没跑通」，排查时毫无线索。现在记录错误。
+    let err = null;
+    try {
+      await dl.saveAs(p);
+    } catch (e) {
+      err = String(e.message || e);
+    }
+    dlLog.push({ file: p, name: dl.suggestedFilename(), error: err, exists: fs.existsSync(p) });
     got.push(p);
   };
   page.on('download', onDl);
@@ -195,9 +204,14 @@ const TEMPLATE = '出库箱信息导出';       // 全量模板（不要选「�
   // 等新文件落盘（最多 30s）
   for (let i = 0; i < 30 && got.length === before; i++) await page.waitForTimeout(1000);
   page.off('download', onDl);
-  if (got.length > before) out.saved = got[got.length - 1];
+  out.downloads = dlLog;
+  // ★ 判据收紧：必须**文件真实存在**才算保存成功（原来只判 got.length 变化）
+  const lastOk = dlLog.filter((x) => x.exists).pop();
+  if (lastOk) out.saved = lastOk.file;
   push('EXPORT-5', '全量导出文件已保存到 downloads/', !!out.saved,
-    out.saved ? out.saved + `（本次会话共捕获 ${got.length} 个下载，含面板自动触发的历史文件）` : '未保存');
+    out.saved
+      ? out.saved + `（捕获 ${got.length} 个下载事件，其中落盘成功 ${dlLog.filter((x) => x.exists).length} 个）`
+      : `未保存：捕获 ${got.length} 个下载事件；明细=${JSON.stringify(dlLog).slice(0, 400)}`);
 
   fs.writeFileSync(OUT, JSON.stringify(out, null, 2), 'utf8');
   console.log('OUT=' + OUT);
