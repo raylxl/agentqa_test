@@ -31,6 +31,8 @@ R3G = os.path.join(HERE, "r3_group.py")
 PREFLIGHT = os.path.join(HERE, "challenger_preflight.py")
 COV = os.path.join(HERE, "coverage_parity.py")
 PROV = os.path.join(HERE, "provenance_check.py")
+SEED = os.path.join(HERE, "coverage_seed_check.py")
+ASSERT = os.path.join(HERE, "assertion_strength_check.py")
 # 分章命名白名单：s<字母或数字>_（sA~sL / s0 公共前置 / sW、sZ 等）或 NN_。放分章目录里的 README.md 等非分章 md
 # 被当单文件成册模式 lint 会误报 W05，故必须白名单过滤而不是只排 _ 前缀
 CHAPTER_RX = re.compile(r"^(s[0-9A-Z]|\d\d)_")
@@ -60,6 +62,8 @@ def main():
     ap.add_argument("--provenance-version", help="当前理解说明正本版本（如 v15）；不传自动识别")
     ap.add_argument("--required-tags", help="覆盖门需求标签（逗号分隔，如 Q1,Q2,3.1）")
     ap.add_argument("--requirement", help="覆盖门需求原文/理解说明；自动抽 Q/3.x")
+    ap.add_argument("--seed", help="覆盖种子 JSON（BRIEF §四 覆盖要求 {章:[token,...]}）；提供则跑覆盖种子检查")
+    ap.add_argument("--assertion-rules", help="断言强度规则 JSON；提供则跑断言强度检查（第 15 项）")
     ap.add_argument("--skip-gates", action="store_true", help="跳过 lint 分章/lint 成册/assemble/governance 四项，仍跑内容门 8 项")
     ap.add_argument("--lint-warn", action="store_true", help="规范级只提醒（存量册重装用）")
     ap.add_argument("--json", action="store_true")
@@ -111,6 +115,10 @@ def main():
                       + (["--requirement", a.requirement] if a.requirement else [])))
     else:
         print("[SKIP] coverage-parity：未提供 --baseline-book（无上一版已签发册；新需求首版可跳过）", file=sys.stderr)
+    if a.seed:
+        tasks.append(("coverage-seed", [sys.executable, SEED, "--chapter-dir", a.chapter_dir, "--seed", a.seed]))
+    if a.assertion_rules:
+        tasks.append(("assertion-strength", [sys.executable, ASSERT, "--chapter-dir", a.chapter_dir, "--rules", a.assertion_rules]))
     tasks += [
         ("anchor", [sys.executable, ANCHOR, "--book", a.book]
          + (["--pre", a.pre] if a.pre else [])

@@ -1,0 +1,87 @@
+{
+ "requirement": "平台价格 11.30/12.24",
+ "source": "2026-12-17 断言强度检查落地（BRIEF §四 + 域标准 §3.1 + 历史质疑归因）",
+ "rules": [
+  {
+   "id": "R2-英文键名",
+   "chapter": "*",
+   "pattern": "RECHARGE_[A-Z]|pay_[a-z]|HALF_UP",
+   "max": 0,
+   "scope": "body",
+   "severity": "P1",
+   "desc": "正文禁英文键名（应白话化）"
+  },
+  {
+   "id": "R3-双结论",
+   "chapter": "*",
+   "pattern": "若[^。]{0,30}则",
+   "max": 0,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "预期结果禁双结论（若…则…），应拆为单结论或观察项"
+  },
+  {
+   "id": "R7-DB步骤",
+   "chapter": "*",
+   "pattern": "只读库",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写 DB 取证动作（只读库/查表应移入测试方法）"
+  },
+  {
+   "id": "R16-路由括号",
+   "chapter": "*",
+   "pattern": "（路由 /app/#/",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写路由括号（菜单路径统一）"
+  },
+  {
+   "id": "两仓",
+   "chapter": "*",
+   "pattern": "业务仓|操作仓|两仓",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P0",
+   "desc": "单仓规则须断言两仓齐全/同仓（Q3）"
+  },
+  {
+   "id": "面单费",
+   "chapter": "*",
+   "pattern": "面单费|箱数",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "面单费 主单金额×1+子单单价×箱数 须断言（Q4）"
+  },
+  {
+   "id": "单仓",
+   "chapter": "*",
+   "pattern": "单仓",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "单仓规则须断言（仅同仓，Q3）"
+  },
+  {
+   "id": "匹配",
+   "chapter": "*",
+   "pattern": "匹配",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "匹配计费维度/通配兜底须断言（Q5）"
+  },
+  {
+   "id": "导入模板",
+   "chapter": "*",
+   "pattern": "导入|模板",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "导入双模板/列须断言（Q4）"
+  }
+ ]
+}

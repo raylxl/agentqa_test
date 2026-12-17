@@ -39,7 +39,7 @@ try:
 except Exception:  # pragma: no cover
     pks = None
 
-POLLUTE_RE = re.compile(r"\bQ\d+\b|\bN\d+\b|\bR-\d+\b|§|依据需求原文|拍板")
+POLLUTE_RE = re.compile(r"\bQ\d{1,2}\b|\bN\d{1,2}\b|\bR-\d{1,2}\b|§|依据需求原文|拍板")
 # 2026-12-16 修：裸 `NN-NN` 会把「机构 01-02」「批次 03-15」误判跨引用（实测硬性 FAIL）；加语境前缀约束
 XREF_RE = re.compile(r"TC-[A-Za-z0-9-]+|(?:见|同|参照|参见|参考)\s*0[1-8]-\d{2}(?![0-9])")
 MECH_RE = re.compile(r"（[^）]{0,80}(数值框|左开右闭|按段独立|按段|幂等|置历史|逻辑删除|不补零|四舍五入|机制|start<|≤end|按政策\+段)[^）]{0,80}）")

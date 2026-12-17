@@ -1,0 +1,87 @@
+{
+ "requirement": "货量考核政策 10.27/12.24",
+ "source": "2026-12-17 断言强度检查落地（BRIEF §四 + 域标准 §3.1 + 历史质疑归因）",
+ "rules": [
+  {
+   "id": "R2-英文键名",
+   "chapter": "*",
+   "pattern": "RECHARGE_[A-Z]|pay_[a-z]|HALF_UP",
+   "max": 0,
+   "scope": "body",
+   "severity": "P1",
+   "desc": "正文禁英文键名（应白话化）"
+  },
+  {
+   "id": "R3-双结论",
+   "chapter": "*",
+   "pattern": "若[^。]{0,30}则",
+   "max": 0,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "预期结果禁双结论（若…则…），应拆为单结论或观察项"
+  },
+  {
+   "id": "R7-DB步骤",
+   "chapter": "*",
+   "pattern": "只读库",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写 DB 取证动作（只读库/查表应移入测试方法）"
+  },
+  {
+   "id": "R16-路由括号",
+   "chapter": "*",
+   "pattern": "（路由 /app/#/",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写路由括号（菜单路径统一）"
+  },
+  {
+   "id": "判重",
+   "chapter": "QP2",
+   "pattern": "判重|合并|重复",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P0",
+   "desc": "判重六维/合并九键须断言"
+  },
+  {
+   "id": "导出列",
+   "chapter": "QP5",
+   "pattern": "导出|18|29|使用记录",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "导出 18/29/7 列口径须断言"
+  },
+  {
+   "id": "回刷",
+   "chapter": "*",
+   "pattern": "回刷|不重算|回算",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "回刷不重算/回算范围须断言"
+  },
+  {
+   "id": "首分拨来源",
+   "chapter": "*",
+   "pattern": "首分拨|考核来源|上一站",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "优化点四首分拨/考核来源须断言（Q6）"
+  },
+  {
+   "id": "累计",
+   "chapter": "*",
+   "pattern": "累计",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "累计账单/存量增量须断言"
+  }
+ ]
+}
