@@ -3,7 +3,7 @@
 
 用法：
   python timeline_check.py <timeline.jsonl> [--ledger <执行账本.jsonl>] [--upto <阶段码>] [--since "YYYY-MM-DD HH:MM:SS+08:00"]
-      机检十三项：①行 JSON 合法 ②必填字段 ③ts=北京时间 YYYY-MM-DD HH:MM:SS+08:00 ④phase∈阶段码表
+      机检十七项：①行 JSON 合法 ②必填字段 ③ts=北京时间 YYYY-MM-DD HH:MM:SS+08:00 ④phase∈阶段码表
       ⑤duration_kind∈net/wall/unknown ⑥end 行 net_ms 为正 ⑦end 行 artifact+evidence 非空
       ⑧阶段首现序与流水线先后对照（只提示不判红：返工回路属正常；compare 时点不固定、unknown 申报不计序）
       ⑨timeline run 段 run_id 须在账本批次行
@@ -12,6 +12,7 @@
       ⑭标记事件（*_converged/*_mark/*_note）合法但不参与计时配对 ⑮零时长计时段判红
       ⑯补记越界（某段包住流水线更晚阶段的完整区间）只提示——2026-12-10 经营1222 实证：generate_end
         补记到下游交付收口，虚增 49m14s，challenge 同秒 start/end 记成 0 秒
+      ⑰段重叠（已收口段区间互相重叠）只提示——v1.12：合计由 timeline_mark 按并集去重，说明非误打点即可
   python timeline_check.py --net <agent_activity.jsonl> --since "2026-11-16 14:00" [--until "…"]
       净耗时辅助：全部会话的工具时刻按相邻间隔≤180s 聚簇为工作段，输出各段与合计（不分需求，粗看用）
   python timeline_check.py --selftest      内置样例自测（合规样例必绿 + 15 类违规各一必红）
@@ -221,6 +222,16 @@ def check(path, ledger=None, upto=None, since=None):
             + f"{PSEG[o]}{PNAME[o]}" + (f"·{r}" if r else "")
             + f" 已于 {o0.strftime('%H:%M:%S')} 开工——本段 end 应打在该时刻之前（实测虚增约 "
             + f"{int((t1 - o0).total_seconds() // 60)} 分钟），否则本段耗时含下游工作量")
+    # ⑰ 段重叠（v1.12）：已收口段区间互相重叠（嵌套子段/并行属预期）——只提示不判红，合计由工具按并集去重
+    for i, (p1, a0, a1, r1) in enumerate(spans):
+        for p2, b0, b1, r2 in spans[i + 1:]:
+            lo, hi = max(a0, b0), min(a1, b1)
+            if hi > lo:
+                warns.append("段重叠：" + f"{PSEG.get(p1, '')}{PNAME.get(p1, p1)}" + (f"·{r1}" if r1 else "")
+                             + f" {a0.strftime('%H:%M:%S')}~{a1.strftime('%H:%M:%S')} 与 "
+                             + f"{PSEG.get(p2, '')}{PNAME.get(p2, p2)}" + (f"·{r2}" if r2 else "")
+                             + f" {b0.strftime('%H:%M:%S')}~{b1.strftime('%H:%M:%S')} 重叠 "
+                             + f"{int((hi - lo).total_seconds())} 秒（合计按并集去重，请确认非误打点）")
     if upto:
         lack = [p for p in PH_ORDER if PREQ[p] and PINDEX[p] < PINDEX[upto]
                 and not ended_by.get(p) and not unknown_by.get(p)]
@@ -254,7 +265,7 @@ def check(path, ledger=None, upto=None, since=None):
             print(f"  ✗ {r}")
         print(f"结论：[RED] {len(reds)} 项违规")
         return 1
-    print("结论：[GREEN] 十三项全过")
+    print("结论：[GREEN] 十七项全过")
     return 0
 
 
@@ -365,10 +376,23 @@ def selftest():
             ok = (rc == 0) == (expect == 0)
             red += 0 if ok else 1
             print(f"  {'✓' if ok else '✗'} {name}: {'绿' if rc == 0 else '红'}")
+        # ⑰ 段重叠只提示不判红（v1.12）
+        ov = ['{"timeline_id":"T","phase":"locate","event":"locate_start","ts":"2026-11-25 10:00:00+08:00","duration_kind":"net"}',
+              '{"timeline_id":"T","phase":"locate","event":"locate_end","ts":"2026-11-25 10:10:00+08:00","duration_kind":"net","net_ms":600000,"artifact":"a","evidence":"e"}',
+              '{"timeline_id":"T","phase":"qa","event":"qa_start","ts":"2026-11-25 10:05:00+08:00","duration_kind":"net"}',
+              '{"timeline_id":"T","phase":"qa","event":"qa_end","ts":"2026-11-25 10:15:00+08:00","duration_kind":"net","net_ms":600000,"artifact":"a","evidence":"e"}']
+        io.open(fp, "w", encoding="utf-8").write("\n".join(ov) + "\n")
+        import contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = check(fp)
+        ok = rc == 0 and "段重叠" in buf.getvalue()
+        red += 0 if ok else 1
+        print(f"  {'✓' if ok else '✗'} 段重叠只提示不判红: {'绿' if rc == 0 else '红'}")
     finally:
         import shutil
         shutil.rmtree(tmp, ignore_errors=True)
-    print(f"[{'GREEN' if not red else 'RED'}] timeline_check selftest：{len(cases)} 例，{'全过' if not red else f'{red} 例不符'}")
+    print(f"[{'GREEN' if not red else 'RED'}] timeline_check selftest：{len(cases) + 1} 例，{'全过' if not red else f'{red} 例不符'}")
     return 1 if red else 0
 
 

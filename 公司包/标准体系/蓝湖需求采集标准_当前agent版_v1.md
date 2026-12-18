@@ -101,6 +101,8 @@
 
 - **快路径图片内容比对（v1.8 加固，2026-12-17）**：`ZERO_DIFF` 须同时满足**图片 md5 集合一致**（清单 `imageMd5` ↔ 快检 `meta.imgs[non-hidden].md5` 排序相等），不再只比图片数（原版同数换图会漏判）；清单无 `imageMd5`（v1.8 前的旧清单）或快检图无 md5 → 降级 `ZERO_DIFF_TEXT`，**不得直接免深采**，须深采回填清单后再判。组件自检 9/9（含"图片同数换图→DIFF"与"旧清单缺 imageMd5→降级"两反例）。
 
+- **一键快路径（v1.9，2026-12-18）**：Windows 宿主直接跑 `lanhu_quickstep.ps1 -Id <册名> -Round <轮> -Menu <菜单> -Artifact <需求正本>`，一次串起 timeline begin → 池化快检 → 比对 → 写 `_采集登记.md` → timeline end，退出码 0=ZERO_DIFF（登记继续）、2=ZERO_DIFF_TEXT（先 `--backfill-md5` 回填清单后重判，仍降级不得免深采）、1=DIFF/ERROR（走四道闸门）；清单自动选择优先带 `imageMd5` 的最新一份。
+
 ## 六、入库与下游
 
 - 命名 `财务需求{年份}_{域}_{菜单简名}_vN.md`；同库查重禁覆盖；
@@ -146,3 +148,4 @@
 | v1.6 | 2026-12-08 | 直连 P0 两条落地并配反向用例：①`AC.strip_hidden` 剪除 `display:none`/`visibility:hidden`/`opacity:0`/`hidden` 子树 + data.js `visible:false` 整棵跳过，manifest 记 `hiddenDropped`；②多文档 `pages|images|composed/<docid8>/` 目录隔离；③纯图页判据修正（排除 HTML 兜底文字）；④新增 `selftest/selftest_axure_common.py`（正向全绿 + `--mutate` 故意关掉剪除须红 7 项，R14a）。**结论更正**：隐藏剪除后正文 0 行变化，重复表头来自 3 个查询面板的真实内容（§七 22）。 |
 | v1.7 | 2026-12-15 | 增**零差异快路径**（§五）：重采/改名先 `lanhu_quickcheck.js` 轻量提取（文本叶子＋图片集，不截图/不组装/不出文档）＋ `lanhu_quickcheck.py` 与上次采集缓存（忠实闸源）和清单（realImgs/sections）比对，ZERO_DIFF 不深采、DIFF/ERROR 走四道闸门；文本归一化只去空白、禁相似度兜底、零差异不证明需求正确。组件自检 7/7；首战=配送价格 11.30/12.24（快检 61 秒 vs 深采 5 分 32 秒，ZERO_DIFF 394 行/3 图/1 章节）。 |
 | v1.8 | 2026-12-17 | §五 零差异快路径加固：`ZERO_DIFF` 增**图片 md5 集合一致**判据（清单新增 `imageMd5`，采集器 `collect_lanhu_req.js` 落盘；同数换图判 DIFF）；旧清单缺 `imageMd5`/快检图无 md5 → 降级 `ZERO_DIFF_TEXT` 不得免深采。组件自检 9/9。 |
+| v1.9 | 2026-12-18 | §五 增**一键快路径** `lanhu_quickstep.ps1`（timeline begin → 池化快检 → 比对 → `_采集登记.md` → end；退出码 0=ZERO_DIFF / 2=ZERO_DIFF_TEXT 先 `--backfill-md5` 重判 / 1=DIFF·ERROR）；`lanhu_quickcheck.py` 增 `--backfill-md5`（原清单先备份）与清单自动选择（优先带 `imageMd5` 的最新一份）；`lanhu_quickcheck.js` 固定等待改按文本长度稳定提前返回（上限不降、异常回退固定等待）。组件自检：quickcheck 13/13、quickstep 3/3。 |
