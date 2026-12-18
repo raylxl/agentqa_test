@@ -39,7 +39,13 @@ def _exec_roots():
 
 
 def load_ledger(p):
+    """返回 (末次覆盖后的唯一 TC 视图, 原始行列表)。
+    2026-12-17 修（质检 Q5 盲区）：原实现只留每个 TC 的末行（ids[k]=d 覆盖），
+    Q3 的 rejudge_rows 却对「末行字典」找 '复评改判' 字样——账本里 kind=rejudge 的复评行
+    （179 条）被后行覆盖、永远看不到 → 判定为 0 行、与「节内零改判声明」凑成假一致。
+    现把原样行也带出来，Q3 按 kind/type=rejudge 行数对账。"""
     ids = {}
+    raw = []
     txt = io.open(p, encoding='utf-8').read()
     def _norm_row(d):
         # 2026-11-27 修洞四（与 report_sync 修洞一同型）：JSONL 账本用 tc/verdict 字段名且 verdict 带括注
@@ -50,22 +56,30 @@ def load_ledger(p):
     if p.endswith('.jsonl'):
         for line in txt.splitlines():
             if not line.strip(): continue
-            d = _norm_row(json.loads(line))
+            raw.append(json.loads(line))
+            d = _norm_row(raw[-1])
             if d.get('tc') or d.get('id'):
                 k = d.get('tc') or d.get('id')
                 ids[k] = d
     else:
         d = json.loads(txt)
         rows = d.values() if isinstance(d, dict) else d
-        for r in rows:
+        raw = list(rows)
+        for r in raw:
             ids[r.get('id') or r.get('tc')] = _norm_row(r)
-    return ids
+    return ids, raw
 
 
-led = load_ledger(ledger_p)
+led, _raw_rows = load_ledger(ledger_p)
 N = len(led)
 judged = sum(1 for r in led.values() if r.get('status') in ('PASS', 'FAIL'))
-rejudge_rows = sum(1 for r in led.values() if '复评改判' in json.dumps(r, ensure_ascii=False))
+# 2026-12-17 修（质检 Q5）：复评行同时认 kind/type=rejudge 行数（JSONL 账本的真实形态），
+# 以及旧写法：行内含「复评改判」字样
+rejudge_rows = sum(
+    1 for r in _raw_rows
+    if (str(r.get('kind') or r.get('type') or '') == 'rejudge')
+    or ('复评改判' in json.dumps(r, ensure_ascii=False))
+)
 
 md = io.open(report_p, encoding='utf-8').read()
 # 定位质疑门节：标题行含"双账本"的 ###/## 节，取**最后一个**（一册多节时=现行覆盖态；历史节为往轮记录）
@@ -146,12 +160,22 @@ for _hb in _hits[:-1]:
         _c=[x.strip() for x in _ln.strip().strip('|').split('|')] if _ln.startswith('|') else []
         if len(_c)>=2 and _c[0].replace(' ','').startswith(('改判通过','改判失败','改判挂起')) and _c[1].isdigit():
             declared += int(_c[1])
-if declared == 0 and rejudge_rows > 0:
+# 2026-12-17 修（质检 Q5）：账本 rejudge 行是**逐次补验行**（round2~7 每轮每 TC 一行，共 179），
+# 与报告里「改判通过/失败」的**净改判声明**不是同一口径（补验含复核维持原判的行，同一 TC 可多轮重判），
+# 不能按数字相等要求。新增「复评行披露」写法：报告写明「复评行 N 条（明细见账本）」即认作已声明，
+# 声明数≤账本行数不再判红；只有「零声明却有复评行」才判红（口头改判未落账）。
+decl_re = re.search(r'复评行(?:披露)?[\s\S]{0,60}?(\d+)\s*条', sec)
+n_decl_rows = int(decl_re.group(1)) if decl_re else 0
+if declared == 0 and n_decl_rows == 0 and rejudge_rows > 0:
     print(f'  ✗ Q3 节内零改判声明但账本有复评行 {rejudge_rows} 条——口头改判未落账'); red += 1
-elif declared != rejudge_rows:
-    print(f'  ⚠ Q3 改判对账宽松通过：声明 {declared} vs 账本复评行 {rejudge_rows}（措辞口径差，人工核对报告节）')
-elif declared or rejudge_rows:
+elif rejudge_rows > 0 and n_decl_rows:
+    okd = n_decl_rows == rejudge_rows
+    print(f'  {"✓" if okd else "⚠"} Q3 复评行披露：报告写 {n_decl_rows} 条 vs 账本 rejudge 行 {rejudge_rows} 条'
+          + ('' if okd else '（数字不符，人工核对报告节）'))
+elif declared == rejudge_rows:
     print(f'  ✓ Q3 改判对账：声明 {declared} == 账本复评行 {rejudge_rows}')
+elif rejudge_rows > 0:
+    print(f'  ⚠ Q3 改判对账宽松通过：声明 {declared} vs 账本复评行 {rejudge_rows}（措辞口径差，人工核对报告节）')
 else:
     print('  ✓ Q3 无改判声明，账本亦无复评行（一致）')
 
