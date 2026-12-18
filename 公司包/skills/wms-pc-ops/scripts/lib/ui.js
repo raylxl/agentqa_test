@@ -88,15 +88,34 @@ async function pickSelect(page, scope, labelText, optionText, opts = {}) {
   await sel.locator('.ant-select-selector').first().click({ force: true });
   await page.waitForTimeout(WAIT.short);
   if (optionText) {
-    if (await input.count()) { await input.fill(String(optionText)).catch(() => {}); await page.waitForTimeout(WAIT.tick * 2); }
     const dd = page.locator('.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option');
+
+    // ★ 2026-12-17 修：先等下拉真的渲染出选项，再判「找不到」。
+    //   原实现点开就立刻读，若选项是异步加载的（如「销售平台」走接口取平台列表），
+    //   会读到 0 项 → 报「未找到选项: 淘宝」，而上一次运行同样的代码却成功。
+    //   实测 tc163 --only=165 因此下单 SAVE_FAILED（提示「请输入销售平台」），
+    //   把一条用例的失败原因伪装成业务问题。等不到再报错，并在错误里带上实际选项便于定位。
+    let waited = 0;
+    while ((await dd.count()) === 0 && waited < 6000) {
+      await page.waitForTimeout(300);
+      waited += 300;
+    }
+
+    if (await input.count()) { await input.fill(String(optionText)).catch(() => {}); await page.waitForTimeout(WAIT.tick * 2); }
+    // 过滤后可能仍在渲染，再等一小会
+    if ((await dd.count()) === 0) await page.waitForTimeout(WAIT.short);
+
     let opt = dd.filter({ hasText: String(optionText) }).first();
     if (opts.exact !== false) {
       const all = await dd.evaluateAll(els => els.map(e => (e.innerText || '').replace(/\s+/g, ' ').trim()));
       const k = all.findIndex(t => t === String(optionText));
       if (k >= 0) opt = dd.nth(k);
     }
-    if (!(await opt.count())) { await page.keyboard.press('Escape'); return { ok: false, reason: '未找到选项: ' + optionText }; }
+    if (!(await opt.count())) {
+      const all = await dd.evaluateAll(els => els.map(e => (e.innerText || '').replace(/\s+/g, ' ').trim())).catch(() => []);
+      await page.keyboard.press('Escape');
+      return { ok: false, reason: `未找到选项: ${optionText}（下拉实际 ${all.length} 项：${all.slice(0, 8).join('/')}）`, options: all };
+    }
     await opt.click();
     await page.waitForTimeout(WAIT.short);
   }

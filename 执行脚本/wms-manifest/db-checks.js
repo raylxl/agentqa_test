@@ -31,15 +31,9 @@ const HOURS = (() => {
   return i > 0 ? Number(process.argv[i + 1]) : 6;
 })();
 
-// ---- DB 连接（复用 pda-db.js 的配置，不重复写死）----
-const src = fs.readFileSync(path.join(__dirname, 'pda-db.js'), 'utf8');
-const g = (re) => (src.match(re) || [])[1];
-const CFG = {
-  host: g(/host:\s*['"]([^'"]+)['"]/),
-  port: Number(g(/port:\s*(\d+)/) || 3306),
-  user: g(/user:\s*['"]([^'"]+)['"]/),
-  pass: process.env.WMS_DB_PASSWORD || g(/password:\s*process\.env\.WMS_DB_PASSWORD\s*\|\|\s*['"]([^'"]+)['"]/),
-};
+// ★ 2026-12-17：凭据统一走 db-credential.js，不再从 pda-db.js 正则提取明文
+//   （清明文后旧正则取不到 pass → 连接 1045 Access denied，整组 db 用例全 ERROR）
+const CFG = require('./db-credential').getDbConfig(__dirname);
 
 /** 执行多段 SQL，返回 {key: rows[]}。全程只读。 */
 function queryAll(sqlMap) {
@@ -198,8 +192,17 @@ if (!plans.length) {
   const codes = [...new Set(tagged.map(p => p.allocation_mode_code))];
   const unknown = codes.filter(c => !allocRows.some(a => a.mode_code === c));
 
-  add('MF00-01-1', plans.length > 0 && tagged.length > 0,
-    `${tagged.length}/${plans.length} 条已打标（清空 ${empty} 条）`, '至少 1 条已打标，其余清空须能解释');
+  // ★ 2026-12-18 修：样本为空时不能判 FAIL。
+  //   跨天（12-18）后第一轮跑批，6 小时窗口内我方账号（卢传奇/57009/64029）还没有造单，
+  //   plans=[] → `0/0 条已打标` → 判 FAIL 报成产品缺陷。
+  //   样本为空是**采集条件不成立**，属测试自己的问题 → skipped（执行器转 ERROR）。
+  const noSample = plans.length === 0;
+  add('MF00-01-1', !noSample && tagged.length > 0,
+    noSample
+      ? `样本为空：近 ${HOURS}h 内货主${OWNER}/仓${WH}/创建人「${CREATOR}」无出库计划，无从判定打标`
+      : `${tagged.length}/${plans.length} 条已打标（清空 ${empty} 条）`,
+    '至少 1 条已打标，其余清空须能解释',
+    noSample ? { skipped: true } : {});
   add('MF00-01-2', unknown.length === 0,
     unknown.length ? `未知编码 ${unknown.join(',')}` : `全部命中已启用配置（${codes.join(',') || '无'}）`,
     '打标编码须存在于 allocation_mode');
@@ -575,6 +578,7 @@ if (!plans.length) {
   const bad = [];
   let checked = 0;
   let skipExplained = 0;
+  let inProgress = 0;
   for (const p of plans) {
     const trace = byPlanId.get(p.id);
     if (!trace || !trace.length) continue;
@@ -589,6 +593,17 @@ if (!plans.length) {
       if (skipped && cur === 800) skipExplained++;
       continue;
     }
+    // ★ 「进行中」过渡态（2026-12-17 修，实测踩到 BH20261217071658）：
+    //   状态码设计成「待X = N，X中 = N+50」的成对形态：
+    //     100待预处理 / 150预处理中   300待拣货 / 350拣货中   400待复核 / 450复核中
+    //   人正在操作时 plan.status 已推进到 +50 的「进行中」态，但**轨迹表不写这一行**
+    //   （节点还没结束，只有开始记录）。旧判据只认轨迹里出现过的值 → 正在复核的单必红。
+    //   实证：计划 125876 status=450，轨迹只有 250/300/400 三条，400 是末节点。
+    const IN_PROGRESS_OF = { 150: 100, 350: 300, 450: 400 };
+    if (IN_PROGRESS_OF[cur] != null && statuses.includes(IN_PROGRESS_OF[cur])) {
+      inProgress++;
+      continue;
+    }
     // 终态不在轨迹里：可能是轨迹写入延迟（status 已推进、节点行还没落）
     const lastOperate = trace.reduce((mx, t) => Math.max(mx, new Date(t.operate_time || 0).getTime() || 0), 0);
     const ageMin = (Date.now() - lastOperate) / 60000;
@@ -599,9 +614,10 @@ if (!plans.length) {
     bad.push(`计划${p.code}: status=${cur} 不在轨迹 [${statuses.join(',')}] 中，且轨迹已 ${Math.round(ageMin)} 分钟未更新`);
   }
   const skipNote = skipExplained ? `，其中 ${skipExplained} 条为复核自动跳过(400→800 同秒，设计如此)` : '';
+  const progNote = inProgress ? `，其中 ${inProgress} 条处于「进行中」过渡态(450=复核中 等，轨迹不写该行，设计如此)` : '';
   add('MF10-18-1', bad.length === 0,
-    bad.length ? bad.slice(0, 3).join('；') : `${checked} 条有轨迹的计划，状态均可在轨迹中得到解释${skipNote}`,
-    '计划 status 须出现在流程轨迹中（复核自动跳过的 400→800 同秒属设计）');
+    bad.length ? bad.slice(0, 3).join('；') : `${checked} 条有轨迹的计划，状态均可在轨迹中得到解释${skipNote}${progNote}`,
+    '计划 status 须出现在流程轨迹中（复核自动跳过的 400→800 同秒、450=复核中等进行中过渡态均属设计）');
 
   // 状态码合法性：只允许已定义集合
   const VALID = new Set([100, 150, 200, 250, 300, 350, 400, 450, 700, 800, 900]);

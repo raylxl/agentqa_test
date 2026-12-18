@@ -210,7 +210,10 @@ async function ensureDp01Enabled(page, why) {
         id: 'MT-1',
         desc: '配货模式开关语义：停用退出匹配池 / 启用恢复匹配（MF-11-07）',
         pass: offOk && onOk && !stillMatched,
-        actual: `停用 status=${c.tog.status} 状态=${c.tog.stateAfter}；恢复启用 status=${back.status || '(未执行)'} 状态=${back.stateAfter || '-'}${downstream}`,
+        actual: `停用 status=${c.tog.status} 状态=${c.tog.stateAfter}；恢复启用 status=${back.status || '(未执行)'} 状态=${back.stateAfter || '-'}`
+          // ★ 2026-12-18：把 MISMATCH 的归因一起带出来，分清「没点到确认」与「产品没生效」
+          + (c.tog.diag ? `；[诊断] ${c.tog.diag}` : '')
+          + downstream,
       });
     }
     // 场景A：正常下单必须打标（主流程联动）
