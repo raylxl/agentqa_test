@@ -1,0 +1,87 @@
+{
+ "requirement": "配送价格 11.30/12.24",
+ "source": "2026-12-17 断言强度检查落地（BRIEF §四 + 域标准 §3.1 + 历史质疑归因）",
+ "rules": [
+  {
+   "id": "R2-英文键名",
+   "chapter": "*",
+   "pattern": "RECHARGE_[A-Z]|pay_[a-z]|HALF_UP",
+   "max": 0,
+   "scope": "body",
+   "severity": "P1",
+   "desc": "正文禁英文键名（应白话化）"
+  },
+  {
+   "id": "R3-双结论",
+   "chapter": "*",
+   "pattern": "若[^。]{0,30}则",
+   "max": 0,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "预期结果禁双结论（若…则…），应拆为单结论或观察项"
+  },
+  {
+   "id": "R7-DB步骤",
+   "chapter": "*",
+   "pattern": "只读库",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写 DB 取证动作（只读库/查表应移入测试方法）"
+  },
+  {
+   "id": "R16-路由括号",
+   "chapter": "*",
+   "pattern": "（路由 /app/#/",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写路由括号（菜单路径统一）"
+  },
+  {
+   "id": "两仓",
+   "chapter": "*",
+   "pattern": "业务仓|操作仓|两仓",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P0",
+   "desc": "单仓规则须断言两仓齐全（Q1-A）"
+  },
+  {
+   "id": "单仓",
+   "chapter": "*",
+   "pattern": "单仓",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "单仓仅同仓须断言（Q1-A）"
+  },
+  {
+   "id": "快递配送费",
+   "chapter": "*",
+   "pattern": "快递费|配送费",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "快递费/配送费两费项须断言（互斥/独立）"
+  },
+  {
+   "id": "W4",
+   "chapter": "*",
+   "pattern": "W4|回归集",
+   "min": 1,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "W4 回归集须断言（152 条影响面）"
+  },
+  {
+   "id": "金额",
+   "chapter": "*",
+   "pattern": "88\\.5|55|143\\.5|89",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "金额算式（88.5/55/143.5 等）须断言"
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "requirement": "快运充值 12.24",
+ "source": "2026-12-17 充值 12.24 复跑 v1 + 验证跑三轮质疑（A 门禁 G1~G13 + B 门禁 53 硬）归因",
+ "rules": [
+  {
+   "id": "G1-一级自身排除",
+   "chapter": "CZ1",
+   "pattern": "不显示.{0,12}自身平台账户",
+   "min": 3,
+   "severity": "P0",
+   "desc": "一级网点（220303/220309/220313 等有两个归属平台账户的样本）须断言不显示自身平台账户名称",
+   "scope": "expected"
+  },
+  {
+   "id": "G2-支付方式优先于金额",
+   "chapter": "CZ3",
+   "pattern": "支付方式优先于金额|方式优先于金额",
+   "min": 1,
+   "severity": "P1",
+   "desc": "优先级第 4 层（支付方式>金额）须有独立组合断言（未开通/总部已先命中时不可观测）",
+   "scope": "expected"
+  },
+  {
+   "id": "G3-汇付账单渠道方式",
+   "chapter": "CZ4",
+   "pattern": "汇付对应值|pay_channel=汇付|充值渠道=汇付",
+   "min": 1,
+   "severity": "P1",
+   "desc": "汇付渠道 2410/2620 账单的渠道/方式落值须有断言（含端到端结算观察）",
+   "scope": "expected"
+  },
+  {
+   "id": "G4-拦截后余额",
+   "chapter": "CZ3",
+   "pattern": "余额与执行前基线一致|余额与基线一致",
+   "min": 2,
+   "severity": "P1",
+   "desc": "未开通/取不到拦截后须断言账户余额不变（资金侧断点）",
+   "scope": "expected"
+  },
+  {
+   "id": "G9-费率符号",
+   "chapter": "CZ4",
+   "pattern": "R-[A-E]",
+   "min": 3,
+   "severity": "P1",
+   "desc": "费率期望须用 PRE-05 登记的 R-A/R-B/R-C 等符号，禁硬编码百分比",
+   "scope": "expected"
+  },
+  {
+   "id": "G13-未支付关闭状态",
+   "chapter": "CZ7",
+   "pattern": "交易已关闭",
+   "min": 4,
+   "severity": "P1",
+   "desc": "未支付关闭后状态须断言'交易已关闭'，与'等待支付'区分（禁同一路径两套期望）",
+   "scope": "expected"
+  },
+  {
+   "id": "G11-对手机构",
+   "chapter": "CZ5",
+   "pattern": "对手",
+   "min": 4,
+   "severity": "P1",
+   "desc": "结算记录须断言对手机构（2410 平台账户行对手=网点、网点行对手=平台账户等）",
+   "scope": "expected"
+  },
+  {
+   "id": "R12-列表13列",
+   "chapter": "CZ6",
+   "pattern": "手动支付查询",
+   "min": 2,
+   "severity": "P2",
+   "desc": "列表 13 列须逐列断言（含备注/创建人/支付成功时间/手动支付查询）",
+   "scope": "expected"
+  },
+  {
+   "id": "金额两位补零",
+   "chapter": "CZ7",
+   "pattern": "1\\.20|2\\.00|10\\.00|500\\.00|300\\.00|100\\.00",
+   "min": 3,
+   "severity": "P2",
+   "desc": "金额期望须按 2 位小数补零展示（1.20/2.00/10.00 等）",
+   "scope": "expected"
+  },
+  {
+   "id": "R2-英文键名",
+   "chapter": "*",
+   "pattern": "RECHARGE_[A-Z]|pay_[a-z]|HALF_UP",
+   "max": 0,
+   "severity": "P1",
+   "desc": "正文禁英文键名（应白话化为充值最小金额字典/充值流水号/四舍五入等）",
+   "scope": "body"
+  },
+  {
+   "id": "R3-双结论",
+   "chapter": "*",
+   "pattern": "若[^。]{0,30}则",
+   "max": 0,
+   "severity": "P1",
+   "desc": "预期结果禁双结论（若…则…），应拆为单结论或观察项",
+   "scope": "expected"
+  },
+  {
+   "id": "R7-DB步骤",
+   "chapter": "*",
+   "pattern": "只读库",
+   "max": 0,
+   "severity": "P2",
+   "desc": "操作步骤禁写 DB 取证动作（只读库/查表应移入测试方法）",
+   "scope": "steps"
+  },
+  {
+   "id": "R16-路由括号",
+   "chapter": "*",
+   "pattern": "（路由 /app/#/",
+   "max": 0,
+   "severity": "P2",
+   "desc": "操作步骤禁写路由括号（菜单路径统一到'冷链财务管理 › 充值提现 › 充值2'）",
+   "scope": "steps"
+  }
+ ]
+}

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 r"""cleanup_archive.py — 归档保留期登记与到期提醒（P2-3 / 方案工作流 G(P2-x)）
 
-规则：清理一律"移入 `_归档区\\`"，登记保留期（默认 30 天），到期**提醒**而不是自动删。
+规则：清理一律"移入 `_归档区\\`"；`_mig\` 等临时迁移目录登记保留期（默认 30 天），到期**提醒**而不是自动删；
+      `_归档区\` 按《存放位置标准》§五 只进不出、可检索不删除，登记为长期保留（3650 天）。
 
 用法：
   python cleanup_archive.py --discover        # 把 _归档区\ 与 _mig\ 下未登记目录补进登记表（created=目录 mtime）
@@ -23,6 +24,7 @@ ARCHIVE_ROOT = WS / "_归档区"
 MIG = Path("D:/tester/_mig")
 REGISTRY = ARCHIVE_ROOT / "_registry.json"
 DEFAULT_RETENTION = 30
+ARCHIVE_LONG_RETENTION = 3650  # 《存放位置标准》§五：_归档区只进不出、可检索不删除
 
 
 def load() -> dict:
@@ -58,11 +60,15 @@ def discover(reg: dict) -> list[str]:
             reason = ""
             if "quarantine" in d.name:
                 reason = "含私钥/凭证的迁移分卷，保留 30 天后整目录删除"
+            is_archive = (root == ARCHIVE_ROOT)
+            note = reason or d.name
+            if is_archive and not reason:
+                note = d.name + "；按存放标准§五 _归档区只进不出、可检索不删除，长期保留"
             reg["entries"].append({
                 "path": key,
                 "created": _created(d),
-                "retention_days": DEFAULT_RETENTION,
-                "note": reason or d.name,
+                "retention_days": ARCHIVE_LONG_RETENTION if is_archive else DEFAULT_RETENTION,
+                "note": note,
             })
             added.append(d.name)
     return added

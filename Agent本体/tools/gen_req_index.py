@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """gen_req_index.py — 需求文档索引（P1-6 / 方案工作流 H）
 
-只读扫描 `{paths.需求文档}` 顶层 `*.md`，按文件名 `_vN` 解析版本，输出 `_index.json`：
-每个文件 → 基名 / 版本 / 是否现行（同基名最高版本）/ 更新时间 / 大小。
+只读递归扫描 `{paths.需求文档}` 下 `*.md`（含分类子目录），按文件名 `_vN` 解析版本，输出 `_index.json`：
+每个文件 → 相对路径 / 分类 / 基名 / 版本 / 是否现行（同基名最高版本）/ 更新时间 / 大小。
 
 **不改任何需求文档**（只新增 `_index.json`）。
 
@@ -49,16 +49,23 @@ def _ver_key(v: str | None):
 
 def scan() -> dict:
     d = root()
-    files = sorted((p for p in d.glob("*.md") if p.is_file()), key=lambda p: p.name)
+    files = sorted(
+        (p for p in d.rglob("*.md")
+         if p.is_file()
+         and "历史版本" not in p.relative_to(d).parts
+         and "00_文档治理" not in p.relative_to(d).parts),
+        key=lambda p: p.relative_to(d).as_posix())
     groups: dict[str, list[dict]] = defaultdict(list)
     entries = []
     unversioned = []
     for p in files:
+        rel = p.relative_to(d).as_posix()
         m = VER_RE.search(p.name)
         ver = m.group(1) if m else None
         base = p.name[: m.start()] if m else p.stem
         e = {
-            "file": p.name,
+            "file": rel,
+            "category": rel.split("/")[0] if "/" in rel else "需求原文",
             "base": base,
             "version": ver,
             "mtime": dt.datetime.fromtimestamp(p.stat().st_mtime).astimezone().isoformat(timespec="seconds"),
@@ -66,7 +73,7 @@ def scan() -> dict:
         }
         entries.append(e)
         if ver is None:
-            unversioned.append(p.name)
+            unversioned.append(rel)
         else:
             groups[base].append(e)
 
@@ -100,10 +107,10 @@ def scan() -> dict:
 
 def manifests_check() -> list[str]:
     """采集清单 → 磁盘缺项（目录不存在则返回空，不误红）。"""
-    base = Path("D:/tester/ZCodetest/agentqa_test/公司包/lanhu_exec/out/manifests")
+    base = Path(__file__).resolve().parents[2] / "公司包" / "lanhu_exec" / "out" / "manifests"
     if not base.is_dir():
         return []
-    names = {p.name for p in root().glob("*.md")}
+    names = {p.name for p in root().rglob("*.md")}
     reds = []
     for mf in base.glob("*.json"):
         try:

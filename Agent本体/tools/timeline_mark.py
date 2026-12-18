@@ -846,10 +846,11 @@ def cmd_begin(a):
         if open_t is not None:
             t0, snapped = open_t, True
     row = base_row(rid, a.phase, a.actor)
+    row["ts"] = fmt_dt(t0)                       # 回吸起点必须落账：段计时只认 row["ts"]（segments 取 t0），否则 SNAP_S 是死代码
     row.update({"event": a.phase + "_start", "duration_kind": "wall" if a.phase == "run" else "net",
                 "round": a.round or "", "run_id": a.run_id or "", "artifact": a.artifact or "", "note": a.note or ""})
     append_row(path, row)
-    print(f"⏱ [{tag_of(a.phase, a.round)}] 开始 {fmt_dt(t0)}" + ("（起点取本回合开始）" if snapped else ""))
+    print(f"⏱ [{tag_of(a.phase, a.round)}] 开始 {row['ts']}" + ("（起点取本回合开始）" if snapped else ""))
     if a.phase == "qa" and not (a.round or "").strip():
         print("[i] qa 未带 --round：答疑应按“每问/每批一段”打点，建议 --round \"第N批-Qx/Qy\"，否则时间线无法按批对账")
     return 0

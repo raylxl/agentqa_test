@@ -175,8 +175,10 @@ def main():
     elif not a.historical_exempt:
         print('!! 新需求缺少 --governance-manifest（历史册请显式 --historical-exempt）'); sys.exit(2)
 
+    # 分章命名：s<字母/数字>_ 或 NN_（与 precheck/gate_all 的 CHAPTER_RX 一致；原来只认 ^\d{2}_，
+    # 真实分章目录 sA_~sL_ 一个都收不到，稳定报「目录无分章文件」rc=2）
     files = sorted(f for f in glob.glob(os.path.join(a.dir, '*.md'))
-                   if re.match(r'^\d{2}_', os.path.basename(f)))
+                   if re.match(r'^(s[0-9A-Z]|\d\d)_', os.path.basename(f)))
     if not files:
         print(f'!! 目录无分章文件: {a.dir}'); sys.exit(2)
 

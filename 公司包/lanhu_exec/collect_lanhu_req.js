@@ -803,6 +803,7 @@ function acceptanceGate(A, manifest, logger) {
   const missedShots = []; // 截图未落地清单（闸门判红：MD 引用必须与文件一一对应）
   let hiddenN = 0;
   let realImgsCount = 0;
+  const imgMd5s = []; // 2026-12-17：真实图 md5（URL md5__<hash>，取法与 lanhu_quickcheck.js 同源），供快检比对图片内容
   for (let i = 0; i < imgs.length; i++) {
     const im = imgs[i];
     if (im.hidden) {
@@ -825,6 +826,8 @@ function acceptanceGate(A, manifest, logger) {
       continue;
     }
     realImgsCount++;
+    const _md5m = (im.src || '').match(/md5__([0-9a-f]+)/);
+    imgMd5s.push(_md5m ? _md5m[1] : '');
     const secIdx = sectionIndexOf(im.top);
     const key = secIdx < 0 ? '__pre__' : secIdx;
     counters[key] = (counters[key] || 0) + 1;
@@ -1147,6 +1150,7 @@ function acceptanceGate(A, manifest, logger) {
     scheme: cls.scheme,
     sections: heads.length,
     realImgs: realImgsCount,
+    imageMd5: imgMd5s,
     hiddenImgs: hiddenN,
     popupClusters: specPopups ? specPopups.length : cls.popupClusters,
     popupCrops,

@@ -1,0 +1,96 @@
+{
+ "requirement": "税务信息维护 1.13/7.2/12.24",
+ "source": "2026-12-17 断言强度检查落地（BRIEF §四 + 域标准 §3.1 + 历史质疑归因）",
+ "rules": [
+  {
+   "id": "R2-英文键名",
+   "chapter": "*",
+   "pattern": "RECHARGE_[A-Z]|pay_[a-z]|HALF_UP",
+   "max": 0,
+   "scope": "body",
+   "severity": "P1",
+   "desc": "正文禁英文键名（应白话化）"
+  },
+  {
+   "id": "R3-双结论",
+   "chapter": "*",
+   "pattern": "若[^。]{0,30}则",
+   "max": 0,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "预期结果禁双结论（若…则…），应拆为单结论或观察项"
+  },
+  {
+   "id": "R7-DB步骤",
+   "chapter": "*",
+   "pattern": "只读库",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写 DB 取证动作（只读库/查表应移入测试方法）"
+  },
+  {
+   "id": "R16-路由括号",
+   "chapter": "*",
+   "pattern": "（路由 /app/#/",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写路由括号（菜单路径统一）"
+  },
+  {
+   "id": "提醒按人弹",
+   "chapter": "*",
+   "pattern": "弹框|去重|按人",
+   "min": 1,
+   "scope": "expected",
+   "severity": "P0",
+   "desc": "提醒弹框须断言按人弹/一人多省区汇总一框（Q20）"
+  },
+  {
+   "id": "修改明细",
+   "chapter": "DETAIL",
+   "pattern": "修改明细",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "修改明细须断言覆盖字段全集（失效日期+开票 6 项+附件 5 类）"
+  },
+  {
+   "id": "判重",
+   "chapter": "DUP",
+   "pattern": "判重|重复|已存在",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "判重须断言只校验机构+有效期（不校验状态，Q24）"
+  },
+  {
+   "id": "提醒窗口",
+   "chapter": "WINDOW",
+   "pattern": "D-30|D\\+30|失效日期|到期",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P0",
+   "desc": "提醒触发窗口须断言 D-30/D-15/D-7/D-1/D-0 等边界"
+  },
+  {
+   "id": "审批标题",
+   "chapter": "TITLE",
+   "pattern": "标题",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "审批流标题须断言默认值/未传值形态（Q16）"
+  },
+  {
+   "id": "状态时点",
+   "chapter": "*",
+   "pattern": "已审核|未审核|已驳回|生效中",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "状态×时点须断言（已审核/未审核/已驳回/生效中）"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""md2xlsx（脚本 v1.1）—— MD 用例册 → Excel 表格用例（双格式交付之二，交付物规范 §19）
+"""md2xlsx（脚本 v1.2）—— MD 用例册 → Excel 表格用例（双格式交付之二，交付物规范 §19）
 对齐参考文件《示例考核政策_标准测试用例.xlsx》（外部 AI 测试规范 §2.1/§7.2 形态）：
   Sheet1 需求映射表（banner+requirement_id/需求名称/需求描述/关联用例；REQ-{节号} 编号）
   Sheet2 测试用例（R1 即表头，18 列=外部 14 列超集+判断依据+测试方法+关联风险+执行集；执行三列留空=交付态）
@@ -57,8 +57,14 @@ def parse_full(lines):
                 # 从原始行提取失效块拼回 title，并清掉孤立 ~~（划线在 xlsx 无意义，保留语义文本）
                 _inv = ''.join(re.findall(r'〔已失效[^〕]*〕', line))
                 _t = re.sub(r'（P[0-3]）.*$', '', m.group(2)).strip().strip('~').strip()
+                # 2026-12-17 版本归属：优先级之后的〔…〕尾注（如〔12.24 修订〕/〔12.24 新增〕）
+                # 与失效尾注同口径保留进「标题」列，否则 Excel 无法按批次筛用例。
+                # 注意 NEW_CASE_RX 的 NOTE_TAIL 在捕获组之外，尾注只能从整行取
+                _pm = re.search(r'（P[0-3]）(.*)$', line)
+                _tail = ''.join(re.findall(r'〔[^〕]*〕', _pm.group(1))) if _pm else ''
+                _marks = (_tail + ('' if _inv and _inv in _tail else (' ' + _inv if _inv else ''))).strip()
                 cur_case = {"id": m.group(1), "prio": m.group(3),
-                            "title": (_t + (' ' + _inv if _inv else '')).strip(),
+                            "title": (_t + (' ' + _marks if _marks else '')).strip(),
                             "fields": {}}
             continue
         if cur_case is not None and line.startswith("|"):

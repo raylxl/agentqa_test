@@ -94,6 +94,7 @@ class AssembleConfig:
         self.STRATEGY_CARD = ''  # 治理策略卡路径（兼容视图）
         self.GOVERNANCE_MANIFEST = ''  # 治理 JSON 正本；新需求必填，历史豁免可不填
         self.HISTORICAL_EXEMPT = False
+        self.AUTO_TIMELINE_ID = ''   # 2026-12-17 增：计时自动收口——assemble 全绿即 end --phase generate（册名；空=不自动）
         # ---- v1.1 扩展 ----
         self.INJECT_HEADS = {}       # {文件名: 注入文本}——置于该文件内容之前
         self.SECTION_SORT = False    # 小节全局重排模式（### N.M 跨文件按号排序重组）
@@ -143,7 +144,8 @@ def _read(path):
     return io.open(path, encoding='utf-8').read()
 
 def _write(path, content):
-    io.open(path, 'w', encoding='utf-8').write(content)
+    # 2026-12-16 修复：Windows 下统一 LF，防 CRLF 污染
+    io.open(path, 'w', encoding='utf-8', newline=chr(10)).write(content)
 
 def _read_or(path, default=''):
     if path and os.path.exists(path):
@@ -236,6 +238,37 @@ def _skey(sid, issues, fn):
         return (999, 999)
     a = 0 if m.group(1) == '〇' else int(m.group(1))
     return (a, int(m.group(2)))
+
+def _auto_timeline_end(cfg, total):
+    """2026-12-17 增：生成段自动收口——assemble 全绿即 timeline_mark end --phase generate。
+    幂等：generate 段未开段/已收口时只告警不阻断（组装成功不因计时失败回退）。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = [
+        os.path.join(here, '..', '..', '..', '..', 'agentqa_test', 'Agent本体', 'tools', 'timeline_mark.py'),
+        os.path.join(here, '..', '..', '..', '..', 'tools', 'timeline_mark.py'),
+    ]
+    try:
+        from agent_paths import resolve as _resolve  # type: ignore
+        cands.insert(0, os.path.join(_resolve('Agent本体'), 'tools', 'timeline_mark.py'))
+    except Exception:
+        pass
+    tool = next((os.path.abspath(p) for p in cands if os.path.isfile(p)), None)
+    if not tool:
+        print('⚠ 计时自动收口：未找到 timeline_mark.py，请手动 end --phase generate')
+        return
+    cmd = [sys.executable, '-X', 'utf8', tool, 'end', '--id', cfg.AUTO_TIMELINE_ID,
+           '--phase', 'generate', '--artifact', os.path.abspath(cfg.OUT),
+           '--evidence', 'assemble 全绿·%d 条' % total]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        out = ((p.stdout or '') + (p.stderr or '')).strip()
+        if p.returncode == 0:
+            print('⏱ 计时自动收口：generate 段已 end（%s）' % (out.splitlines()[-1][:90] if out else 'ok'))
+        else:
+            print('⚠ 计时自动收口未生效（不影响组装）：%s' % out[-200:])
+    except Exception as e:
+        print('⚠ 计时自动收口异常（不影响组装）：%s' % e)
+
 
 def run(cfg):
     assert cfg.BASE and cfg.FILES and cfg.OUT, 'BASE/FILES/OUT 必填'
@@ -542,7 +575,9 @@ def run(cfg):
     invalid_count = 0
     for fn in cfg.FILES:
         for l in file_lines[fn]:
-            if l.startswith('#### ') and '〔已失效' in l:
+            # 2026-12-16 修复：~~TC-xxx~~ 墓碑条不计入失效（其不在 total_tc 内，会差 1）
+            # 判据必须与 tc_re 对齐：原来写死 '#### TC-' 前缀，漏掉 '####  TC-12'（多空格）与 '#### TC_074'（下划线）
+            if tc_re.match(l) and '〔已失效' in l:
                 invalid_count += 1
     sys_count = sum(1 for l in file_lines.get(cfg.SYS_FILE, []) if tc_re.match(l)) if cfg.SYS_FILE else 0
     def_count = sum(1 for l in file_lines.get(cfg.DEF_FILE, []) if tc_re.match(l)) if cfg.DEF_FILE else 0
@@ -691,5 +726,7 @@ def run(cfg):
     print(f"\n=== 统计摘要 ===")
     print(f"总数={total_tc} 原始={orig_count} 失效={invalid_count} SYS={sys_count} DEF={def_count} IMP={imp_count} 有效={effective}")
     print(f"\n===> {'全绿' if ok else '存在违例，修复分章后重跑'}")
+    if ok and cfg.AUTO_TIMELINE_ID:   # 2026-12-17 增：全绿即自动收口 generate 段
+        _auto_timeline_end(cfg, total_tc)
     if not cfg.STRATEGY_CARD:
         print('⚠ 治理前置门：未配置策略卡（新需求按《测试策略与风险治理标准》必附；存量册豁免）')

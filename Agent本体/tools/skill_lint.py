@@ -31,6 +31,21 @@ EXT_REF = re.compile(r"[~{][^\s`'\"]*?(?:\.workbuddy|\.claude|\.zcode)[^\s`'\"]*
 OPTIONAL_REFS = {
     ("usecase-executor", "probe.js"): "2026-12-08 降级为可选加速器：未装或报错即跳过，不得当成注册表无档",
 }
+# 预检项数口径对账（2026-12-17）：技能/SKILL 里写的"预检 N 项"须等于 precheck.py 声明的门数，
+# 防 12-16 那次 11→13 改了脚本忘改文档（或反之）。
+PRECHECK_PY = PACK / "Agent本体" / "skills" / "usecase-pipeline" / "scripts" / "precheck.py"
+PRECHECK_CLAIM_RX = re.compile(r"(?:预检|precheck)[^\d\n]{0,8}?(\d+)\s*(?:项|道)")
+
+
+def _precheck_declared() -> int | None:
+    if not PRECHECK_PY.is_file():
+        return None
+    src = PRECHECK_PY.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"^FULL_GATE_COUNT\s*=\s*(\d+)", src, re.M)   # 首选代码常量（防 docstring 漂移）
+    if m:
+        return int(m.group(1))
+    m = re.search(r"传\s*--baseline-book\s*时\s*(\d+)\s*道", src)
+    return int(m.group(1)) if m else None
 
 
 def _all_scripts() -> set[str]:
@@ -45,6 +60,7 @@ def _all_scripts() -> set[str]:
 
 def lint() -> dict:
     known = _all_scripts()
+    declared = _precheck_declared()
     rows = {"ok": [], "red": [], "warn": [], "external": []}
     seen = 0
     for root in ROOTS:
@@ -92,6 +108,16 @@ def lint() -> dict:
                     "hint": str(p),
                     "optional": optional,
                 })
+
+            if declared is not None:
+                mds = [f] + sorted((d / "references").rglob("*.md")) if (d / "references").is_dir() else [f]
+                for md in mds:
+                    for ln_no, ln in enumerate(md.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                        if any(k in ln for k in ("历史", "扩到", "旧版", "此前")):   # 校准记录/沿革句不算现行口径
+                            continue
+                        for cm in PRECHECK_CLAIM_RX.finditer(ln):
+                            if int(cm.group(1)) != declared:
+                                rows["red"].append({"skill": d.name, "issue": f"预检项数口径漂移：{md.name}:{ln_no} 写 {cm.group(1)} 项，precheck.py 现为 {declared} 道"})
 
             rows["ok"].append(d.name)
     return {"skills": len(rows["ok"]), "red": rows["red"], "warn": rows["warn"], "external": rows["external"]}

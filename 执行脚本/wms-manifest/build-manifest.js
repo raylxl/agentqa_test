@@ -696,16 +696,24 @@ function main() {
   }
 
   const txt = fs.readFileSync(src, 'utf8');
-  // ★ 标题层级不统一：MF-00~11 用 `### MF-xx-xx`，MF-12 用 `#### MF-12-xx`。
-  //   旧正则只认三个 #，导致 MF-12 的 15 条**整组漏解析**（manifest 只有 83 条）。
-  //   现在按 #{2,5} 匹配，并保留模块归属（MF-12 的 GROUP 映射在下面补）。
-  const parts = txt.split(/\n#{2,5}\s+(MF-\d\d-\d\d)\s+([^\n]*)/);
+  // ★ 标题层级与编号前缀（2026-12-17 格式整改后）：
+  //   整改后统一为 `#### TC-MF-xx-xx 标题（Pn）`，符合《MD用例册格式与展示标准_v1》。
+  //   正则同时兼容旧的 `### MF-xx-xx` 与新的 `#### TC-MF-xx-xx`，
+  //   捕获组 2 为可选的 `TC-` 前缀，**manifest 的 id 仍保留 MF- 形态**
+  //   （105 条 id 被 build-manifest 的映射表、脚本断言、报告全链路引用，改形态成本远大于收益）。
+  //   ⚠️ 已失效用例（`#### TC-x ~~…~~〔已失效〕`）不算用例，排除。
+  const parts = txt.split(/\n#{2,5}\s+(?:TC-)?(~~)?(MF-\d\d-\d\d)\s+([^\n]*)/);
 
   const cases = [];
-  for (let i = 1; i < parts.length; i += 3) {
-    const id = parts[i];
-    const rawTitle = (parts[i + 1] || '').trim();
-    const body = parts[i + 2] || '';
+  for (let i = 1; i < parts.length; i += 4) {
+    if (parts[i]) continue;          // 旧写法：~~MF-xx-nn → 已失效
+    const id = parts[i + 1];
+    const rawTitle = (parts[i + 2] || '').trim();
+    const body = parts[i + 3] || '';
+
+    // 新写法（2026-12-17 整改后）：`#### TC-MF-12-15 ~~快照机制~~（P2）~~〔已失效〕`
+    //   删除线从编号前移到了标题里，`(~~)?` 捕获不到，改判标题尾注。
+    if (/〔已失效〕|【已失效】/.test(rawTitle)) continue;
 
     let pri = '';
     const pm = rawTitle.match(/（(P\d)[^）]*）/) || rawTitle.match(/\((P\d)/);
@@ -715,25 +723,32 @@ function main() {
       if (bm) pri = bm[1];
     }
 
-    const am = body.match(/\|\s*自动化\s*\|\s*([^|\n]+)/);
+    // 字段名：2026-12-17 格式整改后「自动化」→「测试方法」（标准五字段之一）
+    const am = body.match(/\|\s*(?:自动化|测试方法)\s*\|\s*([^|\n]+)/);
     const autoStr = am ? am[1].trim() : '';
 
-    // ★ 脚本名解析（2026-12-14 放宽）：
-    //   旧正则 `` `([^`]+\.(?:js|py))` `` 要求反引号内**整段**就是文件名，
-    //   于是这些写法全部匹配失败：
-    //     `order-status.js <单号>`            → 带参数
-    //     `tc163-wave-rule-match.js --only=165` → 带参数
-    //     `wms.js plan-query --order <单号>`   → 带参数
-    //   结果 MF-11-13 册里明明写了脚本却被判成 manual（假人工）。
-    //   新做法：在反引号内容里**提取**第一个 xxx.js/py 文件名，忽略后面的参数。
+    // ★ 脚本名解析（2026-12-17 重写）：
+    //   历史上有三种写法，逐版踩坑：
+    //     v1  `` `([^`]+\.(?:js|py))` ``  要求反引号内**整段**就是文件名 →
+    //          `order-status.js <单号>` / `wms.js plan-query --order X` 全失败
+    //     v2  放宽到「反引号内取首个 xxx.js/py」+「裸写法取首个 xxx.js/py」
+    //     v3（本版）格式整改把反引号全部去掉，格内变成
+    //          **自动化**：order-status.js FLOW84800767
+    //          **自动化**：flow-state-trace.js + wms.js sku-split
+    //          **自动化**：box-dl-recon3.js（定位入口）+ box-dl-get.js（取文件）
+    //          → 左边界不再是空格/半角括号（可能是全角冒号 `：`、`+`、`、`），
+    //            而且**一条用例经常挂多个脚本**（原先只取第一个会丢依赖）。
+    //   现在改为：在整格文本里做**全量** xxx.js / xxx.py 词元扫描，
+    //   左右边界用 `[^\w.-]`（涵盖空格、全角标点、加号、顿号、括号），
+    //   顺序保持出现顺序 —— `scripts[0]` 仍代表「主脚本」决定 type。
     const scripts = [];
-    for (const m of autoStr.matchAll(/`([^`]+)`/g)) {
-      const inner = m[1].trim();
-      const fm = inner.match(/^([\w.-]+\.(?:js|py))(?:\s|$)/);
-      const name = fm ? fm[1] : (/^[\w.-]+\.(?:js|py)$/.test(inner) ? inner : null);
-      if (!name) continue;
-      if (!fs.existsSync(path.join(E2E, name))) continue;   // 只收真实存在的脚本
+    const pushScript = (name) => {
+      if (!name) return;
+      if (!fs.existsSync(path.join(E2E, name))) return;   // 只收真实存在的脚本
       if (!scripts.includes(name)) scripts.push(name);
+    };
+    for (const m of autoStr.matchAll(/(?:^|[^\w.-])([\w.-]+\.(?:js|py))(?=$|[^\w.-])/g)) {
+      pushScript(m[1]);
     }
 
     // 显式映射优先：册子里写的是旧名/命令，或压根没写自动化行

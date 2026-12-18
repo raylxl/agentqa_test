@@ -31,7 +31,7 @@ def load(book, chapter_dir):
     if book:
         return read(book)
     if chapter_dir:
-        return "\n".join(read(p) for p in sorted(glob.glob(os.path.join(chapter_dir, "1[0-9]_*.md"))))
+        return "\n".join(read(p) for p in sorted([p for p in glob.glob(os.path.join(chapter_dir, "*.md")) if not os.path.basename(p).startswith("_")]))
     raise SystemExit("[ERROR] 需 --book 或 --chapter-dir")
 
 def blocks(text):
@@ -120,7 +120,15 @@ def main():
         selftest(); return
     if not (a.book or a.chapter_dir):
         ap.error("--book 或 --chapter-dir 必填（或 --selftest）")
-    iss = scan(load(a.book, a.chapter_dir))
+    if a.book and not os.path.isfile(a.book):
+        print("[ERROR] 册不存在：%s" % a.book)
+        sys.exit(2)
+    text = load(a.book, a.chapter_dir)
+    # 2026-12-16 堵 fail-open：输入不存在/为空时原来 rc=0「命中 0 条」，等同门禁没跑
+    if not text.strip():
+        print("[ERROR] 输入为空（%s）——R3 无从比对，判输入错而不是全绿" % (a.book or a.chapter_dir))
+        sys.exit(2)
+    iss = scan(text)
     if a.json:
         print(json.dumps({"ok": not iss, "count": len(iss),
                           "issues": [{"tc": t, "kind": k, "snippet": s} for t, k, s in iss]},

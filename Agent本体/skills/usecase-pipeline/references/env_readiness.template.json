@@ -1,0 +1,14 @@
+{
+ "requirement": "<需求名，如：云仓 配送价格 11.30/12.24>",
+ "checked_at": "<YYYY-MM-DD HH:MM>",
+ "usage": "复制本模板为 <需求>_环境就绪.json，逐项填 status/evidence/owner/tc_groups；开跑前跑 env_readiness_check.py --checks <json>，有 blocked 禁开跑",
+ "items": [
+  {"id": "ENV-01", "category": "转测", "desc": "功能已转测（目标态代码已部署到测试环境）", "status": "blocked", "evidence": "", "owner": "开发", "tc_groups": ["全册"]},
+  {"id": "ENV-02", "category": "账号", "desc": "登录账号可访问目标菜单（租户/机构正确）", "status": "ok", "evidence": "", "owner": "测试", "tc_groups": ["全册"]},
+  {"id": "ENV-03", "category": "数据", "desc": "前置数据（PRE）已建并回读", "status": "blocked", "evidence": "", "owner": "测试", "tc_groups": ["全册"]},
+  {"id": "ENV-04", "category": "通道", "desc": "只读查库通道可用（DB 主机/账号/库名）", "status": "ok", "evidence": "", "owner": "测试", "tc_groups": ["金额/账单类"]},
+  {"id": "ENV-05", "category": "通道", "desc": "Job/日结/回刷触发通道已确认（等待自然触发/ZSS/开发入口）", "status": "blocked", "evidence": "", "owner": "开发", "tc_groups": ["账单/回刷类"]},
+  {"id": "ENV-06", "category": "样本", "desc": "特殊样本机构/账号已指定（如三租户样本、未开通样本）", "status": "blocked", "evidence": "", "owner": "用户/开发", "tc_groups": ["样本依赖类"]},
+  {"id": "ENV-07", "category": "清场", "desc": "测试数据清场/隔离约定已确认（TEST_ 前缀、不删共享数据）", "status": "ok", "evidence": "", "owner": "测试", "tc_groups": ["全册"]}
+ ]
+}

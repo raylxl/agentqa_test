@@ -7,18 +7,30 @@
 用法：
   python gate_all.py --book <成册.md> --chapter-dir <分章目录> --governance <治理.json> \
       [--strategy-card <BRIEF.md>] [--letters Q] [--historical-exempt]
+
+分章目录里的本地 _assemble.py 是直接 run(cfg) 的写活源脚本，本脚本绝不代跑（只打印提示），请单独执行。
 """
-import argparse, concurrent.futures as cf, glob, io, os, subprocess, sys
+import argparse, concurrent.futures as cf, glob, io, os, re, subprocess, sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS_ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))   # Agent本体/skills
 LINT = os.path.join(SKILLS_ROOT, "usecase-generator", "scripts", "md_casebook_lint.py")
 ASSEMBLE = os.path.join(HERE, "assemble.py")
 GOV = os.path.join(HERE, "governance_manifest.py")
+# 分章命名白名单：s<字母或数字>_（sA~sL / s0 公共前置 / sW、sZ 等）或 NN_。放分章目录里的 README.md 等非分章 md
+# 被当单文件成册模式 lint 会误报 W05，故必须白名单过滤而不是只排 _ 前缀
+CHAPTER_RX = re.compile(r"^(s[0-9A-Z]|\d\d)_")
 
 
 def run(name, cmd, cwd=None):
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    # 子进程锁 UTF-8：不依赖机器级 PYTHONUTF8，否则非中文代码页下输出按 cp936 编码、这里按 utf-8 解成乱码
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env={**os.environ, "PYTHONUTF8": "1"})
     tail = (p.stdout or "").strip().splitlines()
     summary = tail[-1] if tail else (p.stderr or "").strip().splitlines()[-1:] or ""
     if isinstance(summary, list):
@@ -28,9 +40,9 @@ def run(name, cmd, cwd=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--book", required=True)
-    ap.add_argument("--chapter-dir", required=True)
-    ap.add_argument("--governance", required=True)
+    ap.add_argument("--book", required=True, help="成册 md 路径（lint 成册 + governance 的输入）")
+    ap.add_argument("--chapter-dir", required=True, help="分章目录（只收 s<字母或数字>_ / NN_ 命名的 md）")
+    ap.add_argument("--governance", required=True, help="治理清单 json（assemble 与 governance 的输入）")
     ap.add_argument("--strategy-card")
     ap.add_argument("--letters", default=None, help="拍板编号首字母集；不传时按 Q 并告警（assemble 自身默认 FMN，必须显式对齐）")
     ap.add_argument("--historical-exempt", action="store_true")
@@ -41,19 +53,28 @@ def main():
         a.letters = "Q"
         print("[WARN] 未传 --letters，按 Q 处理；新需求请显式传拍板字母集（勿与 assemble 默认 FMN 混用）")
 
-    lint_extra = ["--lint-warn"] if a.lint_warn else []
-    chapters = sorted(glob.glob(os.path.join(a.chapter_dir, "*.md")))
-    chapters = [c for c in chapters if not os.path.basename(c).startswith("_")]
+    # 2026-12-16 修复：chapter-dir 为相对路径时，assemble 以该目录为 cwd 会把相对路径再拼一次
+    a.chapter_dir = os.path.abspath(a.chapter_dir)
+    lint_extra = [] if a.lint_warn else ["--strict"]
+    chapters = sorted(c for c in glob.glob(os.path.join(a.chapter_dir, "*.md"))
+                      if CHAPTER_RX.match(os.path.basename(c)))
     if not chapters:
-        sys.exit("[ERROR] 分章目录无 md：%s" % a.chapter_dir)
+        sys.exit("[ERROR] 分章目录无非 _ 分章源：%s" % a.chapter_dir)
+
+    # 本地 _assemble.py 是直接 run(cfg) 的写活源脚本（非 --check-only 入口），绝不代跑
+    local_assemble = os.path.join(a.chapter_dir, "_assemble.py")
+    if os.path.isfile(local_assemble):
+        print("[i] 检测到本地 _assemble.py：本门禁不代跑组装，请单独执行")
+    assemble_cmd = ([sys.executable, ASSEMBLE, "--dir", ".", "--check-only", "--letters", a.letters,
+                     "--governance-manifest", os.path.abspath(a.governance)]
+                    + (["--strategy-card", os.path.abspath(a.strategy_card)] if a.strategy_card else [])
+                    + (["--historical-exempt"] if a.historical_exempt else []))
 
     tasks = [
-        ("lint-分章", [sys.executable, LINT] + chapters + ["--strict"] + lint_extra),
-        ("lint-成册", [sys.executable, LINT, a.book, "--book", "--strict"] + lint_extra),
-        ("assemble", [sys.executable, ASSEMBLE, "--dir", ".", "--check-only", "--letters", a.letters,
-                      "--governance-manifest", os.path.abspath(a.governance)]
-         + (["--strategy-card", os.path.abspath(a.strategy_card)] if a.strategy_card else [])
-         + (["--historical-exempt"] if a.historical_exempt else [])),
+        # 显式 --part：md_casebook_lint 单文件默认按成册模式跑，会误报 W02/W05
+        ("lint-分章", [sys.executable, LINT] + chapters + lint_extra + ["--part"]),
+        ("lint-成册", [sys.executable, LINT, a.book, "--book"] + lint_extra),
+        ("assemble", assemble_cmd),
         ("governance", [sys.executable, GOV, "--manifest", a.governance, "--md", a.book]
          + (["--historical-exempt"] if a.historical_exempt else [])),
     ]

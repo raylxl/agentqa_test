@@ -1,0 +1,1480 @@
+{
+  "_说明": "WMS 出库主流程 + 配货模式 + TOC 链路 用例册治理正本。风险与执行集唯一事实来源；策略卡/完成证书/执行报告均为本文件派生视图。校验：governance_manifest.py --manifest <本文件> --md <成册>",
+  "schema_version": "1.0",
+  "requirement": {
+    "id": "WMS-2026-出库-主流程配货模式TOC",
+    "name": "WMS 按波次复核「出库主流程 + 配货模式作业流程 + TOC 交易出库」页面功能测试",
+    "version": "V3.5-20261217",
+    "intake_tier": "full"
+  },
+  "phase": "verification",
+  "policy": {
+    "require_all_tc_risk": true
+  },
+  "full_spectrum": {
+    "functional": {
+      "decision": "test",
+      "reason": "主流程状态推进、配货模式匹配、数量折算、复核节点命中是本需求核心功能面"
+    },
+    "ui": {
+      "decision": "test",
+      "reason": "列设置/状态按钮 toggle/翻译文案可读性（观察级），已由 MF-09/10 覆盖"
+    },
+    "performance": {
+      "decision": "not_test",
+      "reason": "本册为功能正确性验证，无性能基线要求；触发条件=出库计划查询超时或导出超时类需求"
+    },
+    "security": {
+      "decision": "test",
+      "reason": "数据权限隔离（MF-10-16）+ 配置越权校验（MF-11 全章）"
+    },
+    "compatibility": {
+      "decision": "not_test",
+      "reason": "后台 PC 端 Chrome 单浏览器，无兼容性矩阵要求；触发条件=前端框架升级"
+    },
+    "reliability": {
+      "decision": "test",
+      "reason": "波次重复运行幂等（MF-03-02）、释放/拣货断链恢复（MF-04/MF-05）"
+    },
+    "accessibility": {
+      "decision": "not_test",
+      "reason": "内部作业后台，无可访问性验收要求；触发条件=对客端改版"
+    },
+    "observability": {
+      "decision": "test",
+      "reason": "过程数据核对（MF-06）、状态轨迹 shipment_plan_process 取证是判定主通道"
+    }
+  },
+  "risks": [
+    {
+      "risk_id": "R-01",
+      "description": "跑前基础配置未就绪（配货模式/波次规则/PDA权限/作业流程），主流程无法进入待复核",
+      "level": "critical",
+      "risk_owner": "测试负责人",
+      "impact": 4,
+      "likelihood": 4,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-00-01",
+        "TC-MF-00-02",
+        "TC-MF-00-03",
+        "TC-MF-00-04"
+      ]
+    },
+    {
+      "risk_id": "R-02",
+      "description": "仓库货主权限或库存不足，造数链路中断导致用例无法判定",
+      "level": "medium",
+      "risk_owner": "测试负责人",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-00-05"
+      ]
+    },
+    {
+      "risk_id": "R-03",
+      "description": "下单请求数量折算口径错误（整数/零数/箱规），出库计划三列数量失真",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "数据级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-01-01",
+        "TC-MF-01-02"
+      ]
+    },
+    {
+      "risk_id": "R-04",
+      "description": "波次创建/运行/释放/拣货链路中断或状态不推进，主流程无法到达待复核终点",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 5,
+      "likelihood": 2,
+      "exposure": 5,
+      "minimum_priority": "P0",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional",
+        "reliability"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-02-01",
+        "TC-MF-02-02",
+        "TC-MF-03-01",
+        "TC-MF-04-01",
+        "TC-MF-04-02",
+        "TC-MF-05-01",
+        "TC-MF-05-02"
+      ]
+    },
+    {
+      "risk_id": "R-05",
+      "description": "波次重复运行非幂等，产生重复拣货任务或库存重复占用",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "reliability"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-03-02"
+      ]
+    },
+    {
+      "risk_id": "R-06",
+      "description": "过程数据与库不一致（打标落库/库存分配/拣货任务数量/明细状态/状态链路）",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "数据级",
+      "nfr_dimensions": [
+        "functional",
+        "observability"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-06-01",
+        "TC-MF-06-02",
+        "TC-MF-06-03",
+        "TC-MF-06-04",
+        "TC-MF-06-05"
+      ]
+    },
+    {
+      "risk_id": "R-07",
+      "description": "计划状态码与展示文案映射错误或状态时序可逆（回退）",
+      "level": "high",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P0",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-07-01",
+        "TC-MF-07-02"
+      ]
+    },
+    {
+      "risk_id": "R-08",
+      "description": "状态变化触发条件与前置动作不对应（非法跳转被放行）",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-07-03"
+      ]
+    },
+    {
+      "risk_id": "R-09",
+      "description": "PDA 复核下游链路（扫单/扫商品/封箱/完结）未在本册范围内执行，缺陷可能后移",
+      "level": "medium",
+      "risk_owner": "测试负责人",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 3,
+      "minimum_priority": "P0",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "PDA 链路缺陷后移，由品控线独立用例集承接",
+      "risk_acceptor": "用户",
+      "tc_ids": [
+        "TC-MF-08-01",
+        "TC-MF-08-02",
+        "TC-MF-08-03"
+      ],
+      "disposition": {
+        "approved_not_tested": true,
+        "approved_by": "用户（2026-12-16 定案：PDA 下游链路剔除，不计入分母）",
+        "reason": "PDA 复核属下游独立链路，本册范围外；主流程判定止于计划 400 待复核"
+      }
+    },
+    {
+      "risk_id": "R-10",
+      "description": "出库箱列表列口径与 DB 不符、导出箱非接口子集或非默认箱详情未按箱过滤",
+      "level": "high",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 3,
+      "minimum_priority": "P0",
+      "test_depth": "数据级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-09-00",
+        "TC-MF-09-07",
+        "TC-MF-09-11",
+        "TC-MF-09-17"
+      ]
+    },
+    {
+      "risk_id": "R-11",
+      "description": "出库箱查询交互偏差（自动加载/条件收敛/扫码回车/列设置/导出口径/行值比对）",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 3,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional",
+        "ui"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-09-01",
+        "TC-MF-09-02",
+        "TC-MF-09-03",
+        "TC-MF-09-04",
+        "TC-MF-09-06",
+        "TC-MF-09-08",
+        "TC-MF-09-10",
+        "TC-MF-09-12",
+        "TC-MF-09-13",
+        "TC-MF-09-16"
+      ]
+    },
+    {
+      "risk_id": "R-12",
+      "description": "非主链观察项：状态文案翻译不一致、勾选导出生效性、数据质量附带项",
+      "level": "low",
+      "risk_owner": "测试负责人",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 2,
+      "minimum_priority": "P3",
+      "test_depth": "观察项",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-09-09",
+        "TC-MF-09-14",
+        "TC-MF-09-15",
+        "TC-MF-09-18"
+      ]
+    },
+    {
+      "risk_id": "R-13",
+      "description": "出库计划单号检索、状态按钮 toggle、时间范围隐式条件失效",
+      "level": "high",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-10-00",
+        "TC-MF-10-03",
+        "TC-MF-10-04",
+        "TC-MF-10-06"
+      ]
+    },
+    {
+      "risk_id": "R-14",
+      "description": "状态统计与 summary 汇总口径错误（整数/零数/件数口径混算）",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "数据级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-10-07",
+        "TC-MF-10-18"
+      ]
+    },
+    {
+      "risk_id": "R-15",
+      "description": "页面表格与接口/DB 逐列比对不一致，数量三列折算重算不符",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "数据级",
+      "nfr_dimensions": [
+        "functional",
+        "observability"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-10-09",
+        "TC-MF-10-10"
+      ]
+    },
+    {
+      "risk_id": "R-16",
+      "description": "出库计划导出链路丢筛选条件或导出覆盖度与模板不符",
+      "level": "high",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 3,
+      "minimum_priority": "P0",
+      "test_depth": "数据级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-10-11",
+        "TC-MF-10-12"
+      ]
+    },
+    {
+      "risk_id": "R-17",
+      "description": "导出列集合/可用性/货主门店文本渲染偏差",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional",
+        "ui"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-10-13",
+        "TC-MF-10-14",
+        "TC-MF-10-15"
+      ]
+    },
+    {
+      "risk_id": "R-18",
+      "description": "默认加载条件、查询条件数量收敛、分页 size 上限行为偏差",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-10-01",
+        "TC-MF-10-02",
+        "TC-MF-10-05"
+      ]
+    },
+    {
+      "risk_id": "R-19",
+      "description": "数据权限隔离缺失：跨货主/跨仓库数据可见",
+      "level": "high",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "security"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-10-16"
+      ]
+    },
+    {
+      "risk_id": "R-20",
+      "description": "空条件叠加超大 size 触发慢查询或全量拉取",
+      "level": "low",
+      "risk_owner": "开发",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 2,
+      "minimum_priority": "P2",
+      "test_depth": "观察项",
+      "nfr_dimensions": [
+        "performance"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-10-17"
+      ]
+    },
+    {
+      "risk_id": "R-21",
+      "description": "配货模式配置必填/优先级取值范围/编码唯一/名称唯一校验缺失",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-11-00",
+        "TC-MF-11-01",
+        "TC-MF-11-02",
+        "TC-MF-11-03",
+        "TC-MF-11-04"
+      ]
+    },
+    {
+      "risk_id": "R-22",
+      "description": "名称首尾空格绕过唯一校验；编码与名称双重复时提示优先级错乱",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P2",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-11-05",
+        "TC-MF-11-06"
+      ]
+    },
+    {
+      "risk_id": "R-23",
+      "description": "配货模式启停未生效或匹配优先级裁决错误（停用仍匹配/启用不恢复/货主不一致仍命中）",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 5,
+      "likelihood": 3,
+      "exposure": 5,
+      "minimum_priority": "P0",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-11-07",
+        "TC-MF-11-08",
+        "TC-MF-11-09",
+        "TC-MF-11-10",
+        "TC-MF-11-11",
+        "TC-MF-11-12",
+        "TC-MF-11-15",
+        "TC-MF-11-18"
+      ]
+    },
+    {
+      "risk_id": "R-24",
+      "description": "空配货模式订单无法进入波次（被误拦截）",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-11-13"
+      ]
+    },
+    {
+      "risk_id": "R-25",
+      "description": "规则按 ID 存储失效：货主改名后规则错误跟随",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 2,
+      "minimum_priority": "P1",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-11-14"
+      ]
+    },
+    {
+      "risk_id": "R-26",
+      "description": "出库计划页配货模式列被误实现为可筛选（设计为只可看）",
+      "level": "low",
+      "risk_owner": "开发",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 2,
+      "minimum_priority": "P2",
+      "test_depth": "观察项",
+      "nfr_dimensions": [
+        "functional",
+        "ui"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-11-16"
+      ]
+    },
+    {
+      "risk_id": "R-27",
+      "description": "配置页查询能力缺失（编码/名称/状态筛选不生效）",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "功能级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-11-17"
+      ]
+    },
+    {
+      "risk_id": "R-28",
+      "description": "打标配货模式与波次规则绑定关系不一致仍可建波次（正反向）",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-01",
+        "TC-MF-12-02"
+      ]
+    },
+    {
+      "risk_id": "R-29",
+      "description": "打标 + 选未绑定规则（次品 15000）未被拦截",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-03"
+      ]
+    },
+    {
+      "risk_id": "R-30",
+      "description": "全整箱订单未清空配货模式、未自动取号或承运单号未赋值",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 5,
+      "likelihood": 3,
+      "exposure": 5,
+      "minimum_priority": "P0",
+      "test_depth": "数据级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-04",
+        "TC-MF-12-05",
+        "TC-MF-12-07"
+      ]
+    },
+    {
+      "risk_id": "R-31",
+      "description": "全整箱子运单号个数 ≠ 整箱数",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "数据级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-06"
+      ]
+    },
+    {
+      "risk_id": "R-32",
+      "description": "打标与规则配货模式不匹配时未被拦截（两侧各走对应规则）",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-08"
+      ]
+    },
+    {
+      "risk_id": "R-33",
+      "description": "无打标订单强行选绑定规则（19018）未被拦截",
+      "level": "high",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P0",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-09",
+        "TC-MF-12-10"
+      ]
+    },
+    {
+      "risk_id": "R-34",
+      "description": "同批混合选择（有配货模式 + 无配货模式订单）未被拦截",
+      "level": "high",
+      "risk_owner": "开发",
+      "impact": 4,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-17"
+      ]
+    },
+    {
+      "risk_id": "R-35",
+      "description": "复核节点命中矩阵判定错误：B 应停 400，C/D 应跳过复核",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 5,
+      "likelihood": 3,
+      "exposure": 4,
+      "minimum_priority": "P0",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-11",
+        "TC-MF-12-12",
+        "TC-MF-12-13"
+      ]
+    },
+    {
+      "risk_id": "R-36",
+      "description": "三场景交叉回归失效（C/D 出现 400 停留 或 B 未停留）",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-14"
+      ]
+    },
+    {
+      "risk_id": "R-37",
+      "description": "兜底流程未命中 owner_id=0 的 91024/91025",
+      "level": "medium",
+      "risk_owner": "开发",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-12-16"
+      ]
+    },
+    {
+      "risk_id": "R-38",
+      "description": "TOC 交易出库链路中断：包裹未生成/未入波次/释放失败/拣货未完成/普通复核未完结",
+      "level": "critical",
+      "risk_owner": "开发",
+      "impact": 5,
+      "likelihood": 3,
+      "exposure": 5,
+      "minimum_priority": "P0",
+      "test_depth": "流程级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-13-01",
+        "TC-MF-13-02",
+        "TC-MF-13-03",
+        "TC-MF-13-04",
+        "TC-MF-13-05",
+        "TC-MF-13-06",
+        "TC-MF-13-07"
+      ]
+    },
+    {
+      "risk_id": "R-39",
+      "description": "快照机制（MF-12-15）历史口径：需改流程配置，风险高于收益，2026-12-14 用户决定不处理",
+      "level": "low",
+      "risk_owner": "测试负责人",
+      "impact": 2,
+      "likelihood": 1,
+      "exposure": 1,
+      "minimum_priority": "P2",
+      "test_depth": "观察项",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "快照机制未被验证，若后续启用快照需另立用例",
+      "risk_acceptor": "用户",
+      "tc_ids": [
+        "TC-MF-12-15"
+      ],
+      "disposition": {
+        "approved_not_tested": true,
+        "approved_by": "用户（2026-12-14 14:13 决定删除 MF-12-15 不处理）",
+        "reason": "需改作业流程配置，改动风险高于收益"
+      }
+    },
+    {
+      "risk_id": "R-40",
+      "description": "summary 汇总「整数/零数」口径判据错误：不同 SKU 箱规不同，箱数不可跨 SKU 相加，误用逐行加总会得出错误结论",
+      "level": "medium",
+      "risk_owner": "测试负责人",
+      "impact": 3,
+      "likelihood": 3,
+      "exposure": 3,
+      "minimum_priority": "P1",
+      "test_depth": "数据级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": [
+        "full"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None",
+      "tc_ids": [
+        "TC-MF-10-08"
+      ]
+    }
+  ],
+  "execution_sets": {
+    "full": {
+      "priorities": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    "smoke": {
+      "priorities": [
+        "P0"
+      ],
+      "note": "P0 冒烟集，用于每日回归"
+    }
+  },
+  "execution_plan": {
+    "selected_set": "full",
+    "planned_tc_ids": [
+      "TC-MF-00-01",
+      "TC-MF-00-02",
+      "TC-MF-00-03",
+      "TC-MF-00-04",
+      "TC-MF-00-05",
+      "TC-MF-01-01",
+      "TC-MF-01-02",
+      "TC-MF-02-01",
+      "TC-MF-02-02",
+      "TC-MF-03-01",
+      "TC-MF-03-02",
+      "TC-MF-04-01",
+      "TC-MF-04-02",
+      "TC-MF-05-01",
+      "TC-MF-05-02",
+      "TC-MF-06-01",
+      "TC-MF-06-02",
+      "TC-MF-06-03",
+      "TC-MF-06-04",
+      "TC-MF-06-05",
+      "TC-MF-07-01",
+      "TC-MF-07-02",
+      "TC-MF-07-03",
+      "TC-MF-08-01",
+      "TC-MF-08-02",
+      "TC-MF-08-03",
+      "TC-MF-09-00",
+      "TC-MF-09-01",
+      "TC-MF-09-02",
+      "TC-MF-09-03",
+      "TC-MF-09-04",
+      "TC-MF-09-06",
+      "TC-MF-09-07",
+      "TC-MF-09-08",
+      "TC-MF-09-09",
+      "TC-MF-09-10",
+      "TC-MF-09-11",
+      "TC-MF-09-12",
+      "TC-MF-09-13",
+      "TC-MF-09-14",
+      "TC-MF-09-15",
+      "TC-MF-09-16",
+      "TC-MF-09-17",
+      "TC-MF-09-18",
+      "TC-MF-10-00",
+      "TC-MF-10-01",
+      "TC-MF-10-02",
+      "TC-MF-10-03",
+      "TC-MF-10-04",
+      "TC-MF-10-05",
+      "TC-MF-10-06",
+      "TC-MF-10-07",
+      "TC-MF-10-08",
+      "TC-MF-10-09",
+      "TC-MF-10-10",
+      "TC-MF-10-11",
+      "TC-MF-10-12",
+      "TC-MF-10-13",
+      "TC-MF-10-14",
+      "TC-MF-10-15",
+      "TC-MF-10-16",
+      "TC-MF-10-17",
+      "TC-MF-10-18",
+      "TC-MF-11-00",
+      "TC-MF-11-01",
+      "TC-MF-11-02",
+      "TC-MF-11-03",
+      "TC-MF-11-04",
+      "TC-MF-11-05",
+      "TC-MF-11-06",
+      "TC-MF-11-07",
+      "TC-MF-11-08",
+      "TC-MF-11-09",
+      "TC-MF-11-10",
+      "TC-MF-11-11",
+      "TC-MF-11-12",
+      "TC-MF-11-13",
+      "TC-MF-11-14",
+      "TC-MF-11-15",
+      "TC-MF-11-16",
+      "TC-MF-11-17",
+      "TC-MF-11-18",
+      "TC-MF-12-01",
+      "TC-MF-12-02",
+      "TC-MF-12-03",
+      "TC-MF-12-04",
+      "TC-MF-12-05",
+      "TC-MF-12-06",
+      "TC-MF-12-07",
+      "TC-MF-12-08",
+      "TC-MF-12-09",
+      "TC-MF-12-10",
+      "TC-MF-12-17",
+      "TC-MF-12-11",
+      "TC-MF-12-12",
+      "TC-MF-12-13",
+      "TC-MF-12-14",
+      "TC-MF-12-15",
+      "TC-MF-12-16",
+      "TC-MF-13-01",
+      "TC-MF-13-02",
+      "TC-MF-13-03",
+      "TC-MF-13-04",
+      "TC-MF-13-05",
+      "TC-MF-13-06",
+      "TC-MF-13-07"
+    ],
+    "note": "全量执行集 = 册内全部现行 TC（含范围外 MF-08-01/02/03 的处置说明见 R-09）"
+  },
+  "tc_risk_map": {
+    "TC-MF-00-01": [
+      "R-01"
+    ],
+    "TC-MF-00-02": [
+      "R-01"
+    ],
+    "TC-MF-00-03": [
+      "R-01"
+    ],
+    "TC-MF-00-04": [
+      "R-01"
+    ],
+    "TC-MF-00-05": [
+      "R-02"
+    ],
+    "TC-MF-01-01": [
+      "R-03"
+    ],
+    "TC-MF-01-02": [
+      "R-03"
+    ],
+    "TC-MF-02-01": [
+      "R-04"
+    ],
+    "TC-MF-02-02": [
+      "R-04"
+    ],
+    "TC-MF-03-01": [
+      "R-04"
+    ],
+    "TC-MF-04-01": [
+      "R-04"
+    ],
+    "TC-MF-04-02": [
+      "R-04"
+    ],
+    "TC-MF-05-01": [
+      "R-04"
+    ],
+    "TC-MF-05-02": [
+      "R-04"
+    ],
+    "TC-MF-03-02": [
+      "R-05"
+    ],
+    "TC-MF-06-01": [
+      "R-06"
+    ],
+    "TC-MF-06-02": [
+      "R-06"
+    ],
+    "TC-MF-06-03": [
+      "R-06"
+    ],
+    "TC-MF-06-04": [
+      "R-06"
+    ],
+    "TC-MF-06-05": [
+      "R-06"
+    ],
+    "TC-MF-07-01": [
+      "R-07"
+    ],
+    "TC-MF-07-02": [
+      "R-07"
+    ],
+    "TC-MF-07-03": [
+      "R-08"
+    ],
+    "TC-MF-08-01": [
+      "R-09"
+    ],
+    "TC-MF-08-02": [
+      "R-09"
+    ],
+    "TC-MF-08-03": [
+      "R-09"
+    ],
+    "TC-MF-09-00": [
+      "R-10"
+    ],
+    "TC-MF-09-07": [
+      "R-10"
+    ],
+    "TC-MF-09-11": [
+      "R-10"
+    ],
+    "TC-MF-09-17": [
+      "R-10"
+    ],
+    "TC-MF-09-01": [
+      "R-11"
+    ],
+    "TC-MF-09-02": [
+      "R-11"
+    ],
+    "TC-MF-09-03": [
+      "R-11"
+    ],
+    "TC-MF-09-04": [
+      "R-11"
+    ],
+    "TC-MF-09-06": [
+      "R-11"
+    ],
+    "TC-MF-09-08": [
+      "R-11"
+    ],
+    "TC-MF-09-10": [
+      "R-11"
+    ],
+    "TC-MF-09-12": [
+      "R-11"
+    ],
+    "TC-MF-09-13": [
+      "R-11"
+    ],
+    "TC-MF-09-16": [
+      "R-11"
+    ],
+    "TC-MF-09-09": [
+      "R-12"
+    ],
+    "TC-MF-09-14": [
+      "R-12"
+    ],
+    "TC-MF-09-15": [
+      "R-12"
+    ],
+    "TC-MF-09-18": [
+      "R-12"
+    ],
+    "TC-MF-10-00": [
+      "R-13"
+    ],
+    "TC-MF-10-03": [
+      "R-13"
+    ],
+    "TC-MF-10-04": [
+      "R-13"
+    ],
+    "TC-MF-10-06": [
+      "R-13"
+    ],
+    "TC-MF-10-07": [
+      "R-14"
+    ],
+    "TC-MF-10-18": [
+      "R-14"
+    ],
+    "TC-MF-10-09": [
+      "R-15"
+    ],
+    "TC-MF-10-10": [
+      "R-15"
+    ],
+    "TC-MF-10-11": [
+      "R-16"
+    ],
+    "TC-MF-10-12": [
+      "R-16"
+    ],
+    "TC-MF-10-13": [
+      "R-17"
+    ],
+    "TC-MF-10-14": [
+      "R-17"
+    ],
+    "TC-MF-10-15": [
+      "R-17"
+    ],
+    "TC-MF-10-01": [
+      "R-18"
+    ],
+    "TC-MF-10-02": [
+      "R-18"
+    ],
+    "TC-MF-10-05": [
+      "R-18"
+    ],
+    "TC-MF-10-16": [
+      "R-19"
+    ],
+    "TC-MF-10-17": [
+      "R-20"
+    ],
+    "TC-MF-11-00": [
+      "R-21"
+    ],
+    "TC-MF-11-01": [
+      "R-21"
+    ],
+    "TC-MF-11-02": [
+      "R-21"
+    ],
+    "TC-MF-11-03": [
+      "R-21"
+    ],
+    "TC-MF-11-04": [
+      "R-21"
+    ],
+    "TC-MF-11-05": [
+      "R-22"
+    ],
+    "TC-MF-11-06": [
+      "R-22"
+    ],
+    "TC-MF-11-07": [
+      "R-23"
+    ],
+    "TC-MF-11-08": [
+      "R-23"
+    ],
+    "TC-MF-11-09": [
+      "R-23"
+    ],
+    "TC-MF-11-10": [
+      "R-23"
+    ],
+    "TC-MF-11-11": [
+      "R-23"
+    ],
+    "TC-MF-11-12": [
+      "R-23"
+    ],
+    "TC-MF-11-15": [
+      "R-23"
+    ],
+    "TC-MF-11-18": [
+      "R-23"
+    ],
+    "TC-MF-11-13": [
+      "R-24"
+    ],
+    "TC-MF-11-14": [
+      "R-25"
+    ],
+    "TC-MF-11-16": [
+      "R-26"
+    ],
+    "TC-MF-11-17": [
+      "R-27"
+    ],
+    "TC-MF-12-01": [
+      "R-28"
+    ],
+    "TC-MF-12-02": [
+      "R-28"
+    ],
+    "TC-MF-12-03": [
+      "R-29"
+    ],
+    "TC-MF-12-04": [
+      "R-30"
+    ],
+    "TC-MF-12-05": [
+      "R-30"
+    ],
+    "TC-MF-12-07": [
+      "R-30"
+    ],
+    "TC-MF-12-06": [
+      "R-31"
+    ],
+    "TC-MF-12-08": [
+      "R-32"
+    ],
+    "TC-MF-12-09": [
+      "R-33"
+    ],
+    "TC-MF-12-10": [
+      "R-33"
+    ],
+    "TC-MF-12-17": [
+      "R-34"
+    ],
+    "TC-MF-12-11": [
+      "R-35"
+    ],
+    "TC-MF-12-12": [
+      "R-35"
+    ],
+    "TC-MF-12-13": [
+      "R-35"
+    ],
+    "TC-MF-12-14": [
+      "R-36"
+    ],
+    "TC-MF-12-16": [
+      "R-37"
+    ],
+    "TC-MF-13-01": [
+      "R-38"
+    ],
+    "TC-MF-13-02": [
+      "R-38"
+    ],
+    "TC-MF-13-03": [
+      "R-38"
+    ],
+    "TC-MF-13-04": [
+      "R-38"
+    ],
+    "TC-MF-13-05": [
+      "R-38"
+    ],
+    "TC-MF-13-06": [
+      "R-38"
+    ],
+    "TC-MF-13-07": [
+      "R-38"
+    ],
+    "TC-MF-12-15": [
+      "R-39"
+    ],
+    "TC-MF-10-08": [
+      "R-40"
+    ]
+  },
+  "readiness": {
+    "status": "ready",
+    "note": "测试环境 platform-main.test.ztoeco.com 已就绪，Chrome 159 + 登录态复用；基线配置快照（配货模式/波次规则/PDA 权限/作业流程 91024/91025/91030/91051）已确认",
+    "cards": {
+      "build_version": "ready — 被测环境为持续部署测试环境，无独立构建号",
+      "env_tenant": "ready — platform-main.test，北京仓 + 测试货主",
+      "account_permission": "ready — PC 后台账号 + 库直连（只读查证）",
+      "dependency": "ready — MySQL 只读连接、导出文件落盘目录",
+      "test_data": "ready — 造数脚本 wms.js flow 可达待复核；造数清理清单见 MF-11 章尾",
+      "evidence_outlet": "ready — automation/reports/*.json + 页面截图 + 库查询结果",
+      "nfr_tools": "not_required — 本册 NFR 仅 functional/security/reliability/observability，无独立采集工具依赖",
+      "monitor_rollback": "not_required — 测试环境无监控告警与回滚主体（休眠，触发=获得生产/灰度权限）"
+    }
+  },
+  "traceability": {
+    "book_ref": "WMS-TOB和TOC主流程及配货模式作业流程等页面功能测试用例-20261215.md",
+    "execution_id": "WMS-FULL-20261217",
+    "ledger_ref": "automation/reports/full-run-20261217.log",
+    "report_ref": "automation/reports/*.json"
+  }
+}

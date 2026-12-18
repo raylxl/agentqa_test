@@ -7,7 +7,7 @@ description: 用例生成（生成方）——理解说明闭环后，依 L1 经
 
 ## 0a. 公司适配层（开工第 0 步·2026-11-13 参数化）
 
-读 `公司包/agent-company.json`（解析顺序：`AGENT_COMPANY_CONFIG` → 包根 `公司包/` → workspace `.zcode/`；机器级覆盖 `agent-company.local.json`；工具=`Agent本体/tools/agent_paths.py`）解析公司值；下文 `{paths.X}`/`{naming.X}`/`{standards.X}`/`{域词.X}`/`{白名单.X}` 均由该文件取值。（2026-11-19 三段嵌套化：`naming/域词/白名单` 物理归 `业务线.{业务线.当前线}` 段下，占位符按当前线解析）**无该文件→降级通用模式**：文档目录=workspace`需求文档\`、正本=手艺包`01_标准\`（§1 条目格式/§2 步骤/§6.2 方法矩阵/§11 就绪度）、治理 JSON 缺失=BRIEF 内文本策略卡承载（异域试跑 2026-11-13 实证可行）、造数前缀=OBJ{章码}；并提示用户先建配置（模板=手艺包`04_技能包\agent-company.example.json`）。**文件在但 paths 物理不可达≠标准不存在**（2026-11-19 Mac 真机首跑教训：误降级走通用视图，整层 L2 族标准静默丢失，首轮 229 条返工）——先查部署登记 `~/.testagent_deploy.json`：**无登记但本机是发起机正本布局（`agentqa_test/公司包/agent-company.json` 可达且三包齐全）→ 按发起机继续**；无登记且非正本布局→停工，请用户先跑仓根 `部署.bat`/`部署.command`（同日二次实证：同事未部署直接开工=全程消费发起人路径，属错误状态禁带病续跑）；**有登记但根失联**→先就近取仓内正本（`公司包\标准体系\`→`手艺包\01_标准\`）继续开工，并提示用户跑 `Agent本体/tools/migrate_paths.py` 换算路径；仓内两处全无才降级，且降级必须向用户宣告缺了哪层。**先判线（2026-11-19 立）**：读 `业务线.当前线`（单线默认零打扰）；族/租户标准**按线适用**——非财务线跳过 L2 三族/L3 云仓租户与本线无关的域词（00 索引定位序第 0.5 步），通用层＋域沉淀起步。
+读 `公司包/agent-company.json`（解析顺序：`AGENT_COMPANY_CONFIG` → 包根 `公司包/` → workspace `.zcode/`；机器级覆盖 `agent-company.local.json`；工具=`Agent本体/tools/agent_paths.py`）解析公司值；下文 `{paths.X}`/`{naming.X}`/`{standards.X}`/`{域词.X}`/`{白名单.X}` 均由该文件取值。（2026-11-19 三段嵌套化：`naming/域词/白名单` 物理归 `业务线.{业务线.当前线}` 段下，占位符按当前线解析）**无该文件→降级通用模式**：文档目录=workspace`需求文档\`、正本=手艺包`01_标准\`（§1 条目格式/§2 步骤/§6.2 方法矩阵/§11 就绪度）、治理 JSON 缺失=BRIEF 内文本策略卡承载（异域试跑 2026-11-13 实证可行）、造数前缀=OBJ{章码}；并提示用户先建配置（模板=手艺包`04_技能包\agent-company.example.json`）。**文件在但 paths 物理不可达≠标准不存在**（2026-11-19 Mac 真机首跑教训：误降级走通用视图，整层 L2 族标准静默丢失，首轮 229 条返工）——先查部署登记 `~/.testagent_deploy.json`：**无登记但本机是发起机正本布局（`agentqa_test/公司包/agent-company.json` 可达且三包齐全）→ 按发起机继续**；无登记且非正本布局→停工，请用户先跑仓根 `部署.bat`/`部署.command`（同日二次实证：同事未部署直接开工=全程消费发起人路径，属错误状态禁带病续跑）；**有登记但根失联**→先就近取仓内正本（`公司包\标准体系\`→`手艺包\01_标准\`）继续开工，并提示用户跑 `Agent本体/tools/migrate_paths.py` 换算路径；仓内两处全无才降级，且降级必须向用户宣告缺了哪层。**先判线（2026-11-19 立）**：读 `业务线.当前线`（单线默认零打扰）；族/租户标准**按线适用**——非财务线跳过 L2 三族/L3 租户与本线无关的域词（00 索引定位序第 0.5 步），通用层＋域沉淀起步。
 
 分工：本技能只管**生成到结构门禁**；内容质疑与证书＝`usecase-challenger`（独立质疑方）；全链编排（go＝生成→质疑→证书）＝`usecase-pipeline` 壳。资产沿用 pipeline 目录：`{paths.pipeline_assets}`（references/brief-and-prompts.md、assets/matrices.md、scripts/assemble.py）。
 
@@ -36,12 +36,20 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 
 ## 0. 开工前核验（缺一不开工）
 
+**0.0 计时起步（硬前置·2026-12-16 立）**：写任何 BRIEF/分章/骨架前，先跑
+`python -X utf8 "{paths.Agent本体}/tools/gen_start.py" --id "<册名>" [--round "<标签>"]`
+——单命令完成 `begin --phase generate` 并打印检查清单；`--check` 退出码 1＝未开段，**禁开写**。
+（背景：2026-12-16 某价格需求 12.24 生成段漏打点，只能 miss 申报 unknown；本脚本把"begin 先于一切读写"做成可执行前置，不再靠记忆。）
+
+**生成段自动收口（2026-12-17 增，堵 miss 漏打点）**：每个需求的本地组装配置设 `cfg.AUTO_TIMELINE_ID = "<册名>"`——`assemble_universal` 在组装全绿后**自动 `timeline_mark end --phase generate --artifact <成册> --evidence "assemble 全绿·N 条"`**，不再依赖人记得收口；未开段/已收口时只告警不阻断（组装成功不因计时失败回退）。动因=复跑 v1 与验证跑两次生成段漏 end，正式 net 只能 unknown；设了 AUTO_TIMELINE_ID 后 status 直接 GREEN。
+
 | 输入 | 位置约定 | 判据 |
 | --- | --- | --- |
 | **角色自检（L0）** | 《{standards.L0_角色}》（{paths.标准体系}） | 六层能力姿态＋**本任务全谱系清单**（功能/UI/性能/兼容/安全/体验：测哪几维、不测哪几维及理由；无明确要求的维度主动提出建议）；结论与标准定位结论并列记入 BRIEF 首行 |
 | **治理 JSON 清单** | 《{standards.L5_治理}》 | 需求策略与风险基线唯一机器正本；planning/qa阶段可只有风险目标与目标章节，进入 design/verification 前必须补齐风险→TC/不测批准映射；存量八册显式 historical_exempt（白名单已外置配置，脚本自加载）；**无治理基建的部署→BRIEF 文本策略卡降级承载** |
 | 理解说明 | `{paths.需求文档}\{naming.理解说明模式}` | 文首"N 项拍板全闭环"、无"待确认/待拍板" |
 | 域标准 | `{paths.需求文档}\{naming.域标准模式}` | 答疑阶段已建则直接复用，勿重复建；新域可先跑 `usecase-pipeline/scripts/domain_std_gen.py --understanding <理解说明> --out <骨架> --menu <菜单>` 出摘录骨架再人工补 |
+| 菜单逻辑文档（可选/优先复用） | `{paths.需求文档}\03_实现与逻辑\00_菜单逻辑索引_v{N}.md` 及对应菜单逻辑文档 | 存在则先读，作为菜单当前实现/接口/表/上下游线索；由主流程消化进 BRIEF/口径卡（不扩大分章子代理读集）；无则跳过；预期/断言仍以理解说明、拍板和源码核验为准 |
 | 分层标准 | `{paths.标准体系}\`（00 索引导航）：通用§1/§1.1/§2/§4/§5/§13/§14/§15/§16/§21/§22/§23＋适用族标准（正本章节表随配置；降级=手艺包`01_标准\`） | 生成前必读；经典方法选择与覆盖以通用§22为唯一正本，执行期参考只提供 AI 编译契约 |
 | 交付版本号 | {naming.交付版本惯例} | 成册文件名用它，不用需求版本号 |
 
@@ -71,6 +79,8 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 **门禁并行（2026-12-14 增）**：lint(分章)／lint(成册)／assemble／governance 四道校验可用 `../usecase-pipeline/scripts/gate_all.py` 一次并行跑（语义与串行完全一致，仅省 20~30 秒）。**gate_all 的 `--book` 必填，需已成册；分章阶段先只跑 `md_casebook_lint --part --strict`，成册后再 gate_all（见 §3）。**
 
 ## 3. 组装与结构门禁（脚本）
+
+
 
 ```bash
 # 流水线组装（规范形态＝竖排；--intro/--pre/--footer 用相对文件名时须在分章目录内执行）

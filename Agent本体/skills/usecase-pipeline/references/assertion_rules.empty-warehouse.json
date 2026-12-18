@@ -1,0 +1,96 @@
+{
+ "requirement": "空仓政策 10.27/12.24",
+ "source": "2026-12-17 断言强度检查落地（BRIEF §四 + 域标准 §3.1 + 历史质疑归因）",
+ "rules": [
+  {
+   "id": "R2-英文键名",
+   "chapter": "*",
+   "pattern": "RECHARGE_[A-Z]|pay_[a-z]|HALF_UP",
+   "max": 0,
+   "scope": "body",
+   "severity": "P1",
+   "desc": "正文禁英文键名（应白话化）"
+  },
+  {
+   "id": "R3-双结论",
+   "chapter": "*",
+   "pattern": "若[^。]{0,30}则",
+   "max": 0,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "预期结果禁双结论（若…则…），应拆为单结论或观察项"
+  },
+  {
+   "id": "R7-DB步骤",
+   "chapter": "*",
+   "pattern": "只读库",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写 DB 取证动作（只读库/查表应移入测试方法）"
+  },
+  {
+   "id": "R16-路由括号",
+   "chapter": "*",
+   "pattern": "（路由 /app/#/",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写路由括号（菜单路径统一）"
+  },
+  {
+   "id": "左开右闭边界",
+   "chapter": "QK6",
+   "pattern": "左开右闭|300\\.01|0kg|0 千克",
+   "min": 1,
+   "scope": "expected",
+   "severity": "P0",
+   "desc": "重量段左开右闭与 300/300.01/0kg 边界须断言"
+  },
+  {
+   "id": "累计段",
+   "chapter": "*",
+   "pattern": "累计段",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P0",
+   "desc": "累计重量段字段须断言（新增/空值/赋值）"
+  },
+  {
+   "id": "判重",
+   "chapter": "QK2",
+   "pattern": "判重|重叠|相邻|包含",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "判重须断言六维（时间/网点/中转/段/空值/产品不入键）"
+  },
+  {
+   "id": "补扣",
+   "chapter": "QK8",
+   "pattern": "补扣|diff|增量",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "补扣公式与边界（diff<=0/增量0/min）须断言"
+  },
+  {
+   "id": "快照不重算",
+   "chapter": "*",
+   "pattern": "快照|不重算",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "快照不重算/历史保留原段须断言"
+  },
+  {
+   "id": "账单重量段",
+   "chapter": "QK7",
+   "pattern": "重量段",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "累计账单重量段=政策累计段/空值空须断言"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "requirement": "销项账单 1.6/2.10/3.31/6.18/7.28/9.22/12.24",
+ "source": "2026-12-17 断言强度检查落地（BRIEF §四 + 域标准 §3.1 + 历史质疑归因）",
+ "rules": [
+  {
+   "id": "R2-英文键名",
+   "chapter": "*",
+   "pattern": "RECHARGE_[A-Z]|pay_[a-z]|HALF_UP",
+   "max": 0,
+   "scope": "body",
+   "severity": "P1",
+   "desc": "正文禁英文键名（应白话化）"
+  },
+  {
+   "id": "R3-双结论",
+   "chapter": "*",
+   "pattern": "若[^。]{0,30}则",
+   "max": 0,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "预期结果禁双结论（若…则…），应拆为单结论或观察项"
+  },
+  {
+   "id": "R7-DB步骤",
+   "chapter": "*",
+   "pattern": "只读库",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写 DB 取证动作（只读库/查表应移入测试方法）"
+  },
+  {
+   "id": "R16-路由括号",
+   "chapter": "*",
+   "pattern": "（路由 /app/#/",
+   "max": 0,
+   "scope": "steps",
+   "severity": "P2",
+   "desc": "操作步骤禁写路由括号（菜单路径统一）"
+  },
+  {
+   "id": "qyDm",
+   "chapter": "*",
+   "pattern": "qyDm|qydm|企业代码",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P0",
+   "desc": "乐企传参 qyDm 须断言（写死/取值，Q24~Q32）"
+  },
+  {
+   "id": "开票人",
+   "chapter": "*",
+   "pattern": "开票人|kprzjhm|kprzjlx",
+   "min": 1,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "开票人证明/类型须断言（写死值）"
+  },
+  {
+   "id": "上传汇总",
+   "chapter": "*",
+   "pattern": "上传|汇总",
+   "min": 3,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "上传发票汇总须断言按销方分别传 xsfsjswjgdm"
+  },
+  {
+   "id": "蓝红票",
+   "chapter": "*",
+   "pattern": "蓝票|红票",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "蓝票/红票计数与含税金额须断言"
+  },
+  {
+   "id": "开票状态",
+   "chapter": "*",
+   "pattern": "开票状态|已开票|未开票",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "开票状态须断言（已开票/未开票）"
+  },
+  {
+   "id": "乐企",
+   "chapter": "*",
+   "pattern": "乐企",
+   "min": 2,
+   "scope": "expected",
+   "severity": "P1",
+   "desc": "乐企接口传参优化须断言（Q24~Q32）"
+  }
+ ]
+}
