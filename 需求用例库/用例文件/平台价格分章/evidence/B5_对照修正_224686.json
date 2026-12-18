@@ -1,0 +1,101 @@
+{
+  "at": "2026-12-11T03:37:41.054Z",
+  "ts": "224686",
+  "org": "总部",
+  "lockedPick": {
+    "id": 92503,
+    "quoteCode": "PTF092503",
+    "auditStatus": 1
+  },
+  "log": [
+    {
+      "case": "C1_delete混勾",
+      "req": {
+        "deleteIds": [
+          92868,
+          92503
+        ]
+      },
+      "resp": {
+        "message": "选中的报价不允许删除",
+        "result": null,
+        "status": false,
+        "statusCode": "DEF001"
+      },
+      "before": {
+        "N": 0,
+        "LK": 1
+      },
+      "after": {
+        "N": 0,
+        "LK": 1
+      }
+    },
+    {
+      "case": "C2_audit混勾",
+      "req": {
+        "auditStatus": 1,
+        "auditIds": [
+          92869,
+          92503
+        ]
+      },
+      "resp": {
+        "code": "200",
+        "data": true,
+        "requestId": "GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3451",
+        "success": true,
+        "debugInfo": null,
+        "message": "操作成功",
+        "timestamp": 1796960254,
+        "status": true
+      },
+      "before": {
+        "N": 0,
+        "LK": 1
+      },
+      "after": {
+        "N": 1,
+        "LK": 1
+      },
+      "partial": true
+    },
+    {
+      "case": "C3_audit单条不可操作",
+      "req": {
+        "auditStatus": 1,
+        "auditIds": [
+          92503
+        ]
+      },
+      "resp": {
+        "code": "200",
+        "data": true,
+        "requestId": "GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3457",
+        "success": true,
+        "debugInfo": null,
+        "message": "操作成功",
+        "timestamp": 1796960256,
+        "status": true
+      },
+      "before": {
+        "LK": 1
+      },
+      "after": {
+        "LK": 1
+      }
+    }
+  ],
+  "created": [
+    {
+      "id": 92868,
+      "name": "B5C_C1_224686"
+    },
+    {
+      "id": 92869,
+      "name": "B5C_C2_224686"
+    }
+  ],
+  "leftover": [],
+  "lockedFinalStatus": 1
+}

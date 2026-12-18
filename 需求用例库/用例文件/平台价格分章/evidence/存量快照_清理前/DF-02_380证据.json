@@ -1,0 +1,105 @@
+{
+  "at": "2026-12-11T00:54:09.441Z",
+  "results": [
+    {
+      "id": "T1",
+      "name": "D4dT1_380_W80",
+      "combo": "W80+380",
+      "orgReady": true,
+      "code": "200",
+      "status": true,
+      "msg": "操作成功",
+      "newId": 92573,
+      "accepted": true,
+      "rawHead": "{\"code\":\"200\",\"data\":92573,\"requestId\":\"GATEWAY_ZTOCC_SYS-0aa5b4b9-499152-4416\",\"success\":true,\"debugInfo\":null,\"message\":\"操作成功\",\"timestamp\":1796950509,\"status\":true}",
+      "persisted": true,
+      "persistedCode": "PTF092573",
+      "persistedFlow": 380,
+      "persistedFlowName": "总部付操作仓",
+      "orgAfter": "总部"
+    },
+    {
+      "id": "T2",
+      "name": "D4dT2_380_W70",
+      "combo": "W70+380",
+      "orgReady": true,
+      "code": "200",
+      "status": true,
+      "msg": "操作成功",
+      "newId": 92574,
+      "accepted": true,
+      "rawHead": "{\"code\":\"200\",\"data\":92574,\"requestId\":\"GATEWAY_ZTOCC_SYS-0aa5b4b9-499152-4420\",\"success\":true,\"debugInfo\":null,\"message\":\"操作成功\",\"timestamp\":1796950512,\"status\":true}",
+      "persisted": true,
+      "persistedCode": "PTF092574",
+      "persistedFlow": 380,
+      "persistedFlowName": "总部付操作仓",
+      "orgAfter": "总部"
+    },
+    {
+      "id": "T3",
+      "name": "D4dT3_控制_合法_W80_360",
+      "combo": "W80+360",
+      "orgReady": true,
+      "code": "200",
+      "status": true,
+      "msg": "操作成功",
+      "newId": 92575,
+      "accepted": true,
+      "rawHead": "{\"code\":\"200\",\"data\":92575,\"requestId\":\"GATEWAY_ZTOCC_SYS-0aa5b4b9-499152-4425\",\"success\":true,\"debugInfo\":null,\"message\":\"操作成功\",\"timestamp\":1796950515,\"status\":true}",
+      "persisted": true,
+      "persistedCode": "PTF092575",
+      "persistedFlow": 360,
+      "persistedFlowName": "总部收业务仓",
+      "orgAfter": "总部"
+    }
+  ],
+  "orgTrail": [
+    {
+      "tag": "init",
+      "org": "武汉直营仓",
+      "at": "2026-12-11T00:54:25.289Z"
+    },
+    {
+      "tag": "T1-check0",
+      "org": "武汉直营仓",
+      "at": "2026-12-11T00:54:25.341Z"
+    },
+    {
+      "tag": "T1-check1",
+      "org": "总部",
+      "at": "2026-12-11T00:55:09.402Z"
+    },
+    {
+      "tag": "T1-after",
+      "org": "总部",
+      "at": "2026-12-11T00:55:11.362Z"
+    },
+    {
+      "tag": "T2-check0",
+      "org": "总部",
+      "at": "2026-12-11T00:55:12.456Z"
+    },
+    {
+      "tag": "T2-after",
+      "org": "总部",
+      "at": "2026-12-11T00:55:14.411Z"
+    },
+    {
+      "tag": "T3-check0",
+      "org": "总部",
+      "at": "2026-12-11T00:55:15.544Z"
+    },
+    {
+      "tag": "T3-after",
+      "org": "总部",
+      "at": "2026-12-11T00:55:17.473Z"
+    }
+  ],
+  "conclusion": {
+    "controlOK": true,
+    "acc380": [
+      "T1",
+      "T2"
+    ]
+  }
+}

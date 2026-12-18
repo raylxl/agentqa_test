@@ -1,0 +1,9 @@
+{
+  "pool": 141,
+  "sample": [
+    "TC-QRY-04",
+    "TC-QRY-05",
+    "TC-QRY-06"
+  ],
+  "hint": "用真实 CDP/接口重放逐条执行；结果写 JSONL 后传 --recheck"
+}

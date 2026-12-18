@@ -1,0 +1,6259 @@
+{
+  "at": "2026-12-11T02:12:55.582Z",
+  "org": "总部",
+  "before": {
+    "total0": 647,
+    "uniq": 642
+  },
+  "deleted": 332,
+  "blockedCount": 310,
+  "reqCount": 783,
+  "after": {
+    "total0": 315,
+    "uniq": 315
+  },
+  "blocked": [
+    {
+      "id": 92503,
+      "quoteCode": "PTF092503",
+      "quoteName": "R7DEL05混Ac",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-08 至 2026-12-12",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 92492,
+      "quoteCode": "PTF092492",
+      "quoteName": "R6ADD07c同值",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2025-11-05 至 2025-12-05",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 92477,
+      "quoteCode": "PTF092477",
+      "quoteName": "R4DEL驳回生效中",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-05 至 2026-12-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 92465,
+      "quoteCode": "PTF092465",
+      "quoteName": "答复",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-11 至 2026-12-26",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 92171,
+      "quoteCode": "PTF091337",
+      "quoteName": "0.2--陆潇雷上海青浦仓客户三",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-09 至 2030-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 92168,
+      "quoteCode": "PTF091368",
+      "quoteName": "0.1-流量管理费-兜底",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-01 至 2030-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 92166,
+      "quoteCode": "PTF091369",
+      "quoteName": "0.1-业务管理费-兜底",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-01 至 2030-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 92162,
+      "quoteCode": "PTF091335",
+      "quoteName": "0.25--北京直营仓",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2030-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91823,
+      "quoteCode": "PTF091823",
+      "quoteName": "TEST_AU_01_215921",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-04 至 2027-08-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91821,
+      "quoteCode": "PTF091821",
+      "quoteName": "TEST_AU01C_223789",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-04 至 2027-07-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91743,
+      "quoteCode": "PTF091743",
+      "quoteName": "TEST_DEL_10B_通过生效中",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-01 至 2026-12-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91741,
+      "quoteCode": "PTF091741",
+      "quoteName": "TEST_DEL_09_通过已失效",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2016-07-01 至 2016-07-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91740,
+      "quoteCode": "PTF091740",
+      "quoteName": "TEST_DEL_08_通过生效中",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-01 至 2026-12-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91726,
+      "quoteCode": "PTF091726",
+      "quoteName": "TEST_CP_09_已失效源",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2019-05-01 至 2019-05-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91687,
+      "quoteCode": "PTF091687",
+      "quoteName": "TEST_ED_16_生效中编辑",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-01 至 2026-12-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91338,
+      "quoteCode": "PTF091338",
+      "quoteName": "0.2--陆潇雷上海青浦仓客户三",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2030-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91336,
+      "quoteCode": "PTF091336",
+      "quoteName": "0.5--北京直营仓",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2030-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91332,
+      "quoteCode": "PTF091332",
+      "quoteName": "PT07-Y4B-R4G",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 380,
+      "settFlowName": "总部付操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-05 至 2026-12-25",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91300,
+      "quoteCode": "PTF091300",
+      "quoteName": "PT07-D03G-R4",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 380,
+      "settFlowName": "总部付操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-20 至 2026-12-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91299,
+      "quoteCode": "PTF091299",
+      "quoteName": "PT07-D03F-R4",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 380,
+      "settFlowName": "总部付操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91298,
+      "quoteCode": "PTF091298",
+      "quoteName": "PT07-D03D-R4",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 380,
+      "settFlowName": "总部付操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-04-01 至 2026-04-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91297,
+      "quoteCode": "PTF091297",
+      "quoteName": "PT07-D03C-R4",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 380,
+      "settFlowName": "总部付操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-12-01 至 2026-12-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91194,
+      "quoteCode": "PTF091194",
+      "quoteName": "计费逻辑-陆潇雷上海金山仓客户二",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-16 至 2026-11-29",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91193,
+      "quoteCode": "PTF091193",
+      "quoteName": "计费逻辑--陆潇雷上海金山仓客户二",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-16 至 2026-11-29",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91192,
+      "quoteCode": "PTF091186",
+      "quoteName": "计费逻辑",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-16 至 2026-11-29",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91191,
+      "quoteCode": "PTF091185",
+      "quoteName": "计费逻辑",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-16 至 2026-11-29",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91101,
+      "quoteCode": "PTF091089",
+      "quoteName": "11优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91100,
+      "quoteCode": "PTF091088",
+      "quoteName": "10优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91099,
+      "quoteCode": "PTF091087",
+      "quoteName": "9优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91098,
+      "quoteCode": "PTF091086",
+      "quoteName": "8优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91096,
+      "quoteCode": "PTF091082",
+      "quoteName": "6优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91095,
+      "quoteCode": "PTF091080",
+      "quoteName": "5优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91094,
+      "quoteCode": "PTF091081",
+      "quoteName": "4优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91093,
+      "quoteCode": "PTF091079",
+      "quoteName": "3优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91092,
+      "quoteCode": "PTF091078",
+      "quoteName": "2优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91091,
+      "quoteCode": "PTF091077",
+      "quoteName": "1优先级流量管理费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91076,
+      "quoteCode": "PTF091065",
+      "quoteName": "11优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91075,
+      "quoteCode": "PTF091063",
+      "quoteName": "10优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91074,
+      "quoteCode": "PTF091062",
+      "quoteName": "9优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91073,
+      "quoteCode": "PTF091060",
+      "quoteName": "8优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91072,
+      "quoteCode": "PTF091059",
+      "quoteName": "7优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91071,
+      "quoteCode": "PTF091058",
+      "quoteName": "6优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91070,
+      "quoteCode": "PTF091057",
+      "quoteName": "5优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91069,
+      "quoteCode": "PTF091056",
+      "quoteName": "4优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91068,
+      "quoteCode": "PTF091055",
+      "quoteName": "3优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91067,
+      "quoteCode": "PTF091054",
+      "quoteName": "2优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91066,
+      "quoteCode": "PTF091053",
+      "quoteName": "1优先级业务管理费",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-22 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91041,
+      "quoteCode": "PTF091041",
+      "quoteName": "B2_R4H_W80_A43B",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-12-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91040,
+      "quoteCode": "PTF091040",
+      "quoteName": "B2_R4H_W70_A43B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-12-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91039,
+      "quoteCode": "PTF091039",
+      "quoteName": "B2_R4H_W80_A43",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-12-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 91038,
+      "quoteCode": "PTF091038",
+      "quoteName": "B2_R4H_W70_A43",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-12-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90789,
+      "quoteCode": "PTF090789",
+      "quoteName": "TEST_B_Q04A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90790,
+      "quoteCode": "PTF090790",
+      "quoteName": "TEST_B_Q04B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-01 至 2026-09-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89605,
+      "quoteCode": "PTF089605",
+      "quoteName": "TEST_B_Q59B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-01 至 2026-01-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89604,
+      "quoteCode": "PTF089604",
+      "quoteName": "TEST_B_Q59A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-01 至 2026-01-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90753,
+      "quoteCode": "PTF090753",
+      "quoteName": "TEST_B_Q01R2B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-20 至 2026-02-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90752,
+      "quoteCode": "PTF090752",
+      "quoteName": "TEST_B_Q01R2A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-20 至 2026-02-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90751,
+      "quoteCode": "PTF090751",
+      "quoteName": "TEST_B_Q01R2B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-20 至 2026-02-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90750,
+      "quoteCode": "PTF090750",
+      "quoteName": "TEST_B_Q01R2A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-20 至 2026-02-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90158,
+      "quoteCode": "PTF090158",
+      "quoteName": "TEST_B_WIDE2",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-08-01 至 2026-12-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90154,
+      "quoteCode": "PTF090153",
+      "quoteName": "TEST_B_CACH1",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-07-01 至 2026-07-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90152,
+      "quoteCode": "PTF090152",
+      "quoteName": "TEST_B_WIDE1",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-06-01 至 2026-06-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90106,
+      "quoteCode": "PTF090106",
+      "quoteName": "TEST_B_P16F_T16",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-26 至 2026-02-27",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90105,
+      "quoteCode": "PTF090105",
+      "quoteName": "TEST_B_P16F_T15",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-25 至 2026-02-26",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90104,
+      "quoteCode": "PTF090104",
+      "quoteName": "TEST_B_P16F_T14",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-24 至 2026-02-25",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90103,
+      "quoteCode": "PTF090103",
+      "quoteName": "TEST_B_P16F_T13",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-23 至 2026-02-24",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90111,
+      "quoteCode": "PTF090111",
+      "quoteName": "TEST_B_P16F_T12",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-22 至 2026-02-23",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90110,
+      "quoteCode": "PTF090110",
+      "quoteName": "TEST_B_P16F_T11",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-21 至 2026-02-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90119,
+      "quoteCode": "PTF090102",
+      "quoteName": "TEST_B_P16F_T10",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-20 至 2026-02-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90118,
+      "quoteCode": "PTF090101",
+      "quoteName": "TEST_B_P16F_T9",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-19 至 2026-02-20",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90117,
+      "quoteCode": "PTF090100",
+      "quoteName": "TEST_B_P16F_T8",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-18 至 2026-02-19",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90116,
+      "quoteCode": "PTF090099",
+      "quoteName": "TEST_B_P16F_T7",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-17 至 2026-02-18",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90115,
+      "quoteCode": "PTF090098",
+      "quoteName": "TEST_B_P16F_T6",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-16 至 2026-02-17",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90114,
+      "quoteCode": "PTF090107",
+      "quoteName": "TEST_B_P16F_T5",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-15 至 2026-02-16",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90109,
+      "quoteCode": "PTF090109",
+      "quoteName": "TEST_B_P16F_T4",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-14 至 2026-02-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90108,
+      "quoteCode": "PTF090108",
+      "quoteName": "TEST_B_P16F_T3",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-13 至 2026-02-14",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90113,
+      "quoteCode": "PTF090096",
+      "quoteName": "TEST_B_P16F_T2",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-12 至 2026-02-13",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90112,
+      "quoteCode": "PTF090095",
+      "quoteName": "TEST_B_P16F_T1",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-11 至 2026-02-12",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90050,
+      "quoteCode": "PTF090050",
+      "quoteName": "TY_S5_流量管理费_01",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-09 至 2026-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90049,
+      "quoteCode": "PTF090049",
+      "quoteName": "TY_S4_流量管理费_01",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-08 至 2026-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90015,
+      "quoteCode": "PTF090015",
+      "quoteName": "TY_S2_流量_01",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89969,
+      "quoteCode": "PTF089969",
+      "quoteName": "TY_S5_业务管理费_02",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-09 至 2026-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89968,
+      "quoteCode": "PTF089968",
+      "quoteName": "TY_S5_业务管理费_01",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-09 至 2026-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89967,
+      "quoteCode": "PTF089967",
+      "quoteName": "TY_S4_业务管理费_01",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-08 至 2026-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89966,
+      "quoteCode": "PTF089966",
+      "quoteName": "TY_S3_业务管理_01",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89949,
+      "quoteCode": "PTF089949",
+      "quoteName": "TY_S2_业务管理费_01",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89998,
+      "quoteCode": "PTF089981",
+      "quoteName": "TEST_B_P16_T16",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-07 至 2026-02-08",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89997,
+      "quoteCode": "PTF089980",
+      "quoteName": "TEST_B_P16_T15",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-05 至 2026-02-06",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90008,
+      "quoteCode": "PTF089979",
+      "quoteName": "TEST_B_P16_T14",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-31 至 2026-02-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90007,
+      "quoteCode": "PTF089978",
+      "quoteName": "TEST_B_P16_T13",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-29 至 2026-01-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89985,
+      "quoteCode": "PTF089985",
+      "quoteName": "TEST_B_P16_T12",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-25 至 2026-01-26",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89984,
+      "quoteCode": "PTF089984",
+      "quoteName": "TEST_B_P16_T11",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-23 至 2026-01-24",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90006,
+      "quoteCode": "PTF089977",
+      "quoteName": "TEST_B_P16_T10",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-23 至 2026-01-24",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90005,
+      "quoteCode": "PTF089976",
+      "quoteName": "TEST_B_P16_T9",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-21 至 2026-01-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90004,
+      "quoteCode": "PTF089975",
+      "quoteName": "TEST_B_P16_T8",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-19 至 2026-01-20",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90003,
+      "quoteCode": "PTF089974",
+      "quoteName": "TEST_B_P16_T7",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-17 至 2026-01-18",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90002,
+      "quoteCode": "PTF089973",
+      "quoteName": "TEST_B_P16_T6",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-15 至 2026-01-16",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90001,
+      "quoteCode": "PTF089972",
+      "quoteName": "TEST_B_P16_T5",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-13 至 2026-01-14",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89983,
+      "quoteCode": "PTF089983",
+      "quoteName": "TEST_B_P16_T4",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-09 至 2026-01-10",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89982,
+      "quoteCode": "PTF089982",
+      "quoteName": "TEST_B_P16_T3",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-09 至 2026-01-10",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 90000,
+      "quoteCode": "PTF089971",
+      "quoteName": "TEST_B_P16_T2",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-07 至 2026-01-08",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89999,
+      "quoteCode": "PTF089970",
+      "quoteName": "TEST_B_P16_T1",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-05 至 2026-01-06",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89932,
+      "quoteCode": "PTF089932",
+      "quoteName": "TEST_B_E9_T1",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-20 至 2026-02-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89929,
+      "quoteCode": "PTF089929",
+      "quoteName": "TEST_B_C83D_T16",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-04 至 2026-02-05",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89928,
+      "quoteCode": "PTF089928",
+      "quoteName": "TEST_B_C83D_T15",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-03 至 2026-02-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89927,
+      "quoteCode": "PTF089927",
+      "quoteName": "TEST_B_C83D_T14",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-02 至 2026-02-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89926,
+      "quoteCode": "PTF089926",
+      "quoteName": "TEST_B_C83D_T13",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-01 至 2026-02-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89925,
+      "quoteCode": "PTF089925",
+      "quoteName": "TEST_B_C83D_T12",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-31 至 2026-02-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89924,
+      "quoteCode": "PTF089924",
+      "quoteName": "TEST_B_C83D_T11",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-30 至 2026-01-31",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89923,
+      "quoteCode": "PTF089923",
+      "quoteName": "TEST_B_C83D_T10",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-29 至 2026-01-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89922,
+      "quoteCode": "PTF089922",
+      "quoteName": "TEST_B_C83D_T9",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-28 至 2026-01-29",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89921,
+      "quoteCode": "PTF089921",
+      "quoteName": "TEST_B_C83D_T8",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-27 至 2026-01-28",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89920,
+      "quoteCode": "PTF089920",
+      "quoteName": "TEST_B_C83D_T7",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-26 至 2026-01-27",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89919,
+      "quoteCode": "PTF089919",
+      "quoteName": "TEST_B_C83D_T6",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-25 至 2026-01-26",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89918,
+      "quoteCode": "PTF089918",
+      "quoteName": "TEST_B_C83D_T5",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-24 至 2026-01-25",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89917,
+      "quoteCode": "PTF089917",
+      "quoteName": "TEST_B_C83D_T4",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-23 至 2026-01-24",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89916,
+      "quoteCode": "PTF089916",
+      "quoteName": "TEST_B_C83D_T3",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-22 至 2026-01-23",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89915,
+      "quoteCode": "PTF089915",
+      "quoteName": "TEST_B_C83D_T2",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-21 至 2026-01-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89914,
+      "quoteCode": "PTF089914",
+      "quoteName": "TEST_B_C83D_T1",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-20 至 2026-01-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89829,
+      "quoteCode": "PTF089829",
+      "quoteName": "TEST_B_C16F_T16",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-05 至 2026-03-05",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89828,
+      "quoteCode": "PTF089828",
+      "quoteName": "TEST_B_C16F_T15",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-04 至 2026-03-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89827,
+      "quoteCode": "PTF089827",
+      "quoteName": "TEST_B_C16F_T14",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-04 至 2026-03-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89826,
+      "quoteCode": "PTF089826",
+      "quoteName": "TEST_B_C16F_T13",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-04 至 2026-03-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89825,
+      "quoteCode": "PTF089825",
+      "quoteName": "TEST_B_C16F_T12",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-04 至 2026-03-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89824,
+      "quoteCode": "PTF089824",
+      "quoteName": "TEST_B_C16F_T11",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-04 至 2026-03-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89823,
+      "quoteCode": "PTF089823",
+      "quoteName": "TEST_B_C16F_T10",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-04 至 2026-03-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89822,
+      "quoteCode": "PTF089822",
+      "quoteName": "TEST_B_C16F_T9",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-04 至 2026-03-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89821,
+      "quoteCode": "PTF089821",
+      "quoteName": "TEST_B_C16F_T8",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-04 至 2026-03-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89820,
+      "quoteCode": "PTF089820",
+      "quoteName": "TEST_B_C16F_T7",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-03 至 2026-03-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89819,
+      "quoteCode": "PTF089819",
+      "quoteName": "TEST_B_C16F_T6",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-03 至 2026-03-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89818,
+      "quoteCode": "PTF089818",
+      "quoteName": "TEST_B_C16F_T5",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-03 至 2026-03-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89817,
+      "quoteCode": "PTF089817",
+      "quoteName": "TEST_B_C16F_T4",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-03 至 2026-03-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89816,
+      "quoteCode": "PTF089816",
+      "quoteName": "TEST_B_C16F_T3",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-03 至 2026-03-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89815,
+      "quoteCode": "PTF089815",
+      "quoteName": "TEST_B_C16F_T2",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-03 至 2026-03-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89814,
+      "quoteCode": "PTF089814",
+      "quoteName": "TEST_B_C16F_T1",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-03 至 2026-03-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89772,
+      "quoteCode": "PTF089772",
+      "quoteName": "TEST_B_C16D_T16",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-03 至 2026-03-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89771,
+      "quoteCode": "PTF089771",
+      "quoteName": "TEST_B_C16D_T15",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-02 至 2026-03-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89770,
+      "quoteCode": "PTF089770",
+      "quoteName": "TEST_B_C16D_T14",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-02 至 2026-03-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89769,
+      "quoteCode": "PTF089769",
+      "quoteName": "TEST_B_C16D_T13",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-02 至 2026-03-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89768,
+      "quoteCode": "PTF089768",
+      "quoteName": "TEST_B_C16D_T12",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-02 至 2026-03-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89767,
+      "quoteCode": "PTF089767",
+      "quoteName": "TEST_B_C16D_T11",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-02 至 2026-03-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89766,
+      "quoteCode": "PTF089766",
+      "quoteName": "TEST_B_C16D_T10",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-02 至 2026-03-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89765,
+      "quoteCode": "PTF089765",
+      "quoteName": "TEST_B_C16D_T9",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-02 至 2026-03-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89764,
+      "quoteCode": "PTF089764",
+      "quoteName": "TEST_B_C16D_T8",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-02 至 2026-03-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89763,
+      "quoteCode": "PTF089763",
+      "quoteName": "TEST_B_C16D_T7",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89762,
+      "quoteCode": "PTF089762",
+      "quoteName": "TEST_B_C16D_T6",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89761,
+      "quoteCode": "PTF089761",
+      "quoteName": "TEST_B_C16D_T5",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89760,
+      "quoteCode": "PTF089760",
+      "quoteName": "TEST_B_C16D_T4",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89759,
+      "quoteCode": "PTF089759",
+      "quoteName": "TEST_B_C16D_T3",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89758,
+      "quoteCode": "PTF089758",
+      "quoteName": "TEST_B_C16D_T2",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89757,
+      "quoteCode": "PTF089757",
+      "quoteName": "TEST_B_C16D_T1",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88193,
+      "quoteCode": "PTF088193",
+      "quoteName": "TEST_B_Q59B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89965,
+      "quoteCode": "PTF089965",
+      "quoteName": "TEST_B_C83F_T16",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-31 至 2026-02-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89964,
+      "quoteCode": "PTF089964",
+      "quoteName": "TEST_B_C83F_T15",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-29 至 2026-01-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89963,
+      "quoteCode": "PTF089963",
+      "quoteName": "TEST_B_C83F_T14",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-27 至 2026-01-28",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89962,
+      "quoteCode": "PTF089962",
+      "quoteName": "TEST_B_C83F_T13",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-25 至 2026-01-26",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89961,
+      "quoteCode": "PTF089961",
+      "quoteName": "TEST_B_C83F_T12",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-23 至 2026-01-24",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89960,
+      "quoteCode": "PTF089960",
+      "quoteName": "TEST_B_C83F_T11",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-21 至 2026-01-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89959,
+      "quoteCode": "PTF089959",
+      "quoteName": "TEST_B_C83F_T10",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-19 至 2026-01-20",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89958,
+      "quoteCode": "PTF089958",
+      "quoteName": "TEST_B_C83F_T9",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-17 至 2026-01-18",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89957,
+      "quoteCode": "PTF089957",
+      "quoteName": "TEST_B_C83F_T8",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-15 至 2026-01-16",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89956,
+      "quoteCode": "PTF089956",
+      "quoteName": "TEST_B_C83F_T7",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-13 至 2026-01-14",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89955,
+      "quoteCode": "PTF089955",
+      "quoteName": "TEST_B_C83F_T6",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-11 至 2026-01-12",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89954,
+      "quoteCode": "PTF089954",
+      "quoteName": "TEST_B_C83F_T5",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-09 至 2026-01-10",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89953,
+      "quoteCode": "PTF089953",
+      "quoteName": "TEST_B_C83F_T4",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-07 至 2026-01-08",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89952,
+      "quoteCode": "PTF089952",
+      "quoteName": "TEST_B_C83F_T3",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-05 至 2026-01-06",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89951,
+      "quoteCode": "PTF089951",
+      "quoteName": "TEST_B_C83F_T2",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-03 至 2026-01-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89950,
+      "quoteCode": "PTF089950",
+      "quoteName": "TEST_B_C83F_T1",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-01 至 2026-01-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89948,
+      "quoteCode": "PTF089948",
+      "quoteName": "TEST_B_C83D_T16",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-31 至 2026-02-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89947,
+      "quoteCode": "PTF089947",
+      "quoteName": "TEST_B_C83D_T15",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-29 至 2026-01-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89946,
+      "quoteCode": "PTF089946",
+      "quoteName": "TEST_B_C83D_T14",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-27 至 2026-01-28",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89945,
+      "quoteCode": "PTF089945",
+      "quoteName": "TEST_B_C83D_T13",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-25 至 2026-01-26",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89944,
+      "quoteCode": "PTF089944",
+      "quoteName": "TEST_B_C83D_T12",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-23 至 2026-01-24",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89943,
+      "quoteCode": "PTF089943",
+      "quoteName": "TEST_B_C83D_T11",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-21 至 2026-01-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89942,
+      "quoteCode": "PTF089942",
+      "quoteName": "TEST_B_C83D_T10",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-19 至 2026-01-20",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89941,
+      "quoteCode": "PTF089941",
+      "quoteName": "TEST_B_C83D_T9",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-17 至 2026-01-18",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89940,
+      "quoteCode": "PTF089940",
+      "quoteName": "TEST_B_C83D_T8",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-15 至 2026-01-16",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89939,
+      "quoteCode": "PTF089939",
+      "quoteName": "TEST_B_C83D_T7",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-13 至 2026-01-14",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89938,
+      "quoteCode": "PTF089938",
+      "quoteName": "TEST_B_C83D_T6",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-11 至 2026-01-12",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89937,
+      "quoteCode": "PTF089937",
+      "quoteName": "TEST_B_C83D_T5",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-09 至 2026-01-10",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89936,
+      "quoteCode": "PTF089936",
+      "quoteName": "TEST_B_C83D_T4",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-07 至 2026-01-08",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89935,
+      "quoteCode": "PTF089935",
+      "quoteName": "TEST_B_C83D_T3",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-05 至 2026-01-06",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89934,
+      "quoteCode": "PTF089934",
+      "quoteName": "TEST_B_C83D_T2",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-03 至 2026-01-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89933,
+      "quoteCode": "PTF089933",
+      "quoteName": "TEST_B_C83D_T1",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-01 至 2026-01-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89931,
+      "quoteCode": "PTF089931",
+      "quoteName": "TEST_B_E3FUT",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-20 至 2026-02-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89930,
+      "quoteCode": "PTF089930",
+      "quoteName": "TEST_B_E2NOW",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-20 至 2026-02-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89516,
+      "quoteCode": "PTF088267",
+      "quoteName": "TEST_B_Q54A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89501,
+      "quoteCode": "PTF089500",
+      "quoteName": "TEST_B_Q27A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-04-01 至 2026-04-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89457,
+      "quoteCode": "PTF089456",
+      "quoteName": "TEST_B_Q61A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-04-05 至 2026-04-06",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89455,
+      "quoteCode": "PTF089455",
+      "quoteName": "TEST_B_Q61B",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-28 至 2026-11-29",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89439,
+      "quoteCode": "PTF089439",
+      "quoteName": "TEST_B_Q04B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-01 至 2026-09-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89423,
+      "quoteCode": "PTF089423",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-23 至 2026-11-24",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89422,
+      "quoteCode": "PTF089422",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-21 至 2026-11-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89382,
+      "quoteCode": "PTF089382",
+      "quoteName": "TEST_R_Q04R",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-08 至 2026-03-08",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88690,
+      "quoteCode": "PTF088690",
+      "quoteName": "TEST_R_Q06B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-07 至 2026-03-07",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88114,
+      "quoteCode": "PTF088114",
+      "quoteName": "TEST_B_Q15A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-06 至 2026-03-06",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88091,
+      "quoteCode": "PTF088091",
+      "quoteName": "TEST_B_D35_T12",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-05 至 2026-03-05",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88090,
+      "quoteCode": "PTF088090",
+      "quoteName": "TEST_B_D35_T11",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-04 至 2026-03-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88083,
+      "quoteCode": "PTF088083",
+      "quoteName": "TEST_B_D35_T4",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-03 至 2026-03-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88082,
+      "quoteCode": "PTF088082",
+      "quoteName": "TEST_B_D35_T3",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-02 至 2026-03-02",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88068,
+      "quoteCode": "PTF088068",
+      "quoteName": "TEST_B_Q03D",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-03-01 至 2026-03-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89421,
+      "quoteCode": "PTF089401",
+      "quoteName": "TEST_BV2P_P3_d25",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-26 至 2026-02-26",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89420,
+      "quoteCode": "PTF089400",
+      "quoteName": "TEST_BV2P_P2_d10",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-25 至 2026-02-25",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89419,
+      "quoteCode": "PTF089365",
+      "quoteName": "TEST_R_Q06H",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-23 至 2026-02-23",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89418,
+      "quoteCode": "PTF088775",
+      "quoteName": "TEST_R_Q01Z",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-22 至 2026-02-22",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89417,
+      "quoteCode": "PTF088699",
+      "quoteName": "TEST_R_Q06G",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-21 至 2026-02-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89416,
+      "quoteCode": "PTF088695",
+      "quoteName": "TEST_R_Q06F",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-20 至 2026-02-20",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89415,
+      "quoteCode": "PTF088691",
+      "quoteName": "TEST_R_Q06B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-19 至 2026-02-19",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89413,
+      "quoteCode": "PTF088686",
+      "quoteName": "TEST_R_Q11B",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-17 至 2026-02-17",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89412,
+      "quoteCode": "PTF088614",
+      "quoteName": "TEST_B_Q55Z",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-16 至 2026-02-16",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89411,
+      "quoteCode": "PTF088583",
+      "quoteName": "TEST_B_Q28A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-15 至 2026-02-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89410,
+      "quoteCode": "PTF088135",
+      "quoteName": "TEST_B_Q30A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-14 至 2026-02-14",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89409,
+      "quoteCode": "PTF088113",
+      "quoteName": "TEST_B_Q12A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-12 至 2026-02-12",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89408,
+      "quoteCode": "PTF088089",
+      "quoteName": "TEST_B_D35_T10",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-09 至 2026-02-09",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89407,
+      "quoteCode": "PTF088088",
+      "quoteName": "TEST_B_D35_T9",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-08 至 2026-02-08",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89406,
+      "quoteCode": "PTF088081",
+      "quoteName": "TEST_B_D35_T2",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-05 至 2026-02-05",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89405,
+      "quoteCode": "PTF088080",
+      "quoteName": "TEST_B_D35_T1",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-04 至 2026-02-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89404,
+      "quoteCode": "PTF088070",
+      "quoteName": "TEST_B_Q04A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-03 至 2026-02-03",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89403,
+      "quoteCode": "PTF088067",
+      "quoteName": "TEST_B_Q03C",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-02-01 至 2026-02-01",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89402,
+      "quoteCode": "PTF089402",
+      "quoteName": "TEST_BV2P_P4_oldq",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-05-11 至 2026-05-12",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89399,
+      "quoteCode": "PTF089399",
+      "quoteName": "TEST_BV2P_P1_aug",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-08-19 至 2026-08-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89398,
+      "quoteCode": "PTF089398",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-05-09 至 2026-05-10",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89397,
+      "quoteCode": "PTF089397",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-05-07 至 2026-05-08",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89396,
+      "quoteCode": "PTF089396",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-05-07 至 2026-05-08",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89395,
+      "quoteCode": "PTF089395",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-05-05 至 2026-05-06",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89394,
+      "quoteCode": "PTF089394",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-05-05 至 2026-05-06",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 89393,
+      "quoteCode": "PTF089393",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-05-03 至 2026-05-04",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88701,
+      "quoteCode": "PTF088701",
+      "quoteName": "TEST_R_Q03G",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88700,
+      "quoteCode": "PTF088700",
+      "quoteName": "TEST_R_Q01G",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88698,
+      "quoteCode": "PTF088698",
+      "quoteName": "TEST_R_Q03F",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88192,
+      "quoteCode": "PTF088192",
+      "quoteName": "TEST_B_Q59A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88697,
+      "quoteCode": "PTF088697",
+      "quoteName": "TEST_R_Q01F",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88696,
+      "quoteCode": "PTF088696",
+      "quoteName": "TEST_R_Q02F",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88694,
+      "quoteCode": "PTF088694",
+      "quoteName": "TEST_R_Q03M",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88693,
+      "quoteCode": "PTF088693",
+      "quoteName": "TEST_R_Q01M",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88692,
+      "quoteCode": "PTF088692",
+      "quoteName": "TEST_R_Q02M",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88689,
+      "quoteCode": "PTF088689",
+      "quoteName": "TEST_R_Q03A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88688,
+      "quoteCode": "PTF088688",
+      "quoteName": "TEST_R_Q02A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88687,
+      "quoteCode": "PTF088687",
+      "quoteName": "TEST_R_Q01A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88226,
+      "quoteCode": "PTF088226",
+      "quoteName": "TEST_B_Q59C",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88635,
+      "quoteCode": "PTF088635",
+      "quoteName": "TEST_R_Q07A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88320,
+      "quoteCode": "PTF088320",
+      "quoteName": "TEST_B_Q55Y",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88319,
+      "quoteCode": "PTF088319",
+      "quoteName": "TEST_B_Q55X",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88291,
+      "quoteCode": "PTF088291",
+      "quoteName": "TEST_B_Q55A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88169,
+      "quoteCode": "PTF088169",
+      "quoteName": "TEST_B_Q52A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-16",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88157,
+      "quoteCode": "PTF088157",
+      "quoteName": "TEST_B_Q51B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88156,
+      "quoteCode": "PTF088156",
+      "quoteName": "TEST_B_Q51A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88107,
+      "quoteCode": "PTF088107",
+      "quoteName": "TEST_B_DF_T12",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88106,
+      "quoteCode": "PTF088106",
+      "quoteName": "TEST_B_DF_T11",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88105,
+      "quoteCode": "PTF088105",
+      "quoteName": "TEST_B_DF_T10",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88104,
+      "quoteCode": "PTF088104",
+      "quoteName": "TEST_B_DF_T9",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88099,
+      "quoteCode": "PTF088099",
+      "quoteName": "TEST_B_DF_T4",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88098,
+      "quoteCode": "PTF088098",
+      "quoteName": "TEST_B_DF_T3",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88097,
+      "quoteCode": "PTF088097",
+      "quoteName": "TEST_B_DF_T2",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88141,
+      "quoteCode": "PTF088141",
+      "quoteName": "TEST_B_Q50A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-16",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88140,
+      "quoteCode": "PTF088140",
+      "quoteName": "TEST_B_Q33B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88139,
+      "quoteCode": "PTF088139",
+      "quoteName": "TEST_B_Q33A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88138,
+      "quoteCode": "PTF088138",
+      "quoteName": "TEST_B_Q32A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88111,
+      "quoteCode": "PTF088111",
+      "quoteName": "TEST_B_DF_T16",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88110,
+      "quoteCode": "PTF088110",
+      "quoteName": "TEST_B_DF_T15",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88109,
+      "quoteCode": "PTF088109",
+      "quoteName": "TEST_B_DF_T14",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88108,
+      "quoteCode": "PTF088108",
+      "quoteName": "TEST_B_DF_T13",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88103,
+      "quoteCode": "PTF088103",
+      "quoteName": "TEST_B_DF_T8",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88102,
+      "quoteCode": "PTF088102",
+      "quoteName": "TEST_B_DF_T7",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88101,
+      "quoteCode": "PTF088101",
+      "quoteName": "TEST_B_DF_T6",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88100,
+      "quoteCode": "PTF088100",
+      "quoteName": "TEST_B_DF_T5",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88137,
+      "quoteCode": "PTF088137",
+      "quoteName": "TEST_B_Q31A",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88134,
+      "quoteCode": "PTF088134",
+      "quoteName": "TEST_B_Q29A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88133,
+      "quoteCode": "PTF088133",
+      "quoteName": "TEST_B_Q27A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-16",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88129,
+      "quoteCode": "PTF088129",
+      "quoteName": "TEST_B_Q26A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88095,
+      "quoteCode": "PTF088095",
+      "quoteName": "TEST_B_D35_T16",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88094,
+      "quoteCode": "PTF088094",
+      "quoteName": "TEST_B_D35_T15",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88093,
+      "quoteCode": "PTF088093",
+      "quoteName": "TEST_B_D35_T14",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88092,
+      "quoteCode": "PTF088092",
+      "quoteName": "TEST_B_D35_T13",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88087,
+      "quoteCode": "PTF088087",
+      "quoteName": "TEST_B_D35_T8",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88086,
+      "quoteCode": "PTF088086",
+      "quoteName": "TEST_B_D35_T7",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88085,
+      "quoteCode": "PTF088085",
+      "quoteName": "TEST_B_D35_T6",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88084,
+      "quoteCode": "PTF088084",
+      "quoteName": "TEST_B_D35_T5",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88128,
+      "quoteCode": "PTF088128",
+      "quoteName": "TEST_B_Q25B",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88127,
+      "quoteCode": "PTF088127",
+      "quoteName": "TEST_B_Q25A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88126,
+      "quoteCode": "PTF088126",
+      "quoteName": "TEST_B_Q24A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88125,
+      "quoteCode": "PTF088125",
+      "quoteName": "TEST_B_Q23B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88124,
+      "quoteCode": "PTF088124",
+      "quoteName": "TEST_B_Q23A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88123,
+      "quoteCode": "PTF088123",
+      "quoteName": "TEST_B_Q22P2",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88122,
+      "quoteCode": "PTF088122",
+      "quoteName": "TEST_B_Q22P1",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88121,
+      "quoteCode": "PTF088121",
+      "quoteName": "TEST_B_Q22A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88120,
+      "quoteCode": "PTF088120",
+      "quoteName": "TEST_B_Q21A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88119,
+      "quoteCode": "PTF088119",
+      "quoteName": "TEST_B_Q20A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88118,
+      "quoteCode": "PTF088118",
+      "quoteName": "TEST_B_Q19A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88117,
+      "quoteCode": "PTF088117",
+      "quoteName": "TEST_B_Q18A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88116,
+      "quoteCode": "PTF088116",
+      "quoteName": "TEST_B_Q17A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88115,
+      "quoteCode": "PTF088115",
+      "quoteName": "TEST_B_Q16A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88096,
+      "quoteCode": "PTF088096",
+      "quoteName": "TEST_B_DF_T1",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88077,
+      "quoteCode": "PTF088077",
+      "quoteName": "TEST_B_Q05D",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-10",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88076,
+      "quoteCode": "PTF088076",
+      "quoteName": "TEST_B_Q05C",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-10",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88075,
+      "quoteCode": "PTF088075",
+      "quoteName": "TEST_B_Q05B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-07 至 2026-11-11",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88074,
+      "quoteCode": "PTF088074",
+      "quoteName": "TEST_B_Q05A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-02 至 2026-11-11",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88073,
+      "quoteCode": "PTF088073",
+      "quoteName": "TEST_B_Q04D",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-10",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88072,
+      "quoteCode": "PTF088072",
+      "quoteName": "TEST_B_Q04C",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-10",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88071,
+      "quoteCode": "PTF088071",
+      "quoteName": "TEST_B_Q04B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-01-01 至 2026-09-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88064,
+      "quoteCode": "PTF088062",
+      "quoteName": "TEST_B_Q02A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88063,
+      "quoteCode": "PTF088063",
+      "quoteName": "TEST_B_Q02B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88061,
+      "quoteCode": "PTF087794",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 88060,
+      "quoteCode": "PTF087796",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-10-01 至 2026-11-15",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 87700,
+      "quoteCode": "PTF087699",
+      "quoteName": "演示-测试1",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-13 至 2026-11-14",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 86085,
+      "quoteCode": "PTF086085",
+      "quoteName": "云仓仓计费",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-01 至 2026-11-30",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 85037,
+      "quoteCode": "PTF085037",
+      "quoteName": "cev13",
+      "costCode": "W80",
+      "costName": "业务管理费",
+      "settFlow": 360,
+      "settFlowName": "总部收业务仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-05 至 2026-11-27",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 85034,
+      "quoteCode": "PTF085034",
+      "quoteName": "测试1131355",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-05 至 2026-11-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 85028,
+      "quoteCode": "PTF085027",
+      "quoteName": "测试1131355",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-05 至 2026-11-21",
+      "msg": "选中的报价不允许删除"
+    },
+    {
+      "id": 85024,
+      "quoteCode": "PTF085024",
+      "quoteName": "测试11313",
+      "costCode": "W70",
+      "costName": "流量管理费",
+      "settFlow": 370,
+      "settFlowName": "总部收操作仓",
+      "auditStatus": 1,
+      "dateRange": "2026-11-05 至 2026-11-21",
+      "msg": "选中的报价不允许删除"
+    }
+  ],
+  "residual": [
+    {
+      "id": 92503,
+      "quoteCode": "PTF092503",
+      "quoteName": "R7DEL05混Ac",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 92492,
+      "quoteCode": "PTF092492",
+      "quoteName": "R6ADD07c同值",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 92482,
+      "quoteCode": "PTF092482",
+      "quoteName": "R5DEL04副本v2",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 92480,
+      "quoteCode": "PTF092480",
+      "quoteName": "R5DEL03级联v2",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 92477,
+      "quoteCode": "PTF092477",
+      "quoteName": "R4DEL驳回生效中",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 92465,
+      "quoteCode": "PTF092465",
+      "quoteName": "答复",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 92171,
+      "quoteCode": "PTF091337",
+      "quoteName": "0.2--陆潇雷上海青浦仓客户三",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 92168,
+      "quoteCode": "PTF091368",
+      "quoteName": "0.1-流量管理费-兜底",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 92166,
+      "quoteCode": "PTF091369",
+      "quoteName": "0.1-业务管理费-兜底",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 92162,
+      "quoteCode": "PTF091335",
+      "quoteName": "0.25--北京直营仓",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91823,
+      "quoteCode": "PTF091823",
+      "quoteName": "TEST_AU_01_215921",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91821,
+      "quoteCode": "PTF091821",
+      "quoteName": "TEST_AU01C_223789",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91743,
+      "quoteCode": "PTF091743",
+      "quoteName": "TEST_DEL_10B_通过生效中",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91741,
+      "quoteCode": "PTF091741",
+      "quoteName": "TEST_DEL_09_通过已失效",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91740,
+      "quoteCode": "PTF091740",
+      "quoteName": "TEST_DEL_08_通过生效中",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91726,
+      "quoteCode": "PTF091726",
+      "quoteName": "TEST_CP_09_已失效源",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91687,
+      "quoteCode": "PTF091687",
+      "quoteName": "TEST_ED_16_生效中编辑",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91338,
+      "quoteCode": "PTF091338",
+      "quoteName": "0.2--陆潇雷上海青浦仓客户三",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91336,
+      "quoteCode": "PTF091336",
+      "quoteName": "0.5--北京直营仓",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91332,
+      "quoteCode": "PTF091332",
+      "quoteName": "PT07-Y4B-R4G",
+      "costCode": "W80",
+      "settFlow": 380,
+      "auditStatus": 1
+    },
+    {
+      "id": 91300,
+      "quoteCode": "PTF091300",
+      "quoteName": "PT07-D03G-R4",
+      "costCode": "W70",
+      "settFlow": 380,
+      "auditStatus": 1
+    },
+    {
+      "id": 91299,
+      "quoteCode": "PTF091299",
+      "quoteName": "PT07-D03F-R4",
+      "costCode": "W80",
+      "settFlow": 380,
+      "auditStatus": 1
+    },
+    {
+      "id": 91298,
+      "quoteCode": "PTF091298",
+      "quoteName": "PT07-D03D-R4",
+      "costCode": "W80",
+      "settFlow": 380,
+      "auditStatus": 1
+    },
+    {
+      "id": 91297,
+      "quoteCode": "PTF091297",
+      "quoteName": "PT07-D03C-R4",
+      "costCode": "W80",
+      "settFlow": 380,
+      "auditStatus": 1
+    },
+    {
+      "id": 91194,
+      "quoteCode": "PTF091194",
+      "quoteName": "计费逻辑-陆潇雷上海金山仓客户二",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91193,
+      "quoteCode": "PTF091193",
+      "quoteName": "计费逻辑--陆潇雷上海金山仓客户二",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91192,
+      "quoteCode": "PTF091186",
+      "quoteName": "计费逻辑",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91191,
+      "quoteCode": "PTF091185",
+      "quoteName": "计费逻辑",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91101,
+      "quoteCode": "PTF091089",
+      "quoteName": "11优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91100,
+      "quoteCode": "PTF091088",
+      "quoteName": "10优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91099,
+      "quoteCode": "PTF091087",
+      "quoteName": "9优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91098,
+      "quoteCode": "PTF091086",
+      "quoteName": "8优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91097,
+      "quoteCode": "PTF091083",
+      "quoteName": "7优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91096,
+      "quoteCode": "PTF091082",
+      "quoteName": "6优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91095,
+      "quoteCode": "PTF091080",
+      "quoteName": "5优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91094,
+      "quoteCode": "PTF091081",
+      "quoteName": "4优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91093,
+      "quoteCode": "PTF091079",
+      "quoteName": "3优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91092,
+      "quoteCode": "PTF091078",
+      "quoteName": "2优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91091,
+      "quoteCode": "PTF091077",
+      "quoteName": "1优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91076,
+      "quoteCode": "PTF091065",
+      "quoteName": "11优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91075,
+      "quoteCode": "PTF091063",
+      "quoteName": "10优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91074,
+      "quoteCode": "PTF091062",
+      "quoteName": "9优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91073,
+      "quoteCode": "PTF091060",
+      "quoteName": "8优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91072,
+      "quoteCode": "PTF091059",
+      "quoteName": "7优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91071,
+      "quoteCode": "PTF091058",
+      "quoteName": "6优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91070,
+      "quoteCode": "PTF091057",
+      "quoteName": "5优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91069,
+      "quoteCode": "PTF091056",
+      "quoteName": "4优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91068,
+      "quoteCode": "PTF091055",
+      "quoteName": "3优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91067,
+      "quoteCode": "PTF091054",
+      "quoteName": "2优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91066,
+      "quoteCode": "PTF091053",
+      "quoteName": "1优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91041,
+      "quoteCode": "PTF091041",
+      "quoteName": "B2_R4H_W80_A43B",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91040,
+      "quoteCode": "PTF091040",
+      "quoteName": "B2_R4H_W70_A43B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 91039,
+      "quoteCode": "PTF091039",
+      "quoteName": "B2_R4H_W80_A43",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 91038,
+      "quoteCode": "PTF091038",
+      "quoteName": "B2_R4H_W70_A43",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90789,
+      "quoteCode": "PTF090789",
+      "quoteName": "TEST_B_Q04A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90790,
+      "quoteCode": "PTF090790",
+      "quoteName": "TEST_B_Q04B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89605,
+      "quoteCode": "PTF089605",
+      "quoteName": "TEST_B_Q59B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89604,
+      "quoteCode": "PTF089604",
+      "quoteName": "TEST_B_Q59A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90753,
+      "quoteCode": "PTF090753",
+      "quoteName": "TEST_B_Q01R2B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90752,
+      "quoteCode": "PTF090752",
+      "quoteName": "TEST_B_Q01R2A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90751,
+      "quoteCode": "PTF090751",
+      "quoteName": "TEST_B_Q01R2B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90750,
+      "quoteCode": "PTF090750",
+      "quoteName": "TEST_B_Q01R2A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90158,
+      "quoteCode": "PTF090158",
+      "quoteName": "TEST_B_WIDE2",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90154,
+      "quoteCode": "PTF090153",
+      "quoteName": "TEST_B_CACH1",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90152,
+      "quoteCode": "PTF090152",
+      "quoteName": "TEST_B_WIDE1",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90106,
+      "quoteCode": "PTF090106",
+      "quoteName": "TEST_B_P16F_T16",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90105,
+      "quoteCode": "PTF090105",
+      "quoteName": "TEST_B_P16F_T15",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90104,
+      "quoteCode": "PTF090104",
+      "quoteName": "TEST_B_P16F_T14",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90103,
+      "quoteCode": "PTF090103",
+      "quoteName": "TEST_B_P16F_T13",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90111,
+      "quoteCode": "PTF090111",
+      "quoteName": "TEST_B_P16F_T12",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90110,
+      "quoteCode": "PTF090110",
+      "quoteName": "TEST_B_P16F_T11",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90119,
+      "quoteCode": "PTF090102",
+      "quoteName": "TEST_B_P16F_T10",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90118,
+      "quoteCode": "PTF090101",
+      "quoteName": "TEST_B_P16F_T9",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90117,
+      "quoteCode": "PTF090100",
+      "quoteName": "TEST_B_P16F_T8",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90116,
+      "quoteCode": "PTF090099",
+      "quoteName": "TEST_B_P16F_T7",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90115,
+      "quoteCode": "PTF090098",
+      "quoteName": "TEST_B_P16F_T6",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90114,
+      "quoteCode": "PTF090107",
+      "quoteName": "TEST_B_P16F_T5",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90109,
+      "quoteCode": "PTF090109",
+      "quoteName": "TEST_B_P16F_T4",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90108,
+      "quoteCode": "PTF090108",
+      "quoteName": "TEST_B_P16F_T3",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90113,
+      "quoteCode": "PTF090096",
+      "quoteName": "TEST_B_P16F_T2",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90112,
+      "quoteCode": "PTF090095",
+      "quoteName": "TEST_B_P16F_T1",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90050,
+      "quoteCode": "PTF090050",
+      "quoteName": "TY_S5_流量管理费_01",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90049,
+      "quoteCode": "PTF090049",
+      "quoteName": "TY_S4_流量管理费_01",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 90015,
+      "quoteCode": "PTF090015",
+      "quoteName": "TY_S2_流量_01",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89969,
+      "quoteCode": "PTF089969",
+      "quoteName": "TY_S5_业务管理费_02",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89968,
+      "quoteCode": "PTF089968",
+      "quoteName": "TY_S5_业务管理费_01",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89967,
+      "quoteCode": "PTF089967",
+      "quoteName": "TY_S4_业务管理费_01",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89966,
+      "quoteCode": "PTF089966",
+      "quoteName": "TY_S3_业务管理_01",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89949,
+      "quoteCode": "PTF089949",
+      "quoteName": "TY_S2_业务管理费_01",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89998,
+      "quoteCode": "PTF089981",
+      "quoteName": "TEST_B_P16_T16",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89997,
+      "quoteCode": "PTF089980",
+      "quoteName": "TEST_B_P16_T15",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90008,
+      "quoteCode": "PTF089979",
+      "quoteName": "TEST_B_P16_T14",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90007,
+      "quoteCode": "PTF089978",
+      "quoteName": "TEST_B_P16_T13",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89985,
+      "quoteCode": "PTF089985",
+      "quoteName": "TEST_B_P16_T12",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89984,
+      "quoteCode": "PTF089984",
+      "quoteName": "TEST_B_P16_T11",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90006,
+      "quoteCode": "PTF089977",
+      "quoteName": "TEST_B_P16_T10",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90005,
+      "quoteCode": "PTF089976",
+      "quoteName": "TEST_B_P16_T9",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90004,
+      "quoteCode": "PTF089975",
+      "quoteName": "TEST_B_P16_T8",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90003,
+      "quoteCode": "PTF089974",
+      "quoteName": "TEST_B_P16_T7",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90002,
+      "quoteCode": "PTF089973",
+      "quoteName": "TEST_B_P16_T6",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90001,
+      "quoteCode": "PTF089972",
+      "quoteName": "TEST_B_P16_T5",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89983,
+      "quoteCode": "PTF089983",
+      "quoteName": "TEST_B_P16_T4",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89982,
+      "quoteCode": "PTF089982",
+      "quoteName": "TEST_B_P16_T3",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 90000,
+      "quoteCode": "PTF089971",
+      "quoteName": "TEST_B_P16_T2",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89999,
+      "quoteCode": "PTF089970",
+      "quoteName": "TEST_B_P16_T1",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89932,
+      "quoteCode": "PTF089932",
+      "quoteName": "TEST_B_E9_T1",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89929,
+      "quoteCode": "PTF089929",
+      "quoteName": "TEST_B_C83D_T16",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89928,
+      "quoteCode": "PTF089928",
+      "quoteName": "TEST_B_C83D_T15",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89927,
+      "quoteCode": "PTF089927",
+      "quoteName": "TEST_B_C83D_T14",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89926,
+      "quoteCode": "PTF089926",
+      "quoteName": "TEST_B_C83D_T13",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89925,
+      "quoteCode": "PTF089925",
+      "quoteName": "TEST_B_C83D_T12",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89924,
+      "quoteCode": "PTF089924",
+      "quoteName": "TEST_B_C83D_T11",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89923,
+      "quoteCode": "PTF089923",
+      "quoteName": "TEST_B_C83D_T10",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89922,
+      "quoteCode": "PTF089922",
+      "quoteName": "TEST_B_C83D_T9",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89921,
+      "quoteCode": "PTF089921",
+      "quoteName": "TEST_B_C83D_T8",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89920,
+      "quoteCode": "PTF089920",
+      "quoteName": "TEST_B_C83D_T7",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89919,
+      "quoteCode": "PTF089919",
+      "quoteName": "TEST_B_C83D_T6",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89918,
+      "quoteCode": "PTF089918",
+      "quoteName": "TEST_B_C83D_T5",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89917,
+      "quoteCode": "PTF089917",
+      "quoteName": "TEST_B_C83D_T4",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89916,
+      "quoteCode": "PTF089916",
+      "quoteName": "TEST_B_C83D_T3",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89915,
+      "quoteCode": "PTF089915",
+      "quoteName": "TEST_B_C83D_T2",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89914,
+      "quoteCode": "PTF089914",
+      "quoteName": "TEST_B_C83D_T1",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89829,
+      "quoteCode": "PTF089829",
+      "quoteName": "TEST_B_C16F_T16",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89828,
+      "quoteCode": "PTF089828",
+      "quoteName": "TEST_B_C16F_T15",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89827,
+      "quoteCode": "PTF089827",
+      "quoteName": "TEST_B_C16F_T14",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89826,
+      "quoteCode": "PTF089826",
+      "quoteName": "TEST_B_C16F_T13",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89825,
+      "quoteCode": "PTF089825",
+      "quoteName": "TEST_B_C16F_T12",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89824,
+      "quoteCode": "PTF089824",
+      "quoteName": "TEST_B_C16F_T11",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89823,
+      "quoteCode": "PTF089823",
+      "quoteName": "TEST_B_C16F_T10",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89822,
+      "quoteCode": "PTF089822",
+      "quoteName": "TEST_B_C16F_T9",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89821,
+      "quoteCode": "PTF089821",
+      "quoteName": "TEST_B_C16F_T8",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89820,
+      "quoteCode": "PTF089820",
+      "quoteName": "TEST_B_C16F_T7",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89819,
+      "quoteCode": "PTF089819",
+      "quoteName": "TEST_B_C16F_T6",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89818,
+      "quoteCode": "PTF089818",
+      "quoteName": "TEST_B_C16F_T5",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89817,
+      "quoteCode": "PTF089817",
+      "quoteName": "TEST_B_C16F_T4",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89816,
+      "quoteCode": "PTF089816",
+      "quoteName": "TEST_B_C16F_T3",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89815,
+      "quoteCode": "PTF089815",
+      "quoteName": "TEST_B_C16F_T2",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89814,
+      "quoteCode": "PTF089814",
+      "quoteName": "TEST_B_C16F_T1",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89772,
+      "quoteCode": "PTF089772",
+      "quoteName": "TEST_B_C16D_T16",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89771,
+      "quoteCode": "PTF089771",
+      "quoteName": "TEST_B_C16D_T15",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89770,
+      "quoteCode": "PTF089770",
+      "quoteName": "TEST_B_C16D_T14",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89769,
+      "quoteCode": "PTF089769",
+      "quoteName": "TEST_B_C16D_T13",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89768,
+      "quoteCode": "PTF089768",
+      "quoteName": "TEST_B_C16D_T12",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89767,
+      "quoteCode": "PTF089767",
+      "quoteName": "TEST_B_C16D_T11",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89766,
+      "quoteCode": "PTF089766",
+      "quoteName": "TEST_B_C16D_T10",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89765,
+      "quoteCode": "PTF089765",
+      "quoteName": "TEST_B_C16D_T9",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89764,
+      "quoteCode": "PTF089764",
+      "quoteName": "TEST_B_C16D_T8",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89763,
+      "quoteCode": "PTF089763",
+      "quoteName": "TEST_B_C16D_T7",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89762,
+      "quoteCode": "PTF089762",
+      "quoteName": "TEST_B_C16D_T6",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89761,
+      "quoteCode": "PTF089761",
+      "quoteName": "TEST_B_C16D_T5",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89760,
+      "quoteCode": "PTF089760",
+      "quoteName": "TEST_B_C16D_T4",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89759,
+      "quoteCode": "PTF089759",
+      "quoteName": "TEST_B_C16D_T3",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89758,
+      "quoteCode": "PTF089758",
+      "quoteName": "TEST_B_C16D_T2",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89757,
+      "quoteCode": "PTF089757",
+      "quoteName": "TEST_B_C16D_T1",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88193,
+      "quoteCode": "PTF088193",
+      "quoteName": "TEST_B_Q59B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89965,
+      "quoteCode": "PTF089965",
+      "quoteName": "TEST_B_C83F_T16",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89964,
+      "quoteCode": "PTF089964",
+      "quoteName": "TEST_B_C83F_T15",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89963,
+      "quoteCode": "PTF089963",
+      "quoteName": "TEST_B_C83F_T14",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89962,
+      "quoteCode": "PTF089962",
+      "quoteName": "TEST_B_C83F_T13",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89961,
+      "quoteCode": "PTF089961",
+      "quoteName": "TEST_B_C83F_T12",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89960,
+      "quoteCode": "PTF089960",
+      "quoteName": "TEST_B_C83F_T11",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89959,
+      "quoteCode": "PTF089959",
+      "quoteName": "TEST_B_C83F_T10",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89958,
+      "quoteCode": "PTF089958",
+      "quoteName": "TEST_B_C83F_T9",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89957,
+      "quoteCode": "PTF089957",
+      "quoteName": "TEST_B_C83F_T8",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89956,
+      "quoteCode": "PTF089956",
+      "quoteName": "TEST_B_C83F_T7",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89955,
+      "quoteCode": "PTF089955",
+      "quoteName": "TEST_B_C83F_T6",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89954,
+      "quoteCode": "PTF089954",
+      "quoteName": "TEST_B_C83F_T5",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89953,
+      "quoteCode": "PTF089953",
+      "quoteName": "TEST_B_C83F_T4",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89952,
+      "quoteCode": "PTF089952",
+      "quoteName": "TEST_B_C83F_T3",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89951,
+      "quoteCode": "PTF089951",
+      "quoteName": "TEST_B_C83F_T2",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89950,
+      "quoteCode": "PTF089950",
+      "quoteName": "TEST_B_C83F_T1",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89948,
+      "quoteCode": "PTF089948",
+      "quoteName": "TEST_B_C83D_T16",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89947,
+      "quoteCode": "PTF089947",
+      "quoteName": "TEST_B_C83D_T15",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89946,
+      "quoteCode": "PTF089946",
+      "quoteName": "TEST_B_C83D_T14",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89945,
+      "quoteCode": "PTF089945",
+      "quoteName": "TEST_B_C83D_T13",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89944,
+      "quoteCode": "PTF089944",
+      "quoteName": "TEST_B_C83D_T12",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89943,
+      "quoteCode": "PTF089943",
+      "quoteName": "TEST_B_C83D_T11",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89942,
+      "quoteCode": "PTF089942",
+      "quoteName": "TEST_B_C83D_T10",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89941,
+      "quoteCode": "PTF089941",
+      "quoteName": "TEST_B_C83D_T9",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89940,
+      "quoteCode": "PTF089940",
+      "quoteName": "TEST_B_C83D_T8",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89939,
+      "quoteCode": "PTF089939",
+      "quoteName": "TEST_B_C83D_T7",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89938,
+      "quoteCode": "PTF089938",
+      "quoteName": "TEST_B_C83D_T6",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89937,
+      "quoteCode": "PTF089937",
+      "quoteName": "TEST_B_C83D_T5",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89936,
+      "quoteCode": "PTF089936",
+      "quoteName": "TEST_B_C83D_T4",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89935,
+      "quoteCode": "PTF089935",
+      "quoteName": "TEST_B_C83D_T3",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89934,
+      "quoteCode": "PTF089934",
+      "quoteName": "TEST_B_C83D_T2",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89933,
+      "quoteCode": "PTF089933",
+      "quoteName": "TEST_B_C83D_T1",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89931,
+      "quoteCode": "PTF089931",
+      "quoteName": "TEST_B_E3FUT",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89930,
+      "quoteCode": "PTF089930",
+      "quoteName": "TEST_B_E2NOW",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89516,
+      "quoteCode": "PTF088267",
+      "quoteName": "TEST_B_Q54A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89501,
+      "quoteCode": "PTF089500",
+      "quoteName": "TEST_B_Q27A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89457,
+      "quoteCode": "PTF089456",
+      "quoteName": "TEST_B_Q61A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89455,
+      "quoteCode": "PTF089455",
+      "quoteName": "TEST_B_Q61B",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89439,
+      "quoteCode": "PTF089439",
+      "quoteName": "TEST_B_Q04B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89423,
+      "quoteCode": "PTF089423",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89422,
+      "quoteCode": "PTF089422",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89382,
+      "quoteCode": "PTF089382",
+      "quoteName": "TEST_R_Q04R",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88690,
+      "quoteCode": "PTF088690",
+      "quoteName": "TEST_R_Q06B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88114,
+      "quoteCode": "PTF088114",
+      "quoteName": "TEST_B_Q15A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88091,
+      "quoteCode": "PTF088091",
+      "quoteName": "TEST_B_D35_T12",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88090,
+      "quoteCode": "PTF088090",
+      "quoteName": "TEST_B_D35_T11",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88083,
+      "quoteCode": "PTF088083",
+      "quoteName": "TEST_B_D35_T4",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88082,
+      "quoteCode": "PTF088082",
+      "quoteName": "TEST_B_D35_T3",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88068,
+      "quoteCode": "PTF088068",
+      "quoteName": "TEST_B_Q03D",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89421,
+      "quoteCode": "PTF089401",
+      "quoteName": "TEST_BV2P_P3_d25",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89420,
+      "quoteCode": "PTF089400",
+      "quoteName": "TEST_BV2P_P2_d10",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89419,
+      "quoteCode": "PTF089365",
+      "quoteName": "TEST_R_Q06H",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89418,
+      "quoteCode": "PTF088775",
+      "quoteName": "TEST_R_Q01Z",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89417,
+      "quoteCode": "PTF088699",
+      "quoteName": "TEST_R_Q06G",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89416,
+      "quoteCode": "PTF088695",
+      "quoteName": "TEST_R_Q06F",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89415,
+      "quoteCode": "PTF088691",
+      "quoteName": "TEST_R_Q06B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89413,
+      "quoteCode": "PTF088686",
+      "quoteName": "TEST_R_Q11B",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89412,
+      "quoteCode": "PTF088614",
+      "quoteName": "TEST_B_Q55Z",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89411,
+      "quoteCode": "PTF088583",
+      "quoteName": "TEST_B_Q28A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89410,
+      "quoteCode": "PTF088135",
+      "quoteName": "TEST_B_Q30A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89409,
+      "quoteCode": "PTF088113",
+      "quoteName": "TEST_B_Q12A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89408,
+      "quoteCode": "PTF088089",
+      "quoteName": "TEST_B_D35_T10",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89407,
+      "quoteCode": "PTF088088",
+      "quoteName": "TEST_B_D35_T9",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89406,
+      "quoteCode": "PTF088081",
+      "quoteName": "TEST_B_D35_T2",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89405,
+      "quoteCode": "PTF088080",
+      "quoteName": "TEST_B_D35_T1",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89404,
+      "quoteCode": "PTF088070",
+      "quoteName": "TEST_B_Q04A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89403,
+      "quoteCode": "PTF088067",
+      "quoteName": "TEST_B_Q03C",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89402,
+      "quoteCode": "PTF089402",
+      "quoteName": "TEST_BV2P_P4_oldq",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89399,
+      "quoteCode": "PTF089399",
+      "quoteName": "TEST_BV2P_P1_aug",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89398,
+      "quoteCode": "PTF089398",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89397,
+      "quoteCode": "PTF089397",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89396,
+      "quoteCode": "PTF089396",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89395,
+      "quoteCode": "PTF089395",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 89394,
+      "quoteCode": "PTF089394",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 89393,
+      "quoteCode": "PTF089393",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88701,
+      "quoteCode": "PTF088701",
+      "quoteName": "TEST_R_Q03G",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88700,
+      "quoteCode": "PTF088700",
+      "quoteName": "TEST_R_Q01G",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88698,
+      "quoteCode": "PTF088698",
+      "quoteName": "TEST_R_Q03F",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88192,
+      "quoteCode": "PTF088192",
+      "quoteName": "TEST_B_Q59A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88697,
+      "quoteCode": "PTF088697",
+      "quoteName": "TEST_R_Q01F",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88696,
+      "quoteCode": "PTF088696",
+      "quoteName": "TEST_R_Q02F",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88694,
+      "quoteCode": "PTF088694",
+      "quoteName": "TEST_R_Q03M",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88693,
+      "quoteCode": "PTF088693",
+      "quoteName": "TEST_R_Q01M",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88692,
+      "quoteCode": "PTF088692",
+      "quoteName": "TEST_R_Q02M",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88689,
+      "quoteCode": "PTF088689",
+      "quoteName": "TEST_R_Q03A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88688,
+      "quoteCode": "PTF088688",
+      "quoteName": "TEST_R_Q02A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88687,
+      "quoteCode": "PTF088687",
+      "quoteName": "TEST_R_Q01A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88226,
+      "quoteCode": "PTF088226",
+      "quoteName": "TEST_B_Q59C",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88635,
+      "quoteCode": "PTF088635",
+      "quoteName": "TEST_R_Q07A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88320,
+      "quoteCode": "PTF088320",
+      "quoteName": "TEST_B_Q55Y",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88319,
+      "quoteCode": "PTF088319",
+      "quoteName": "TEST_B_Q55X",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88291,
+      "quoteCode": "PTF088291",
+      "quoteName": "TEST_B_Q55A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88169,
+      "quoteCode": "PTF088169",
+      "quoteName": "TEST_B_Q52A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88157,
+      "quoteCode": "PTF088157",
+      "quoteName": "TEST_B_Q51B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88156,
+      "quoteCode": "PTF088156",
+      "quoteName": "TEST_B_Q51A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88107,
+      "quoteCode": "PTF088107",
+      "quoteName": "TEST_B_DF_T12",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88106,
+      "quoteCode": "PTF088106",
+      "quoteName": "TEST_B_DF_T11",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88105,
+      "quoteCode": "PTF088105",
+      "quoteName": "TEST_B_DF_T10",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88104,
+      "quoteCode": "PTF088104",
+      "quoteName": "TEST_B_DF_T9",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88099,
+      "quoteCode": "PTF088099",
+      "quoteName": "TEST_B_DF_T4",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88098,
+      "quoteCode": "PTF088098",
+      "quoteName": "TEST_B_DF_T3",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88097,
+      "quoteCode": "PTF088097",
+      "quoteName": "TEST_B_DF_T2",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88141,
+      "quoteCode": "PTF088141",
+      "quoteName": "TEST_B_Q50A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88140,
+      "quoteCode": "PTF088140",
+      "quoteName": "TEST_B_Q33B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88139,
+      "quoteCode": "PTF088139",
+      "quoteName": "TEST_B_Q33A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88138,
+      "quoteCode": "PTF088138",
+      "quoteName": "TEST_B_Q32A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88111,
+      "quoteCode": "PTF088111",
+      "quoteName": "TEST_B_DF_T16",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88110,
+      "quoteCode": "PTF088110",
+      "quoteName": "TEST_B_DF_T15",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88109,
+      "quoteCode": "PTF088109",
+      "quoteName": "TEST_B_DF_T14",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88108,
+      "quoteCode": "PTF088108",
+      "quoteName": "TEST_B_DF_T13",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88103,
+      "quoteCode": "PTF088103",
+      "quoteName": "TEST_B_DF_T8",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88102,
+      "quoteCode": "PTF088102",
+      "quoteName": "TEST_B_DF_T7",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88101,
+      "quoteCode": "PTF088101",
+      "quoteName": "TEST_B_DF_T6",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88100,
+      "quoteCode": "PTF088100",
+      "quoteName": "TEST_B_DF_T5",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88137,
+      "quoteCode": "PTF088137",
+      "quoteName": "TEST_B_Q31A",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88134,
+      "quoteCode": "PTF088134",
+      "quoteName": "TEST_B_Q29A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88133,
+      "quoteCode": "PTF088133",
+      "quoteName": "TEST_B_Q27A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88129,
+      "quoteCode": "PTF088129",
+      "quoteName": "TEST_B_Q26A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88095,
+      "quoteCode": "PTF088095",
+      "quoteName": "TEST_B_D35_T16",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88094,
+      "quoteCode": "PTF088094",
+      "quoteName": "TEST_B_D35_T15",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88093,
+      "quoteCode": "PTF088093",
+      "quoteName": "TEST_B_D35_T14",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88092,
+      "quoteCode": "PTF088092",
+      "quoteName": "TEST_B_D35_T13",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88087,
+      "quoteCode": "PTF088087",
+      "quoteName": "TEST_B_D35_T8",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88086,
+      "quoteCode": "PTF088086",
+      "quoteName": "TEST_B_D35_T7",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88085,
+      "quoteCode": "PTF088085",
+      "quoteName": "TEST_B_D35_T6",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88084,
+      "quoteCode": "PTF088084",
+      "quoteName": "TEST_B_D35_T5",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88128,
+      "quoteCode": "PTF088128",
+      "quoteName": "TEST_B_Q25B",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88127,
+      "quoteCode": "PTF088127",
+      "quoteName": "TEST_B_Q25A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88126,
+      "quoteCode": "PTF088126",
+      "quoteName": "TEST_B_Q24A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88125,
+      "quoteCode": "PTF088125",
+      "quoteName": "TEST_B_Q23B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88124,
+      "quoteCode": "PTF088124",
+      "quoteName": "TEST_B_Q23A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88123,
+      "quoteCode": "PTF088123",
+      "quoteName": "TEST_B_Q22P2",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88122,
+      "quoteCode": "PTF088122",
+      "quoteName": "TEST_B_Q22P1",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88121,
+      "quoteCode": "PTF088121",
+      "quoteName": "TEST_B_Q22A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88120,
+      "quoteCode": "PTF088120",
+      "quoteName": "TEST_B_Q21A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88119,
+      "quoteCode": "PTF088119",
+      "quoteName": "TEST_B_Q20A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88118,
+      "quoteCode": "PTF088118",
+      "quoteName": "TEST_B_Q19A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88117,
+      "quoteCode": "PTF088117",
+      "quoteName": "TEST_B_Q18A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88116,
+      "quoteCode": "PTF088116",
+      "quoteName": "TEST_B_Q17A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88115,
+      "quoteCode": "PTF088115",
+      "quoteName": "TEST_B_Q16A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88096,
+      "quoteCode": "PTF088096",
+      "quoteName": "TEST_B_DF_T1",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88077,
+      "quoteCode": "PTF088077",
+      "quoteName": "TEST_B_Q05D",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88076,
+      "quoteCode": "PTF088076",
+      "quoteName": "TEST_B_Q05C",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88075,
+      "quoteCode": "PTF088075",
+      "quoteName": "TEST_B_Q05B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88074,
+      "quoteCode": "PTF088074",
+      "quoteName": "TEST_B_Q05A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88073,
+      "quoteCode": "PTF088073",
+      "quoteName": "TEST_B_Q04D",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88072,
+      "quoteCode": "PTF088072",
+      "quoteName": "TEST_B_Q04C",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88071,
+      "quoteCode": "PTF088071",
+      "quoteName": "TEST_B_Q04B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88064,
+      "quoteCode": "PTF088062",
+      "quoteName": "TEST_B_Q02A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 88063,
+      "quoteCode": "PTF088063",
+      "quoteName": "TEST_B_Q02B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88061,
+      "quoteCode": "PTF087794",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 88060,
+      "quoteCode": "PTF087796",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 87700,
+      "quoteCode": "PTF087699",
+      "quoteName": "演示-测试1",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 87436,
+      "quoteCode": "PTF087436",
+      "quoteName": "bellaTest1111",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 86085,
+      "quoteCode": "PTF086085",
+      "quoteName": "云仓仓计费",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 85037,
+      "quoteCode": "PTF085037",
+      "quoteName": "cev13",
+      "costCode": "W80",
+      "settFlow": 360,
+      "auditStatus": 1
+    },
+    {
+      "id": 85034,
+      "quoteCode": "PTF085034",
+      "quoteName": "测试1131355",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 85029,
+      "quoteCode": "PTF085029",
+      "quoteName": "测试1131355",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 85028,
+      "quoteCode": "PTF085027",
+      "quoteName": "测试1131355",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    },
+    {
+      "id": 85024,
+      "quoteCode": "PTF085024",
+      "quoteName": "测试11313",
+      "costCode": "W70",
+      "settFlow": 370,
+      "auditStatus": 1
+    }
+  ]
+}

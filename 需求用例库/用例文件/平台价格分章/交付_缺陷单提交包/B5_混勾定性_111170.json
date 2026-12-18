@@ -1,0 +1,155 @@
+{
+  "at": "2026-12-11T03:36:11.653Z",
+  "ts": "111170",
+  "org": "总部",
+  "log": [
+    {
+      "round": "R1",
+      "req": {
+        "auditStatus": 1,
+        "auditIds": [
+          92860,
+          92861
+        ]
+      },
+      "resp": {
+        "code": "200",
+        "data": true,
+        "requestId": "GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3180",
+        "success": true,
+        "debugInfo": null,
+        "message": "操作成功",
+        "timestamp": 1796960145,
+        "status": true
+      },
+      "before": {
+        "A": 0,
+        "B": 1
+      },
+      "after": {
+        "A": 1,
+        "B": 1
+      },
+      "partialSuccess": true
+    },
+    {
+      "round": "R2",
+      "req": {
+        "auditStatus": 1,
+        "auditIds": [
+          92862,
+          92863
+        ]
+      },
+      "resp": {
+        "code": "200",
+        "data": true,
+        "requestId": "GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3196",
+        "success": true,
+        "debugInfo": null,
+        "message": "操作成功",
+        "timestamp": 1796960152,
+        "status": true
+      },
+      "before": {
+        "A": 0,
+        "B": 1
+      },
+      "after": {
+        "A": 1,
+        "B": 1
+      },
+      "partialSuccess": true
+    },
+    {
+      "round": "R3_delete对照",
+      "req": {
+        "deleteIds": [
+          92864,
+          92865
+        ]
+      },
+      "resp": {
+        "code": "200",
+        "data": true,
+        "requestId": "GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3223",
+        "success": true,
+        "debugInfo": null,
+        "message": "操作成功",
+        "timestamp": 1796960160,
+        "status": true
+      },
+      "before": {
+        "A": 0,
+        "B": 1
+      },
+      "after": {
+        "A": "GONE",
+        "B": "GONE"
+      }
+    },
+    {
+      "round": "R4_全未审核对照",
+      "req": {
+        "auditStatus": 1,
+        "auditIds": [
+          92866,
+          92867
+        ]
+      },
+      "resp": {
+        "code": "200",
+        "data": true,
+        "requestId": "GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3345",
+        "success": true,
+        "debugInfo": null,
+        "message": "操作成功",
+        "timestamp": 1796960166,
+        "status": true
+      },
+      "before": {
+        "A": 0,
+        "B": 0
+      },
+      "after": {
+        "A": 1,
+        "B": 1
+      }
+    }
+  ],
+  "created": [
+    {
+      "id": 92860,
+      "name": "B5V_R1A_111170"
+    },
+    {
+      "id": 92861,
+      "name": "B5V_R1B_111170"
+    },
+    {
+      "id": 92862,
+      "name": "B5V_R2A_111170"
+    },
+    {
+      "id": 92863,
+      "name": "B5V_R2B_111170"
+    },
+    {
+      "id": 92864,
+      "name": "B5V_R3A_111170"
+    },
+    {
+      "id": 92865,
+      "name": "B5V_R3B_111170"
+    },
+    {
+      "id": 92866,
+      "name": "B5V_R4A_111170"
+    },
+    {
+      "id": 92867,
+      "name": "B5V_R4B_111170"
+    }
+  ],
+  "leftover": []
+}

@@ -1,0 +1,74 @@
+{
+  "at": "2026-12-11T03:38:56.572Z",
+  "ts": "312351",
+  "org": "总部",
+  "steps": {
+    "S1": {
+      "id": 92870,
+      "code": "PTF092870",
+      "name": "B9Q_312351",
+      "respCode": "200"
+    },
+    "S2": {
+      "req": {
+        "quoteName": "B9Q_312351"
+      },
+      "total": 1,
+      "count": 1,
+      "found": true
+    },
+    "S2b": {
+      "req": {
+        "quoteCode": "PTF092870"
+      },
+      "total": 1,
+      "found": true
+    },
+    "S3": {
+      "fillOk": true,
+      "reqBodies": [
+        "{\"page\":1,\"pageSize\":10}",
+        "{\"page\":1,\"pageSize\":10,\"quoteName\":\"B9Q_312351\"}"
+      ],
+      "resps": [
+        {
+          "dir": "resp",
+          "total": 1,
+          "count": 1,
+          "t": 1796960339015
+        },
+        {
+          "dir": "resp",
+          "total": 325,
+          "count": 10,
+          "t": 1796960339344
+        },
+        {
+          "dir": "resp",
+          "total": 1,
+          "count": 1,
+          "t": 1796960342228
+        }
+      ],
+      "domTop5": [
+        "1 PTF092870 B9Q_312351 2043-05-16 至 2043-05-21 业务管理费 总部收业务仓 未审核 西安直营仓 房耀华 2026-12-11 11:38:56 详情 编辑 ",
+        "1序号|",
+        "2|",
+        "3报价编码|",
+        "4报价名称|"
+      ],
+      "domHasRow": true
+    },
+    "S4": {
+      "auditResp": "200",
+      "auditStatus": 1,
+      "total": 1,
+      "found": true
+    }
+  },
+  "verdict": "无缺陷：接口与 UI 均能查到新增行",
+  "cleanup": {
+    "code": "200",
+    "deleted": true
+  }
+}

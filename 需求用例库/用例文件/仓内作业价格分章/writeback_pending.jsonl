@@ -1,0 +1,1 @@
+{"tc": "TC-QRY-11", "field": "defect", "new": "FAIL", "source": "仓内-R1 执行发现：列表默认排序非创建时间倒序", "status": "done", "target": "report", "note": "R1 执行发现 FAIL 已回写进失败用例报告（TC-QRY-11 卡片）+ 本报告 §二 第1轮；2026-12-17 拍板「不呈报」，FAIL 不落单故台账置 done（记录已回写，无待签拍板）", "at": "2026-12-17T03:00:00Z"}

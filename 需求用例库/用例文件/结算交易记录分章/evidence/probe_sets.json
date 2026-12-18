@@ -1,0 +1,32 @@
+{
+ "d": "2026-11-23",
+ "orgsToday": {
+  "7890": "卢传奇阜阳一级网点-自动化测试-勿动",
+  "400001": "上海青浦一级网点CS1",
+  "500001": "杭州财务中心CS",
+  "500003": "杭州一级网点CS1",
+  "500004": "杭州二级网点CS",
+  "985621": "卢传奇阜阳财务--自动化-勿动",
+  "999999": "总部"
+ },
+ "ptOrgs": {
+  "400001": "上海青浦一级网点CS1",
+  "999999": "总部"
+ },
+ "baseTotal": 32770,
+ "baseExtras": {
+  "transDetailHotRead": true,
+  "incomeTotal": 271624.84,
+  "payTotal": 271624.84,
+  "transDetailSwitch": true,
+  "statisticsIncluded": true
+ },
+ "ptTotal": 1862,
+ "ptExtras": {
+  "transDetailHotRead": true,
+  "incomeTotal": 1783.42,
+  "payTotal": 1783.42,
+  "transDetailSwitch": true,
+  "statisticsIncluded": true
+ }
+}

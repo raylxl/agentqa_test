@@ -1,0 +1,70 @@
+{
+  "at": "2026-12-14T06:41:33.581Z",
+  "ts": "493247",
+  "evidence_for": "TC-AUD-06 导入产数据 B11 补证",
+  "import_name": "B11导入IMPTEST",
+  "steps": {
+    "dialog": {
+      "dlgs": 1,
+      "inputs": 1,
+      "txt": "导入模板下载平台价格导入模版.xlsx文件上传点击或拖拽文件支持格式: .xls,.xlsx取消确定"
+    },
+    "upload": "ok",
+    "confirm": "clicked",
+    "import_rec": [],
+    "found_rows": [
+      {
+        "id": 92893,
+        "code": "PTF092893",
+        "name": "B11导入IMPTEST",
+        "audit": 0
+      }
+    ],
+    "before_audit": {
+      "id": 92893,
+      "f": {
+        "id": 92893,
+        "quoteCode": "PTF092893",
+        "quoteName": "B11导入IMPTEST",
+        "auditStatus": 0,
+        "auditBy": null,
+        "auditTime": null,
+        "modifyBy": null,
+        "modifyTime": null,
+        "createBy": "房耀华",
+        "createTime": 1797230500643,
+        "costCode": "W80",
+        "settFlow": 360
+      }
+    },
+    "audit": {
+      "code": "200",
+      "msg": "操作成功"
+    },
+    "after_audit": {
+      "id": 92893,
+      "f": {
+        "id": 92893,
+        "quoteCode": "PTF092893",
+        "quoteName": "B11导入IMPTEST",
+        "auditStatus": 1,
+        "auditBy": "房耀华",
+        "auditTime": 1797230509240,
+        "modifyBy": null,
+        "modifyTime": null,
+        "createBy": "房耀华",
+        "createTime": 1797230500643,
+        "costCode": "W80",
+        "settFlow": 360
+      }
+    }
+  },
+  "verdict": {
+    "modifyBy_after": null,
+    "modifyTime_after": null,
+    "auditBy": "房耀华",
+    "audit_not_overwrote": true,
+    "matches_manual_new": true,
+    "conclusion": "导入行审核后 modifyBy=null，与手工新增完全一致（B11 口径成立）"
+  }
+}

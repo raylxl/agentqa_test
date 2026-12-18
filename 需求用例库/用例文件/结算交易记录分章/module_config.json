@@ -1,0 +1,58 @@
+{
+  "_说明": "结算交易记录-新（快运·冷链快运租户）模块接入配置 · 2026-11-23 执行前落实（usecase-executor §1 输入适配）。所有值均为 9335 无头实例实测；登录人=凭证 jt_login；总部视角。",
+  "module": "结算交易记录-新",
+  "tenant": { "id": 1, "code": "ZTOCC", "name": "冷链快运", "alias": "快运" },
+  "menu": {
+    "title": "结算交易记录-新",
+    "routePath": "/app/#/phecda/account/settletransNew",
+    "realPath": "/#/phecda/account/settletransNew",
+    "microApp": "phecda-web",
+    "microEntry": "https://phecda-web.test.ztoeco.com/pre/",
+    "microPageName": "microApp-phecdaaccountsettletransNew",
+    "menuId": 224093,
+    "hasPermission": true,
+    "parent": "冷链财务管理 > 账户管理",
+    "open": "壳层路径 http://jt-ll.test.ztoeco.com/app/#/phecda/account/settletransNew（禁裸直连微应用域名→403；禁走 /phecda/account/ 壳层资源路径→assets 404）",
+    "ready": ".el-table 出现 + 查询按钮可见（约 4~8s）"
+  },
+  "api": {
+    "gateway": "http://gateway-ll.test.ztoeco.com",
+    "list": { "method": "POST", "path": "/phecda/phecda/account/settleTrans/listTransDetails", "purpose": "结果列表+汇总（includeStatistics:true 时页面汇总同请求返回）" },
+    "dicts": ["/phecda/phecda/account/getSelectSettFlow", "/phecda/phecda/account/baseinfo/queryDictList", "/phecda/phecda/account/getProvinceByName", "/phecda/phecda/account/trans/findBasicCostAll", "/phecda/api/quote/getBasicDictList"],
+    "listRequest_shape": {
+      "page": 1, "pageSize": 10,
+      "createTime": ["YYYY-MM-DD HH:mm:ss", "YYYY-MM-DD HH:mm:ss"],
+      "createTimeStart": "…", "createTimeEnd": "…",
+      "accountOrgCodeList": "string[] | null —— 开户机构编码端点数组（Q2 多选）",
+      "productTypeList": "string[] —— 产品类型主体编码数组，如 [\"ZTOCC_EXPRESS\"]（Q2b 按主体）",
+      "costCode": [], "costCodeList": [], "settFlowCode": null, "accountProvinceCode": null, "subjectProvinceCode": null, "sendProvinceCode": null, "dispatchProvinceCode": null, "billId": null, "remark": null, "systemRemark": null, "hidePlatform": 0, "orderType": "1", "includeStatistics": true
+    },
+    "auth": "壳层 localStorage.MICRO_APP_MAIN_TOKEN_KEY → Authorization/authtoken；PlatformCode: ZTOCC_PLATFORM_001；client-Type: pc（接口通道 token 引导见 细则§十六）"
+  },
+  "controls": {
+    "queryButtons": ["查询", "重置", "导出"],
+    "noExpandToggle": "查询区 18 项全展开，无「展开/收起」（与蓝湖原型不符，TC-UI-04 观察项）",
+    "queryFields_order": ["交易时间", "费用名称", "开户机构", "结算流向", "业务域", "交易对象", "交易平台账户", "对冲类型", "备注", "系统备注", "账单编号", "数据来源", "是否隐藏平台账户", "开户机构所属省份", "交易对象所属省份", "寄件省份", "派件省份", "产品类型"],
+    "locator": "查询区=「查询」按钮向上找首个含≥3个 input 的容器(.el-row.gridClass)；每项=一个叶子 .el-col，col.innerText 以标签开头；控件=.el-select / .el-date-editor / .el-input",
+    "开户机构": { "kind": "el-select multiple filterable collapse-tags", "tagSample": "冷链测试1 +1", "optionText": "名称\\n编码（两行）", "firstScreenItems": 16, "lazy": "首屏 16 项；输入搜索词远程/懒加载补全（搜「北京」出 7 个新机构）", "search": { "byName": true, "byCode": false, "evidence": "搜「上海」→16 项；搜「000001」→0 项；搜「4000」→0 项" }, "param": "accountOrgCodeList" },
+    "产品类型": { "kind": "el-select multiple filterable collapse-tags", "options_14": ["鲸准达-小件", "回单", "零担", "市场件", "仓链干线", "冷链快递", "鲸确达", "鲸小包", "特惠", "鲸速达", "内部件", "鲸惠达", "鲸准达-零担", "小件"], "noTempLayer": true, "search": { "byName": true, "evidence": "搜「冷链」→冷链快递" }, "codeMap": { "冷链快递": "ZTOCC_EXPRESS" }, "param": "productTypeList" },
+    "multiSelect_pitfall": "filterable 多选：再次打开下拉前必须清空输入框搜索词，否则点击新项会【替换】已选项而非追加（实测 productTypeList 从 [ZTOCC_EXPRESS] 变 []）",
+    "summary": "页面顶部「收入: X 支出: Y」（同一请求 includeStatistics:true 返回；与列表同源）",
+    "pagination": "共 N 条 / 10条每页 / 页码 / 前往页",
+    "resultColumns_39": ["运单号", "交易时间", "账号", "开户机构", "开户机构所属财务中心", "开户机构所属省份", "机构编码", "业务域", "账单编号", "前余额", "收入", "支出", "后余额", "费用名称", "结算流向", "对冲类型", "交易对象名称", "交易对象编码", "交易对象所属财务中心", "交易对象所属省份", "交易平台账户", "数据来源", "备注", "系统备注", "寄件网点", "寄件财务中心", "寄件省份", "目的网点", "派件财务中心", "派件省份", "签收网点", "结算重量", "件数", "扫描件数", "计费重量", "产品类型", "转三方单号", "创建人"],
+    "resultCol_产品类型": "带温层原值（实测选「冷链快递」→ 本页取值「冷冻冷链快递」×10 + 空×20）—— Q2b 结果列保留原值成立；同主体跨温层命中成立"
+  },
+  "data": {
+    "baseline_2026-11-23": { "total": "≈32712 条（当天，持续增长）", "summary": "收入: 271337.84 支出: 271337.84", "note": "收入=支出 恒等，疑为对冲双流水镜像；观察项，不作断言" },
+    "filter_冷链快递_当天": { "total": "共 1862 条", "summary": "收入: 1783.42 支出: 1783.42" },
+    "orgCodes_real": { "sample": ["000001 冷链测试1", "000002 冷链测试2", "400001 上海青浦一级网点CS1", "999999 总部", "500003 杭州一级网点CS1", "500004 杭州二级网点CS", "010004 北京集配站（zdh勿动）", "010012 北京怀柔二级网点", "010333 北京冷链财务中心"], "note": "真实主数据，替代设计稿示例（转测校准⑦）；账号=总部视角，机构下拉非权限全集，权限过滤须接口直调验证" },
+    "account": { "login": "凭证 jt_login（display=房耀华）", "orgView": "总部", "secondAccount": "jt_login_2 为空 → 双账号对照类用例按合法 BLOCKED 登记" }
+  },
+  "pitfalls_hit": [
+    "G1 微应用直连：壳层 /phecda/account/ 路径 assets 404；微应用裸域名直连 403（无壳层 token）；正解=壳层 /app/#/... 路由",
+    "G3 日期范围键盘 fill 不触发条件更新（createTime 未变）——日期须面板直选或接口直传",
+    "Element Plus 多选 collapse-tags：class 无 multiple 字样，判多选须行为级（选两项看 tag/+1）",
+    "filterable 多选残留搜索词导致替换而非追加（见 multiSelect_pitfall）",
+    "「结算交易记录-新」同一 uri 挂两个目录（账户管理 hasPermission:true / 财务中台 hasPermission:false）"
+  ]
+}

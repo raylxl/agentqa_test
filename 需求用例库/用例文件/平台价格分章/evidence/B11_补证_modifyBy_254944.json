@@ -1,0 +1,242 @@
+{
+  "at": "2026-12-14T06:37:49.354Z",
+  "org": "总部",
+  "ts": "254944",
+  "evidence_for": "B11 补证 WB-07",
+  "steps": {
+    "p1_create": {
+      "name": "B11新增254944",
+      "code": "200",
+      "msg": "操作成功"
+    },
+    "p1_before": {
+      "id": 92887,
+      "code": "PTF092887",
+      "f": {
+        "id": 92887,
+        "quoteCode": "PTF092887",
+        "quoteName": "B11新增254944",
+        "auditStatus": 0,
+        "auditBy": null,
+        "auditTime": null,
+        "modifyBy": null,
+        "modifyTime": null,
+        "createBy": "房耀华",
+        "createTime": 1797230269775,
+        "costCode": "W80",
+        "costName": "业务管理费",
+        "settFlow": 360,
+        "settFlowName": "总部收业务仓",
+        "startDate": 1840377600000,
+        "endDate": 1841241600000
+      }
+    },
+    "p1_audit": {
+      "code": "200",
+      "msg": "操作成功",
+      "data": true
+    },
+    "p1_after": {
+      "id": 92887,
+      "f": {
+        "id": 92887,
+        "quoteCode": "PTF092887",
+        "quoteName": "B11新增254944",
+        "auditStatus": 1,
+        "auditBy": "房耀华",
+        "auditTime": 1797230270039,
+        "modifyBy": null,
+        "modifyTime": null,
+        "createBy": "房耀华",
+        "createTime": 1797230269775,
+        "costCode": "W80",
+        "costName": "业务管理费",
+        "settFlow": 360,
+        "settFlowName": "总部收业务仓",
+        "startDate": 1840377600000,
+        "endDate": 1841241600000
+      }
+    },
+    "p2_create": {
+      "name": "B11副本254944",
+      "code": "200",
+      "id": 92888
+    },
+    "p2_before_edit": {
+      "id": 92888,
+      "f": {
+        "id": 92888,
+        "quoteCode": "PTF092888",
+        "quoteName": "B11副本254944",
+        "auditStatus": 0,
+        "auditBy": null,
+        "auditTime": null,
+        "modifyBy": null,
+        "modifyTime": null,
+        "createBy": "房耀华",
+        "createTime": 1797230271729,
+        "costCode": "W80",
+        "costName": "业务管理费",
+        "settFlow": 360,
+        "settFlowName": "总部收业务仓",
+        "startDate": 1842105600000,
+        "endDate": 1842969600000
+      }
+    },
+    "p2_edit": {
+      "code": "200",
+      "msg": "操作成功"
+    },
+    "p2_after_edit_rows": [
+      {
+        "id": 92888,
+        "code": "PTF092888",
+        "name": "B11副本254944",
+        "audit": 0
+      }
+    ],
+    "p2_copy_before": {
+      "id": 92888,
+      "name": "B11副本254944",
+      "f": {
+        "id": 92888,
+        "quoteCode": "PTF092888",
+        "quoteName": "B11副本254944",
+        "auditStatus": 0,
+        "auditBy": null,
+        "auditTime": null,
+        "modifyBy": "房耀华",
+        "modifyTime": 1797230272034,
+        "createBy": "房耀华",
+        "createTime": 1797230271729,
+        "costCode": "W80",
+        "costName": "业务管理费",
+        "settFlow": 360,
+        "settFlowName": "总部收业务仓",
+        "startDate": 1842105600000,
+        "endDate": 1844265600000
+      }
+    },
+    "p2_audit": {
+      "code": "200",
+      "msg": "操作成功"
+    },
+    "p2_copy_after": {
+      "id": 92888,
+      "f": {
+        "id": 92888,
+        "quoteCode": "PTF092888",
+        "quoteName": "B11副本254944",
+        "auditStatus": 1,
+        "auditBy": "房耀华",
+        "auditTime": 1797230273533,
+        "modifyBy": "房耀华",
+        "modifyTime": 1797230272034,
+        "createBy": "房耀华",
+        "createTime": 1797230271729,
+        "costCode": "W80",
+        "costName": "业务管理费",
+        "settFlow": 360,
+        "settFlowName": "总部收业务仓",
+        "startDate": 1842105600000,
+        "endDate": 1844265600000
+      }
+    },
+    "p3_before": [
+      {
+        "id": 92889,
+        "f": {
+          "id": 92889,
+          "quoteCode": "PTF092889",
+          "quoteName": "B11批254944A",
+          "auditStatus": 0,
+          "auditBy": null,
+          "auditTime": null,
+          "modifyBy": null,
+          "modifyTime": null,
+          "createBy": "房耀华",
+          "createTime": 1797230275217,
+          "costCode": "W80",
+          "costName": "业务管理费",
+          "settFlow": 360,
+          "settFlowName": "总部收业务仓",
+          "startDate": 1844697600000,
+          "endDate": 1845561600000
+        }
+      },
+      {
+        "id": 92890,
+        "f": {
+          "id": 92890,
+          "quoteCode": "PTF092890",
+          "quoteName": "B11批254944B",
+          "auditStatus": 0,
+          "auditBy": null,
+          "auditTime": null,
+          "modifyBy": null,
+          "modifyTime": null,
+          "createBy": "房耀华",
+          "createTime": 1797230275421,
+          "costCode": "W80",
+          "costName": "业务管理费",
+          "settFlow": 360,
+          "settFlowName": "总部收业务仓",
+          "startDate": 1845993600000,
+          "endDate": 1846857600000
+        }
+      }
+    ],
+    "p3_audit": {
+      "code": "200",
+      "msg": "操作成功",
+      "ids": [
+        92889,
+        92890
+      ]
+    },
+    "p3_after": [
+      {
+        "id": 92889,
+        "f": {
+          "id": 92889,
+          "quoteCode": "PTF092889",
+          "quoteName": "B11批254944A",
+          "auditStatus": 1,
+          "auditBy": "房耀华",
+          "auditTime": 1797230275770,
+          "modifyBy": null,
+          "modifyTime": null,
+          "createBy": "房耀华",
+          "createTime": 1797230275217,
+          "costCode": "W80",
+          "costName": "业务管理费",
+          "settFlow": 360,
+          "settFlowName": "总部收业务仓",
+          "startDate": 1844697600000,
+          "endDate": 1845561600000
+        }
+      },
+      {
+        "id": 92890,
+        "f": {
+          "id": 92890,
+          "quoteCode": "PTF092890",
+          "quoteName": "B11批254944B",
+          "auditStatus": 1,
+          "auditBy": "房耀华",
+          "auditTime": 1797230275770,
+          "modifyBy": null,
+          "modifyTime": null,
+          "createBy": "房耀华",
+          "createTime": 1797230275421,
+          "costCode": "W80",
+          "costName": "业务管理费",
+          "settFlow": 360,
+          "settFlowName": "总部收业务仓",
+          "startDate": 1845993600000,
+          "endDate": 1846857600000
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "summary": {
+    "at": "2026-12-11T03:31:34.769Z",
+    "ts": "859449",
+    "org": "总部",
+    "T1_重量3位": {
+      "quoteCode": "PTF092848",
+      "beginValue": 0,
+      "endValue": 100.56,
+      "unitPrice": 12.3456,
+      "minPrice": null,
+      "maxPrice": null,
+      "auditStatus": 0
+    },
+    "T2_单价5位": {
+      "quoteCode": "PTF092849",
+      "beginValue": 0,
+      "endValue": 100.5,
+      "unitPrice": 12.3457,
+      "minPrice": null,
+      "maxPrice": null,
+      "auditStatus": 0
+    },
+    "T3_双目同超": {
+      "quoteCode": "PTF092850",
+      "beginValue": 0,
+      "endValue": 100.56,
+      "unitPrice": 12.3457,
+      "minPrice": null,
+      "maxPrice": null,
+      "auditStatus": 0
+    },
+    "T4_全精度内对照": {
+      "quoteCode": "PTF092851",
+      "beginValue": 0,
+      "endValue": 100.55,
+      "unitPrice": 12.3456,
+      "minPrice": null,
+      "maxPrice": null,
+      "auditStatus": 0
+    },
+    "T5_B3最低空": {
+      "quoteCode": "PTF092852",
+      "beginValue": 0,
+      "endValue": 100.5,
+      "unitPrice": 12.3456,
+      "minPrice": null,
+      "maxPrice": 66.5,
+      "auditStatus": 0
+    },
+    "T6_B3对照": {
+      "quoteCode": "PTF092853",
+      "beginValue": 0,
+      "endValue": 100.5,
+      "unitPrice": 12.3456,
+      "minPrice": 55.25,
+      "maxPrice": 66.5,
+      "auditStatus": 0
+    },
+    "created": [
+      {
+        "id": 92848,
+        "quoteCode": "PTF092848",
+        "name": "B4P_T1_859449"
+      },
+      {
+        "id": 92849,
+        "quoteCode": "PTF092849",
+        "name": "B4P_T2_859449"
+      },
+      {
+        "id": 92850,
+        "quoteCode": "PTF092850",
+        "name": "B4P_T3_859449"
+      },
+      {
+        "id": 92851,
+        "quoteCode": "PTF092851",
+        "name": "B4P_T4_859449"
+      },
+      {
+        "id": 92852,
+        "quoteCode": "PTF092852",
+        "name": "B4P_T5_859449"
+      },
+      {
+        "id": 92853,
+        "quoteCode": "PTF092853",
+        "name": "B4P_T6_859449"
+      }
+    ]
+  },
+  "log": [
+    {
+      "tag": "T1",
+      "label": "重量3位",
+      "sent": {
+        "endValue": 100.555,
+        "unitPrice": 12.3456,
+        "minPrice": null,
+        "maxPrice": null,
+        "beginValue": 0
+      },
+      "respCode": "200",
+      "respMsg": "操作成功",
+      "respData": 92848,
+      "got": {
+        "quoteCode": "PTF092848",
+        "beginValue": 0,
+        "endValue": 100.56,
+        "unitPrice": 12.3456,
+        "minPrice": null,
+        "maxPrice": null,
+        "auditStatus": 0
+      },
+      "diffs": [
+        "endValue: 100.555 → 100.56"
+      ]
+    },
+    {
+      "tag": "T2",
+      "label": "单价5位",
+      "sent": {
+        "endValue": 100.5,
+        "unitPrice": 12.34567,
+        "minPrice": null,
+        "maxPrice": null,
+        "beginValue": 0
+      },
+      "respCode": "200",
+      "respMsg": "操作成功",
+      "respData": 92849,
+      "got": {
+        "quoteCode": "PTF092849",
+        "beginValue": 0,
+        "endValue": 100.5,
+        "unitPrice": 12.3457,
+        "minPrice": null,
+        "maxPrice": null,
+        "auditStatus": 0
+      },
+      "diffs": [
+        "unitPrice: 12.34567 → 12.3457"
+      ]
+    },
+    {
+      "tag": "T3",
+      "label": "双目同超",
+      "sent": {
+        "endValue": 100.555,
+        "unitPrice": 12.34567,
+        "minPrice": null,
+        "maxPrice": null,
+        "beginValue": 0
+      },
+      "respCode": "200",
+      "respMsg": "操作成功",
+      "respData": 92850,
+      "got": {
+        "quoteCode": "PTF092850",
+        "beginValue": 0,
+        "endValue": 100.56,
+        "unitPrice": 12.3457,
+        "minPrice": null,
+        "maxPrice": null,
+        "auditStatus": 0
+      },
+      "diffs": [
+        "endValue: 100.555 → 100.56",
+        "unitPrice: 12.34567 → 12.3457"
+      ]
+    },
+    {
+      "tag": "T4",
+      "label": "全精度内",
+      "sent": {
+        "endValue": 100.55,
+        "unitPrice": 12.3456,
+        "minPrice": null,
+        "maxPrice": null,
+        "beginValue": 0
+      },
+      "respCode": "200",
+      "respMsg": "操作成功",
+      "respData": 92851,
+      "got": {
+        "quoteCode": "PTF092851",
+        "beginValue": 0,
+        "endValue": 100.55,
+        "unitPrice": 12.3456,
+        "minPrice": null,
+        "maxPrice": null,
+        "auditStatus": 0
+      },
+      "diffs": []
+    },
+    {
+      "tag": "T5",
+      "label": "B3最低空上限66.5",
+      "sent": {
+        "endValue": 100.5,
+        "unitPrice": 12.3456,
+        "minPrice": null,
+        "maxPrice": 66.5,
+        "beginValue": 0
+      },
+      "respCode": "200",
+      "respMsg": "操作成功",
+      "respData": 92852,
+      "got": {
+        "quoteCode": "PTF092852",
+        "beginValue": 0,
+        "endValue": 100.5,
+        "unitPrice": 12.3456,
+        "minPrice": null,
+        "maxPrice": 66.5,
+        "auditStatus": 0
+      },
+      "diffs": []
+    },
+    {
+      "tag": "T6",
+      "label": "B3对照成对",
+      "sent": {
+        "endValue": 100.5,
+        "unitPrice": 12.3456,
+        "minPrice": 55.25,
+        "maxPrice": 66.5,
+        "beginValue": 0
+      },
+      "respCode": "200",
+      "respMsg": "操作成功",
+      "respData": 92853,
+      "got": {
+        "quoteCode": "PTF092853",
+        "beginValue": 0,
+        "endValue": 100.5,
+        "unitPrice": 12.3456,
+        "minPrice": 55.25,
+        "maxPrice": 66.5,
+        "auditStatus": 0
+      },
+      "diffs": []
+    }
+  ]
+}

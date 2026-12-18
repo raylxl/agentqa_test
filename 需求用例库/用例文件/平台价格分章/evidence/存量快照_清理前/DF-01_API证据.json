@@ -1,0 +1,154 @@
+{
+  "at": "2026-12-11T00:53:14.476Z",
+  "results": [
+    {
+      "id": "S1",
+      "name": "D4cS1_基准_W70_370",
+      "kind": "合法基准",
+      "combo": "W70+370",
+      "orgPre": "总部",
+      "code": "200",
+      "status": true,
+      "msg": "操作成功",
+      "newId": 92569,
+      "accepted": true,
+      "persisted": true,
+      "persistedCode": "PTF092569",
+      "persistedFlow": 370,
+      "persistedFlowName": "总部收操作仓",
+      "orgPost": "总部"
+    },
+    {
+      "id": "S2",
+      "name": "D4cS2_基准_W80_360",
+      "kind": "合法基准",
+      "combo": "W80+360",
+      "orgPre": "总部",
+      "code": "200",
+      "status": true,
+      "msg": "操作成功",
+      "newId": 92570,
+      "accepted": true,
+      "persisted": true,
+      "persistedCode": "PTF092570",
+      "persistedFlow": 360,
+      "persistedFlowName": "总部收业务仓",
+      "orgPost": "总部"
+    },
+    {
+      "id": "S3",
+      "name": "D4cS3_非法_W80_370",
+      "kind": "UI不可达组合",
+      "combo": "W80+370",
+      "orgPre": "总部",
+      "code": "200",
+      "status": true,
+      "msg": "操作成功",
+      "newId": 92571,
+      "accepted": true,
+      "persisted": true,
+      "persistedCode": "PTF092571",
+      "persistedFlow": 370,
+      "persistedFlowName": "总部收操作仓",
+      "orgPost": "总部"
+    },
+    {
+      "id": "S4",
+      "name": "D4cS4_非法_W70_360",
+      "kind": "UI不可达组合",
+      "combo": "W70+360",
+      "orgPre": "总部",
+      "code": "200",
+      "status": true,
+      "msg": "操作成功",
+      "newId": 92572,
+      "accepted": true,
+      "persisted": true,
+      "persistedCode": "PTF092572",
+      "persistedFlow": 360,
+      "persistedFlowName": "总部收业务仓",
+      "orgPost": "武汉直营仓"
+    },
+    {
+      "id": "S5",
+      "name": "D4cS5_第三值_W80_380",
+      "kind": "未文档化第三值",
+      "combo": "W80+380",
+      "orgPre": "武汉直营仓",
+      "skipped": "机构态漂移→武汉直营仓"
+    },
+    {
+      "id": "S6",
+      "name": "D4cS6_第三值_W70_380",
+      "kind": "未文档化第三值",
+      "combo": "W70+380",
+      "orgPre": "武汉直营仓",
+      "skipped": "机构态漂移→武汉直营仓"
+    }
+  ],
+  "orgTrail": [
+    {
+      "tag": "开局",
+      "org": "总部",
+      "at": "2026-12-11T00:53:37.029Z"
+    },
+    {
+      "tag": "S1-pre",
+      "org": "总部",
+      "at": "2026-12-11T00:53:37.098Z"
+    },
+    {
+      "tag": "S1-post",
+      "org": "总部",
+      "at": "2026-12-11T00:53:38.941Z"
+    },
+    {
+      "tag": "S2-pre",
+      "org": "总部",
+      "at": "2026-12-11T00:53:45.236Z"
+    },
+    {
+      "tag": "S2-post",
+      "org": "总部",
+      "at": "2026-12-11T00:53:48.257Z"
+    },
+    {
+      "tag": "S3-pre",
+      "org": "总部",
+      "at": "2026-12-11T00:53:49.126Z"
+    },
+    {
+      "tag": "S3-post",
+      "org": "总部",
+      "at": "2026-12-11T00:53:50.953Z"
+    },
+    {
+      "tag": "S4-pre",
+      "org": "总部",
+      "at": "2026-12-11T00:53:51.813Z"
+    },
+    {
+      "tag": "S4-post",
+      "org": "武汉直营仓",
+      "at": "2026-12-11T00:53:53.701Z"
+    },
+    {
+      "tag": "S5-pre",
+      "org": "武汉直营仓",
+      "at": "2026-12-11T00:53:54.573Z"
+    },
+    {
+      "tag": "S6-pre",
+      "org": "武汉直营仓",
+      "at": "2026-12-11T00:53:54.665Z"
+    }
+  ],
+  "conclusion": {
+    "legalBaseline": true,
+    "illegalAccepted": [
+      "S3",
+      "S4"
+    ],
+    "thirdAccepted": []
+  }
+}

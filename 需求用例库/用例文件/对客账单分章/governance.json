@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0",
+  "requirement": {
+    "id": "REQ-FIN-KY-BILL-SENDER-2026",
+    "name": "财务需求2026-快运-对客账单增加寄件人信息 1.27",
+    "version": "v1.0.1",
+    "intake_tier": "standard"
+  },
+  "phase": "design",
+  "policy": {
+    "require_all_tc_risk": true
+  },
+  "full_spectrum": {
+    "functional": {
+      "decision": "test",
+      "reason": "列更名+新增列+取值来源纠偏+导出适配+查询口径，核心变更（Q1/Q2/Q4/Q5）"
+    },
+    "ui": {
+      "decision": "test",
+      "reason": "列序/表头文案/绿色高亮，原型有明确列顺序与高亮（Q1 全谱系含 UI）"
+    },
+    "performance": {
+      "decision": "observe",
+      "reason": "列表 2336 条量级、导出大批量，需求无明确指标 → 转测校准③观察加载/导出耗时"
+    },
+    "security": {
+      "decision": "test",
+      "reason": "寄件人姓名=个人信息、导出=数据出口；Q3 定不脱敏，安全用例收敛为权限隔离+导出合规（P0）"
+    },
+    "compatibility": {
+      "decision": "not_test",
+      "reason": "纯展示列改造，无浏览器/分辨率特殊要求，与现有菜单一致（Q1）"
+    },
+    "reliability": {
+      "decision": "test",
+      "reason": "取不到寄件人/寄件客户名称时的降级显示（Q1 轻量，转测校准②）"
+    },
+    "accessibility": {
+      "decision": "not_test",
+      "reason": "无键盘/颜色依赖变更（Q1）"
+    }
+  },
+  "risks": [
+    {
+      "risk_id": "RISK-VALUE-SOURCE",
+      "description": "寄件人姓名/寄件客户名称取值来源错误或串值（取错字段、两列混淆、快照漂移）",
+      "level": "high",
+      "risk_owner": "测试组",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 12,
+      "minimum_priority": "P1",
+      "test_depth": "正向取值断言+两列独立不串值+客户改名快照断言（Q2/Q5）",
+      "nfr_dimensions": [],
+      "execution_set": "full",
+      "tc_ids": ["TC-COL-01", "TC-COL-02", "TC-COL-03", "TC-COL-04", "TC-COL-05", "TC-COL-06"],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-EXPORT",
+      "description": "导出列缺失/列序错/取值与列表不一致/非全量结果集",
+      "level": "high",
+      "risk_owner": "测试组",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 12,
+      "minimum_priority": "P1",
+      "test_depth": "导出行数+列序+取值一致性三步断言（Q4-6.3）",
+      "nfr_dimensions": [],
+      "execution_set": "full",
+      "tc_ids": ["TC-EXP-01", "TC-EXP-02", "TC-EXP-03", "TC-EXP-04", "TC-EXP-05", "TC-EXP-06", "TC-EXP-07"],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-PERM",
+      "description": "客户越权看到他人账单寄件人信息或导出数据出口泄露（个人信息=安全暴露）",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 5,
+      "likelihood": 2,
+      "exposure": 10,
+      "minimum_priority": "P0",
+      "test_depth": "角色-数据范围：列表/精确查询/导出三通道隔离断言（Q3）",
+      "nfr_dimensions": ["security"],
+      "execution_set": "smoke",
+      "tc_ids": ["TC-SEC-01", "TC-SEC-02", "TC-SEC-03", "TC-SEC-04"],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-QUERY",
+      "description": "查询条件口径被改动（改用寄件人姓名查）导致查不准（原文 PS 明确不变）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 6,
+      "minimum_priority": "P1",
+      "test_depth": "按寄件客户查命中正向+寄件人姓名非查询条件反向确认（Q4-6.2）",
+      "nfr_dimensions": [],
+      "execution_set": "full",
+      "tc_ids": ["TC-QRY-01", "TC-QRY-02", "TC-QRY-03", "TC-QRY-04"],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-UI",
+      "description": "列序/表头文案/新增列位置错误影响信息可读（新增列须在寄件客户编码前）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 6,
+      "minimum_priority": "P2",
+      "test_depth": "列序位置断言+表头文案+绿色高亮守护（通用§21）",
+      "nfr_dimensions": ["ui"],
+      "execution_set": "full",
+      "tc_ids": ["TC-UI-01", "TC-UI-02", "TC-UI-03", "TC-UI-04"],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-RELIABILITY",
+      "description": "空值/多条寄件地址时降级展示异常（空值留空、多条取值稳定性）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "转测校准观察句式（转测校准①②）",
+      "nfr_dimensions": ["reliability"],
+      "execution_set": "full",
+      "tc_ids": ["TC-REL-01", "TC-REL-02", "TC-REL-03"],
+      "residual_risk": null,
+      "risk_acceptor": null
+    }
+  ],
+  "tc_risk_map": {
+    "TC-COL-01": ["RISK-VALUE-SOURCE"],
+    "TC-COL-02": ["RISK-VALUE-SOURCE"],
+    "TC-COL-03": ["RISK-VALUE-SOURCE"],
+    "TC-COL-04": ["RISK-VALUE-SOURCE"],
+    "TC-COL-05": ["RISK-VALUE-SOURCE"],
+    "TC-COL-06": ["RISK-VALUE-SOURCE"],
+    "TC-EXP-01": ["RISK-EXPORT"],
+    "TC-EXP-02": ["RISK-EXPORT"],
+    "TC-EXP-03": ["RISK-EXPORT"],
+    "TC-EXP-04": ["RISK-EXPORT"],
+    "TC-EXP-06": ["RISK-EXPORT"],
+    "TC-EXP-07": ["RISK-EXPORT"],
+    "TC-EXP-05": ["RISK-EXPORT"],
+    "TC-SEC-01": ["RISK-PERM"],
+    "TC-SEC-02": ["RISK-PERM"],
+    "TC-SEC-03": ["RISK-PERM"],
+    "TC-SEC-04": ["RISK-PERM"],
+    "TC-QRY-01": ["RISK-QUERY"],
+    "TC-QRY-02": ["RISK-QUERY"],
+    "TC-QRY-03": ["RISK-QUERY"],
+    "TC-QRY-04": ["RISK-QUERY"],
+    "TC-UI-01": ["RISK-UI"],
+    "TC-UI-02": ["RISK-UI"],
+    "TC-UI-03": ["RISK-UI"],
+    "TC-UI-04": ["RISK-UI"],
+    "TC-REL-01": ["RISK-RELIABILITY"],
+    "TC-REL-02": ["RISK-RELIABILITY"],
+    "TC-REL-03": ["RISK-RELIABILITY"]
+  },
+  "readiness": {
+    "status": "awaiting_environment",
+    "note": "页面类待快运对客账单测试环境、多客户账号与运单寄件人数据；设计阶段允许 awaiting_environment"
+  },
+  "execution_sets": {
+    "smoke": {
+      "description": "P0 权限隔离冒烟集",
+      "tc_ids": ["TC-SEC-01", "TC-SEC-02", "TC-SEC-03", "TC-SEC-04"]
+    },
+    "full": {
+      "description": "全量执行集（全部用例）",
+      "tc_ids": [
+        "TC-COL-01", "TC-COL-02", "TC-COL-03", "TC-COL-04", "TC-COL-05", "TC-COL-06",
+        "TC-EXP-01", "TC-EXP-02", "TC-EXP-03", "TC-EXP-04", "TC-EXP-05", "TC-EXP-06", "TC-EXP-07",
+        "TC-SEC-01", "TC-SEC-02", "TC-SEC-03", "TC-SEC-04",
+        "TC-QRY-01", "TC-QRY-02", "TC-QRY-03", "TC-QRY-04",
+        "TC-UI-01", "TC-UI-02", "TC-UI-03", "TC-UI-04",
+        "TC-REL-01", "TC-REL-02", "TC-REL-03"
+      ]
+    }
+  },
+  "execution_plan": {
+    "selected_set": "full",
+    "rationale": "标准档纯展示列改造，27 条全量覆盖（质疑修复后 25→27）；权限隔离 4 条进 smoke 冒烟集先行",
+    "owner": "测试组",
+    "planned_tc_ids": [
+      "TC-COL-01", "TC-COL-02", "TC-COL-03", "TC-COL-04", "TC-COL-05", "TC-COL-06",
+      "TC-EXP-01", "TC-EXP-02", "TC-EXP-03", "TC-EXP-04", "TC-EXP-05", "TC-EXP-06", "TC-EXP-07",
+      "TC-SEC-01", "TC-SEC-02", "TC-SEC-03", "TC-SEC-04",
+      "TC-QRY-01", "TC-QRY-02", "TC-QRY-03", "TC-QRY-04",
+      "TC-UI-01", "TC-UI-02", "TC-UI-03", "TC-UI-04",
+      "TC-REL-01", "TC-REL-02", "TC-REL-03"
+    ]
+  }
+}
