@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "note": "source_commit = 该技能副本最后一次人工复核时的本体 commit；本体该目录在此后有提交即提示重新投影。excluded = 有意不投影的技能（绑定具体工具/公司层接线）。",
   "skills": {
     "requirement-qa-loop": {
-      "source_commit": "3dffc81",
-      "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：§4.5 增⑤忠实度抽查；副本与本体一致；12-17 既有公司举例已泛化（过公司词表）"
+      "source_commit": "4f6f2b3",
+      "projected_at": "2026-12-18",
+      "note": "2026-12-18 重投影：增「定位/答疑先跑数据机检」（locate_qa_check 出骨架、清单 0 待答口径）；公司举例沿用既有泛化（内部系统名→被测系统、业务线A），未逐字同步；source_commit 暂记 4f6f2b3（本轮本体改动在主树尚未提交），待主树提交后改盖章为正式提交号"
     },
     "usecase-challenger": {
-      "source_commit": "3dffc81",
-      "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：提速四纪律/预检15项/cert_audit 接线同步，公司案例已泛化（充值→某需求）；语义与本体一致、逐字有泛化差异；12-17 既有公司举例已泛化（过公司词表）"
+      "source_commit": "4f6f2b3",
+      "projected_at": "2026-12-18",
+      "note": "2026-12-18 重投影：预检16项/告警当轮定性/零硬性轮次抽样/检查员可写启动＋骨架先落盘/闭包复核单代理/分片按时间阈值与超时按条数/round_drive·assertion_fix_apply·challenge_focus_gen 用法/cert_report_gen 严格落盘/交付必跑 cert_audit；公司案例泛化（业务名→某需求/某政策需求、TC 号与线名去掉）；precheck·challenger_preflight·cert_report_gen 属内部未随包；source_commit 暂记 4f6f2b3（本轮本体改动在主树尚未提交），待主树提交后改盖章为正式提交号"
     },
     "usecase-defect-challenger": {
       "source_commit": "bc9bb31",
@@ -39,9 +39,9 @@
       "note": "总库 publish 门禁属内部接线，不投影；其余方法已同步"
     },
     "usecase-generator": {
-      "source_commit": "3dffc81",
-      "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：并入生成段自动收口；覆盖种子/断言强度属内部脚本与公司案例，未投影；章节规划通用化差异保留；12-17 既有公司举例已泛化（过公司词表）"
+      "source_commit": "4f6f2b3",
+      "projected_at": "2026-12-18",
+      "note": "2026-12-18 重投影：起段增量指纹判/gen_fingerprint·brief_card 口径卡/分批按体量均衡/迁移重审分片/覆盖种子与断言强度两门/risk-id-align/生成段收段口径/单章 >20 条拆章；公司举例已泛化（行业政策词→某政策需求、充值→某需求）；precheck·brief_card·gen_fingerprint 属内部未随包；source_commit 暂记 4f6f2b3（本轮本体改动在主树尚未提交），待主树提交后改盖章为正式提交号"
     },
     "usecase-history-cleanup": {
       "source_commit": "bc9bb31",
@@ -54,9 +54,9 @@
       "note": "2026-12-17 重投影：验门增 cert_audit；副本与本体一致"
     },
     "usecase-pipeline": {
-      "source_commit": "5dcfafb",
-      "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：预检15项/cert_gate 复签与选证修正/cert_audit/certificate.tpl 修复记录须列TC（脚本注释已泛化）；内部脚本与 12.24 runbook 仍不投影；12-17 既有公司举例已泛化（过公司词表）；12-17 合入远端 0d161ce 后复核副本=本体（diff 0），盖章 5dcfafb"
+      "source_commit": "4f6f2b3",
+      "projected_at": "2026-12-18",
+      "note": "2026-12-18 重投影：预检16项＋增量重审（gen_fingerprint）/零风险档改由内部运行手册承载（runbook 未随包）；随包脚本补 18 件（selftest 样例与注释里的公司举例已泛化：行业词→某示例/某需求，gate_all·snapshot 的内部组装脚本提示改为通用注记）；precheck·challenger_preflight·gen_fingerprint·brief_card·cert_report_gen 绑定内部物流词或内部绝对路径，未随包；source_commit 暂记 4f6f2b3（本轮本体改动在主树尚未提交），待主树提交后改盖章为正式提交号"
     },
     "usecase-qc": {
       "source_commit": "99b8d8b",

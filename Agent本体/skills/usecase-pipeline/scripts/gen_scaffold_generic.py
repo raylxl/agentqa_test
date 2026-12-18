@@ -11,7 +11,7 @@ _BRIEF.md / _导语.md / _PRE.md / _修改记录.md / <book_stem>_测试用例_v
 
 config 最小字段见 assets/gen_scaffold_generic.example.json。
 """
-import argparse, io, json, os, shutil, sys, tempfile
+import argparse, glob, io, json, os, re, shutil, sys, tempfile
 from datetime import datetime
 
 def load(p):
@@ -197,11 +197,53 @@ def build(c):
     }
     return brief, intro, pre, footer, gov
 
+def plan_batches(chapters, outdir, n):
+    """按章体量均衡分组（2026-12-18）：整批并发受限流约束，8 章一刀切会让重章扎堆超时。
+    体量优先取已落盘分章文件的字节数，其次 BRIEF 里的目标条数；都没有按 1 计。"""
+    items = []
+    for x in chapters:
+        no = str(x.get("no", "")).zfill(2)
+        w, unit, label = 1.0, "章", no
+        hit = sorted(glob.glob(os.path.join(outdir or "", no + "_*.md")))
+        if hit:
+            w = max(os.path.getsize(hit[0]) / 1024.0, 0.1)
+            unit, label = "KB", os.path.basename(hit[0])[:-3]
+        else:
+            nums = [int(v) for v in re.findall(r"\d+", str(x.get("target", "")))]
+            if nums:
+                w, unit = float(sum(nums)) / len(nums), "条"
+            label = "%s_%s" % (no, x.get("name", "") or x.get("prefix", ""))
+        items.append({"no": no, "weight": w, "unit": unit, "label": label})
+    groups = [{"items": [], "weight": 0.0} for _ in range(max(1, min(n, len(items) or 1)))]
+    for it in sorted(items, key=lambda v: -v["weight"]):
+        g = min(groups, key=lambda x: x["weight"])
+        g["items"].append(it)
+        g["weight"] += it["weight"]
+    for g in groups:
+        g["items"].sort(key=lambda v: v["no"])
+    return [g for g in groups if g["items"]]
+
+
+def format_batches(groups):
+    lines = ["[分批] %d 章 → %d 批（按章体量均衡；批内并发、整批返回再发下一批）"
+             % (sum(len(g["items"]) for g in groups), len(groups))]
+    for i, g in enumerate(groups, 1):
+        sums = {}
+        for it in g["items"]:
+            sums.setdefault(it["unit"], 0.0)
+            sums[it["unit"]] += it["weight"]
+        size = "＋".join(("%.1f" if u == "KB" else "%.0f") % w + " " + u for u, w in sums.items())
+        lines.append("  批%d：%d 章｜≈%s：%s" % (
+            i, len(g["items"]), size, " ".join(it["label"] for it in g["items"])))
+    return lines
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config")
     ap.add_argument("--outdir")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--batches", type=int, default=0, help="只打印分章派工分组（按章体量均衡；本轮不写盘）")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
@@ -212,12 +254,25 @@ def main():
         b, i, p, f, g = build(c)
         assert "BRIEF" in b and "章节规划" in b and "R-01" in b
         assert "导语" in i and "PRE-01" in p and "修改记录" in f and g["phase"] == "qa"
+        c2 = dict(c, chapters=[{"no": "0%d" % k, "name": "章%d" % k, "prefix": "X%d" % k,
+                                "target": t} for k, t in
+                               enumerate(["40~50", "3~5", "30~40", "2~3"], 1)])
+        gs = plan_batches(c2["chapters"], "", 2)
+        assert len(gs) == 2 and sum(len(x["items"]) for x in gs) == 4
+        # 最大的两章必须分在不同的批（均衡），且批内回原章序
+        big = {it["no"] for x in gs for it in x["items"] if it["weight"] > 30}
+        assert len(big) == 2 and all(len({it["no"] for it in x["items"]} & big) == 1 for x in gs), gs
+        assert all([it["no"] for it in x["items"]] == sorted(it["no"] for it in x["items"]) for x in gs)
+        print("\n".join(format_batches(gs)))
         print("[SELFTEST] OK")
         return
     if not (a.config and a.outdir):
         ap.error("--config 与 --outdir 必填（或 --selftest）")
     c = load(a.config)
     brief, intro, pre, footer, gov = build(c)
+    if a.batches:
+        print("\n".join(format_batches(plan_batches(c.get("chapters") or [], a.outdir, a.batches))))
+        return
     log = []
     stem = c.get("book_stem") or c.get("name", "成册名")
     gov_path = os.path.join(os.path.dirname(os.path.abspath(a.outdir)), "%s_测试用例_v1_治理.json" % stem)

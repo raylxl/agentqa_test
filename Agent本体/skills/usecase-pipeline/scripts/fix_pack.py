@@ -13,12 +13,19 @@
 
 条目字段（JSONL/JSON）：
   id        编号（可选；缺省按 F1、F2…编号）
-  severity  硬性|建议|缺口（也接受 红|黄|硬；缺省=硬性）
+  severity  硬性|告警|建议|缺口（也接受 红|黄|硬；缺省=硬性）
   file      分章源文件名（相对 --chapter-dir，或绝对路径）
   tc        TC 编号（如 TC-CZ2-01）
   snippet   原文片段（须能在该 TC 块内定位；可跨单元格，校验时归一化空白与竖线）
   fix       改法要点（可选但建议；缺失记提示不记红）
   source    来源（可选：门禁A/门禁B·轮1 等）
+  disposition 告警当轮定性（可选，也接受 定性/处置）：三选一——升硬性（或写 升硬性/转硬性）／
+            批准（写进 _approved.json，含「批准」字样并在说明写理由）／下轮焦点（下轮必查焦点）。
+            告警条目未填或填了无法识别的定性 → 计入「未定性告警」。
+
+告警当轮定性（2026-12-17 增）：每条告警当轮三选一（升硬性当轮修／写进 _approved.json 并写理由／
+列为下轮必查焦点），禁止"留作告警"进下一轮；_fix_roundN.md 头部写「未定性告警 N 条」，N>0 打印
+`[黄]`；--strict-warnings 时 N>0 退出 2。
 
 校验规则（红=阻断派发）：
   ① 三要素齐全：file + tc + snippet 任一缺失 → 红
@@ -28,11 +35,11 @@
   ⑤ 同 (file, tc, 归一化片段) 重复 → 黄（去重提示）
 
 用法：
-  python fix_pack.py --pack items.jsonl --chapter-dir <分章目录> [--out 修复包.md] [--json]
+  python fix_pack.py --pack items.jsonl --chapter-dir <分章目录> [--out 修复包.md] [--json] [--strict-warnings]
   python fix_pack.py --md 清单.md --chapter-dir <分章目录> --out 修复包.md
   python fix_pack.py --selftest
 
-退出码：0=锚点全通过（可派发）；1=存在红项（先补锚点）；2=输入/参数错误。
+退出码：0=锚点全通过（可派发）；1=存在红项（先补锚点）；2=输入/参数错误，或 --strict-warnings 且有未定性告警。
 """
 import argparse
 import json
@@ -51,9 +58,11 @@ TC_HEAD_RX = re.compile(r"^####\s+(TC-[A-Za-z0-9\-]+)\b.*$", re.M)
 NEXT_HEAD_RX = re.compile(r"^(?:#{1,4})\s+", re.M)
 
 SEV_MAP = {"硬性": "硬性", "红": "硬性", "硬": "硬性",
+           "告警": "告警", "警告": "告警", "提醒": "告警",
            "建议": "建议", "黄": "建议",
            "缺口": "缺口", "缺": "缺口", "观察": "建议"}
-SEV_ORDER = {"硬性": 0, "缺口": 1, "建议": 2}
+SEV_ORDER = {"硬性": 0, "缺口": 1, "告警": 2, "建议": 3}
+DISPOSITION_RX = re.compile(r"升硬性|转硬性|按硬性|硬性|批准|approved|下轮|焦点|必查", re.I)
 
 
 def norm(s: str) -> str:
@@ -99,6 +108,7 @@ def parse_md_table(path: str):
         "snippet": ("原文片段", "锚点", "片段", "原文", "snippet"),
         "fix": ("改法", "改法要点", "建议", "fix"),
         "source": ("来源", "轮次", "source"),
+        "disposition": ("定性", "处置", "disposition"),
     }
     for ln in lines:
         s = ln.strip()
@@ -177,11 +187,15 @@ def check_items(items, chapter_dir):
         snippet = (it.get("snippet") or it.get("anchor") or "").strip()
         fix = (it.get("fix") or "").strip()
         source = (it.get("source") or "").strip()
+        disp = (it.get("disposition") or it.get("定性") or it.get("处置") or "").strip()
         row = {"id": rid, "severity": sev or sev_raw, "file": file_, "tc": tc,
-               "snippet": snippet, "fix": fix, "source": source, "errors": [], "warns": []}
+               "snippet": snippet, "fix": fix, "source": source, "disposition": disp,
+               "errors": [], "warns": []}
+        # 告警当轮三选一；未定性告警计入统计，不得默认溜进下一轮
+        row["triaged"] = (row["severity"] != "告警") or bool(disp and DISPOSITION_RX.search(disp))
 
         if not sev:
-            row["errors"].append("严重度无法识别=%r（应为 硬性/建议/缺口）" % sev_raw)
+            row["errors"].append("严重度无法识别=%r（应为 硬性/告警/建议/缺口）" % sev_raw)
         missing = [k for k, v in (("file", file_), ("tc", tc), ("snippet", snippet)) if not v]
         if missing:
             row["errors"].append("锚点三要素缺失：%s" % "、".join(missing))
@@ -234,14 +248,23 @@ def render_pack(rows, reds, yellows, chapter_dir):
     from collections import Counter
     cnt = Counter(r["severity"] for r in rows)
     per_file = Counter(r["file"] or "(未填文件)" for r in rows)
+    undetermined = [r for r in rows if r["severity"] == "告警" and not r["triaged"]]
     n_agents, groups = grouping(rows)
     L = []
     L.append("# 质疑修复包（锚定校验版 v1）")
     L.append("")
     L.append("> 生成：fix_pack.py（2026-12-15）｜分章源：`%s`" % (chapter_dir or "—"))
-    L.append("> 总项 %d ｜ 硬性 %d ｜ 缺口 %d ｜ 建议 %d ｜ 锚点红 %d ｜ 黄 %d"
-             % (len(rows), cnt.get("硬性", 0), cnt.get("缺口", 0), cnt.get("建议", 0), len(reds), len(yellows)))
+    L.append("> 总项 %d ｜ 硬性 %d ｜ 缺口 %d ｜ 告警 %d ｜ 建议 %d ｜ 锚点红 %d ｜ 黄 %d ｜ 未定性告警 %d 条"
+             % (len(rows), cnt.get("硬性", 0), cnt.get("缺口", 0), cnt.get("告警", 0),
+                cnt.get("建议", 0), len(reds), len(yellows), len(undetermined)))
     L.append("")
+    if undetermined:
+        L.append("## ⚠ 未定性告警（当轮三选一：升硬性当轮修／写进 _approved.json＋理由／列为下轮必查焦点；"
+                 "禁止留作告警进下一轮）")
+        for r in undetermined:
+            L.append("- **%s**［告警］%s：%s（补 disposition 后重跑）"
+                     % (r["id"], r["file"] or "—", (r["snippet"] or r["tc"])[:70]))
+        L.append("")
     if reds:
         L.append("## ⛔ 锚点红项（先补锚点，禁派发）")
         for x in reds:
@@ -270,16 +293,17 @@ def render_pack(rows, reds, yellows, chapter_dir):
         L.append("### %s（%d 项）" % (fname, len(items)))
         for r in items:
             L.append("")
-            L.append("- **%s**［%s］%s%s" % (r["id"], r["severity"],
-                                             ("·" + r["source"]) if r["source"] else "",
-                                             ("｜" + "；".join(r["warns"])) if r["warns"] else ""))
+            L.append("- **%s**［%s］%s%s%s" % (r["id"], r["severity"],
+                                              ("·" + r["source"]) if r["source"] else "",
+                                              ("｜定性：" + r["disposition"]) if r.get("disposition") else "",
+                                              ("｜" + "；".join(r["warns"])) if r["warns"] else ""))
             L.append("  - TC：%s" % (r["tc"] or "—"))
             L.append("  - 原文片段：`%s`" % (r["snippet"] or "—"))
             L.append("  - 改法要点：%s" % (r["fix"] or "（待补）"))
     return "\n".join(L) + "\n"
 
 
-def run(pack=None, md=None, chapter_dir="", out=None, as_json=False):
+def run(pack=None, md=None, chapter_dir="", out=None, as_json=False, strict_warnings=False):
     if pack:
         items = load_items(pack)
     elif md:
@@ -289,6 +313,7 @@ def run(pack=None, md=None, chapter_dir="", out=None, as_json=False):
     if not items:
         raise SystemExit("[ERROR] 清单为空")
     rows, reds, yellows = check_items(items, chapter_dir)
+    undetermined = [r for r in rows if r["severity"] == "告警" and not r["triaged"]]
     pack_md = render_pack(rows, reds, yellows, chapter_dir)
     if out:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
@@ -296,12 +321,21 @@ def run(pack=None, md=None, chapter_dir="", out=None, as_json=False):
     if as_json:
         n_agents, groups = grouping(rows)
         print(json.dumps({"ok": not reds, "total": len(rows), "red": reds, "yellow": yellows,
+                          "undetermined_warnings": len(undetermined),
+                          "undetermined_ids": [r["id"] for r in undetermined],
                           "agents": n_agents,
                           "groups": [[{"file": f, "count": len(items)} for f, items in g] for g in groups]},
                          ensure_ascii=False, indent=1))
     else:
         print(pack_md)
-    return 0 if not reds else 1
+    if undetermined:
+        print("[黄] 未定性告警 %d 条：%s（当轮三选一：升硬性／写 _approved.json＋理由／列为下轮焦点）"
+              % (len(undetermined), "、".join(r["id"] for r in undetermined)))
+    if reds:
+        return 1
+    if strict_warnings and undetermined:
+        return 2
+    return 0
 
 
 # ────────────────────────── selftest ──────────────────────────
@@ -377,6 +411,26 @@ def selftest():
         "| F9 | 硬性 | 01_A.md | TC-A-02 | 金额显示 | 补千分位 |\n", encoding="utf-8")
     rc = run(md=str(md), chapter_dir=str(ch), as_json=True)
     cases.append(("Markdown 表格解析", rc == 0))
+    # 10) 告警未定性 → 头部计数；--strict-warnings 退出 2
+    warn = [{"id": "W1", "severity": "告警", "file": "01_A.md", "tc": "TC-A-01",
+             "snippet": "点「充值」按钮", "fix": "补断言"}]
+    buf = _io.StringIO()
+    with redirect_stdout(buf):
+        rc = run(pack=_write(tmp / "warn.jsonl", warn), chapter_dir=str(ch), out=str(tmp / "warn.md"))
+    cases.append(("未定性告警头部计数", rc == 0 and "未定性告警 1 条" in buf.getvalue()))
+    buf = _io.StringIO()
+    with redirect_stdout(buf):
+        rc = run(pack=_write(tmp / "warn.jsonl", warn), chapter_dir=str(ch),
+                 out=str(tmp / "warn.md"), strict_warnings=True)
+    cases.append(("--strict-warnings 退出 2", rc == 2 and "[黄] 未定性告警 1 条" in buf.getvalue()))
+    # 11) 告警已定性（下轮焦点）→ 未定性 0，不拦
+    warn2 = [{"id": "W2", "severity": "告警", "file": "01_A.md", "tc": "TC-A-01",
+              "snippet": "点「充值」按钮", "fix": "补断言", "disposition": "下轮必查焦点"}]
+    buf = _io.StringIO()
+    with redirect_stdout(buf):
+        rc = run(pack=_write(tmp / "warn2.jsonl", warn2), chapter_dir=str(ch),
+                 out=str(tmp / "warn2.md"), strict_warnings=True)
+    cases.append(("告警已定性不拦", rc == 0 and "未定性告警 0 条" in buf.getvalue()))
 
     bad = 0
     for name, okk in cases:
@@ -398,13 +452,16 @@ def main():
     ap.add_argument("--chapter-dir", default="", help="分章源目录（锚点文件解析根）")
     ap.add_argument("--out", help="修复包 markdown 输出路径")
     ap.add_argument("--json", action="store_true", help="输出机器可读 JSON 摘要")
+    ap.add_argument("--strict-warnings", action="store_true",
+                    help="存在未定性告警时退出 2（用于卡住带告警进下一轮）")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest())
     if not a.pack and not a.md:
         ap.error("需 --pack 或 --md（或 --selftest）")
-    sys.exit(run(pack=a.pack, md=a.md, chapter_dir=a.chapter_dir, out=a.out, as_json=a.json))
+    sys.exit(run(pack=a.pack, md=a.md, chapter_dir=a.chapter_dir, out=a.out,
+                 as_json=a.json, strict_warnings=a.strict_warnings))
 
 
 if __name__ == "__main__":

@@ -36,6 +36,35 @@ function parseArgs(argv) {
   return a;
 }
 
+// 固定等待改为条件等待：文本长度连续 3 次采样不变（500ms 间隔）即返回；
+// 上限不低于原固定时长，异常调用方回退原固定等待（2026-12-18）。
+async function waitTextStable(page, target, logger, fallbackMs, label) {
+  const interval = 500, stableSamples = 3;
+  const cap = Math.max(fallbackMs, interval * stableSamples);
+  try {
+    let last = null, same = 0;
+    const start = Date.now();
+    while (Date.now() - start < cap) {
+      const n = await target.evaluate(() => {
+        const root = document.body || document.documentElement;
+        return ((root && (root.innerText || root.textContent)) || '').replace(/\s+/g, '').length;
+      });
+      if (typeof n !== 'number') throw new Error('取不到文本长度');
+      if (last !== null && n === last) same++;
+      else { same = 1; last = n; }
+      if (same >= stableSamples) {
+        logger.info(`${label}：文本长度连续 ${same} 次采样不变（${n} 字，${Date.now() - start}ms）`);
+        return;
+      }
+      await page.waitForTimeout(interval);
+    }
+    logger.info(`${label}：等待到上限 ${cap}ms（文本未稳定），继续`);
+  } catch (e) {
+    logger.warn(`${label}：条件等待异常，回退固定 ${fallbackMs}ms（${e.message}）`);
+    try { await page.waitForTimeout(fallbackMs); } catch (_) {}
+  }
+}
+
 // 优先复用已打开的蓝湖页签；无则新开并 goto（地址四层解析，同采集器）
 async function getPage(browser, openedPages, logger, rpName) {
   const lanhuPages = await getLanhuPages(browser);
@@ -46,7 +75,7 @@ async function getPage(browser, openedPages, logger, rpName) {
   const page = await ctx.newPage();
   openedPages.push(page);
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(e => logger.warn('goto 邀请链接异常(继续): ' + e.message));
-  await page.waitForTimeout(3500);
+  await waitTextStable(page, page, logger, 3500, '页面加载');
   await enterPrototype(page, logger, rpName);
   return page;
 }
@@ -131,7 +160,7 @@ function scanImages() {
     }
     await scrollToBottom(liveFrame, logger).catch(e => logger.warn('scroll warn: ' + e.message));
     await liveFrame.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
-    await page.waitForTimeout(500);
+    await waitTextStable(page, liveFrame, logger, 500, '滚回顶部');
 
     // G65 repeater 渲染稳定（可见文本节点数连续两次一致）
     {
