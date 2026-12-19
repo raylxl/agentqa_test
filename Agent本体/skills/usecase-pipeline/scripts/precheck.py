@@ -3,9 +3,9 @@
 
 一次跑：lint(分章) / lint(成册) / assemble --check-only / governance / challenger_preflight / coverage_parity / anchor_check / R3_scan
         / fix_regress（修复回归包：BOM/四格编号/预期跨引用/机制括号/章节计数/导出列/政策键）
-        / policy_key_scan（跨章造数政策键冲突；预检内以 --warn-only 信息位运行）。
+        / policy_key_scan（跨章造数政策键冲突；预检内以 --warn-only 信息位运行）/ version_module_check（优化需求版本模块归属校验，条件门）。
 全部为只读脚本；任一非零 → 退出码 1。**预检不替代门禁 A/B**，只减少修复轮次。
-门数：满配 16 道 = 基础 14 道 + 条件 2 道；基础 14 = 四道门禁 + 10 内容门（challenger-preflight/provenance/risk-id-align/anchor/R3/fix-regress/policy-key/amount-audit/r3-group/coverage-parity；不传 --baseline-book 时 coverage-parity 跳过实跑 13 道）；条件 2 = coverage-seed（传 --seed 时）/ assertion-strength（传 --assertion-rules 时）。声明常量 FULL_GATE_COUNT 供 skill_lint 对账。
+门数：满配 17 道 = 基础 14 道 + 条件 3 道；基础 14 = 四道门禁 + 10 内容门（challenger-preflight/provenance/risk-id-align/anchor/R3/fix-regress/policy-key/amount-audit/r3-group/coverage-parity；不传 --baseline-book 时 coverage-parity 跳过实跑 13 道）；条件 3 = coverage-seed（传 --seed 时）/ assertion-strength（传 --assertion-rules 时）/ version-module（传 --version-manifest 或分章目录存在 `_版本归属.json` 时）。声明常量 FULL_GATE_COUNT 供 skill_lint 对账。
 risk-id-align（2026-12-18 增）：用例「判断依据」里的 risk_id 与治理 `tc_risk_map` 双向对齐——引用了未登记编号、或治理映射了本章 TC 却未在用例里引用，都算硬性；风险编号正则从治理值学（不写死版本号）。同门兼查 `L<行号>` 引用的源文件行数越界（源文件能解析就硬性，解析不到只提醒）。
 --skip-gates 只跳过 lint 分章 / lint 成册 / assemble / governance 四道，内容门照跑。
 分章目录里的本地 _assemble.py 不会被预检代跑（它会写活源成册），请单独执行。
@@ -18,7 +18,7 @@ risk-id-align（2026-12-18 增）：用例「判断依据」里的 risk_id 与�
 """
 import argparse, concurrent.futures as cf, glob, io, json, os, re, subprocess, sys
 
-FULL_GATE_COUNT = 16  # 满配门数（基础 14 + 条件 coverage-seed/assertion-strength 2）；skill_lint 对账以此为准
+FULL_GATE_COUNT = 17  # 满配门数（基础 14 + 条件 coverage-seed/assertion-strength/version-module 3）；skill_lint 对账以此为准
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS_ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -36,6 +36,7 @@ COV = os.path.join(HERE, "coverage_parity.py")
 PROV = os.path.join(HERE, "provenance_check.py")
 SEED = os.path.join(HERE, "coverage_seed_check.py")
 ASSERT = os.path.join(HERE, "assertion_strength_check.py")
+VMC = os.path.join(HERE, "version_module_check.py")
 # 分章命名白名单：s<字母或数字>_（sA~sL / s0 公共前置 / sW、sZ 等）或 NN_。放分章目录里的 README.md 等非分章 md
 # 被当单文件成册模式 lint 会误报 W05，故必须白名单过滤而不是只排 _ 前缀
 CHAPTER_RX = re.compile(r"^(s[0-9A-Z]|\d\d)_")
@@ -174,7 +175,7 @@ def risk_id_align(book, chapter_dir, governance, understanding=None):
 def selftest():
     import tempfile
     for s in (LINT, ASSEMBLE, GOV, ANCHOR, R3, FIXREG, PKS, AMT, R3G, PREFLIGHT, COV, PROV,
-              SEED, ASSERT):
+              SEED, ASSERT, VMC):
         assert os.path.isfile(s), s
     import shutil
     root = tempfile.mkdtemp(prefix="precheck_selftest_")
@@ -257,6 +258,7 @@ def main():
     ap.add_argument("--requirement", help="覆盖门需求原文/理解说明；自动抽 Q/3.x")
     ap.add_argument("--seed", help="覆盖种子 JSON（BRIEF §四 覆盖要求 {章:[token,...]}）；提供则跑覆盖种子检查")
     ap.add_argument("--assertion-rules", help="断言强度规则 JSON；提供则跑断言强度检查（条件门）")
+    ap.add_argument("--version-manifest", help="优化需求版本归属清单 _版本归属.json；不传则自动探测分章目录下 _版本归属.json（条件门）")
     ap.add_argument("--skip-gates", action="store_true", help="跳过 lint 分章/lint 成册/assemble/governance 四项，仍跑内容门 9 项")
     ap.add_argument("--lint-warn", action="store_true", help="规范级只提醒（存量册重装用）")
     ap.add_argument("--json", action="store_true")
@@ -324,6 +326,12 @@ def main():
         tasks.append(("coverage-seed", [sys.executable, SEED, "--chapter-dir", a.chapter_dir, "--seed", a.seed]))
     if a.assertion_rules:
         tasks.append(("assertion-strength", [sys.executable, ASSERT, "--chapter-dir", a.chapter_dir, "--rules", a.assertion_rules]))
+    v_manifest = a.version_manifest or os.path.join(a.chapter_dir, "_版本归属.json")
+    if os.path.isfile(v_manifest):
+        tasks.append(("version-module", [sys.executable, VMC, "--book", a.book, "--chapter-dir", a.chapter_dir,
+                                         "--manifest", os.path.abspath(v_manifest)]))
+    else:
+        print("[SKIP] version-module：未提供 --version-manifest 且分章目录无 _版本归属.json（非优化需求版本模块册）", file=sys.stderr)
     tasks += [
         ("anchor", [sys.executable, ANCHOR, "--book", a.book]
          + (["--pre", a.pre] if a.pre else [])

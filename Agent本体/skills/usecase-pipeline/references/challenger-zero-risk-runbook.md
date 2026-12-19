@@ -40,7 +40,7 @@ python -X utf8 "{paths.pipeline_assets}/scripts/precheck.py" \
   --letters <拍板字母集> --strategy-card "<BRIEF>" --lint-warn
 ```
 
-预检满配 **16 项** = 基础 14（lint 分章/成册、assemble、governance、challenger-preflight、provenance、coverage-parity、risk-id-align、anchor、R3、fix_regress、policy_key、amount_audit、r3_group）＋ 条件 2（`--seed` coverage-seed / `--assertion-rules` assertion-strength；2026-12-17 增）。
+预检满配 **17 项** = 基础 14（lint 分章/成册、assemble、governance、challenger-preflight、provenance、coverage-parity、risk-id-align、anchor、R3、fix_regress、policy_key、amount_audit、r3_group）＋ 条件 3（`--seed` coverage-seed / `--assertion-rules` assertion-strength（2026-12-17 增） / 分章目录有 `_版本归属.json` 或传 `--version-manifest` 时自动挂的 version-module（`version_module_check.py`，2026-12-19 增））。
 
 ```bash
 # 覆盖等价门（有上一版已签发册时硬门；新需求首版记 BLOCKED 跳过）
@@ -141,7 +141,7 @@ python -X utf8 "{paths.pipeline_assets}/scripts/cert_gate.py" "<成册>" --requi
 python -X utf8 "{paths.pipeline_assets}/scripts/cert_audit.py" "<成册>" --chapter-dir "<分章目录>" --require-claims  # 声称真实性抽检（声称 TC 存在性/条数与优先级对账/轮次复核；新册修复记录零 TC 声称即红=退回补证）；交付步骤必跑
 ```
 - **骨架只是半成品**：带占位符的文件不得留在交付目录；填完不重跑严格模式=本步未完成。计时阶段标签按实际产出写——只签发证书写「证书签发」，真产了 XMind/xlsx 才写「三格式交付」。
-- 证书必须含「预检结果」（16 项满配，写明本次实跑项数/命中/清零/挂账）、「质疑轮次」（轮1 全量/轮2 全量/轮3 聚焦；`--require-rounds` 机检 ≥3 轮且含全量轮）、「覆盖等价」「溯源」；逐条声称的整改须真实存在，由 `cert_audit.py` 独立抽检（声称 TC 存在性/条数优先级对账/轮次）——红=退回补证。
+- 证书必须含「预检结果」（17 项满配，写明本次实跑项数/命中/清零/挂账）、「质疑轮次」（轮1 全量/轮2 全量/轮3 聚焦；`--require-rounds` 机检 ≥3 轮且含全量轮）、「覆盖等价」「溯源」；逐条声称的整改须真实存在，由 `cert_audit.py` 独立抽检（声称 TC 存在性/条数优先级对账/轮次）——红=退回补证。
 - 轮3 仍有新硬性→追加轮4 聚焦；不得把“轮3 有新增”写成收敛。
 - **每轮收尾写 `_质疑轮次账.md`**（快照／门禁 A、B 硬性与告警／修复清单／自检／复核／闭环硬性）；交付时 `cert_gate.py`、`cert_audit.py` 的输出分别落盘为线目录 `_cert_gate.log`、`_cert_audit.log`。下一轮生成前 `gen_fingerprint.py check` 以「末轮闭环硬性 0 ＋ `_cert_gate.log` 退出 0」作为可跳过重审的条件之一，缺账或判不出一律按需重审。
 
@@ -156,7 +156,7 @@ python -X utf8 "{paths.pipeline_assets}/scripts/cert_audit.py" "<成册>" --chap
 
 | 阶段 | 动作 | 预算 |
 | --- | --- | ---: |
-| 1 | 预检 16 项满配 + 基线影响清单 + 覆盖等价 + 溯源索引 | 8~13 分 |
+| 1 | 预检 17 项满配 + 基线影响清单 + 覆盖等价 + 溯源索引 | 8~13 分 |
 | 2 | 快照 + sha256 | 1 分 |
 | 3 | 轮1 全量 A/B（并行） | 20~25 分 |
 | 4 | 轮1 修复 + 重组装 + 门禁 | 15~20 分 |

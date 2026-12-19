@@ -68,11 +68,12 @@ python -X utf8 "{paths.pipeline_assets}/scripts/precheck.py" --book "<成册>" -
 - 预检只读；命中清单带文件＋TC＋原文片段，交生成方/修复代理改**分章源**；预检报告不进入 A/B prompt。
 - 缺脚本/治理/来源→记 BLOCKED，不阻塞 A/B；预检漏报由 A/B 兜底，误报由门禁证据覆盖并记录。
 - 每轮修复后先跑 0.6＋四道机器门禁（lint 分章/lint 成册/assemble/governance），再开下一轮 A/B。
-- **零风险档前置机检（2026-12-16）**：`challenger_preflight.py`（内部脚本，未随包）已接入 `precheck.py`（四道门禁后第 1 项内容门），硬门检查报价键/窗口重叠（新章）、W1、双结论、跨 TC 引用、册头统计、W08 新章；基线历史 W08 只报数量。预检 16 项全绿才派 A/B；硬性非零先修分章源。本机检只前置，不替代 A/B 语义复核。
+- **零风险档前置机检（2026-12-16）**：`challenger_preflight.py`（内部脚本，未随包）已接入 `precheck.py`（四道门禁后第 1 项内容门），硬门检查报价键/窗口重叠（新章）、W1、双结论、跨 TC 引用、册头统计、W08 新章；基线历史 W08 只报数量。预检 17 项全绿才派 A/B；硬性非零先修分章源。本机检只前置，不替代 A/B 语义复核。
 - **溯源门（2026-12-16 立，第 12 项）**：`provenance_check.py --book <成册>` 要求每条 TC 的判断依据含 `（源：…）` 且至少一个可识别来源（需求 v4 / 理解说明 vN / 答疑 Qn / 交互稿 / 域标准 / 拍板 / 变更）；无源/空源/不可识别=硬性，旧版本/多源块/非规范写法=提醒。`provenance_index.py` 生成 TC→出处索引；`provenance_normalize.py --write` 可规范化源块（默认 dry-run，自动备份）。证书须含「溯源」节（`cert_gate --require-provenance`）。
 - **覆盖等价门（2026-12-16 立，第 13 项）**：`coverage_parity.py --baseline-book <上一版已签发册> --new-book <本轮册> [--approved <批准.json>]`。逐 TC 比对缺失/新增/同名预期断言变更/优先级降级/需求规则覆盖缺口；**P0/P1 缺失、降级、断言变更、规则缺口未书面批准=硬性**，P2 缺失/标题措辞变更=提醒。无基线（新需求首版）记 BLOCKED 跳过，不得静默放行；批准 JSON 只放用户书面批准条目。每轮重组装后先跑本门，P0/P1 不绿不进下一轮；证书必须含「覆盖等价」节（`cert_gate --require-coverage-parity`）。**轮3 零新发现 ≠ 覆盖等价**，两者都绿才可签发。
-- **零风险档运行手册**（内部运行手册，未随包；口径见 `usecase-pipeline` §零风险档）：预检 16 项→快照→轮1 全量→修复→轮2 全量→修复→轮3 聚焦+覆盖等价+溯源+证书；A/B 只读快照，修复改活源；不砍基线全量/独立质疑/四道门禁。
-- **覆盖种子/断言强度两门（第 14/15 项，2026-12-17 接线）**：16 项预检含 `coverage_seed_check.py --chapter-dir <分章> --seed "_coverage_seed.json"`（BRIEF §四 token 逐章核对）与 `assertion_strength_check.py --chapter-dir <分章> --rules "<域规则库>"`（`assertion_rules.<域>.json`）；每轮修复后随 0.6 一起重跑，红先回分章源补条/补断言再开 A/B。
+- **零风险档运行手册**（内部运行手册，未随包；口径见 `usecase-pipeline` §零风险档）：预检 17 项→快照→轮1 全量→修复→轮2 全量→修复→轮3 聚焦+覆盖等价+溯源+证书；A/B 只读快照，修复改活源；不砍基线全量/独立质疑/四道门禁。
+- **优化需求版本模块门（条件门，第 17 项，2026-12-19 接线）**：分章目录存在 `_版本归属.json` 时预检自动跑 `version_module_check.py --book --chapter-dir --manifest`（满配 17 项之一）；校验清单 TC 唯一且落位声明模块/节、`source` 与标题来源标记一致（优化新增 `【… 优化新增】` 置优先级前、原需求回归 `〔原需求·… 回归修订：…〕` 尾标且原 TC 编号/前缀不变）、成册来源标记计数=清单 counts、清单外无来源标记、分章源与成册集合一致、存在原需求回归须有迁移指针。A/B 另须抽查同模块混排、设计标准序与迁移指针；红=回分章源修再开轮。
+- **覆盖种子/断言强度两门（第 14/15 项，2026-12-17 接线）**：17 项预检含 `coverage_seed_check.py --chapter-dir <分章> --seed "_coverage_seed.json"`（BRIEF §四 token 逐章核对）与 `assertion_strength_check.py --chapter-dir <分章> --rules "<域规则库>"`（`assertion_rules.<域>.json`）；每轮修复后随 0.6 一起重跑，红先回分章源补条/补断言再开 A/B。
 - **轮1 必查清单（2026-12-17 接线）**：轮1 A/B 前跑 `python -X utf8 "../usecase-pipeline/scripts/assertion_checklist_gen.py --rules "<域规则库>" --brief "<BRIEF>" --out "_轮1必查清单.md"`，按规则库＋BRIEF §四生成逐章必须断言清单；A/B 按清单逐条核对（缺项回分章源补断言，不删条）。清单只作核对依据，**不替代全量重推**。
 - **W08 新增尾标**：`challenger_preflight.py --w08-baseline <上一版已签发册>`；基线已有 W08 只报数量，新增 W08 判硬。
 - **需求条款落位**：`coverage_parity.py --required-tags "Q1~Q18,3.1~3.9"`（或 `--requirement` 自动抽）；每项至少 1 条 P0/P1，缺=硬；`required_gaps` 可进 `--approved`。
@@ -105,7 +106,7 @@ python -X utf8 "{paths.pipeline_assets}/scripts/precheck.py" --book "<成册>" -
 
 ## 修复循环与收敛
 
-合成修复清单——**每条必须带定位锚点**（文件＋TC＋原文片段/改法要点；无锚点单代理实测 15.5min/94 次调用/约 6M tokens 全花定位）。清单 >30 项或跨 ≥4 文件→按文件分组并行派 2~3 个修复代理，在**分章源**上当轮全量根治（硬性+建议+缺口补条一起；公共文件归一个代理统一管防写冲突）。**零风险档（2026-12-16）**：A/B 只读 `snapshot_chapters.py` 快照，修复代理改活源；同文件串行、公共文件归一组；共享 preflight 报价键台账防“修 A 撞 B”；修复代理交稿前必须跑 `fix_regress.py` 零硬性 + `challenger_preflight.py` 零硬性，不绿不回交；修完重跑 0.6（16 项）＋四道机器门禁，重组装后核对总条数，再重新快照开下一轮。**清单先过修复包校验（2026-12-15）**：条目按 `{id,severity,file,tc,snippet,fix,source}` 落 JSONL（或 Markdown 表格）后跑 `python -X utf8 "../usecase-pipeline/scripts/fix_pack.py" --pack <清单.jsonl> --chapter-dir <分章目录> --out <修复包.md>`——脚本逐条验锚点（文件存在／TC 在该文件／片段在该 TC 块内，`<br>` 与步骤编号归一化），**锚点红=禁派发（退出码 1），先补锚点再派**；同时自动按文件分组给并行建议。**修复代理交稿前必跑 `fix_regress.py`（零硬性）**：BOM/四格编号/预期跨引用/机制括号/章节计数/导出列/政策键冲突；不绿不回交（2026-12-15 起，货量 12.24 轮4/轮5 的五项返工全由该包可拦）。修完重跑 0.6 预检＋四道机器门禁全绿＋复审总条数→**轮2 全量**→修→**轮3 聚焦**（轮2 新增/改动条 100% 覆盖＋上轮违例闭环）→零新发现＝收敛；轮3 后仍有新增/改动条→追加轮4 聚焦。**标准/完整档不得低于 3 轮（2 全量+1 聚焦）**；轻量档按 pipeline 一次聚焦复核为例外，证书注明。预检/修复/重组装不计轮。标准内自纠不问用户；标准外/口径不合理停下提请拍板（对话内逐条，不用选择框）。
+合成修复清单——**每条必须带定位锚点**（文件＋TC＋原文片段/改法要点；无锚点单代理实测 15.5min/94 次调用/约 6M tokens 全花定位）。清单 >30 项或跨 ≥4 文件→按文件分组并行派 2~3 个修复代理，在**分章源**上当轮全量根治（硬性+建议+缺口补条一起；公共文件归一个代理统一管防写冲突）。**零风险档（2026-12-16）**：A/B 只读 `snapshot_chapters.py` 快照，修复代理改活源；同文件串行、公共文件归一组；共享 preflight 报价键台账防“修 A 撞 B”；修复代理交稿前必须跑 `fix_regress.py` 零硬性 + `challenger_preflight.py` 零硬性，不绿不回交；修完重跑 0.6（17 项）＋四道机器门禁，重组装后核对总条数，再重新快照开下一轮。**清单先过修复包校验（2026-12-15）**：条目按 `{id,severity,file,tc,snippet,fix,source}` 落 JSONL（或 Markdown 表格）后跑 `python -X utf8 "../usecase-pipeline/scripts/fix_pack.py" --pack <清单.jsonl> --chapter-dir <分章目录> --out <修复包.md>`——脚本逐条验锚点（文件存在／TC 在该文件／片段在该 TC 块内，`<br>` 与步骤编号归一化），**锚点红=禁派发（退出码 1），先补锚点再派**；同时自动按文件分组给并行建议。**修复代理交稿前必跑 `fix_regress.py`（零硬性）**：BOM/四格编号/预期跨引用/机制括号/章节计数/导出列/政策键冲突；不绿不回交（2026-12-15 起，货量 12.24 轮4/轮5 的五项返工全由该包可拦）。修完重跑 0.6 预检＋四道机器门禁全绿＋复审总条数→**轮2 全量**→修→**轮3 聚焦**（轮2 新增/改动条 100% 覆盖＋上轮违例闭环）→零新发现＝收敛；轮3 后仍有新增/改动条→追加轮4 聚焦。**标准/完整档不得低于 3 轮（2 全量+1 聚焦）**；轻量档按 pipeline 一次聚焦复核为例外，证书注明。预检/修复/重组装不计轮。标准内自纠不问用户；标准外/口径不合理停下提请拍板（对话内逐条，不用选择框）。
 
 **两条止损（2026-11-26 立·某税务需求复盘，坑库 G123/G124）**：
 - **清单发出前逐字自校**：行号、漏章、矩阵格逐项对一遍原文再派修复代理——清单本身写错会让后面两轮都在修它的残留（实证：三处错致多跑一轮）。
@@ -114,7 +115,7 @@ python -X utf8 "{paths.pipeline_assets}/scripts/precheck.py" --book "<成册>" -
 **提速不降质（2026-12-17 立·某需求复跑 +55% 复盘）**：质疑段 1h31m 里约 85 分钟是"修复引入新问题→下一轮再抓"的返工，不是质疑本身慢。四条执行纪律（**不砍轮次、不砍全量、不砍独立质疑**）：
 1. **修复包先校验再派**（`fix_pack.py` 已内置，见上）——复跑实测三次锚点定位失败（三条各一轮）全因跳过了这一步；锚点红=禁派发。
 2. **修复交稿自检门**（`fix_regress` 零硬性 + `md_casebook_lint --part --strict` 零错 + `assemble` 全绿）——不绿不回交；复跑轮2/轮3 抓的竖线/编号顺序/互斥断言，全部是修复自身引入、该包可拦。
-3. **门禁批处理**：每轮 A/B 前跑一次 16 项预检；轮内小修只跑 `lint 分章 + assemble + fix_regress` 三项，`coverage-parity/governance/policy-key/amount-audit` 仅当 TC 数或优先级变化时重跑（语义不变，只去重复，省约 5 分钟/轮）。**2026-12-18 收紧**：轮内只跑 precheck，`gate_all` 仅末轮与交付各跑一次；跨章门 coverage-parity/policy_key_scan 每次全量不省。
+3. **门禁批处理**：每轮 A/B 前跑一次 17 项预检；轮内小修只跑 `lint 分章 + assemble + fix_regress` 三项，`coverage-parity/governance/policy-key/amount-audit` 仅当 TC 数或优先级变化时重跑（语义不变，只去重复，省约 5 分钟/轮）。**2026-12-18 收紧**：轮内只跑 precheck，`gate_all` 仅末轮与交付各跑一次；跨章门 coverage-parity/policy_key_scan 每次全量不省。
 4. **轮2 附焦点清单**：轮2 仍全量读（2 全量+1 聚焦不降级），但 prompt 里附"轮1 修复 diff 清单"作 focus——逐条判闭合＋其余全量重推；只减少定位时间，不减少覆盖（复跑轮2 40 分钟里约 10 分钟花在重新定位上轮改动）。
 
 **质疑段再优化（2026-12-17 晚·多线全量复跑复盘，保质量不降级）**：多线全量复跑质疑段占已计时 48%~87%，多数线变长。主因=①多线同开＋每轮 2 个 A/B，峰值并发高，429 中断/重试与收尾（多条线追加轮次）；②轮1 大册全量重推（479 条 1h35m、888 条 1h22m、179 条 1h07m）；③轮2/3 仍有硬性（29→17、15、10、8→5）→多轮返工（有的线多出轮4）；④轮1 修复合议后未先闭包复核就进下一轮全量。五条（**不砍轮次、不砍全量、不砍独立质疑**）：
@@ -147,7 +148,7 @@ python -X utf8 "{paths.pipeline_assets}/scripts/precheck.py" --book "<成册>" -
 
 **签发前置机检（2026-11-11）**：新册无**策略卡**不得签发（治理标准前置门；assemble 已带策略卡参数校验，证书「四、治理与执行出口」节不得留空）；存量三层册豁免但证书须注明"过渡口径（P0/P1/P2 三层，通用§1.1 迁移边界）"。
 
-**零风险档签发前置（2026-12-16）**：证书「一、生成工序」的预检结果须写 **16 项**（四道门禁＋challenger-preflight/provenance/coverage-parity/risk-id-align/anchor/R3/fix_regress/policy_key/amount_audit/r3_group，条件两项 coverage-seed/assertion-strength 已跑则计入）；「质疑轮次」须含轮1 全量/轮2 全量/轮3 聚焦；「覆盖等价」节须写基线册、缺失 P0/P1、批准项、coverage_parity 退出码；并附 `_baseline_impact.md` 已由 A 逐条判“改/不改”的结论。只豁免 W08 历史尾标，不豁免规则传播；**轮3 零新发现但覆盖等价红=未收敛**。
+**零风险档签发前置（2026-12-16）**：证书「一、生成工序」的预检结果须写 **17 项**（四道门禁＋challenger-preflight/provenance/coverage-parity/risk-id-align/anchor/R3/fix_regress/policy_key/amount_audit/r3_group，条件三项 coverage-seed/assertion-strength/version-module 已跑则计入）；「质疑轮次」须含轮1 全量/轮2 全量/轮3 聚焦；「覆盖等价」节须写基线册、缺失 P0/P1、批准项、coverage_parity 退出码；并附 `_baseline_impact.md` 已由 A 逐条判“改/不改”的结论。只豁免 W08 历史尾标，不豁免规则传播；**轮3 零新发现但覆盖等价红=未收敛**。
 
 ## 之后
 
