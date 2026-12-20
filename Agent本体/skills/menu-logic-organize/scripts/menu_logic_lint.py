@@ -156,6 +156,43 @@ def _check_version_row(text: str, revision_heading: str, ver: int) -> list[dict]
     return [_issue("RED", "REVISION", f"修订记录缺当前版本行「| v{ver} | ... |」")]
 
 
+def _check_db_column(text: str) -> list[dict]:
+    """§五 数据表清单须含「数据库/实例」列且非空（标准 §3.1）。"""
+    lines, on = [], False
+    for ln in text.splitlines():
+        if ln.startswith("## "):
+            if on:
+                break
+            on = ln[3:].strip() == "五、数据模型与表关系"
+            continue
+        if on:
+            lines.append(ln)
+    tables, cur = [], None
+    for ln in lines:
+        if ln.strip().startswith("|"):
+            cur = (cur or []) + [ln.strip()]
+        elif cur is not None:
+            tables.append(cur)
+            cur = None
+    if cur is not None:
+        tables.append(cur)
+    issues = []
+    for rows in tables:
+        cols = [c.strip() for c in rows[0].strip("|").split("|")]
+        if not any("表名" in c or c in ("表", "数据表") for c in cols):
+            continue
+        db_idx = next((i for i, c in enumerate(cols)
+                       if any(k in c.lower() for k in ("数据库", "库名", "实例", "schema", "库"))), None)
+        if db_idx is None:
+            issues.append(_issue("RED", "DB_TABLE", f"§五 数据表清单表头缺「数据库/实例」列：{rows[0]}"))
+            continue
+        for r in rows[2:]:
+            cells = [c.strip() for c in r.strip("|").split("|")]
+            if db_idx >= len(cells) or not cells[db_idx]:
+                issues.append(_issue("RED", "DB_TABLE", f"§五 数据表「{cells[1] if len(cells) > 1 else r}」数据库/实例列为空（未核实写 [待核实]）"))
+    return issues
+
+
 def _check_links(path: Path, text: str) -> list[dict]:
     issues = []
     body = _strip_fences(text)
@@ -254,6 +291,7 @@ def lint_file(path: Path) -> dict:
                 f"文档卡当前版本「{card.get('当前版本', '')}」≠ 文件名 v{ver}",
             ))
         result["issues"] += _check_headings(text, LOGIC_HEADINGS, allow_appendix=True)
+        result["issues"] += _check_db_column(text)
         if ver is not None:
             result["issues"] += _check_version_row(text, "九、修订记录", ver)
         tags = {t: text.count(t) for t in EVIDENCE_TAGS}
@@ -348,7 +386,7 @@ def _sample_logic(ver: int = 1, typ: str = "菜单功能逻辑", evidence: bool 
         "二、接口与调用链": "接口链路。",
         "三、页面与交互逻辑": "页面逻辑。",
         "四、状态、枚举与业务规则": "状态规则。",
-        "五、数据模型与表关系": "表关系。",
+        "五、数据模型与表关系": "| 数据库/实例 | 表名 | 角色 | 读写 | 用途/关键字段 | 证据 |\n| --- | --- | --- | --- | --- | --- |\n| pwqsdb | t_demo | 主表 | 读写 | id | 源码:Demo:1 |",
         "六、上下游、异步任务与外部系统": "上下游。",
         "七、差异、风险与待确认": "无。",
         "八、证据索引": "源码位置。",
@@ -444,6 +482,18 @@ def _selftest() -> int:
         bad_link = put("某中心_订单管理_菜单功能逻辑_v3.md",
                        _sample_logic(ver=3, link="missing-file.md"))
         checks.append(("broken-link", has_red(bad_link, "LINK")))
+
+        bad_db = put("某中心_订单管理_菜单功能逻辑_v4.md",
+                     _sample_logic(ver=4).replace("| 数据库/实例 |", "| 所属 |"))
+        checks.append(("missing-db-column", has_red(bad_db, "DB_TABLE")))
+
+        short_db = put("某中心_订单管理_菜单功能逻辑_v5.md",
+                       _sample_logic(ver=5).replace("数据库/实例", "库"))
+        checks.append(("db-column-库-ok", not [i for i in lint_file(short_db)["issues"] if i["level"] == "RED"]))
+
+        bad_db_empty = put("某中心_订单管理_菜单逆向稿_v4.md",
+                           _sample_logic(ver=4, typ="菜单逆向稿").replace("| pwqsdb |", "|  |"))
+        checks.append(("empty-db-cell", has_red(bad_db_empty, "DB_TABLE")))
 
         bad_dir = put("某中心_菜单逻辑_v1/01_订单管理_菜单功能逻辑_v1.md", _sample_logic())
         checks.append(("versioned-dir", has_red(bad_dir, "DIR_VERSION")))
