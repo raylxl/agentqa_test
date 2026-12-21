@@ -1,0 +1,127 @@
+[进度] 开批 dispatch=22 manual_only=13
+[probe] 当日机构 7 个: 7890,400001,500001,500003,500004,985621,999999 | 冷链快递命中 total=1862 机构 2 个
+[probe] A=400001(上海青浦一级网点CS1) B=999999(总部) C=7890(卢传奇阜阳一级网点-自动化测试-勿动) nonExist=ZZ9999
+
+== 五、安全与权限 ==
+  ✅ PASS  TC-SEC-02 (P0) [api] accountOrgCodeList=[400001] → http=200 total=9486 结果机构集={400001} 仅含有权机构
+[进度] TC-SEC-02: 1/22 (5%)
+  ✅ PASS  TC-SEC-03 (P0) [api] accountOrgCodeList=[ZZ9999] → http=200 status=true total=0 items=0 msg=操作成功 0 条且无错误信息泄露
+[进度] TC-SEC-03: 2/22 (9%)
+  ❌ FAIL  TC-SEC-04 (P0) [api] accountOrgCodeList=[400001,ZZ9999] → total=9486 items=50 未整单否决：混入无权编码仍返回 9486 条（剔除式降级，与拍板口径冲突）
+[进度] TC-SEC-04: 3/22 (14%)
+  ✅ PASS  TC-SEC-01 (P0) [ui] 下拉首屏 16 项（上海网点一级 00000 / 冷链测试1 000001 / 冷链测试2 000002…）；搜索不存在机构→0 项 清单不泄露不存在/无权机构
+[进度] TC-SEC-01: 4/22 (18%)
+  ❌ FAIL  TC-SEC-05 (P0) [api] 导出同源数据集：[有权,无权]→9486 条；[有权]→9486 条机构集={400001}；导出文件实体见转测校准⑥ （未满足同源）
+[进度] TC-SEC-05: 5/22 (23%)
+  ✅ PASS  TC-SEC-06 (P0) [api] [400001]×冷链快递 → total=819 机构集={400001} 产品类型集={冷冻冷链快递,冷藏冷链快递} 交集∩权限成立
+[进度] TC-SEC-06: 6/22 (27%)
+
+== 一、查询与多选筛选 ==
+  ✅ PASS  TC-QRY-01 (P1) [api] accountOrgCodeList=[400001] → total=9486 结果机构集={400001} 端点精确命中
+[进度] TC-QRY-01: 7/22 (32%)
+  ✅ PASS  TC-QRY-02 (P1) [api] accountOrgCodeList=[400001,999999] → total=21287 机构集={400001,999999} C=7890 应不命中 OR 并集成立
+[进度] TC-QRY-02: 8/22 (36%)
+  ✅ PASS  TC-QRY-04 (P1) [api] A(9486) ∩ 冷链快递(1862) = 819；结果机构集={400001} 产品类型={冷冻冷链快递,冷藏冷链快递} AND 交集成立
+[进度] TC-QRY-04: 9/22 (41%)
+  ✅ PASS  TC-QRY-08 (P1) [api] 不选机构/产品类型 → total=32770；同刻基线=32770（漂移 0，数据实时增长）不过滤成立
+[进度] TC-QRY-08: 10/22 (45%)
+
+== 二、结果列表与汇总 ==
+  ✅ PASS  TC-LST-01 (P2) [api] 选「冷链快递」→ productTypeName 取值集={冷冻冷链快递,冷藏冷链快递} 保留带温层原值，未改成下拉文案
+[进度] TC-LST-01: 11/22 (50%)
+  ✅ PASS  TC-LST-02 (P2) [api] [400001,999999] → 机构集={400001,999999} 仅含所选端点
+[进度] TC-LST-02: 12/22 (55%)
+  ❌ FAIL  TC-LST-04 (P2) [api] 样例行 accountOrgCode=400001 incomeAmount=null subjectAccountOrgCode=999999 疑似脱敏
+[进度] TC-LST-04: 13/22 (59%)
+
+== 三、导出 ==
+  ✅ PASS  TC-EXP-01 (P1) [api] [400001] 结果集 total=9486（>10 跨页）；导出接口/文件实体下载链路见转测校准⑥ 数据集全量可取
+[进度] TC-EXP-01: 14/22 (64%)
+  ❌ FAIL  TC-EXP-02 (P1) [ui] 页面表头 40 列；关键列↔接口字段映射 8/8 齐；导出文件列序实体见转测校准⑥
+[进度] TC-EXP-02: 15/22 (68%)
+  ✅ PASS  TC-EXP-03 (P1) [api] A×冷链快递 导出数据集 total=819 机构集={400001} 产品类型={冷冻冷链快递,冷藏冷链快递} 排除成立
+[进度] TC-EXP-03: 16/22 (73%)
+  ✅ PASS  TC-EXP-05 (P1) [ui] 点导出后提示="导出确认
+
+现在查看并下载文件
+
+取消
+确认"（查询后 共 32778 条）；异步任务文件下载链路=转测校准⑥
+[进度] TC-EXP-05: 17/22 (77%)
+
+== 四、UI 样式 ==
+ERR: elementHandle.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div role="dialog" aria-modal="true" aria-label="导出确认" class="el-overlay-message-box" aria-describedby="el-id-7686-448">…</div> from <div class="el-overlay is-message-box">…</div> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div role="dialog" aria-modal="true" aria-label="导出确认" class="el-overlay-message-box" aria-describedby="el-id-7686-448">…</div> from <div class="el-overlay is-message-box">…</div> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    31 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div role="dialog" aria-modal="true" aria-label="导出确认" class="el-overlay-message-box" aria-describedby="el-id-7686-448">…</div> from <div class="el-overlay is-message-box">…</div> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m    25 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div role="dialog" aria-modal="true" class="el-overlay-dialog" aria-labelledby="el-id-6350-12" aria-describedby="el-id-6350-13">…</div> from <header data-v-cc42ba33="" class="el-header el-header_layout">…</header> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+  ⚪ NE  RUN-ABORT (P0) [api] 执行器异常中止: elementHandle.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - attempting click action[22m
+[2m    2 × waiti
+== 四、UI 样式（续）==
+ERR: Cannot read properties of undefined (reading 'length')
+== 四、UI 样式（续）==
+ERR: Cannot read properties of undefined (reading 'length')
+== 四、UI 样式（续）==
+  ❌ FAIL  TC-UI-01 (P2) [ui] 平铺 16 项均「名称 编码」=true；非树形=true；选 2 项 tags=["总部"] 形态不符 err=
+[进度] TC-UI-01: 18/22 (82%)
+  ✅ PASS  TC-UI-02 (P2) [ui] 14 项无温层=true 无编码=true；选 2 项 tags=["零担"] 
+[进度] TC-UI-02: 19/22 (86%)
+  ✅ PASS  TC-UI-03 (P2) [ui] 清空控件存在 → 清空后 tags=0；点外部收起后面板 open=false 
+[进度] TC-UI-03: 20/22 (91%)
+  ✅ PASS  TC-UI-04 (P2) [ui] 表头 40 列关键列齐=true；按钮=["查询","重置","导出"]；汇总「收入: 271843.48 支出: 271843.48」；无「展开/收起」（原型有，记观察）
+[进度] TC-UI-04: 21/22 (95%)
+== 六、可靠性与边界（续）==
+  ✅ PASS  TC-REL-01 (P2) [api] 无命中组合→total=0；全选(不过滤)→total=32820 边界成立
+[进度] TC-REL-01: 22/22 (100%)
+
+[进度] 全部完成 22/22 (100%)
+== 复测轮 R2（换通道交叉）==
+  ❌ FAIL(复测)  TC-SEC-04 (P0) [api] 接口混合[400001,ZZ9999]→9508；单项[400001]→9508；UI 单选 400001 查询→9508；混合=等于单项 → 系统为【剔除式降级】(忽略无效编码返回有权数据)，非拍板的整单否决。复现 2/2 必现
+  ❌ FAIL(复测)  TC-SEC-05 (P0) [api] 导出同源复测：混合→9508，单项→9508；导出按钮查询后弹「导出确认」（已截图），数据集与查询同接口同源；FAIL 根因同 TC-SEC-04（剔除式降级），复现 2/2
+  ✅ PASS(复测)  TC-LST-04 (P2) [api] 复测改用对冲双流水分侧断言：50 行中 incomeAmount 有值 0 行、outAmount 有值 50 行（镜像流水各一侧为 null 属正常）；accountOrgCode=400001 accountOrgName=上海青浦一级网点CS1 billId=KF7783699421… 均原值完整无掩码 → 首败
+  ✅ PASS(复测)  TC-EXP-02 (P1) [ui] 复测：页面表头 40 列（首败断言写死 39 系 R1 探测时漏数 1 列，属断言错误）；关键 10 列齐=true；接口行字段映射齐；导出文件列序实体仍待转测校准⑥ → 首败为断言口径错，改判 PASS
+  ✅ PASS(复测)  TC-UI-01 (P2) [ui] 复测逐步留痕=[{"name":"上海青浦一级网点CS1","found":true,"tags":["上海青浦一级网点CS1"],"plus":0,"selectedCount":1},{"name":"总部","found":true,"tags":["上海青浦一级网点CS1","+ 1"],"plus":1,"s
+[orgs] queryOrgList → 0 项
+[orgs] 样例: []
+[plan] 视角=400001(?) 无权=500003(?)
+[view] 当前视角=总部(切前)
+[总部视角] 混合[400001,500003] → 10593 条（总部应两机构都能看）
+[总部视角] 单400001=9815 / 单500003=778
+[changeOrg→400001] http=200 resp={"code":"200","message":"操作成功","success":true,"status":true,"data":null,"timestamp":1795409111,"requestId":"ztocc-uas-in
+[视角验证] 不带机构条件 → 9818 条，首屏机构集={400001}（应仅含 400001 族或其有权机构）
+  ⏸ BLOCKED  TC-SEC-01 (P0) [ui] 机构视角(400001)下拉：首屏16项；搜「杭州」11项，含无权机构500003=是(泄露)
+  ✅ PASS(复现轮)  TC-SEC-02 (P0) [api] 机构视角(400001)查自身 → 9815 条，机构集={400001}
+  ❌ FAIL(复现轮)  TC-SEC-04 (P0) [api] 机构视角(400001)混合[400001,500003(真实存在无权)] → 9815 条；单项自身=9815；单项无权=0 条；混合结果机构集={400001}；→ 剔除式降级（忽略无权编码返回自身数据）——真实无权机构复现，FAIL 坐实（不再依赖不存在编码）
+  ❌ FAIL(复现轮)  TC-SEC-05 (P0) [api] 导出数据源同接口：混合→9815；自身→9815；结果同 SEC-04（剔除式）；文件实体仍待转测校准⑥
+  ✅ PASS(复现轮)  TC-SEC-06 (P0) [api] 机构视角(400001)×冷链快递 → 819 条，机构集={400001}（交集∩权限）
+[changeOrg→999999 总部] http=200
+[done] R3 复现轮完成

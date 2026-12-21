@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-11T03:04:39.509Z",
+  "ts": "225254",
+  "org": "总部",
+  "A": {
+    "id": 92815,
+    "code": "PTF092815",
+    "name": "B8CAP_A_225254",
+    "auditStatus": 0,
+    "startDate": 2574518400000,
+    "expect": "可删"
+  },
+  "B": {
+    "id": 92503,
+    "code": "PTF092503",
+    "name": "R7DEL05混Ac",
+    "auditStatus": 1,
+    "startDate": 1796659200000,
+    "expect": "不可删"
+  },
+  "baselineApiDeleteB": {
+    "message": "选中的报价不允许删除"
+  },
+  "mixed": {
+    "requests": [
+      {
+        "method": "POST",
+        "url": "http://gateway-ll.test.ztoeco.com/phecda/api/cwbms/quotePlatformFee/delete",
+        "contentType": "application/json",
+        "body": "{\"deleteIds\":[92503]}"
+      }
+    ],
+    "responses": [
+      {
+        "at": "2026-12-11T03:04:05.517Z",
+        "status": 200,
+        "body": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+      }
+    ]
+  },
+  "single": {
+    "requests": [],
+    "responses": []
+  }
+}

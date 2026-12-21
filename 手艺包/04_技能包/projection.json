@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-18",
   "note": "source_commit = 该技能副本最后一次人工复核时的本体 commit；本体该目录在此后有提交即提示重新投影。excluded = 有意不投影的技能（绑定具体工具/公司层接线）。",
   "skills": {
     "requirement-qa-loop": {
-      "source_commit": "6e6ff99",
-      "projected_at": "2026-12-16",
-      "note": "2026-12-16 复核=副本与本体一致（本次无文件变更）；理解说明单文件原地更新（旧件兼容回退最高 _vN）"
+      "source_commit": "755f133",
+      "projected_at": "2026-12-18",
+      "note": "2026-12-18 重投影：增「定位/答疑先跑数据机检」（locate_qa_check 出骨架、清单 0 待答口径）；公司举例沿用既有泛化（内部系统名→被测系统、业务线A），未逐字同步；source_commit 盖章 755f133"
     },
     "usecase-challenger": {
-      "source_commit": "6e6ff99",
-      "projected_at": "2026-12-16",
-      "note": "2026-12-16 零风险档 SKILL 同步（预检13项/溯源/覆盖等价/快照）"
+      "source_commit": "755f133",
+      "projected_at": "2026-12-18",
+      "note": "2026-12-18 重投影：预检16项/告警当轮定性/零硬性轮次抽样/检查员可写启动＋骨架先落盘/闭包复核单代理/分片按时间阈值与超时按条数/round_drive·assertion_fix_apply·challenge_focus_gen 用法/cert_report_gen 严格落盘/交付必跑 cert_audit；公司案例泛化（业务名→某需求/某政策需求、TC 号与线名去掉）；precheck·challenger_preflight·cert_report_gen 属内部未随包；source_commit 盖章 755f133"
     },
     "usecase-defect-challenger": {
       "source_commit": "bc9bb31",
@@ -24,9 +24,9 @@
       "note": "12-07 竖排/横排双形态已同步"
     },
     "usecase-executor": {
-      "source_commit": "5cd8e46",
-      "projected_at": "2026-12-08",
-      "note": "12-08 补 BLOCKED 举证硬闸 + ledger_audit.py"
+      "source_commit": "6e650c6",
+      "projected_at": "2026-12-17",
+      "note": "2026-12-17 复核远端 0d161ce + 本地 12-17：已同步 0.0 菜单逻辑/cert_audit(0.7)；远端新增 6.75 虚假PASS禁令等公司化内容留在本体，通用副本既有通用化差异保留（diff≈155行），不逐字同步"
     },
     "usecase-external-compare": {
       "source_commit": "bc9bb31",
@@ -39,9 +39,9 @@
       "note": "总库 publish 门禁属内部接线，不投影；其余方法已同步"
     },
     "usecase-generator": {
-      "source_commit": "6e6ff99",
-      "projected_at": "2026-12-16",
-      "note": "2026-12-16 §0.0 gen_start 计时起步 + assemble_universal LF/墓碑计数修复同步"
+      "source_commit": "755f133",
+      "projected_at": "2026-12-18",
+      "note": "2026-12-18 重投影：起段增量指纹判/gen_fingerprint·brief_card 口径卡/分批按体量均衡/迁移重审分片/覆盖种子与断言强度两门/risk-id-align/生成段收段口径/单章 >20 条拆章；公司举例已泛化（行业政策词→某政策需求、充值→某需求）；precheck·brief_card·gen_fingerprint 属内部未随包；source_commit 盖章 755f133"
     },
     "usecase-history-cleanup": {
       "source_commit": "bc9bb31",
@@ -49,14 +49,14 @@
       "note": "11-26 统一同步基线"
     },
     "usecase-orchestrator": {
-      "source_commit": "0a9a237",
-      "projected_at": "2026-12-14",
-      "note": "2026-12-14 流水线提速三件套接线已同步（预检/3轮制/骨架/回写）"
+      "source_commit": "3dffc81",
+      "projected_at": "2026-12-17",
+      "note": "2026-12-17 重投影：验门增 cert_audit；副本与本体一致"
     },
     "usecase-pipeline": {
-      "source_commit": "6e6ff99",
-      "projected_at": "2026-12-16",
-      "note": "2026-12-16 SKILL 预检13项/零风险档 + assemble sA~sL 分章 + cert_gate 新旗标/内容校验同步；新增内部专用脚本与 12.24 runbook 未投影"
+      "source_commit": "755f133",
+      "projected_at": "2026-12-18",
+      "note": "2026-12-18 重投影：预检16项＋增量重审（gen_fingerprint）/零风险档改由内部运行手册承载（runbook 未随包）；随包脚本补 18 件（selftest 样例与注释里的公司举例已泛化：行业词→某示例/某需求，gate_all·snapshot 的内部组装脚本提示改为通用注记）；precheck·challenger_preflight·gen_fingerprint·brief_card·cert_report_gen 绑定内部物流词或内部绝对路径，未随包；source_commit 盖章 755f133"
     },
     "usecase-qc": {
       "source_commit": "99b8d8b",
@@ -67,10 +67,21 @@
       "source_commit": "99b8d8b",
       "projected_at": "2026-12-08",
       "note": "12-07 竖排/横排双形态已同步"
+    },
+    "menu-logic-organize": {
+      "source_commit": "3dffc81",
+      "projected_at": "2026-12-17",
+      "note": "2026-12-17 重投影：副本与本体一致（90882a8 菜单逻辑标准化后复核）"
     }
   },
   "excluded": {
     "lanhu-axure-pull": "绑定蓝湖/Axure 具体工具，不投影",
-    "lanhu-req-extract": "绑定蓝湖需求采集工具，不投影"
+    "lanhu-req-extract": "绑定蓝湖需求采集工具，不投影",
+    "jingtian-token": "公司专属（业务系统接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-arbitration-flow": "公司专属（业务系统接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-error-regression": "公司专属（业务系统接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-qa-kit": "公司专属（业务系统接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-waybill-record": "公司专属（业务系统接线与账号），不进通用手艺包；2026-12-17 远端合入时登记",
+    "tms-waybill-status-flow": "公司专属（业务系统接线与账号），不进通用手艺包；2026-12-17 远端合入时登记"
   }
 }

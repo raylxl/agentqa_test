@@ -1,0 +1,105 @@
+{
+  "at": "2026-12-11T03:34:42.369Z",
+  "ts": "039831",
+  "org": "总部",
+  "ids": {
+    "A": 92857,
+    "B": 92858,
+    "A2": 92859
+  },
+  "reqLog": [
+    {
+      "url": "addOrUpdate",
+      "method": "POST",
+      "body": "{\"quoteDetailContent\":null,\"orderType\":null,\"auditBy\":null,\"dateRange\":\"2040-08-19 至 2040-08-24\",\"endDate\":2229392059025,\"businessWhName\":null,\"warmLayer\":null,\"customerCode\":null,\"remark\":\"R11 EDIT\",\"specialAttributeName\":\"\",\"specialAttributes\":null,\"operateWhCode\":\"ZTOXA001\",\"settFlow\":360,\"modifyTime\":null,\"costName\":\"业务管理费\",\"detailModel\":\"TIER\",\"menuCode\":301,\"billingDimensionName\":\"\",\"quoteCode\":null,\"id\":null,\"modifyBy\":null,\"billingDimension\":null,\"quoteDetailList\":[{\"unitPrice\":12.3456,\"endValue\":100.5,\"detailModel\":\"TIER\",\"minPrice\":null,\"orderIndex\":1,\"beginValue\":0,\"maxPrice\":null,\"id\":null,\"quoteId\":null}],\"settFlowName\":\"总部收业务仓\",\"businessWhCode\":null,\"customerName\":null,\"orderTypeName\":null,\"createBy\":null,\"costCode\":\"W80\",\"createTime\":null,\"auditTime\":null,\"operateWhName\":\"西安直营仓\",\"warmLayerName\":null,\"auditStatus\":0,\"startDate\":2228960059025,\"quoteName\":\"B5M_未审_039831\"}"
+    },
+    {
+      "url": "addOrUpdate",
+      "method": "POST",
+      "body": "{\"quoteDetailContent\":null,\"orderType\":null,\"auditBy\":null,\"dateRange\":\"2040-08-29 至 2040-09-03\",\"endDate\":2230256060627,\"businessWhName\":null,\"warmLayer\":null,\"customerCode\":null,\"remark\":\"R11 EDIT\",\"specialAttributeName\":\"\",\"specialAttributes\":null,\"operateWhCode\":\"ZTOXA001\",\"settFlow\":360,\"modifyTime\":null,\"costName\":\"业务管理费\",\"detailModel\":\"TIER\",\"menuCode\":301,\"billingDimensionName\":\"\",\"quoteCode\":null,\"id\":null,\"modifyBy\":null,\"billingDimension\":null,\"quoteDetailList\":[{\"unitPrice\":12.3456,\"endValue\":100.5,\"detailModel\":\"TIER\",\"minPrice\":null,\"orderIndex\":1,\"beginValue\":0,\"maxPrice\":null,\"id\":null,\"quoteId\":null}],\"settFlowName\":\"总部收业务仓\",\"businessWhCode\":null,\"customerName\":null,\"orderTypeName\":null,\"createBy\":null,\"costCode\":\"W80\",\"createTime\":null,\"auditTime\":null,\"operateWhName\":\"西安直营仓\",\"warmLayerName\":null,\"auditStatus\":0,\"startDate\":2229824060627,\"quoteName\":\"B5M_已审_039831\"}"
+    },
+    {
+      "url": "audit",
+      "method": "POST",
+      "body": "{\"auditStatus\":1,\"auditIds\":[92858]}"
+    },
+    {
+      "url": "addOrUpdate",
+      "method": "POST",
+      "body": "{\"quoteDetailContent\":null,\"orderType\":null,\"auditBy\":null,\"dateRange\":\"2040-09-08 至 2040-09-13\",\"endDate\":2231120075216,\"businessWhName\":null,\"warmLayer\":null,\"customerCode\":null,\"remark\":\"R11 EDIT\",\"specialAttributeName\":\"\",\"specialAttributes\":null,\"operateWhCode\":\"ZTOXA001\",\"settFlow\":360,\"modifyTime\":null,\"costName\":\"业务管理费\",\"detailModel\":\"TIER\",\"menuCode\":301,\"billingDimensionName\":\"\",\"quoteCode\":null,\"id\":null,\"modifyBy\":null,\"billingDimension\":null,\"quoteDetailList\":[{\"unitPrice\":12.3456,\"endValue\":100.5,\"detailModel\":\"TIER\",\"minPrice\":null,\"orderIndex\":1,\"beginValue\":0,\"maxPrice\":null,\"id\":null,\"quoteId\":null}],\"settFlowName\":\"总部收业务仓\",\"businessWhCode\":null,\"customerName\":null,\"orderTypeName\":null,\"createBy\":null,\"costCode\":\"W80\",\"createTime\":null,\"auditTime\":null,\"operateWhName\":\"西安直营仓\",\"warmLayerName\":null,\"auditStatus\":0,\"startDate\":2230688075216,\"quoteName\":\"B5M_未审2_039831\"}"
+    },
+    {
+      "url": "audit",
+      "method": "POST",
+      "body": "{\"auditStatus\":2,\"auditIds\":[92859,92858]}"
+    }
+  ],
+  "uiMsgs": [
+    {
+      "url": "addOrUpdate",
+      "resp": "{\"code\":\"200\",\"data\":92857,\"requestId\":\"GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3063\",\"success\":true,\"debugInfo\":null,\"message\":\"操作成功\",\"timestamp\":1796960059,\"status\":true}"
+    },
+    {
+      "url": "addOrUpdate",
+      "resp": "{\"code\":\"200\",\"data\":92858,\"requestId\":\"GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3065\",\"success\":true,\"debugInfo\":null,\"message\":\"操作成功\",\"timestamp\":1796960060,\"status\":true}"
+    },
+    {
+      "url": "audit",
+      "resp": "{\"code\":\"200\",\"data\":true,\"requestId\":\"GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3067\",\"success\":true,\"debugInfo\":null,\"message\":\"操作成功\",\"timestamp\":1796960062,\"status\":true}"
+    },
+    {
+      "url": "addOrUpdate",
+      "resp": "{\"code\":\"200\",\"data\":92859,\"requestId\":\"GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3097\",\"success\":true,\"debugInfo\":null,\"message\":\"操作成功\",\"timestamp\":1796960075,\"status\":true}"
+    },
+    {
+      "url": "audit",
+      "resp": "{\"code\":\"200\",\"data\":true,\"requestId\":\"GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3103\",\"success\":true,\"debugInfo\":null,\"message\":\"操作成功\",\"timestamp\":1796960077,\"status\":true}"
+    }
+  ],
+  "log": [
+    {
+      "channel": "API",
+      "direction": "reject",
+      "req": {
+        "auditStatus": 2,
+        "auditIds": [
+          92859,
+          92858
+        ]
+      },
+      "resp": {
+        "code": "200",
+        "data": true,
+        "requestId": "GATEWAY_ZTOCC_SYS-0aa5b4b9-499155-3103",
+        "success": true,
+        "debugInfo": null,
+        "message": "操作成功",
+        "timestamp": 1796960077,
+        "status": true
+      },
+      "before": {
+        "A2": 0,
+        "B": 1
+      },
+      "after": {
+        "A2": 2,
+        "B": 1
+      }
+    }
+  ],
+  "created": [
+    {
+      "id": 92857,
+      "name": "B5M_未审_039831"
+    },
+    {
+      "id": 92858,
+      "name": "B5M_已审_039831"
+    },
+    {
+      "id": 92859,
+      "name": "B5M_未审2_039831"
+    }
+  ],
+  "leftover": []
+}

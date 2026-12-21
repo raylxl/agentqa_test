@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间线规范 v1.11，2026-11-25 立；含 v1.9 active_ms／v1.10 打点闸 A·C／v1.11 漏记映射与自动收口口径）
+r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间线规范 v1.12，2026-11-25 立；含 v1.9 active_ms／v1.10 打点闸 A·C／v1.11 漏记映射与自动收口口径／v1.12 并集合计与子代理归属）
 
 每个步骤都计时：技能开工第一步 begin、收工最后一步 end；净耗时由工具按底账自动算，禁手填、禁事后补造。
 
@@ -7,16 +7,18 @@ r"""timeline_mark.py — 阶段计时打点与时间线汇总（计时与时间�
   python timeline_mark.py begin  --id <册名> --phase <阶段码> [--round <轮次/回合标签>] [--run-id <账本run_id>]
                                   [--actor <技能名>] [--note …]
   python timeline_mark.py end    --id <册名> --phase <阶段码> --artifact <产出物绝对路径> --evidence <证据定位>
-                                  [--round …] [--run-id …] [--actor …] [--note …]
+                                  [--round …] [--run-id …] [--actor …] [--note …] [--children-file <file>]
       关闭该阶段进行中的段，自动算净耗时并打印 ⏱ 播报行（原样转述给用户），同时重出 {册名}_timeline.md
+      --children-file：每行 {"sid","title","round","role","ts"}，显式登记子会话（不受子代理包装区间过滤，按 id 取会话区间并入净耗时）
   python timeline_mark.py miss   --id <册名> --phase <码,码…> --reason <原因>
       漏记 / 生效前已完成的阶段如实申报 unknown（禁补造耗时）
   python timeline_mark.py status --id <册名> [--upto <阶段码>]
       各阶段状态：起而无终、必经段缺计时也未申报 → exit 1（验门用）
   python timeline_mark.py report --id <册名> [--force]   重出 {册名}_timeline.md 并打印汇总
   python timeline_mark.py compare --id <册名> --base <基线轮标签> --after <优化后轮标签>
-                                  [--tcs-base N] [--tcs-after M] [--target 30]
+                                  [--base-id <id> --after-id <id>] [--tcs-base N] [--tcs-after M] [--target 30]
       生成侧前后对比（规范第十六）：按 round 标签分组出「基线→优化后＋降幅」，前缀匹配（基线·第1问 归入 基线 轮），禁手填、禁跨轮累加
+      --base-id/--after-id：两条时间线分别加载（跨册名对比），合计按段区间并集去重
   python timeline_mark.py phases                        阶段码表
   python timeline_mark.py --selftest                   内置自测
 
@@ -90,6 +92,11 @@ SKILL_PHASE = {"lanhu-req-extract": ("lanhu",), "requirement-qa-loop": ("locate"
                "usecase-feedback-loop": ("feedback",), "usecase-defect-challenger": ("feedback",),
                "usecase-qc": ("qc",), "usecase-external-compare": ("compare",),
                "usecase-orchestrator": ("locate", "qa", "generate")}
+# 阶段 → 允许的技能集合（end --actor 校验；archive 无映射＝任何具名 actor 都会告警）
+PHASE_ACTORS = {}
+for _sk, _phs in SKILL_PHASE.items():
+    for _p in _phs:
+        PHASE_ACTORS.setdefault(_p, set()).add(_sk)
 
 
 # ───────── 时间 ─────────
@@ -178,21 +185,23 @@ def _activity_rows(sid, t_from, t_to, want):
 
 
 def turn_spans(rows):
-    """回合区间：turn_in 开、turn_out 合。没有 turn_in 的续跑回合（后台任务/子代理完成通知唤起）从上一回合结束起算；
-    上一回合没等到 turn_out（被打断）就收到新输入 → 只算到它最后一次工具时刻。返回 (区间, 进行中回合起点, 上一标记点)"""
-    spans, open_t, last_mark, last_post = [], None, None, None
+    """回合区间：turn_in 开、turn_out 合。没有 turn_in 的续跑回合只在期间有工具行时才从上一标记点起算（否则丢弃，
+    防去重失配的孤立 turn_out 造伪回合）；上一回合没等到 turn_out（被打断）就收到新输入 → 只算到它最后一次工具时刻。
+    返回 (区间, 进行中回合起点, 上一标记点)"""
+    spans, open_t, last_mark, last_post, saw_post = [], None, None, None, False
     for t, ev in rows:
         if ev == "turn_in":
             if open_t is not None:
                 spans.append((open_t, last_post if last_post and open_t < last_post <= t else open_t))
-            open_t, last_mark = t, t
+            open_t, last_mark, saw_post = t, t, False
         elif ev == "turn_out":
-            start = open_t if open_t is not None else last_mark
+            start = open_t if open_t is not None else (last_mark if saw_post else None)
             if start is not None and t >= start:
                 spans.append((start, t))
-            open_t, last_mark = None, t
+            open_t, last_mark, saw_post = None, t, False
         else:
             last_post = t
+            saw_post = True
     return spans, open_t, last_mark
 
 
@@ -215,20 +224,21 @@ def clusters(rows, gap=GAP_S):
     return out
 
 
-def opencode_spans(full_sid):
-    """OpenCode 子会话区间：<数据目录>/opencode.db 的 session_v2（parent_id=本会话，时间戳为 epoch ms）"""
-    if not full_sid:
-        return []
+def opencode_spans(full_sid=None, sid_exact=None):
+    """OpenCode 子会话区间：<数据目录>/opencode.db 的 session_v2（时间戳为 epoch ms）
+    parent_id=本会话（默认）；给 sid_exact 则按会话 id 精确取（--children-file 显式登记用）"""
     db = Path(os.environ.get("OPENCODE_DB") or
               (Path.home() / ".local" / "share" / "opencode" / "opencode.db"))
-    if not db.is_file():
+    if not db.is_file() or not (full_sid or sid_exact):
         return []
     out = []
     try:
         con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
         try:
             rows = con.execute(
-                "select time_created, time_updated from session_v2 where parent_id = ?", (full_sid,))
+                "select time_created, time_updated from session_v2 where id = ?" if sid_exact else
+                "select time_created, time_updated from session_v2 where parent_id = ?",
+                (sid_exact or full_sid,))
             for c, u in rows:
                 if not (c and u and u > c):
                     continue
@@ -273,26 +283,35 @@ def subagent_spans(full_sid, t_to):
     return out
 
 
-def evidence_spans(sids, t0, t1):
-    """sids＝{sid16: 完整会话id}；返回 (证据区间列表, 取数来源集合)。来源只记与 [t0,t1] 有交集的证据
+def evidence_spans(sids, t0, t1, children=()):
+    """sids＝{sid16: 完整会话id}；returns (证据区间列表, 取数来源集合)。来源只记与 [t0,t1] 有交集的证据
 
     回合证据回看 SNAP_S 秒：回合起点常早于段起点（一个回合里连做几段，或段开在回合中途），
     只按 [t0,t1] 取行会取不到 turn_in，长命令就会被退化成"工具时刻聚簇"少算（2026-12-10 修）。
+    children＝--children-file 显式登记的子会话 id：不受"创建早于 t0−60s 丢弃"限制，活动底账同样三路取。
     """
     spans, src = [], set()
     back = t0 - timedelta(seconds=SNAP_S)
-    for s, full in sorted(sids.items()):
+    hit = lambda iv: [x for x in iv if x[1] > t0 and x[0] < t1]
+
+    def add(s, sub, keep_early=False):
+        nonlocal spans, src
         rows = _activity_rows(s, back, t1, "span")
         sp, open_t, _ = turn_spans(rows)
         if open_t is not None:
             sp = sp + [(open_t, t1)]
         cl = clusters([(t, ev) for t, ev in rows if t >= t0])
-        sub = subagent_spans(full or s, t1)
-        hit = lambda iv: [x for x in iv if x[1] > t0 and x[0] < t1]
+        if not keep_early:          # 显式子会话豁免；宿主宽区间（线代理包装）早于段起点的不再铺满整段
+            sub = [x for x in sub if x[0] >= t0 - timedelta(seconds=60)]
         for name, iv in (("回合起止", sp), ("工具时刻", cl), ("子代理", sub)):
             if hit(iv):
                 src.add(name)
                 spans += hit(iv)
+
+    for s, full in sorted(sids.items()):
+        add(s, subagent_spans(full or s, t1))
+    for csid in children:
+        add(csid[:16], opencode_spans(sid_exact=csid) if csid.startswith("ses_") else [], keep_early=True)
     return spans, src
 
 
@@ -310,6 +329,19 @@ def union_ms(spans, t0, t1):
     if cur:
         total += cur[1] - cur[0]
     return int(total.total_seconds() * 1000)
+
+
+def union_totals(items):
+    """items=[(t0,t1,ms)] → (合计 ms, overlap_ms)：合计＝逐段净耗时−重叠（宁小勿大）；
+    重叠＝有净耗时各段区间时长之和−并集（net 不计的段不产生重复操作时间，不参与重叠）"""
+    raw = sum(int(m or 0) for _a, _b, m in items)
+    sp = [(a, b) for a, b, m in items if m and a and b and b > a]
+    if not sp:
+        return raw, 0
+    span_sum = int(sum((b - a).total_seconds() for a, b in sp) * 1000)
+    u = union_ms(sp, min(a for a, _b in sp), max(b for _a, b in sp))
+    ov = min(raw, max(0, span_sum - u))
+    return raw - ov, ov
 
 
 # ───────── 落位 ─────────
@@ -355,6 +387,11 @@ def timeline_dir(override=None):
 _BAD = re.compile(r'[\\/:*?"<>|\r\n\t]')
 
 
+def fold_tail(s):
+    """结尾 token 连续重复折叠为一次（如 …_二轮_二轮 → …_二轮）"""
+    return re.sub(r"([_\-])([^_\-]+)(?:\1\2)+$", r"\1\2", str(s))
+
+
 def norm_id(s):
     """归同名：去非法字符/空白，去尾部版本号（v3.3）与需求批次（11.30）——同一需求各阶段写法略异也落到同一份时间线"""
     s = re.sub(r"\s+", "", _BAD.sub("", str(s)))
@@ -365,11 +402,11 @@ def norm_id(s):
         if n == s:
             break
         s = n
-    return s
+    return fold_tail(s)
 
 
 def resolve_id(raw, tdir):
-    """返回 (落盘 id, 提示语列表)：已有归同名的时间线则沿用其 id"""
+    """返回 (落盘 id, 提示语列表)：已有归同名的时间线则沿用其 id；新 id 折叠结尾重复 token"""
     stem = _BAD.sub("", str(raw)).strip()
     if not stem:
         raise SystemExit("[RED] --id 不能为空")
@@ -378,7 +415,7 @@ def resolve_id(raw, tdir):
         hits = [p.name[:-len(SUF + ".jsonl")] for p in tdir.glob("*" + SUF + ".jsonl")
                 if norm_id(p.name[:-len(SUF + ".jsonl")]) == norm_id(stem)]
     if stem in hits or not hits:
-        return stem, []
+        return (stem if hits else fold_tail(stem)), []
     if len(hits) > 1:
         raise SystemExit("[RED] 有多份相近时间线，请沿用其中之一：`" + "`、`".join(hits) + "`")
     return hits[0], [f"已归并到既有时间线「{hits[0]}」（与「{stem}」视为同一需求）"]
@@ -504,11 +541,11 @@ def sid_seen(sid):
     return False
 
 
-def net_of(seg, data, now):
+def net_of(seg, data, now, children=()):
     """本段 agent 净操作毫秒数、取数来源：证据并集 − 本段内嵌套的其他阶段段"""
     sids = seg_sids(seg)
     t0 = parse_ts(seg["t0"])
-    spans, src = evidence_spans(sids, t0, now)
+    spans, src = evidence_spans(sids, t0, now, children)
     nested = []
     for s in data["closed"]:
         a, b = parse_ts(s["t0"]), parse_ts(s["t1"])
@@ -517,25 +554,53 @@ def net_of(seg, data, now):
     return max(0, union_ms(spans, t0, now) - union_ms(nested, t0, now)), src, sids
 
 
-def active_of(seg, now):
+def active_of(seg, now, children=()):
     """活跃时长：只取「工具调用聚簇」这一路（相邻 ≤180 秒），剔掉回合内的停顿/系统延迟。
     v1.9 立：净耗时（三路并集）仍是正本，活跃时长作**稳健下限**，用于降幅判定。"""
     t0 = parse_ts(seg["t0"])
-    total = 0
-    for s, _full in sorted(seg_sids(seg).items()):
+    cls = []
+    for s in sorted(set(list(seg_sids(seg)) + [c[:16] for c in children])):
         rows = _activity_rows(s, t0 - timedelta(seconds=SNAP_S), now, "span")
-        cl = clusters([(t, ev) for t, ev in rows if t >= t0])
-        total += union_ms(cl, t0, now)
-    return total
+        cls += clusters([(t, ev) for t, ev in rows if t >= t0])
+    return union_ms(cls, t0, now)
 
 
-def compute_end(rid, seg, data, now, phase, artifact, evidence, rnd, run_id, actor, note):
+def load_children(files, rnd):
+    """--children-file 每行 {"sid","title","round","role","ts"}；round 与当前轮不同则跳过（空 round 不跳）"""
+    out = []
+    for f in files or []:
+        try:
+            text = Path(f).read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                j = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(j, dict):
+                continue
+            cr = str(j.get("round") or "").strip()
+            cur = (rnd or "").strip()
+            # 登记方常写短标签（质疑轮1），时间线轮次带前缀（优化后·质疑轮1）→ 允许后缀匹配
+            if cr and cr != cur and not cur.endswith(cr):
+                continue
+            sid = str(j.get("sid") or "").strip()
+            if sid:
+                out.append(sid)
+    return list(dict.fromkeys(out))
+
+
+def compute_end(rid, seg, data, now, phase, artifact, evidence, rnd, run_id, actor, note, children=()):
     """end 的公共算法（end 命令与自动收口共用）→ (行, 说明)
     口径：执行轮＝起止墙钟；其余段有底账就按净耗时（宁小勿大，用户等待一律不计）；
     段内无底账＝如实标 unknown；墙钟只用于完全没有底账设施的宿主。"""
     t0 = parse_ts(seg["t0"])
     elapsed = int((now - t0).total_seconds() * 1000)
-    agent_ms, src, sids = net_of(seg, data, now)
+    agent_ms, src, sids = net_of(seg, data, now, children)
     why, extra = "", {}
     if phase == "run":
         kind, net = "wall", elapsed
@@ -552,7 +617,7 @@ def compute_end(rid, seg, data, now, phase, artifact, evidence, rnd, run_id, act
     else:
         kind, net = "wall", elapsed
         why = "宿主无计时底账，按起止墙钟计"
-    active = 0 if phase == "run" else active_of(seg, now)
+    active = 0 if phase == "run" else active_of(seg, now, children)
     row = close_row(rid, seg, now, kind, net, agent_ms, elapsed, src, artifact, evidence,
                     "；".join(x for x in (note, why) if x), extra, active=active)
     if rnd:
@@ -566,43 +631,58 @@ def compute_end(rid, seg, data, now, phase, artifact, evidence, rnd, run_id, act
 
 # ───────── 报告 ─────────
 def summarize(data):
-    per = {c: {"n": 0, "ms": 0, "agent": 0, "active": 0, "t0": None, "t1": None, "kinds": set(), "art": "", "ev": ""}
+    per = {c: {"n": 0, "ms": 0, "overlap_ms": 0, "agent": 0, "active": 0, "t0": None, "t1": None,
+               "kinds": set(), "art": "", "ev": ""}
            for c in PINDEX}
+    items = {c: [] for c in PINDEX}
     for s in data["closed"]:
         r, p = s["row_end"], per[s["phase"]]
         p["n"] += 1
-        p["ms"] += int(r.get("net_ms") or 0)
+        items[s["phase"]].append((parse_ts(s["t0"]), parse_ts(s["t1"]), int(r.get("net_ms") or 0)))
         p["agent"] += int(r.get("agent_ms") or r.get("net_ms") or 0)
         p["active"] += int(r.get("active_ms") or 0)
         p["t0"] = s["t0"] if p["t0"] is None else min(p["t0"], s["t0"])
         p["t1"] = s["t1"] if p["t1"] is None else max(p["t1"], s["t1"])
         p["kinds"].add(str(r.get("duration_kind")))
         p["art"], p["ev"] = r.get("artifact") or "", r.get("evidence") or ""
+    for c, p in per.items():
+        p["ms"], p["overlap_ms"] = union_totals(items[c])
     return per
 
 
 def build_md(rid, data, now):
     per = summarize(data)
     sh = lambda ts: ts[:19]                                   # 表内只列到秒；时区恒为北京时间
+    all_items = [(parse_ts(s["t0"]), parse_ts(s["t1"]),
+                  int((s.get("row_end") or {}).get("agent_ms") or (s.get("row_end") or {}).get("net_ms") or 0))
+                 for s in data["closed"]]
+    grand, grand_ov = union_totals(all_items)
     L = [f"# {rid} 时间线（各步骤耗时）", "",
          f"> 数据源：{rid}{SUF}.jsonl（只追加；本文件由 timeline_mark.py 派生，勿手改）· 口径正本：《计时与时间线规范》现行版（公司包\标准体系） · 生成 {fmt_dt(now)}",
          "> 净耗时（net）＝只计 agent 操作时间（主会话回合＋子代理运行），不含您思考、答复、等待的时间；"
          "执行轮（wall）＝从开始测试到本轮收尾的起止时间。", "",
          "## 一、分阶段汇总", "",
-         "| 段 | 阶段 | 开始 | 结束 | 耗时 | 口径 | 段数 | 证据（最近一段） |",
-         "| --- | --- | --- | --- | --- | --- | ---: | --- |"]
+         "| 段 | 阶段 | 开始 | 结束 | 耗时 | 重叠 | 口径 | 段数 | 证据（最近一段） |",
+         "| --- | --- | --- | --- | --- | --- | --- | ---: | --- |"]
     for code, no, name, _req in PHASES:
         p = per[code]
         un = [u for u in data["unknown"] if u["phase"] == code]
         if p["n"]:
             L.append(f"| {no} | {name} | {sh(p['t0'])} | {sh(p['t1'])} | {fmt_dur(p['ms'])} | "
-                     f"{'/'.join(sorted(p['kinds']))} | {p['n']} | {(p['ev'] or '—').replace('|', '／')} |")
+                     f"{fmt_dur(p['overlap_ms'])} | {'/'.join(sorted(p['kinds']))} | {p['n']} | "
+                     f"{(p['ev'] or '—').replace('|', '／')} |")
         elif un:
-            L.append(f"| {no} | {name} | — | — | 未计时 | unknown | 0 | 已申报 {len(un)} 次（见三） |")
-    grand = sum(p["agent"] for p in per.values())
+            L.append(f"| {no} | {name} | — | — | 未计时 | — | unknown | 0 | 已申报 {len(un)} 次（见三） |")
+    if data["closed"]:
+        ts_all = [t for t in ([parse_ts(s["t0"]) for s in data["closed"]] + [parse_ts(s["t1"]) for s in data["closed"]])
+                  if t]
+        if ts_all:
+            L.append(f"| 合计 | — | {sh(fmt_dt(min(ts_all)))} | {sh(fmt_dt(max(ts_all)))} | {fmt_dur(grand)} | "
+                     f"{fmt_dur(grand_ov)} | — | {len(data['closed'])} | — |")
     runwall = sum(p["ms"] for p, c in zip(per.values(), PINDEX) if c == "run")
     L += ["", f"**agent 净操作合计：{fmt_dur(grand)}**（其中执行轮按起止墙钟计为 {fmt_dur(runwall)}；"
-          "跨段之间您思考、答复、等待的时间不计）", "", "## 二、逐段明细", "",
+          "跨段之间您思考、答复、等待的时间不计"
+          + (f"；段间重叠 {fmt_dur(grand_ov)} 已按并集去重" if grand_ov else "") + "）", "", "## 二、逐段明细", "",
           "| 阶段 | 轮次/回合 | 开始 | 结束 | 耗时 | 活跃时长 | agent 净操作 | 取数来源 | 产出物 | 证据 |",
           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for s in sorted(data["closed"], key=lambda s: s["t0"]):
@@ -677,10 +757,13 @@ def seg_ms(s):
 
 def print_cumulative(rid, data, phase):
     closed = data["closed"]
+    items = lambda ss: [(parse_ts(s["t0"]), parse_ts(s["t1"]), seg_ms(s)) for s in ss]
     n = len([s for s in closed if s["phase"] == phase])
-    tot = sum(seg_ms(s) for s in closed if s["phase"] == phase)
-    grand = sum(seg_ms(s) for s in closed)
-    print(f"   本阶段累计 {n} 段 · {fmt_dur(tot)}；全流程 agent 净操作合计 {fmt_dur(grand)}（时间线：{rid}{SUF}.md）")
+    tot, _ = union_totals(items([s for s in closed if s["phase"] == phase]))
+    grand, ov = union_totals(items(closed))      # 合计取并集，与 report md 同一口径
+    print(f"   本阶段累计 {n} 段 · {fmt_dur(tot)}；全流程 agent 净操作合计 {fmt_dur(grand)}"
+          + (f"（段间重叠 {fmt_dur(ov)} 已按并集去重）" if ov else "")
+          + f"（时间线：{rid}{SUF}.md）")
 
 
 # ───────── 生成侧前后对比（规范第十六，2026-12-10 立） ─────────
@@ -696,15 +779,19 @@ def _seg_round(s):
 
 
 def round_table(data, tag):
-    """→ {阶段码: {"n": 段数, "ms": 净耗时}}；取 round 等于 tag 或以「tag·」开头的已收口段
-    （§十六.3 v1.8 组合标签：基线·第1问 归入 基线 轮；拼写不符仍查不到；禁按阶段累加混轮）"""
-    per = {c: {"n": 0, "ms": 0} for c in PINDEX}
+    """→ {阶段码: {"n": 段数, "ms": 净耗时(并集), "overlap_ms": 重叠, "spans": [(t0,t1,ms)]}}；
+    取 round 等于 tag 或以「tag·」开头的已收口段（§十六.3 v1.8 组合标签：基线·第1问 归入 基线 轮；
+    拼写不符仍查不到；禁按阶段累加混轮；合计取区间并集去重）"""
+    per = {c: {"n": 0, "ms": 0, "overlap_ms": 0, "spans": []} for c in PINDEX}
     for s in data["closed"]:
         r = _seg_round(s)
         if not (r == tag or r.startswith(tag + "·")):
             continue
-        per[s["phase"]]["n"] += 1
-        per[s["phase"]]["ms"] += seg_ms(s)
+        p = per[s["phase"]]
+        p["n"] += 1
+        p["spans"].append((parse_ts(s["t0"]), parse_ts(s["t1"]), seg_ms(s)))
+    for p in per.values():
+        p["ms"], p["overlap_ms"] = union_totals(p["spans"])
     return per
 
 
@@ -738,11 +825,22 @@ def active_table(data, tags):
 
 
 def cmd_compare(a):
-    """生成侧前后对比：按 round 标签分组，出「基线→优化后＋降幅」，禁手填、禁跨轮累加"""
-    rid, path = load(a.id, a.dir)
-    data = segments(read_rows(path))
+    """生成侧前后对比：按 round 标签分组，出「基线→优化后＋降幅」，禁手填、禁跨轮累加。
+    支持 --base-id/--after-id 分别加载两条时间线（跨册名对比，替代单一 --id）"""
+    bid, aid = (getattr(a, "base_id", "") or "").strip(), (getattr(a, "after_id", "") or "").strip()
+    if bid or aid:
+        rid_b, path_b = load(bid or a.id, a.dir)
+        rid_a, path_a = load(aid or a.id, a.dir)
+    else:
+        if not (getattr(a, "id", "") or "").strip():
+            print("[RED] compare 需要 --id，或用 --base-id 与 --after-id 分别指定两条时间线")
+            return 2
+        rid_b, path_b = load(a.id, a.dir)
+        rid_a, path_a = rid_b, path_b
+    rid = rid_b if rid_b == rid_a else f"{rid_b} → {rid_a}"
+    data_b, data_a = segments(read_rows(path_b)), segments(read_rows(path_a))
     base, after = (a.base or "").strip(), (a.after or "").strip()
-    tb, ta = round_table(data, base), round_table(data, after)
+    tb, ta = round_table(data_b, base), round_table(data_a, after)
     if not any(v["n"] for v in tb.values()):
         print(f"[RED] 基线轮「{base}」没有任何已收口段：先按 --round \"{base}\"（无子轮）或 \"{base}·<子轮>\"（如 {base}·第1问）打基线，或核对标签拼写。")
         return 2
@@ -750,11 +848,11 @@ def cmd_compare(a):
         print(f"[RED] 优化后轮「{after}」没有任何已收口段：先跑优化后轮并打点（\"{after}\" 或 \"{after}·<子轮>\"），或核对标签拼写。")
         return 2
     yellow, red, notes = [], [], []
-    un = {u["phase"] for u in data["unknown"]}
+    un = {u["phase"] for u in data_b["unknown"] + data_a["unknown"]}
     rows = []
     for name, codes in GROUPS + [("环节合计", ALL6)]:
-        b = sum(tb[c]["ms"] for c in codes)
-        v = sum(ta[c]["ms"] for c in codes)
+        b, _ovb = union_totals([x for c in codes for x in tb[c]["spans"]])
+        v, _ova = union_totals([x for c in codes for x in ta[c]["spans"]])
         nb = sum(tb[c]["n"] for c in codes)
         nv = sum(ta[c]["n"] for c in codes)
         miss = [c for c in codes if (tb[c]["n"] == 0) != (ta[c]["n"] == 0)]   # 一轮有一轮无＝不对称
@@ -768,8 +866,9 @@ def cmd_compare(a):
         rows.append((name + tag, nb, b, nv, v, pct_cut(b, v), miss))
     tcs_b, tcs_a = a.tcs_base or 0, a.tcs_after or 0
     print(f"📊 采集生成前后对比 · {rid} · 基线「{base}」→ 优化后「{after}」")
-    print(f"   口径：净耗时（net＝agent 净操作，用户等待不计）；数据源 {rid}{SUF}.jsonl；"
-          f"按 round 标签分组，禁跨轮累加")
+    srcs = (f"{rid_b}{SUF}.jsonl" if rid_b == rid_a else f"{rid_b}{SUF}.jsonl → {rid_a}{SUF}.jsonl")
+    print(f"   口径：净耗时（net＝agent 净操作，用户等待不计）；数据源 {srcs}；"
+          f"按 round 标签分组，禁跨轮累加（段重叠按并集去重）")
     print()
     print("▼ 以下表可整块粘进《采集生成记录》（耗时栏禁手改；优化内容/卡点由人填）")
     print()
@@ -806,10 +905,14 @@ def cmd_compare(a):
     else:
         print(f"结论：环节合计 {fmt_dur(total[2])} → {fmt_dur(total[4])}，降幅 {fmt_cut(total[5])}"
               f"（判定口径={jname} {fmt_cut(judge)}）")
-    ab, aa = active_table(data, base), active_table(data, after)
+    ab, aa = active_table(data_b, base), active_table(data_a, after)
     tb_a = sum(ab[c] for c in ALL6)
     ta_a = sum(aa[c] for c in ALL6)
     print(f"活跃时长（工具聚簇·稳健下限）：{fmt_dur(tb_a)} → {fmt_dur(ta_a)}，降幅 {fmt_cut(pct_cut(tb_a, ta_a))}")
+    ov_b_all = union_totals([x for c in ALL6 for x in tb[c]["spans"]])[1]
+    ov_a_all = union_totals([x for c in ALL6 for x in ta[c]["spans"]])[1]
+    if ov_b_all or ov_a_all:
+        notes.append(f"段重叠已按并集去重（overlap_ms）：基线 {fmt_dur(ov_b_all)}、优化后 {fmt_dur(ov_a_all)}")
     for y in dict.fromkeys(yellow):
         print(f"[黄] {y}")
     for n in dict.fromkeys(notes):
@@ -845,6 +948,12 @@ def cmd_begin(a):
         _, open_t, _ = turn_spans(_activity_rows(c_sid, now - timedelta(seconds=SNAP_S), now, "span"))
         if open_t is not None:
             t0, snapped = open_t, True
+    snap0 = t0
+    ends = [e for e in (parse_ts(s["t1"]) for s in data["closed"]) if e]
+    if ends:                                     # 段不重叠：回吸后的起点不早于本时间线最晚已收口段结束，且不超过 now
+        t0 = min(now, max(t0, max(ends)))
+        if snapped and t0 != snap0:
+            snapped = False
     row = base_row(rid, a.phase, a.actor)
     row["ts"] = fmt_dt(t0)                       # 回吸起点必须落账：段计时只认 row["ts"]（segments 取 t0），否则 SNAP_S 是死代码
     row.update({"event": a.phase + "_start", "duration_kind": "wall" if a.phase == "run" else "net",
@@ -857,6 +966,10 @@ def cmd_begin(a):
 
 
 def cmd_end(a):
+    art = str(getattr(a, "artifact", "") or "")
+    if not art or not Path(art).is_file():
+        print(f"[RED] 产出物不存在：{art or '（空）'}——end 必须指向已落盘的产出（无产出的段用 miss 如实申报）")
+        return 1
     rid, path = load(a.id, a.dir)
     data = segments(read_rows(path))
     seg = next((s for s in data["open"] if s["phase"] == a.phase), None)
@@ -866,7 +979,10 @@ def cmd_end(a):
     now = now_dt()
     t0 = parse_ts(seg["t0"])
     elapsed_s = (now - t0).total_seconds() if t0 else 999
-    probe = compute_end(rid, seg, data, now, a.phase, a.artifact, a.evidence, a.round, a.run_id, a.actor, a.note)
+    cur_round = (a.round or seg["row"].get("round") or "").strip()
+    children = load_children(getattr(a, "children_file", []) or [], cur_round)
+    probe = compute_end(rid, seg, data, now, a.phase, a.artifact, a.evidence, a.round, a.run_id, a.actor, a.note,
+                        children)
     row, why = probe
     # 闸 A（v1.10）：0 秒假段拒收——begin/end 同命令或漏打点，区间内无任何底账
     if a.phase != "run" and elapsed_s < 3 and not int(row.get("agent_ms") or 0) and not getattr(a, "force_short", False):
@@ -875,6 +991,19 @@ def cmd_end(a):
         return 2
     if a.phase != "run" and elapsed_s < 3 and not int(row.get("agent_ms") or 0) and getattr(a, "force_short", False):
         row["note"] = (row.get("note") or "") + "〔--force-short：短段且无底账，按墙钟计，人工确认〕"
+    # 收段校验（v1.12）：产出晚于收段只告警仍记录；actor 不在阶段允许集合只告警仍记录
+    try:
+        mt = datetime.fromtimestamp(Path(art).stat().st_mtime, BJ).replace(microsecond=0)
+    except OSError:
+        mt = None
+    if mt and mt > now + timedelta(seconds=2):
+        print(f"[RED] 产出晚于收段：{art} 修改时间 {fmt_dt(mt)} 晚于收段 {fmt_dt(now)}（仍记录）")
+        row["note"] = "；".join(x for x in (row.get("note"), f"产出晚于收段（mtime {fmt_dt(mt)}）") if x)
+    act = str(row.get("actor") or "").strip()
+    allowed = PHASE_ACTORS.get(a.phase, set())
+    if act and act not in allowed:
+        print(f"[WARN] actor「{act}」不是「{tag_of(a.phase, row.get('round'))}」允许的技能"
+              f"（允许：{'／'.join(sorted(allowed)) or '无'}；仍记录）")
     append_row(path, row)
     data = segments(read_rows(path))
     ok, md = refresh_md(rid, data)
@@ -909,7 +1038,7 @@ def cmd_miss(a):
     data = segments(read_rows(path))
     refresh_md(rid, data)
     print("已申报未计时（unknown）：" + "、".join(tag_of(c, "") for c in codes) + f"｜原因：{a.reason}")
-    print(f"   全流程 agent 净操作合计 {fmt_dur(sum(seg_ms(s) for s in data['closed']))}（时间线：{rid}{SUF}.md）")
+    print(f"   全流程 agent 净操作合计 {fmt_dur(union_totals([(parse_ts(s['t0']), parse_ts(s['t1']), seg_ms(s)) for s in data['closed']])[0])}（时间线：{rid}{SUF}.md）")
     return 0
 
 
@@ -958,6 +1087,21 @@ def cmd_status(a):
                    if s["phase"] == "qa" and not ((s.get("row_end") or {}).get("round") or "").strip()]
     if qa_no_round:
         warn.append(f"qa 有 {len(qa_no_round)} 段未带 --round，无法按批对账（答疑应每问/每批一段）")
+    # 段重叠（v1.12）：只告警不改退出码；嵌套子段/并行属预期，逐对列出重叠秒数
+    cs_all = sorted(data["closed"], key=lambda s: s["t0"])
+    for i, s1 in enumerate(cs_all):
+        a0, a1 = parse_ts(s1["t0"]), parse_ts(s1["t1"])
+        if not (a0 and a1):
+            continue
+        for s2 in cs_all[i + 1:]:
+            b0, b1 = parse_ts(s2["t0"]), parse_ts(s2["t1"])
+            if not (b0 and b1) or b0 >= a1:
+                continue
+            ov = int((min(a1, b1) - max(a0, b0)).total_seconds())
+            if ov > 0:
+                print(f"  [WARN] 重叠：{tag_of(s1['phase'], _seg_round(s1))} {s1['t0'][:19]}~{s1['t1'][:19]} 与 "
+                      f"{tag_of(s2['phase'], _seg_round(s2))} {s2['t0'][:19]}~{s2['t1'][:19]} 重叠 {ov} 秒"
+                      f"（合计按并集去重）")
     for w in sorted(set(warn)):
         print(f"  ⚠ {w}")
     # 闸 C（v1.10）：子轮次对账——阶段级“已计时”不能掩盖子轮缺失
@@ -969,7 +1113,7 @@ def cmd_status(a):
             if not any(x == r or x.startswith(r + "·") for x in rounds):
                 red.append(f"子轮「{r}」没有任何计时段（阶段可能已计时，但该子轮缺）"
                            + ("" if miss_n else "；漏记用 miss 申报"))
-    print(f"  全流程 agent 净操作合计 {fmt_dur(sum(seg_ms(s) for s in data['closed']))}"
+    print(f"  全流程 agent 净操作合计 {fmt_dur(union_totals([(parse_ts(s['t0']), parse_ts(s['t1']), seg_ms(s)) for s in data['closed']])[0])}"
           f"（已计时 {sum(1 for p in PHASES if any(s['phase'] == p[0] for s in data['closed']))} 个阶段；时间线：{path.with_suffix('.md').name}）")
     if red:
         for r in red:
@@ -1035,7 +1179,8 @@ def selftest():
     eq("归同名·字母V不算版本", norm_id("TestV2"), "TestV2")
     # ③ 端到端：临时目录＋注入时钟＋合成底账/子代理元数据
     tmp = Path(tempfile.mkdtemp(prefix="tl_selftest_"))
-    old = {k: os.environ.get(k) for k in ("TIMELINE_DIR", "TIMELINE_ACTIVITY", "ZCODE_HOME", "ZCODE_SESSION_ID")}
+    old = {k: os.environ.get(k) for k in ("TIMELINE_DIR", "TIMELINE_ACTIVITY", "ZCODE_HOME", "ZCODE_SESSION_ID",
+                                          "OPENCODE_DB")}
     try:
         act = tmp / "act"
         act.mkdir()
@@ -1055,8 +1200,17 @@ def selftest():
             d.mkdir(parents=True)
             (d / "metadata.json").write_text(json.dumps({"parentSessionId": sid_full, "status": status,
                                                          "createdAt": c, "completedAt": e}), encoding="utf-8")
-        args = lambda **kw: argparse.Namespace(**kw)
         global _NOW
+
+        def art(name):
+            """造一个真实产出文件：end 现在校验产出存在；mtime 设成略早于收段，避开"晚于收段"告警"""
+            p = tmp / "artifacts" / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("selftest", encoding="utf-8")
+            ts = ((_NOW or now_dt()) - timedelta(seconds=10)).timestamp()
+            os.utime(str(p), (ts, ts))
+            return str(p)
+        args = lambda **kw: argparse.Namespace(**kw)
         # 生成段：回合 10:00~10:10 ＋（用户间隔到 10:30 不计）回合 10:30~10:40 ＋ 子代理 10:35~10:55（回合结束后仍在跑）
         _NOW = D(10)
         cmd_begin(args(id="示例需求 11.30", phase="generate", round="", run_id="", actor="usecase-generator", note="", artifact="", dir=""))
@@ -1064,7 +1218,7 @@ def selftest():
         log(D(10, 30), "turn_in"); log(D(10, 31), "post"); log(D(10, 40), "turn_out")
         sub("x1", "2026-11-25T02:35:00.000Z", "2026-11-25T02:55:00.000Z")      # 10:35~10:55 北京时间
         _NOW = D(11)
-        rc = cmd_end(args(id="示例需求", phase="generate", artifact="示例产物/示例需求_v1.md", evidence="assemble 全绿·100 条",
+        rc = cmd_end(args(id="示例需求", phase="generate", artifact=art("示例需求_v1.md"), evidence="assemble 全绿·100 条",
                           round="", run_id="", actor="", note="", dir=""))
         eq("端到端·end 退出码", rc, 0)
         eq("端到端·归并到既有 id", (tmp / "out" / "示例需求 11.30_timeline.jsonl").exists(), True)
@@ -1077,7 +1231,7 @@ def selftest():
         _NOW = D(14)
         cmd_begin(args(id="示例需求", phase="run", round="示例-R1", run_id="R1", actor="", note="", artifact="", dir=""))
         _NOW = D(14, 30)
-        cmd_end(args(id="示例需求", phase="run", artifact="示例产物/账本.jsonl", evidence="run_start/run_end 批次行",
+        cmd_end(args(id="示例需求", phase="run", artifact=art("账本.jsonl"), evidence="run_start/run_end 批次行",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("执行轮·墙钟", (ev[-1]["duration_kind"], ev[-1]["net_ms"]), ("wall", 30 * 60 * 1000))
@@ -1092,7 +1246,7 @@ def selftest():
         eq("自动收口·净耗时（只算到 16:05）", ev[-2]["net_ms"], 5 * 60 * 1000)
         _NOW = D(17, 3)
         log(D(17), "turn_in"); log(D(17, 1), "post"); log(D(17, 2), "turn_out")
-        cmd_end(args(id="示例需求", phase="qa", artifact="示例产物/理解说明.md", evidence="闭环表第2项",
+        cmd_end(args(id="示例需求", phase="qa", artifact=art("理解说明.md"), evidence="闭环表第2项",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("第2问·净耗时（回合 17:00~17:02；窗口外的子代理不计入来源）", (ev[-1]["net_ms"], set(ev[-1]["sources"].split("＋"))),
@@ -1105,10 +1259,10 @@ def selftest():
         cmd_begin(args(id="示例需求", phase="specgate", round="", run_id="", actor="", note="", artifact="", dir=""))
         log(D(19, 10), "turn_in"); log(D(19, 15), "turn_out")
         _NOW = D(19, 15)
-        cmd_end(args(id="示例需求", phase="specgate", artifact="示例产物/保真报告.md", evidence="红清单清零",
+        cmd_end(args(id="示例需求", phase="specgate", artifact=art("保真报告.md"), evidence="红清单清零",
                      round="", run_id="", actor="", note="", dir=""))
         _NOW = D(19, 16)
-        cmd_end(args(id="示例需求", phase="prep", artifact="示例产物/specs.json", evidence="阶段〇双绿",
+        cmd_end(args(id="示例需求", phase="prep", artifact=art("specs.json"), evidence="阶段〇双绿",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("嵌套扣除·准备段净耗时（证据 19:00~19:15 共 15 分钟 − 保真门 5 分钟）", ev[-1]["net_ms"], 10 * 60 * 1000)
@@ -1118,7 +1272,7 @@ def selftest():
         cmd_begin(args(id="示例需求", phase="qa", round="第3问", run_id="", actor="", note="", artifact="", dir=""))
         log(D(21, 0, 30), "post")
         _NOW = D(21, 2)
-        cmd_end(args(id="示例需求", phase="qa", artifact="示例产物/理解说明.md", evidence="闭环表第3项",
+        cmd_end(args(id="示例需求", phase="qa", artifact=art("理解说明.md"), evidence="闭环表第3项",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("孤立一次工具调用·至少 1 秒", ev[-1]["net_ms"], 1000)
@@ -1126,7 +1280,7 @@ def selftest():
         _NOW = D(22)
         cmd_begin(args(id="示例需求", phase="challenge", round="质疑轮1", run_id="", actor="", note="", artifact="", dir=""))
         _NOW = D(23)
-        cmd_end(args(id="示例需求", phase="challenge", artifact="示例产物/违例清单.md", evidence="违例清单 K 条",
+        cmd_end(args(id="示例需求", phase="challenge", artifact=art("违例清单.md"), evidence="违例清单 K 条",
                      round="", run_id="", actor="", note="", dir=""))
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
         eq("段内无底账·标 unknown 不按墙钟", (ev[-1]["duration_kind"], ev[-1].get("endKind"), ev[-1].get("net_ms")),
@@ -1136,7 +1290,7 @@ def selftest():
         _NOW = D(23)
         cmd_begin(args(id="示例需求", phase="deliver", round="", run_id="", actor="", note="", artifact="", dir=""))
         _NOW = D(23, 5)
-        cmd_end(args(id="示例需求", phase="deliver", artifact="示例产物/册.xlsx", evidence="三格式差异=0",
+        cmd_end(args(id="示例需求", phase="deliver", artifact=art("册.xlsx"), evidence="三格式差异=0",
                      round="", run_id="", actor="", note="", dir=""))
         os.environ["ZCODE_SESSION_ID"] = sid_full
         ev = [json.loads(x) for x in (tmp / "out" / "示例需求 11.30_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -1228,15 +1382,167 @@ def selftest():
         # 闸 A：0 秒假段拒收（begin/end 同命令）
         _NOW = D(23, 30)
         cmd_begin(args(id="示例需求", phase="qa", round="闸A", run_id="", actor="", note="", artifact="", dir=""))
-        rc = cmd_end(args(id="示例需求", phase="qa", round="闸A", artifact="示例产物/x.md", evidence="闸A",
+        rc = cmd_end(args(id="示例需求", phase="qa", round="闸A", artifact=art("x.md"), evidence="闸A",
                           run_id="", actor="", note="", dir=""))
         eq("闸A·0秒假段拒收", rc, 2)
-        rc = cmd_end(args(id="示例需求", phase="qa", round="闸A", artifact="示例产物/x.md", evidence="闸A",
+        rc = cmd_end(args(id="示例需求", phase="qa", round="闸A", artifact=art("x.md"), evidence="闸A",
                           run_id="", actor="", note="", dir="", force_short=True))
         eq("闸A·--force-short 放行", rc, 0)
         # 闸 C：子轮次对账
         eq("闸C·缺子轮→红", cmd_status(args(id="示例需求", upto="", dir="", expect_rounds="闸A,不存在的子轮")), 1)
         eq("闸C·子轮齐→绿", cmd_status(args(id="示例需求", upto="", dir="", expect_rounds="闸A")), 0)
+
+        # ── v1.12（2026-12-18）────────────────────────────────
+        def pr(f, tid, ph, rnd, t0, t1, mins):
+            for ev, t in (("start", t0), ("end", t1)):
+                r = {"timeline_id": tid, "phase": ph, "label": PNAME[ph], "event": ph + "_" + ev,
+                     "ts": fmt_dt(t), "duration_kind": "net", "actor": "selftest", "round": rnd,
+                     "artifact": "a", "evidence": "e"}
+                if ev == "end":
+                    r.update({"net_ms": mins * 60000, "agent_ms": mins * 60000})
+                append_row(f, r)
+
+        # ⑩ 段不重叠：回吸后的起点被上一段收口时刻顶住
+        ndir = tmp / "new"
+        _NOW = D(8)
+        cmd_begin(args(id="不重叠示例", phase="generate", round="", run_id="", actor="", note="", artifact="", dir=str(ndir)))
+        log(D(8), "turn_in"); log(D(8, 1), "post"); log(D(8, 2), "turn_out")
+        _NOW = D(8, 5)
+        cmd_end(args(id="不重叠示例", phase="generate", artifact=art("叠前.md"), evidence="e",
+                     round="", run_id="", actor="", note="", dir=str(ndir)))
+        log(D(8, 4), "turn_in")                     # 本回合早于上一段收口（8:05）开始
+        _NOW = D(8, 10)
+        cmd_begin(args(id="不重叠示例", phase="qa", round="", run_id="", actor="", note="", artifact="", dir=str(ndir)))
+        _NOW = D(8, 12)
+        cmd_end(args(id="不重叠示例", phase="qa", artifact=art("叠后.md"), evidence="e",
+                     round="", run_id="", actor="", note="", dir=str(ndir)))
+        ev = [json.loads(x) for x in (ndir / "不重叠示例_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
+        eq("段不重叠·begin 起点不早于上一段收口",
+           [r["ts"] for r in ev if r["event"] == "qa_start"][-1], fmt_dt(D(8, 5)))
+
+        # ⑪ 合计取区间并集：summarize / report md / status 告警 / compare 跨阶段重叠
+        sdir = tmp / "union"
+        sdir.mkdir()
+        sid_sum = "并集摘要"
+        pr(sdir / (sid_sum + SUF + ".jsonl"), sid_sum, "qa", "基线", D(9), D(9, 10), 10)
+        pr(sdir / (sid_sum + SUF + ".jsonl"), sid_sum, "qa", "基线·第2问", D(9, 5), D(9, 15), 10)
+        dsum = segments(read_rows(sdir / (sid_sum + SUF + ".jsonl")))
+        qa = summarize(dsum)["qa"]
+        eq("并集合计·qa 两段各 10 分叠 5 分 → 合计 15 分、重叠 5 分",
+           (qa["ms"], qa["overlap_ms"]), (15 * 60000, 5 * 60000))
+        eq("并集合计·net=0 的段不参与重叠",
+           union_totals([(D(9), D(9, 10), 600000), (D(9), D(9, 10), 0)]), (600000, 0))
+        mdsum = build_md(sid_sum, dsum, D(9, 20))
+        eq("并集合计·report md 分阶段汇总含「重叠」列", ("| 耗时 | 重叠 |" in mdsum and "5分0秒" in mdsum,), (True,))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc_st = cmd_status(args(id=sid_sum, upto="", dir=str(sdir)))
+        eq("并集合计·status 重叠段对打印 [WARN] 重叠 且退出码不变",
+           (rc_st, "[WARN] 重叠" in buf.getvalue()), (0, True))
+        udir = tmp / "union2"
+        udir.mkdir()
+        cid3 = "并集对比"
+        pr(udir / (cid3 + SUF + ".jsonl"), cid3, "challenge", "基线", D(8), D(8, 10), 10)
+        pr(udir / (cid3 + SUF + ".jsonl"), cid3, "deliver", "基线", D(8, 10), D(8, 20), 10)
+        pr(udir / (cid3 + SUF + ".jsonl"), cid3, "challenge", "优化后", D(9), D(9, 10), 10)
+        pr(udir / (cid3 + SUF + ".jsonl"), cid3, "deliver", "优化后", D(9, 8), D(9, 20), 12)   # 与质疑段叠 2 分
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = cmd_compare(args(id=cid3, actor="", dir=str(udir), base="基线", after="优化后",
+                                  tcs_base=0, tcs_after=0, target=0))
+        out = buf.getvalue()
+        eq("并集合计·compare 复核交付段 22→20 分且 overlap 显示 2 分",
+           (rc, "| 复核交付段 | 2 | 20分0秒 | 2 | 20分0秒 |" in out, "2分0秒" in out), (0, True, True))
+
+        # ⑫ 子代理归属：早于段起点−60s 的宽区间丢弃；--children-file 显式登记不受限且含活跃
+        cdb = tmp / "opencode.db"
+        con = sqlite3.connect(str(cdb))
+        con.execute("create table session_v2(id text, title text, parent_id text, time_created integer, time_updated integer)")
+        con.execute("insert into session_v2 values(?,?,?,?,?)",
+                    ("ses_selftest_child1", "检查员A", None, int(D(5).timestamp() * 1000), int(D(7, 20).timestamp() * 1000)))
+        con.execute("insert into session_v2 values(?,?,?,?,?)",
+                    ("ses_selftest_child2", "检查员B", None, int(D(7, 5).timestamp() * 1000), int(D(7, 9).timestamp() * 1000)))
+        con.commit(); con.close()
+        os.environ["OPENCODE_DB"] = str(cdb)
+        sub("wide", "2026-11-24T21:30:00.000Z", "2026-11-25T00:00:00.000Z")       # 05:30~08:00 包装区间
+        with io.open(str(act / "agent_activity.jsonl"), "a", encoding="utf-8", newline="\n") as f:
+            for ts, evv in ((D(7, 10), "turn_in"), (D(7, 12), "post"), (D(7, 15), "turn_out"), (D(7, 25), "post")):
+                f.write(json.dumps({"ts": fmt_dt(ts), "event": evv, "tool": "Bash", "fp": "",
+                                    "sid": "ses_selftest_chi"}, ensure_ascii=False) + "\n")
+        cfile = tmp / "children.jsonl"
+        cfile.write_text("\n".join([
+            json.dumps({"sid": "ses_selftest_child1", "title": "检查员A", "round": "", "role": "A", "ts": fmt_dt(D(7))}),
+            json.dumps({"sid": "ses_selftest_child2", "title": "检查员B", "round": "其他轮", "role": "B", "ts": fmt_dt(D(7))}),
+        ]) + "\n", encoding="utf-8")
+        kdir = tmp / "kids"
+        _NOW = D(7)
+        cmd_begin(args(id="子代理登记", phase="generate", round="当前轮", run_id="", actor="", note="", artifact="", dir=str(kdir)))
+        _NOW = D(7, 30)
+        cmd_end(args(id="子代理登记", phase="generate", artifact=art("子代.md"), evidence="e",
+                     round="", run_id="", actor="", note="", dir=str(kdir), children_file=[str(cfile)]))
+        ev = [json.loads(x) for x in (kdir / "子代理登记_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
+        eq("子代理归属·宽区间丢弃＋显式会话裁窗并计活跃",
+           (ev[-1]["net_ms"], ev[-1]["active_ms"]), (1201 * 1000, 2000))
+        eq("子代理归属·来源含子代理/回合/工具",
+           {"子代理", "回合起止", "工具时刻"} <= set(ev[-1]["sources"].split("＋")), True)
+
+        # ⑬ compare 跨 id：--base-id/--after-id 分别加载两条时间线
+        xdir = tmp / "xid"
+        xdir.mkdir()
+        pr(xdir / ("跨id基线" + SUF + ".jsonl"), "跨id基线", "qa", "基线", D(10), D(10, 10), 10)
+        pr(xdir / ("跨id优化" + SUF + ".jsonl"), "跨id优化", "qa", "优化后", D(10), D(10, 7), 7)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = cmd_compare(args(id="", actor="", dir=str(xdir), base="基线", after="优化后",
+                                  base_id="跨id基线", after_id="跨id优化", tcs_base=0, tcs_after=0, target=0))
+        out = buf.getvalue()
+        eq("compare 跨 id·出表 10→7 分降 30%",
+           (rc, "30.0%" in out, "跨id基线 → 跨id优化" in out), (0, True, True))
+
+        # ⑭ 伪回合：无工具行的孤立 turn_out 不造区间
+        sp5, _o5, _m5 = turn_spans([(D(9), "turn_out"), (D(9, 5), "turn_out"),
+                                    (D(9, 10), "turn_in"), (D(9, 20), "turn_out")])
+        eq("伪回合·无工具行的孤立 turn_out 不造区间", sp5, [(D(9, 10), D(9, 20))])
+        sp5b, _o5, _m5 = turn_spans([(D(9), "turn_out"), (D(9, 2), "post"), (D(9, 3), "turn_out")])
+        eq("伪回合·其间有工具行的续跑 turn_out 仍成区间", sp5b, [(D(9), D(9, 3))])
+
+        # ⑮ 结尾重复 token 折叠（只影响新 id；既有文件优先命中）
+        eq("归同名·折叠 _二轮_二轮", norm_id("快运充值_12.24_优化后全量复跑_二轮_二轮"),
+           "快运充值_12.24_优化后全量复跑_二轮")
+        eq("resolve_id·新 id 折叠", resolve_id("新需求_二轮_二轮", tmp / "empty_dir")[0], "新需求_二轮")
+        (tmp / "empty_dir").mkdir(exist_ok=True)
+        (tmp / "empty_dir" / ("旧需求_二轮_二轮" + SUF + ".jsonl")).write_text("", encoding="utf-8")
+        eq("resolve_id·既有文件优先命中", resolve_id("旧需求_二轮_二轮", tmp / "empty_dir")[0], "旧需求_二轮_二轮")
+
+        # ⑯ end 收段校验：产出不存在退 1 不落盘；产出晚于收段/actor 越界只告警仍记录
+        vdir = tmp / "endchk"
+        _NOW = D(3)
+        cmd_begin(args(id="产出校验", phase="generate", round="", run_id="", actor="usecase-generator", note="", artifact="", dir=str(vdir)))
+        rc = cmd_end(args(id="产出校验", phase="generate", artifact=str(tmp / "nope.md"), evidence="e",
+                          round="", run_id="", actor="", note="", dir=str(vdir)))
+        ev = [json.loads(x) for x in (vdir / "产出校验_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
+        eq("end·产出不存在退 1 且不落盘", (rc, len(ev)), (1, 1))
+        late = tmp / "artifacts" / "late.md"
+        late.write_text("x", encoding="utf-8")
+        os.utime(str(late), (D(4).timestamp(), D(4).timestamp()))                 # 收段 now=3:30，产出 mtime 4:00
+        _NOW = D(3, 30)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = cmd_end(args(id="产出校验", phase="generate", artifact=str(late), evidence="e",
+                              round="", run_id="", actor="", note="", dir=str(vdir)))
+        ev = [json.loads(x) for x in (vdir / "产出校验_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
+        eq("end·产出晚于收段告警仍记录", (rc, "[RED] 产出晚于收段" in buf.getvalue(),
+                                          "产出晚于收段" in (ev[-1].get("note") or "")), (0, True, True))
+        _NOW = D(5)
+        cmd_begin(args(id="产出校验", phase="prep", round="", run_id="", actor="", note="", artifact="", dir=str(vdir)))
+        _NOW = D(5, 10)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = cmd_end(args(id="产出校验", phase="prep", artifact=art("prep.md"), evidence="e",
+                              round="", run_id="", actor="usecase-generator", note="", dir=str(vdir)))
+        ev = [json.loads(x) for x in (vdir / "产出校验_timeline.jsonl").read_text(encoding="utf-8").splitlines()]
+        eq("end·actor 不在允许集合告警仍记录",
+           (rc, "[WARN] actor" in buf.getvalue(), ev[-1]["actor"]), (0, True, "usecase-generator"))
     finally:
         for k, v in old.items():
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
@@ -1247,13 +1553,19 @@ def selftest():
 
 def main(argv=None):
     global _NOW
-    ap = argparse.ArgumentParser(description="阶段计时打点与时间线汇总（计时与时间线规范 v1.11）")
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv == ["selftest"]:                        # 兼容 `timeline_mark.py selftest` 写法（与 --selftest 等价）
+        argv = ["--selftest"]
+    ap = argparse.ArgumentParser(description="阶段计时打点与时间线汇总（计时与时间线规范 v1.12）")
     ap.add_argument("--selftest", action="store_true", help="内置自测")
     ap.add_argument("--now", help=argparse.SUPPRESS)            # 自测/演练用：注入时钟
     sub = ap.add_subparsers(dest="cmd")
     for name in ("begin", "end", "miss", "status", "report", "compare"):
         p = sub.add_parser(name)
-        p.add_argument("--id", required=True, help="册名（流水线台账里的需求名，各阶段沿用同名）")
+        p.add_argument("--id", required=name != "compare",
+                       help="册名（流水线台账里的需求名，各阶段沿用同名）" if name != "compare"
+                       else "册名（同册前后对比用；跨册名改用 --base-id/--after-id）")
         p.add_argument("--dir", default="", help="覆盖时间线目录（默认 {paths.用例文件}/计时）")
         p.add_argument("--actor", default="", help="技能名（写入 actor）")
         if name in ("begin", "end", "miss"):
@@ -1267,6 +1579,8 @@ def main(argv=None):
         if name == "end":
             p.add_argument("--artifact", required=True, help="产出物绝对路径")
             p.add_argument("--evidence", required=True, help="证据定位（文件内章节/校验输出/条数等）")
+            p.add_argument("--children-file", action="append", default=[],
+                           help="显式子会话登记（每行 JSON：sid/title/round/role/ts；可多次给出；round 与当前轮不同则跳过）")
             p.add_argument("--force-short", action="store_true",
                            help="允许落盘 <3 秒且无底账的段（默认拒收，防 begin/end 同命令假段）")
         if name == "miss":
@@ -1280,6 +1594,8 @@ def main(argv=None):
         if name == "compare":
             p.add_argument("--base", required=True, help='基线轮次标签（约定 "基线"）')
             p.add_argument("--after", required=True, help='优化后轮次标签（约定 "优化后"；复跑 "优化后2"…）')
+            p.add_argument("--base-id", default="", help="基线轮所在时间线 id（跨册名对比；缺省用 --id）")
+            p.add_argument("--after-id", default="", help="优化后轮所在时间线 id（跨册名对比；缺省用 --id）")
             p.add_argument("--tcs-base", type=int, default=0, help="基线轮成册 TC 条数（归一化用）")
             p.add_argument("--tcs-after", type=int, default=0, help="优化后轮成册 TC 条数（归一化用）")
             p.add_argument("--target", type=float, default=0.0, help="达标线百分比（如 30）；缺省不判达标")

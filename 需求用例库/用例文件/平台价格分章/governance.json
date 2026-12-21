@@ -1,0 +1,1086 @@
+{
+ "schema_version": "1.0",
+ "requirement": {
+  "id": "REQ-FIN-YC-PLATFORM-11.30",
+  "name": "财务需求2026-云仓-平台价格 11.30",
+  "version": "v1",
+  "intake_tier": "full"
+ },
+ "phase": "design",
+ "phase_note": "初版生成（15 问拍板全闭环+完备性质疑 5 漏问处置；12-10 重启线）；风险→TC 映射待生成后回填",
+ "policy": {
+  "require_all_tc_risk": true
+ },
+ "full_spectrum": {
+  "functional": {
+   "decision": "test",
+   "reason": "新增/编辑/复制/删除/审核/修改记录/导入/导出/查询/列表全生命周期+判重+匹配计费（Q1 完整档）"
+  },
+  "ui": {
+   "decision": "test",
+   "reason": "控件形态/列序/角标/默认值/联动（Q1；列序挂转测校准⑩）"
+  },
+  "export": {
+   "decision": "test",
+   "reason": "导出范围=权限∩条件三态+列集+副本前缀+不补零（Q10）"
+  },
+  "security": {
+   "decision": "test",
+   "reason": "P0 全测：流向权限+空维通配+下级链+总部操作权限+API 两线（Q8）"
+  },
+  "performance": {
+   "decision": "observe",
+   "reason": "列表大数据量查询轻量观察（Q1；不立硬断言）"
+  },
+  "reliability": {
+   "decision": "test",
+   "reason": "导入整批原子失败+错误定位到行（Q10）"
+  },
+  "availability": {
+   "decision": "test",
+   "reason": "报错提示可理解+表单数据保留不清空（Q8 族基线）"
+  },
+  "compatibility": {
+   "decision": "not_test",
+   "reason": "整菜单新上线无多端形态（Q1）"
+  },
+  "accessibility": {
+   "decision": "not_test",
+   "reason": "无键盘/颜色依赖（Q1）"
+  },
+  "related_features": {
+   "decision": "not_test",
+   "reason": "关联功能（流量管理费累计保留/业务管理费三件废弃）范围外（Q12 用户拍板'不需要管'，账单域覆盖）"
+  }
+ },
+ "risks": [
+  {
+   "risk_id": "R-01",
+   "description": "匹配优先级/资格错→事件计错费或漏费（资损）",
+   "level": "critical",
+   "risk_owner": "测试组",
+   "impact": 5,
+   "likelihood": 3,
+   "exposure": 15,
+   "minimum_priority": "P1",
+   "test_depth": "两级优先全组合（L1 特殊属性×L2 三维）+资格双条件（已审核且生效中）+段落位/0 值/超界兜底（Q9/Q15）",
+   "nfr_dimensions": [],
+   "notes": "单仓特殊规则取消=1 观察条；已审核未生效被匹配=偏差反馈",
+   "tc_ids": [
+    "TC-MCH-01",
+    "TC-MCH-02",
+    "TC-MCH-03",
+    "TC-MCH-04",
+    "TC-MCH-05",
+    "TC-MCH-06",
+    "TC-MCH-07",
+    "TC-MCH-08",
+    "TC-MCH-10",
+    "TC-MCH-11"
+   ],
+   "execution_set": [
+    "auto_ui",
+    "api"
+   ],
+   "residual_risk": "匹配入口依赖事件通道（PRE-06）",
+   "risk_acceptor": "待执行段复核"
+  },
+  {
+   "risk_id": "R-02",
+   "description": "判重键/比对范围错→重复报价并存（资损）",
+   "level": "critical",
+   "risk_owner": "测试组",
+   "impact": 5,
+   "likelihood": 3,
+   "exposure": 15,
+   "minimum_priority": "P1",
+   "test_depth": "7 维键（可空维双向放行）+全状态比对+主副本豁免 1+1 上限+时间矩阵 13 拦 3 放（Q3）",
+   "nfr_dimensions": [],
+   "notes": "完全相同专条+逻辑删除不占位",
+   "tc_ids": [
+    "TC-DUP-01",
+    "TC-DUP-02",
+    "TC-DUP-03",
+    "TC-DUP-04",
+    "TC-DUP-05",
+    "TC-DUP-06",
+    "TC-DUP-07",
+    "TC-DUP-08",
+    "TC-DUP-09",
+    "TC-DUP-10",
+    "TC-DUP-11",
+    "TC-DUP-12",
+    "TC-DUP-13",
+    "TC-DUP-14",
+    "TC-DUP-15"
+   ],
+   "execution_set": [
+    "auto_ui"
+   ],
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-03",
+   "description": "删除可删域/级联错→误删或删不掉",
+   "level": "high",
+   "risk_owner": "测试组",
+   "impact": 4,
+   "likelihood": 2,
+   "exposure": 8,
+   "minimum_priority": "P1",
+   "test_depth": "状态×生效矩阵逐格（唯一不可删=已审核×生效中）+级联唯一场景+混勾整批失败+二次确认（Q7）",
+   "nfr_dimensions": [],
+   "notes": "逻辑删除后判重不占位归 03_DUP",
+   "tc_ids": [
+    "TC-AUD-01",
+    "TC-AUD-02",
+    "TC-AUD-03",
+    "TC-AUD-04",
+    "TC-AUD-05",
+    "TC-AUD-06",
+    "TC-DEL-01",
+    "TC-DEL-02",
+    "TC-DEL-03",
+    "TC-DEL-04",
+    "TC-DEL-05",
+    "TC-DEL-06",
+    "TC-DEL-07",
+    "TC-DEL-08"
+   ],
+   "execution_set": [
+    "auto_ui"
+   ],
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-04",
+   "description": "副本机制错→过审覆盖错数据（资损）",
+   "level": "critical",
+   "risk_owner": "测试组",
+   "impact": 5,
+   "likelihood": 3,
+   "exposure": 15,
+   "minimum_priority": "P1",
+   "test_depth": "编辑四分支+覆盖全量替换+修改记录累加+前缀三件套（Q6）",
+   "nfr_dimensions": [],
+   "notes": "驳回复活+part2 跳转",
+   "tc_ids": [
+    "TC-AUD-01",
+    "TC-AUD-02",
+    "TC-AUD-03",
+    "TC-AUD-04",
+    "TC-AUD-05",
+    "TC-AUD-06",
+    "TC-CPY-01",
+    "TC-CPY-02",
+    "TC-EDIT-01",
+    "TC-EDIT-02",
+    "TC-EDIT-03",
+    "TC-EDIT-04",
+    "TC-EDIT-05",
+    "TC-EDIT-06",
+    "TC-EDIT-07",
+    "TC-EDIT-08",
+    "TC-EDIT-09",
+    "TC-EDIT-10",
+    "TC-LOG-01",
+    "TC-LOG-02",
+    "TC-LOG-03",
+    "TC-LOG-04",
+    "TC-LOG-05",
+    "TC-XPAGE-01",
+    "TC-XPAGE-02",
+    "TC-XPAGE-03"
+   ],
+   "execution_set": [
+    "auto_ui"
+   ],
+   "residual_risk": "复制新编码挂转测校准⑦",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-05",
+   "description": "权限空维通配错→越权可见或漏可见",
+   "level": "critical",
+   "risk_owner": "测试组",
+   "impact": 5,
+   "likelihood": 3,
+   "exposure": 15,
+   "minimum_priority": "P1",
+   "test_depth": "流向×维度空/非空 2×2+下级链+客户维不参与+非总部只读+API 两线（Q8）",
+   "nfr_dimensions": [],
+   "notes": "多机构对照设计法（范围内/外/总部三视角）",
+   "tc_ids": [
+    "TC-EXP-01",
+    "TC-EXP-02",
+    "TC-EXP-03",
+    "TC-EXP-04",
+    "TC-EXP-05",
+    "TC-EXP-06",
+    "TC-SEC-01",
+    "TC-SEC-02",
+    "TC-SEC-03",
+    "TC-SEC-04",
+    "TC-SEC-05",
+    "TC-SEC-06",
+    "TC-SEC-07",
+    "TC-SEC-08"
+   ],
+   "execution_set": [
+    "auto_ui",
+    "api"
+   ],
+   "residual_risk": "B 仓账号可用性依赖 PRE-01",
+   "risk_acceptor": "待执行段复核"
+  },
+  {
+   "risk_id": "R-06",
+   "description": "明细行互斥/成对错→畸形价格入库（资损）",
+   "level": "critical",
+   "risk_owner": "测试组",
+   "impact": 5,
+   "likelihood": 3,
+   "exposure": 15,
+   "minimum_priority": "P1",
+   "test_depth": "行级互斥（定位段）+最高最低成对+段结构（首段 0/自动带出/不交叉）+4 段上限+至少 1 行+小数保真（Q5）",
+   "nfr_dimensions": [],
+   "notes": "段上限实测差异=偏差反馈",
+   "tc_ids": [
+    "TC-ADD-01",
+    "TC-ADD-02",
+    "TC-ADD-03",
+    "TC-ADD-04",
+    "TC-ADD-05",
+    "TC-ADD-06",
+    "TC-ADD-07",
+    "TC-ADD-08",
+    "TC-ADD-10",
+    "TC-ADD-12",
+    "TC-ADD-13",
+    "TC-ADD-15",
+    "TC-ADD-16"
+   ],
+   "execution_set": [
+    "auto_ui"
+   ],
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-07",
+   "description": "客户×业务仓归属错→非归属仓报价生效",
+   "level": "high",
+   "risk_owner": "测试组",
+   "impact": 4,
+   "likelihood": 3,
+   "exposure": 12,
+   "minimum_priority": "P1",
+   "test_depth": "联动 6 场景+控件过滤/保存拦截双形态+编辑重校验（Q4）",
+   "nfr_dimensions": [],
+   "notes": "导入侧联动归 09_IMP",
+   "tc_ids": [
+    "TC-ADD-01",
+    "TC-ADD-02",
+    "TC-ADD-03",
+    "TC-ADD-04",
+    "TC-ADD-05",
+    "TC-ADD-06",
+    "TC-ADD-07",
+    "TC-ADD-08",
+    "TC-ADD-10",
+    "TC-ADD-12",
+    "TC-ADD-13",
+    "TC-ADD-15",
+    "TC-ADD-16"
+   ],
+   "execution_set": [
+    "auto_ui"
+   ],
+   "residual_risk": "实现形态未定型（转测校准⑤）",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-08",
+   "description": "导入整批原子失败错→脏数据入库",
+   "level": "high",
+   "risk_owner": "测试组",
+   "impact": 4,
+   "likelihood": 3,
+   "exposure": 12,
+   "minimum_priority": "P0",
+   "test_depth": "整批失败+错误原因列+库内/文件内互重+客户归属联动行错（Q10）",
+   "nfr_dimensions": [],
+   "notes": "三下拉框枚举与维护端一致",
+   "tc_ids": [
+    "TC-IMP-01",
+    "TC-IMP-02",
+    "TC-IMP-03",
+    "TC-IMP-04",
+    "TC-IMP-05",
+    "TC-IMP-06"
+   ],
+   "execution_set": [
+    "auto_ui"
+   ],
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-09",
+   "description": "导出范围/列集错→越权导出或漏列",
+   "level": "high",
+   "risk_owner": "测试组",
+   "impact": 4,
+   "likelihood": 2,
+   "exposure": 8,
+   "minimum_priority": "P1",
+   "test_depth": "权限∩条件三态互证+列集（18 列∪模板列）+副本前缀+不补零+无数据空表头（Q10）",
+   "nfr_dimensions": [],
+   "notes": "生效区间交集口径传导导出（Q14）",
+   "tc_ids": [
+    "TC-EXP-01",
+    "TC-EXP-02",
+    "TC-EXP-03",
+    "TC-EXP-04",
+    "TC-EXP-05",
+    "TC-EXP-06",
+    "TC-QRY-01",
+    "TC-QRY-02",
+    "TC-QRY-03",
+    "TC-QRY-04",
+    "TC-QRY-05",
+    "TC-QRY-06",
+    "TC-QRY-07",
+    "TC-QRY-08",
+    "TC-QRY-09",
+    "TC-XPAGE-01",
+    "TC-XPAGE-02",
+    "TC-XPAGE-03"
+   ],
+   "execution_set": [
+    "auto_ui"
+   ],
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-10",
+   "description": "角标统计口径错→未审核数失真",
+   "level": "medium",
+   "risk_owner": "测试组",
+   "impact": 3,
+   "likelihood": 3,
+   "exposure": 9,
+   "minimum_priority": "P1",
+   "test_depth": "两专条（不随审核筛选变/随其他条件变）+0 不显+99+ 封顶（Q11）",
+   "nfr_dimensions": [],
+   "notes": "角标与权限范围交叉断言归 13_SEC",
+   "tc_ids": [
+    "TC-LST-01",
+    "TC-LST-02",
+    "TC-LST-03",
+    "TC-LST-04",
+    "TC-LST-05",
+    "TC-LST-06",
+    "TC-LST-07",
+    "TC-SEC-01",
+    "TC-SEC-02",
+    "TC-SEC-03",
+    "TC-SEC-04",
+    "TC-SEC-05",
+    "TC-SEC-06",
+    "TC-SEC-07",
+    "TC-SEC-08"
+   ],
+   "execution_set": [
+    "auto_ui"
+   ],
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-11",
+   "description": "形态观察项（段上限/日期默认/小数保真/单仓豁免）实测与拍板口径偏差反馈（非资损）",
+   "level": "medium",
+   "risk_owner": "测试组",
+   "impact": 2,
+   "likelihood": 3,
+   "exposure": 6,
+   "minimum_priority": "P2",
+   "test_depth": "转测校准观察（域标准 §七清单逐项：实测形态记录+口径偏差反馈）",
+   "nfr_dimensions": [],
+   "notes": "P2 观察条承载（高风险不得挂 P2 规则的合规落位）",
+   "tc_ids": [
+    "TC-ADD-09",
+    "TC-ADD-11",
+    "TC-ADD-14",
+    "TC-ADD-17",
+    "TC-AUD-07",
+    "TC-EDIT-11",
+    "TC-LST-08",
+    "TC-MCH-09"
+   ],
+   "execution_set": [
+    "auto_ui"
+   ],
+   "residual_risk": "形态未定型",
+   "risk_acceptor": "执行段复核"
+  }
+ ],
+ "execution_sets": {
+  "auto_ui": {
+   "description": "UI 通道：维护/列表/审核/导入导出/权限 UI 线（全部章；P0 冒烟=DUP-01+DEL-01+SEC-01+ADD-01）",
+   "tc_ids": [
+    "TC-ADD-01",
+    "TC-ADD-02",
+    "TC-ADD-03",
+    "TC-ADD-04",
+    "TC-ADD-05",
+    "TC-ADD-06",
+    "TC-ADD-07",
+    "TC-ADD-08",
+    "TC-ADD-09",
+    "TC-ADD-10",
+    "TC-ADD-11",
+    "TC-ADD-12",
+    "TC-ADD-13",
+    "TC-ADD-14",
+    "TC-ADD-15",
+    "TC-ADD-16",
+    "TC-ADD-17",
+    "TC-AUD-01",
+    "TC-AUD-02",
+    "TC-AUD-03",
+    "TC-AUD-04",
+    "TC-AUD-05",
+    "TC-AUD-06",
+    "TC-AUD-07",
+    "TC-CPY-01",
+    "TC-CPY-02",
+    "TC-DEL-01",
+    "TC-DEL-02",
+    "TC-DEL-03",
+    "TC-DEL-04",
+    "TC-DEL-05",
+    "TC-DEL-06",
+    "TC-DEL-07",
+    "TC-DEL-08",
+    "TC-DUP-01",
+    "TC-DUP-02",
+    "TC-DUP-03",
+    "TC-DUP-04",
+    "TC-DUP-05",
+    "TC-DUP-06",
+    "TC-DUP-07",
+    "TC-DUP-08",
+    "TC-DUP-09",
+    "TC-DUP-10",
+    "TC-DUP-11",
+    "TC-DUP-12",
+    "TC-DUP-13",
+    "TC-DUP-14",
+    "TC-DUP-15",
+    "TC-EDIT-01",
+    "TC-EDIT-02",
+    "TC-EDIT-03",
+    "TC-EDIT-04",
+    "TC-EDIT-05",
+    "TC-EDIT-06",
+    "TC-EDIT-07",
+    "TC-EDIT-08",
+    "TC-EDIT-09",
+    "TC-EDIT-10",
+    "TC-EDIT-11",
+    "TC-EXP-01",
+    "TC-EXP-02",
+    "TC-EXP-03",
+    "TC-EXP-04",
+    "TC-EXP-05",
+    "TC-EXP-06",
+    "TC-IMP-01",
+    "TC-IMP-02",
+    "TC-IMP-03",
+    "TC-IMP-04",
+    "TC-IMP-05",
+    "TC-IMP-06",
+    "TC-LOG-01",
+    "TC-LOG-02",
+    "TC-LOG-03",
+    "TC-LOG-04",
+    "TC-LOG-05",
+    "TC-LST-01",
+    "TC-LST-02",
+    "TC-LST-03",
+    "TC-LST-04",
+    "TC-LST-05",
+    "TC-LST-06",
+    "TC-LST-07",
+    "TC-LST-08",
+    "TC-MCH-01",
+    "TC-MCH-02",
+    "TC-MCH-03",
+    "TC-MCH-04",
+    "TC-MCH-05",
+    "TC-MCH-06",
+    "TC-MCH-07",
+    "TC-MCH-08",
+    "TC-MCH-09",
+    "TC-MCH-10",
+    "TC-MCH-11",
+    "TC-QRY-01",
+    "TC-QRY-02",
+    "TC-QRY-03",
+    "TC-QRY-04",
+    "TC-QRY-05",
+    "TC-QRY-06",
+    "TC-QRY-07",
+    "TC-QRY-08",
+    "TC-QRY-09",
+    "TC-SEC-01",
+    "TC-SEC-02",
+    "TC-SEC-03",
+    "TC-SEC-04",
+    "TC-SEC-05",
+    "TC-SEC-06",
+    "TC-SEC-07",
+    "TC-SEC-08",
+    "TC-XPAGE-01",
+    "TC-XPAGE-02",
+    "TC-XPAGE-03"
+   ]
+  },
+  "api": {
+   "description": "接口通道：匹配计费事件断言（PRE-06）+权限接口直调（SEC-06/07/08）",
+   "tc_ids": [
+    "TC-MCH-01",
+    "TC-MCH-02",
+    "TC-MCH-03",
+    "TC-MCH-04",
+    "TC-MCH-05",
+    "TC-MCH-06",
+    "TC-MCH-07",
+    "TC-MCH-08",
+    "TC-MCH-09",
+    "TC-MCH-10",
+    "TC-MCH-11",
+    "TC-SEC-06",
+    "TC-SEC-07",
+    "TC-SEC-08"
+   ]
+  }
+ },
+ "tc_risk_map": {
+  "TC-ADD-01": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-02": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-03": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-04": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-05": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-06": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-07": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-08": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-09": [
+   "R-11"
+  ],
+  "TC-ADD-10": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-11": [
+   "R-11"
+  ],
+  "TC-ADD-12": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-13": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-14": [
+   "R-11"
+  ],
+  "TC-ADD-15": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-16": [
+   "R-06",
+   "R-07"
+  ],
+  "TC-ADD-17": [
+   "R-11"
+  ],
+  "TC-AUD-01": [
+   "R-04",
+   "R-03"
+  ],
+  "TC-AUD-02": [
+   "R-04",
+   "R-03"
+  ],
+  "TC-AUD-03": [
+   "R-04",
+   "R-03"
+  ],
+  "TC-AUD-04": [
+   "R-04",
+   "R-03"
+  ],
+  "TC-AUD-05": [
+   "R-04",
+   "R-03"
+  ],
+  "TC-AUD-06": [
+   "R-04",
+   "R-03"
+  ],
+  "TC-AUD-07": [
+   "R-11"
+  ],
+  "TC-CPY-01": [
+   "R-04"
+  ],
+  "TC-CPY-02": [
+   "R-04"
+  ],
+  "TC-DEL-01": [
+   "R-03"
+  ],
+  "TC-DEL-02": [
+   "R-03"
+  ],
+  "TC-DEL-03": [
+   "R-03"
+  ],
+  "TC-DEL-04": [
+   "R-03"
+  ],
+  "TC-DEL-05": [
+   "R-03"
+  ],
+  "TC-DEL-06": [
+   "R-03"
+  ],
+  "TC-DEL-07": [
+   "R-03"
+  ],
+  "TC-DEL-08": [
+   "R-03"
+  ],
+  "TC-DUP-01": [
+   "R-02"
+  ],
+  "TC-DUP-02": [
+   "R-02"
+  ],
+  "TC-DUP-03": [
+   "R-02"
+  ],
+  "TC-DUP-04": [
+   "R-02"
+  ],
+  "TC-DUP-05": [
+   "R-02"
+  ],
+  "TC-DUP-06": [
+   "R-02"
+  ],
+  "TC-DUP-07": [
+   "R-02"
+  ],
+  "TC-DUP-08": [
+   "R-02"
+  ],
+  "TC-DUP-09": [
+   "R-02"
+  ],
+  "TC-DUP-10": [
+   "R-02"
+  ],
+  "TC-DUP-11": [
+   "R-02"
+  ],
+  "TC-DUP-12": [
+   "R-02"
+  ],
+  "TC-DUP-13": [
+   "R-02"
+  ],
+  "TC-DUP-14": [
+   "R-02"
+  ],
+  "TC-DUP-15": [
+   "R-02"
+  ],
+  "TC-EDIT-01": [
+   "R-04"
+  ],
+  "TC-EDIT-02": [
+   "R-04"
+  ],
+  "TC-EDIT-03": [
+   "R-04"
+  ],
+  "TC-EDIT-04": [
+   "R-04"
+  ],
+  "TC-EDIT-05": [
+   "R-04"
+  ],
+  "TC-EDIT-06": [
+   "R-04"
+  ],
+  "TC-EDIT-07": [
+   "R-04"
+  ],
+  "TC-EDIT-08": [
+   "R-04"
+  ],
+  "TC-EDIT-09": [
+   "R-04"
+  ],
+  "TC-EDIT-10": [
+   "R-04"
+  ],
+  "TC-EDIT-11": [
+   "R-11"
+  ],
+  "TC-EXP-01": [
+   "R-09",
+   "R-05"
+  ],
+  "TC-EXP-02": [
+   "R-09",
+   "R-05"
+  ],
+  "TC-EXP-03": [
+   "R-09",
+   "R-05"
+  ],
+  "TC-EXP-04": [
+   "R-09",
+   "R-05"
+  ],
+  "TC-EXP-05": [
+   "R-09",
+   "R-05"
+  ],
+  "TC-EXP-06": [
+   "R-09",
+   "R-05"
+  ],
+  "TC-IMP-01": [
+   "R-08"
+  ],
+  "TC-IMP-02": [
+   "R-08"
+  ],
+  "TC-IMP-03": [
+   "R-08"
+  ],
+  "TC-IMP-04": [
+   "R-08"
+  ],
+  "TC-IMP-05": [
+   "R-08"
+  ],
+  "TC-IMP-06": [
+   "R-08"
+  ],
+  "TC-LOG-01": [
+   "R-04"
+  ],
+  "TC-LOG-02": [
+   "R-04"
+  ],
+  "TC-LOG-03": [
+   "R-04"
+  ],
+  "TC-LOG-04": [
+   "R-04"
+  ],
+  "TC-LOG-05": [
+   "R-04"
+  ],
+  "TC-LST-01": [
+   "R-10"
+  ],
+  "TC-LST-02": [
+   "R-10"
+  ],
+  "TC-LST-03": [
+   "R-10"
+  ],
+  "TC-LST-04": [
+   "R-10"
+  ],
+  "TC-LST-05": [
+   "R-10"
+  ],
+  "TC-LST-06": [
+   "R-10"
+  ],
+  "TC-LST-07": [
+   "R-10"
+  ],
+  "TC-LST-08": [
+   "R-11"
+  ],
+  "TC-MCH-01": [
+   "R-01"
+  ],
+  "TC-MCH-02": [
+   "R-01"
+  ],
+  "TC-MCH-03": [
+   "R-01"
+  ],
+  "TC-MCH-04": [
+   "R-01"
+  ],
+  "TC-MCH-05": [
+   "R-01"
+  ],
+  "TC-MCH-06": [
+   "R-01"
+  ],
+  "TC-MCH-07": [
+   "R-01"
+  ],
+  "TC-MCH-08": [
+   "R-01"
+  ],
+  "TC-MCH-09": [
+   "R-11"
+  ],
+  "TC-MCH-10": [
+   "R-01"
+  ],
+  "TC-MCH-11": [
+   "R-01"
+  ],
+  "TC-QRY-01": [
+   "R-09"
+  ],
+  "TC-QRY-02": [
+   "R-09"
+  ],
+  "TC-QRY-03": [
+   "R-09"
+  ],
+  "TC-QRY-04": [
+   "R-09"
+  ],
+  "TC-QRY-05": [
+   "R-09"
+  ],
+  "TC-QRY-06": [
+   "R-09"
+  ],
+  "TC-QRY-07": [
+   "R-09"
+  ],
+  "TC-QRY-08": [
+   "R-09"
+  ],
+  "TC-QRY-09": [
+   "R-09"
+  ],
+  "TC-SEC-01": [
+   "R-05",
+   "R-10"
+  ],
+  "TC-SEC-02": [
+   "R-05",
+   "R-10"
+  ],
+  "TC-SEC-03": [
+   "R-05",
+   "R-10"
+  ],
+  "TC-SEC-04": [
+   "R-05",
+   "R-10"
+  ],
+  "TC-SEC-05": [
+   "R-05",
+   "R-10"
+  ],
+  "TC-SEC-06": [
+   "R-05",
+   "R-10"
+  ],
+  "TC-SEC-07": [
+   "R-05",
+   "R-10"
+  ],
+  "TC-SEC-08": [
+   "R-05",
+   "R-10"
+  ],
+  "TC-XPAGE-01": [
+   "R-04",
+   "R-09"
+  ],
+  "TC-XPAGE-02": [
+   "R-04",
+   "R-09"
+  ],
+  "TC-XPAGE-03": [
+   "R-04",
+   "R-09"
+  ]
+ },
+ "readiness": {
+  "status": "awaiting_environment",
+  "note": "菜单实测名/事件通道/批量造数依赖 PRE-01~07"
+ },
+ "execution_plan": {
+  "strategy": "两批：auto_ui 主体批→api 补充批",
+  "selected_set": "auto_ui",
+  "planned_tc_ids": [
+   "TC-ADD-01",
+   "TC-ADD-02",
+   "TC-ADD-03",
+   "TC-ADD-04",
+   "TC-ADD-05",
+   "TC-ADD-06",
+   "TC-ADD-07",
+   "TC-ADD-08",
+   "TC-ADD-09",
+   "TC-ADD-10",
+   "TC-ADD-11",
+   "TC-ADD-12",
+   "TC-ADD-13",
+   "TC-ADD-14",
+   "TC-ADD-15",
+   "TC-ADD-16",
+   "TC-ADD-17",
+   "TC-AUD-01",
+   "TC-AUD-02",
+   "TC-AUD-03",
+   "TC-AUD-04",
+   "TC-AUD-05",
+   "TC-AUD-06",
+   "TC-AUD-07",
+   "TC-CPY-01",
+   "TC-CPY-02",
+   "TC-DEL-01",
+   "TC-DEL-02",
+   "TC-DEL-03",
+   "TC-DEL-04",
+   "TC-DEL-05",
+   "TC-DEL-06",
+   "TC-DEL-07",
+   "TC-DEL-08",
+   "TC-DUP-01",
+   "TC-DUP-02",
+   "TC-DUP-03",
+   "TC-DUP-04",
+   "TC-DUP-05",
+   "TC-DUP-06",
+   "TC-DUP-07",
+   "TC-DUP-08",
+   "TC-DUP-09",
+   "TC-DUP-10",
+   "TC-DUP-11",
+   "TC-DUP-12",
+   "TC-DUP-13",
+   "TC-DUP-14",
+   "TC-DUP-15",
+   "TC-EDIT-01",
+   "TC-EDIT-02",
+   "TC-EDIT-03",
+   "TC-EDIT-04",
+   "TC-EDIT-05",
+   "TC-EDIT-06",
+   "TC-EDIT-07",
+   "TC-EDIT-08",
+   "TC-EDIT-09",
+   "TC-EDIT-10",
+   "TC-EDIT-11",
+   "TC-EXP-01",
+   "TC-EXP-02",
+   "TC-EXP-03",
+   "TC-EXP-04",
+   "TC-EXP-05",
+   "TC-EXP-06",
+   "TC-IMP-01",
+   "TC-IMP-02",
+   "TC-IMP-03",
+   "TC-IMP-04",
+   "TC-IMP-05",
+   "TC-IMP-06",
+   "TC-LOG-01",
+   "TC-LOG-02",
+   "TC-LOG-03",
+   "TC-LOG-04",
+   "TC-LOG-05",
+   "TC-LST-01",
+   "TC-LST-02",
+   "TC-LST-03",
+   "TC-LST-04",
+   "TC-LST-05",
+   "TC-LST-06",
+   "TC-LST-07",
+   "TC-LST-08",
+   "TC-MCH-01",
+   "TC-MCH-02",
+   "TC-MCH-03",
+   "TC-MCH-04",
+   "TC-MCH-05",
+   "TC-MCH-06",
+   "TC-MCH-07",
+   "TC-MCH-08",
+   "TC-MCH-09",
+   "TC-MCH-10",
+   "TC-MCH-11",
+   "TC-QRY-01",
+   "TC-QRY-02",
+   "TC-QRY-03",
+   "TC-QRY-04",
+   "TC-QRY-05",
+   "TC-QRY-06",
+   "TC-QRY-07",
+   "TC-QRY-08",
+   "TC-QRY-09",
+   "TC-SEC-01",
+   "TC-SEC-02",
+   "TC-SEC-03",
+   "TC-SEC-04",
+   "TC-SEC-05",
+   "TC-SEC-06",
+   "TC-SEC-07",
+   "TC-SEC-08",
+   "TC-XPAGE-01",
+   "TC-XPAGE-02",
+   "TC-XPAGE-03"
+  ]
+ }
+}

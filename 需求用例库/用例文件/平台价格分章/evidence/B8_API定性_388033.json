@@ -1,0 +1,77 @@
+{
+  "at": "2026-12-11T03:07:13.517Z",
+  "ts": "388033",
+  "org": "总部",
+  "log": [
+    {
+      "test": "T1 双可删",
+      "reqIds": [
+        92817,
+        92818
+      ],
+      "code": "200",
+      "msg": "操作成功",
+      "a1": "deleted",
+      "a2": "deleted"
+    },
+    {
+      "test": "T2 混勾",
+      "reqIds": [
+        92819,
+        92503
+      ],
+      "msg": "选中的报价不允许删除",
+      "a3": "exists",
+      "bad": "exists"
+    },
+    {
+      "test": "T3 单条",
+      "reqIds": [
+        92820
+      ],
+      "code": "200",
+      "msg": "操作成功",
+      "a4": "deleted"
+    },
+    {
+      "test": "T4 空数组 []",
+      "statusCode": "S202",
+      "msg": "javax.validation.ConstraintViolationException: delete.request.deleteIds: 报价ID不能为空"
+    },
+    {
+      "test": "T4 字符串 \"id\"",
+      "code": "200",
+      "msg": "操作成功"
+    },
+    {
+      "test": "T4 单数字 id",
+      "statusCode": "DEF001",
+      "msg": "选中的报价不存在或已删除"
+    },
+    {
+      "test": "T4 错名 ids",
+      "statusCode": "S208",
+      "msg": "deleteIds不能为空"
+    },
+    {
+      "test": "T4 错名 idList",
+      "statusCode": "S208",
+      "msg": "deleteIds不能为空"
+    },
+    {
+      "test": "T4 无字段 {}",
+      "statusCode": "S208",
+      "msg": "deleteIds不能为空"
+    },
+    {
+      "test": "T4 null",
+      "statusCode": "S208",
+      "msg": "deleteIds不能为空"
+    },
+    {
+      "test": "T4 嵌套 [[id]]",
+      "statusCode": "DEF001",
+      "msg": "选中的报价不存在或已删除"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-11T00:55:41.994Z",
+  "anchors": {
+    "dict": {
+      "W70": {
+        "raw": [],
+        "count": 0
+      },
+      "W80": {
+        "raw": [],
+        "count": 0
+      }
+    },
+    "uiDialog": {
+      "流量管理费": {
+        "options": [
+          "总部收操作仓"
+        ],
+        "raw": [
+          "总部收操作仓"
+        ]
+      },
+      "业务管理费": {
+        "options": [
+          "总部收业务仓"
+        ],
+        "raw": [
+          "总部收业务仓"
+        ]
+      }
+    },
+    "positiveControl": {
+      "canPick360": true,
+      "canPick370": false,
+      "options": [
+        "总部收业务仓"
+      ]
+    },
+    "verdict": {
+      "dictSingleValueW70": false,
+      "dictSingleValueW80": false,
+      "uiW70Only370": true,
+      "uiW80Only360": true,
+      "positiveControl": true
+    }
+  }
+}

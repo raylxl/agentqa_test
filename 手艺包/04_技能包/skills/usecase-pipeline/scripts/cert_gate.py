@@ -61,10 +61,14 @@ def section_verdict(text, name, hint):
 
 def rounds_err(text):
     """质疑轮次硬门（2026-12-17）：>=3 轮且含全量轮。防 4→3 轮制后把轮次砍到 2 轮或留空壳。
-    轮标记两种写法：轮N / N 轮；取最大编号与不同轮号数。None=通过。"""
+    轮标记两种写法：轮N / N 轮；取最大编号与不同轮号数。None=通过。
+    例外（2026-12-17 某册 v5 实证）：**复签证书**（口径级回写、无增删用例，文内声明"复签"且
+    轮次见前版证书）只做确认轮，不重复 3 轮——条数/声称仍由 cert_audit 对账，不在此拦。"""
     body = section_body(text, "质疑轮次")
     if body is None:
         return "缺『质疑轮次』节——须写轮1 全量/轮2 全量/轮3 聚焦的轮次链"
+    if re.search(r"复签", text) and re.search(r"见《证书|轮次见|不复述", text):
+        return None
     nums = {int(x) for x in re.findall(r"轮\s*(\d+)", body)} | {int(x) for x in re.findall(r"(\d+)\s*轮", body)}
     if len(nums) < 3 and (max(nums) if nums else 0) < 3:
         return f"『质疑轮次』少于 3 轮（只见轮号 {sorted(nums) or '无'}）——3 轮制底线：2 全量＋1 聚焦"
@@ -97,9 +101,16 @@ def main():
     d = Path(a.dir).resolve() if a.dir else book.parent
     m = re.match(r"^(.*?)[_](?:测试用例|用例册|全流程场景用例)(?:_.+?)?[_]?v[\d.]+$", book.stem)
     prefix = (m.group(1) if m else book.stem).replace("[", "[[]").replace("*", "[*]").replace("?", "[?]")
-    hits = sorted(d.glob(f"{prefix}*证书*.md"))
+    hits = list(d.glob(f"{prefix}*证书*.md"))
     if hits:
-        latest = hits[-1]
+        # 2026-12-17：优先正式件（完成证书/收敛证书）并取最高 _vN——同目录若有『验证跑』等旁支证书，
+        # 按字典序会误选（实测某册 7 份证书选到 验证跑_v1），导致"有证书"判据失真
+        def _rank(p):
+            name = p.stem
+            vm = re.search(r"_v(\d+)$", name)
+            return (1 if ("完成证书" in name or "收敛证书" in name) else 0,
+                    int(vm.group(1)) if vm else 0, p.stat().st_mtime)
+        latest = sorted(hits, key=_rank)[-1]
         note = f"（共 {len(hits)} 份，最新 v{re.search(r'_v([\\d.]+)', latest.stem).group(1) if re.search(r'_v([\\d.]+)', latest.stem) else '?'}）" if len(hits) > 1 else ""
         if a.require_precheck_fields:
             text = latest.read_text(encoding="utf-8", errors="replace")

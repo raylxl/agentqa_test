@@ -51,7 +51,15 @@ POOL_START=9334 bash {paths.公司包}/jt_exec/pool_run.sh {paths.蓝湖工具}/
 python -X utf8 {paths.蓝湖工具}/lanhu_quickcheck.py --menu "<树内真实菜单名>" [--manifest {paths.蓝湖工具}/out/manifests/<现行文档>.json]
 ```
 
+Windows 宿主推荐一键入口（begin → 快检 → 比对 → 写 `_采集登记.md` → end；`-DryRun` 只打印）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File {paths.公司包}\lanhu_exec\lanhu_quickstep.ps1 `
+  -Id "<册名>" -Round "优化后·<菜单名>" -Menu "<树内真实菜单名>" -Artifact "<需求正本路径>" [-OutDir <线目录>] [-Manifest <清单>]
+```
+
 - `ZERO_DIFF`（退出码 0）：文本归一化后完全一致、图片数/章节数与 manifest 一致 → **只做"确认＋改名/文档头更新 + 差异报告（req_diff_report.py）+ 台账登记"**，不深采、不跑四道闸门；旧正本归档与更名按 §五/§六 执行。
+- `ZERO_DIFF_TEXT`（退出码 0 降级，quickstep 映射为 2）：文本零差异但清单缺 imageMd5 / 章节未核对 → **先 `lanhu_quickcheck.py --backfill-md5` 用本次快检 meta 回填清单（自动备份）后重判**；仍降级则不得免深采。
 - `DIFF`（退出码 1）：文本有差异或图片/章节数不一致 → 照常走下方深采＋四道闸门。
 - `ERROR`（退出码 2，无快检 meta/无采集缓存）→ 按深采处理。
 - 边界：快检只证明"与上次一致"，**不证明需求正确**；零差异也须人工确认改名/文档头后登记。
@@ -101,7 +109,7 @@ python {paths.蓝湖工具}/batch_recollect.py land --config … --stage … [--
 
 ## 五、需求更新（增量刷新）
 
-0. **零差异快路径（2026-12-15 立）**：重采/改名前**先跑快检**——`bash ../jt_exec/pool_run.sh lanhu_quickcheck.js --menu "<树内菜单名>"`（Windows 用 `pool_run.ps1 -Script ...`；只取文本叶子＋图片集，**不截图、不组装、不出文档**）→ `python -X utf8 lanhu_quickcheck.py --menu "<树内菜单名>"` 与上次采集缓存（`collect_cache/<菜单>/<时间戳>/leaves_text.txt` 忠实闸源）和清单（`out/manifests/*.json` 的 realImgs/sections）比对：**ZERO_DIFF（退出码 0）= 只登记「确认+改名/文档头更新」＋差异报告（`req_diff_report.py` 零差异证据），不深采**；DIFF/ERROR（1/2）= 走下方深采。边界：只比"是否与上次一致"，**不证明需求正确**；文本归一化只去空白，禁相似度兜底；零差异也须人工确认改名/文档头后登记。实测：配送价格 11.30/12.24 快检 61 秒（394 行/3 图/1 章节）vs 深采 5 分 32 秒。
+0. **零差异快路径（2026-12-15 立；Windows 走 `lanhu_quickstep.ps1` 一键，2026-12-18）**：重采/改名前**先跑快检**——`bash ../jt_exec/pool_run.sh lanhu_quickcheck.js --menu "<树内菜单名>"`（Windows 用 `lanhu_quickstep.ps1` 或 `pool_run.ps1 -Script ...`；只取文本叶子＋图片集，**不截图、不组装、不出文档**）→ `python -X utf8 lanhu_quickcheck.py --menu "<树内菜单名>"` 与上次采集缓存（`collect_cache/<菜单>/<时间戳>/leaves_text.txt` 忠实闸源）和清单（`out/manifests/*.json` 的 realImgs/sections/imageMd5）比对：**ZERO_DIFF（退出码 0）= 只登记「确认+改名/文档头更新」＋差异报告（`req_diff_report.py` 零差异证据），不深采**；**ZERO_DIFF_TEXT（降级）= 先 `--backfill-md5` 回填清单后重判，仍降级不得免深采**；DIFF/ERROR（1/2）= 走下方深采。清单自动选择优先带 imageMd5 的最新一份。边界：只比"是否与上次一致"，**不证明需求正确**；文本归一化只去空白，禁相似度兜底；零差异也须人工确认改名/文档头后登记。实测：配送价格 11.30/12.24 快检 61 秒（394 行/3 图/1 章节）vs 深采 5 分 32 秒。
 1. `lanhu_diff.py <旧缓存目录> <新缓存目录>` 比对小节签名 → REMOVED/ADDED/CHANGED；
 2. 仅对 CHANGED 菜单重采（升版本号 vN+1），旧版移 `需求用例库\历史版本\`（usecase-history-cleanup 口径）；
 3. diff 结果输出**变更摘要呈报用户拍板**"哪些变化要传导到用例"（feedback-loop 接口），禁自行回写用例。

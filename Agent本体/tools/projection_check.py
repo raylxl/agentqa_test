@@ -77,7 +77,7 @@ def check() -> dict:
             unregistered.append(d.name)
     return {
         "drift": drift, "missing": missing, "unregistered": unregistered,
-        "manifest": str(MANIFEST),
+        "skills": len(skills), "manifest": str(MANIFEST),
     }
 
 
@@ -127,7 +127,7 @@ def main(argv=None) -> int:
     for n in res["unregistered"]:
         print(f"  WARN     本体技能未登记：{n}")
     if not bad:
-        print("  结论：无漂移（13 技能副本与本体已对齐）")
+        print(f"  结论：无漂移（{res.get('skills', 0)} 技能副本与本体已对齐）")
     else:
         print(f"  结论：{len(res['drift'])} 项漂移 / {len(res['missing'])} 项缺副本 / "
               f"{len(res['unregistered'])} 项未登记（--strict 红）")

@@ -1,0 +1,322 @@
+{
+ "TC-QRY-01": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-QRY-02": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-QRY-03": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-QRY-04": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-QRY-05": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-QRY-06": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-QRY-07": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-QRY-08": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-QRY-09": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-LST-01": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-LST-02": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-LST-02b": {
+  "status": "OBSERVE",
+  "conclusion": "规格失真",
+  "route": "前四路"
+ },
+ "TC-LST-03": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-LST-04": {
+  "status": "OBSERVE",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-LST-05": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-LST-05b": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-LST-07": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-EXP-01": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-EXP-04": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-EXP-06": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-ADD-01": {
+  "status": "NOT_EXECUTED",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-DUP-01": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-AUD-01": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-DEL-06": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-DEL-07": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-AUD-04": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-LOG-01": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-CPY-01": {
+  "status": "PASS",
+  "conclusion": "改判失败",
+  "route": "前四路"
+ },
+ "TC-CPY-02": {
+  "status": "FAIL",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-EDIT-01": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-EDIT-04": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-EDIT-08": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-LOG-05": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-LOG-03": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-LOG-02": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-SEC-01": {
+  "status": "NOT_EXECUTED",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-IMP-02": {
+  "status": "NOT_EXECUTED",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-IMP-01": {
+  "status": "NOT_EXECUTED",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-DUP-02": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-DUP-03": {
+  "status": "PASS",
+  "conclusion": "改判失败",
+  "route": "补漏R7"
+ },
+ "TC-DUP-05": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-DUP-06": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-DUP-07": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-DUP-08": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-DUP-15": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-ADD-04": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-ADD-02": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "前四路"
+ },
+ "TC-ADD-06": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-ADD-07": {
+  "status": "FAIL",
+  "conclusion": "存疑",
+  "route": "前四路"
+ },
+ "TC-ADD-07b": {
+  "status": "PASS",
+  "conclusion": "改判通过",
+  "route": "R6增量"
+ },
+ "TC-ADD-07c": {
+  "status": "PASS",
+  "conclusion": "改判失败",
+  "route": "R6增量"
+ },
+ "TC-ADD-12": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "R6增量"
+ },
+ "TC-ADD-12b": {
+  "status": "PASS",
+  "conclusion": "改判通过",
+  "route": "R6增量"
+ },
+ "TC-ADD-10": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-ADD-16": {
+  "status": "FAIL",
+  "conclusion": "确认",
+  "route": "前四路"
+ },
+ "TC-DEL-05": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "补漏R7"
+ },
+ "TC-DEL-02": {
+  "status": "PASS",
+  "conclusion": "存疑",
+  "route": "R6增量"
+ },
+ "TC-DEL-08": {
+  "status": "NOT_EXECUTED",
+  "conclusion": "确认",
+  "route": "R6增量"
+ },
+ "TC-AUD-03": {
+  "status": "PASS",
+  "conclusion": "改判失败",
+  "route": "R6增量"
+ },
+ "TC-AUD-05": {
+  "status": "FAIL",
+  "conclusion": "存疑",
+  "route": "补漏R7"
+ },
+ "TC-DUP-12": {
+  "status": "PASS",
+  "conclusion": "确认",
+  "route": "R6增量"
+ },
+ "TC-DUP-13": {
+  "status": "NOT_EXECUTED",
+  "conclusion": "无效待重跑",
+  "route": "R6增量"
+ },
+ "TC-DUP-09": {
+  "status": "PASS",
+  "conclusion": "无效待重跑",
+  "route": "R6增量"
+ },
+ "TC-DEL-03": {
+  "status": "NOT_EXECUTED",
+  "conclusion": "无效待重跑",
+  "route": "补漏R7"
+ }
+}

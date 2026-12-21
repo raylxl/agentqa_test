@@ -4,9 +4,11 @@
 目的：把"造数不可共存"类硬伤在质疑前机器扫出来（货量考核政策 12.24 轮2/轮3 实证：
 06-18 vs 06-04、03-21 vs 02-06、03-22 vs 02-07/09 等多组同键冲突，人工复检才发现）。
 
-口径（本域）：
-- 判重六维＝时间点（生效区间是否重叠，含首尾日）＋被考核机构＋考核机构＋剔除目的分拨（集合完全相等）
-  ＋产品类型（两个"全部"冲突；精确集合有交集冲突；"全部" vs 精确放行）＋考核来源。
+口径（本域，Q2 修正 2026-12-17）：
+- 判重五键＝时间点（生效区间是否重叠，含首尾日）＋被考核机构＋考核机构＋剔除目的分拨（集合完全相等）
+  ＋产品类型（两个"全部"冲突；精确集合有交集冲突；"全部" vs 精确放行）。
+- 考核来源不参与判重键：同五键异来源同样**不可并存**（同一条信息只能属上一站或首分拨之一），
+  正是本扫描要拦的 hard；来源仅输出便于定位。
 - 考核维度不入键（同键不同维度仍拦），故不参与冲突判定，仅输出。
 - 生效区间：支持绝对日期（2026-10-02 至 2026-11-01 / 2026-11-01~11-30）、
   相对执行日（执行后第N日 / 执行当日+N 天 / 执行次日 / 执行前一日），统一换算为"相对执行日的天数"；
@@ -226,13 +228,14 @@ def scan_book(book_path, exec_date=None, skip_chapter=None):
                 p["product"] = shared["product"]
             if p["owner"] is None or p["interval"] is None:
                 block_defs.append({"tc": b["tc"], "ch": b["ch"], "name": name, "key": None,
-                                   "interval": None, "dim": p["dim"], "intent": b["intent"]})
+                                   "interval": None, "dim": p["dim"], "source": p["source"],
+                                   "intent": b["intent"]})
                 continue
             key = (p["owner"], p["assessor"], tuple(sorted(p["exclude"])),
-                   p["product"] if p["product"] == "ALL" else tuple(sorted(p["product"] or [])),
-                   p["source"])
+                   p["product"] if p["product"] == "ALL" else tuple(sorted(p["product"] or [])))
             block_defs.append({"tc": b["tc"], "ch": b["ch"], "name": name, "key": key,
-                               "interval": p["interval"], "dim": p["dim"], "intent": b["intent"]})
+                               "interval": p["interval"], "dim": p["dim"], "source": p["source"],
+                               "intent": b["intent"]})
     # 2) 全局定义 + 引用继承
     known = {}
     for rec in block_defs:
@@ -273,7 +276,8 @@ def scan_book(book_path, exec_date=None, skip_chapter=None):
 
 
 def _fmt(rec):
-    return "%s[%s] %s" % (rec["tc"], rec["ch"], rec["name"])
+    src = rec.get("source")
+    return "%s[%s] %s%s" % (rec["tc"], rec["ch"], rec["name"], "（来源=%s）" % src if src else "")
 
 
 def main(argv=None):
@@ -337,7 +341,7 @@ GOOD = """## 01、样例章（2 条）
 
 | 列 | 内容 |
 | --- | --- |
-| 前置条件 | 政策 TESTHLA02（被考核机构=陆潇雷寄件网点一直营(220303)，考核来源=寄件网点，考核机构=陆潇雷寄件分拨中心(220302)，剔除目的分拨=空，产品类型=全部，考核维度=重量，生效区间=执行后第5日至执行后第20日） |
+| 前置条件 | 政策 TESTHLA02（被考核机构=陆潇雷寄件网点一直营(220303)，考核来源=首分拨，考核机构=陆潇雷寄件分拨中心(220302)，剔除目的分拨=空，产品类型=全部，考核维度=重量，生效区间=执行后第5日至执行后第20日） |
 | 操作步骤 | 1. 查看 |
 | 预期结果 | 1. 有数据 |
 | 判断依据 | 样例（源：域标准 §1） |
@@ -366,7 +370,7 @@ def selftest():
     issues, unparsed, n = scan_book(f1)
     hard = [x for x in issues if x[0] in ("hard", "name-redefined")]
     good = (len(hard) == 1 and n == 2)
-    print("  %s 正常样例：hard=%d（应 1 同键重叠）" % ("✓" if good else "✗", len(hard)))
+    print("  %s 正常样例：hard=%d（应 1 同五键重叠·异来源不可并存）" % ("✓" if good else "✗", len(hard)))
     ok = ok and good
     f2 = os.path.join(tmp, "intent.md")
     io.open(f2, "w", encoding="utf-8").write(INTENT)

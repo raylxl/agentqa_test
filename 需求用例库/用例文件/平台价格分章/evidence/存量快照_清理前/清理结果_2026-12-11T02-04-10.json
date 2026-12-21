@@ -1,0 +1,4563 @@
+{
+  "at": "2026-12-11T02:04:48.661Z",
+  "org": "总部",
+  "before": {
+    "total0": 797,
+    "uniq": 783
+  },
+  "submitted": 150,
+  "failBatches": [
+    {
+      "at": 0,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 50,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 150,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 300,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 350,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 400,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 450,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 500,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 550,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 600,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 650,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 700,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    },
+    {
+      "at": 750,
+      "resp": "{\"message\":\"选中的报价不允许删除\",\"result\":null,\"status\":false,\"statusCode\":\"DEF001\"}"
+    }
+  ],
+  "after": {
+    "total0": 647,
+    "uniq": 642
+  },
+  "residual": [
+    {
+      "id": 92568,
+      "quoteCode": "PTF092568",
+      "quoteName": "D4S2_合法_W80_360",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92567,
+      "quoteCode": "PTF092567",
+      "quoteName": "D4S1_合法_W70_370",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92508,
+      "quoteCode": "PTF092508",
+      "quoteName": "R8SEC总部对照",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92507,
+      "quoteCode": "PTF092507",
+      "quoteName": "R7AUD05混2c",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92506,
+      "quoteCode": "PTF092506",
+      "quoteName": "R7AUD05混1c",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92505,
+      "quoteCode": "PTF092505",
+      "quoteName": "R7DEL03级联c",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92503,
+      "quoteCode": "PTF092503",
+      "quoteName": "R7DEL05混Ac",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92504,
+      "quoteCode": "PTF092504",
+      "quoteName": "R7DEL05混Bc",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92502,
+      "quoteCode": "PTF092502",
+      "quoteName": "R6DEL03v2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92501,
+      "quoteCode": "PTF092501",
+      "quoteName": "R6DEL05Cv3",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92500,
+      "quoteCode": "PTF092500",
+      "quoteName": "R6DEL03级联",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92499,
+      "quoteCode": "PTF092499",
+      "quoteName": "R6DEL05D未v2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92498,
+      "quoteCode": "PTF092498",
+      "quoteName": "R6DEL05D未",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92492,
+      "quoteCode": "PTF092492",
+      "quoteName": "R6ADD07c同值",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92495,
+      "quoteCode": "PTF092495",
+      "quoteName": "R6DUP13驳回",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92494,
+      "quoteCode": "PTF092494",
+      "quoteName": "R6DUP03仓维",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92493,
+      "quoteCode": "PTF092493",
+      "quoteName": "R6ADD12b同日",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92490,
+      "quoteCode": "PTF092490",
+      "quoteName": "R5DUP12删后重建",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92488,
+      "quoteCode": "PTF092488",
+      "quoteName": "R5AUD05混2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92487,
+      "quoteCode": "PTF092487",
+      "quoteName": "R5AUD05混1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92486,
+      "quoteCode": "PTF092486",
+      "quoteName": "R5AUD03批2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92485,
+      "quoteCode": "PTF092485",
+      "quoteName": "R5AUD03批1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92484,
+      "quoteCode": "PTF092484",
+      "quoteName": "R5DEL05混B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92483,
+      "quoteCode": "PTF092482",
+      "quoteName": "(副本)R5DEL04副本v2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92481,
+      "quoteCode": "PTF092480",
+      "quoteName": "(副本)R5DEL03级联v2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92477,
+      "quoteCode": "PTF092477",
+      "quoteName": "R4DEL驳回生效中",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92479,
+      "quoteCode": "PTF092479",
+      "quoteName": "R5DEL05混勾B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92478,
+      "quoteCode": "PTF092478",
+      "quoteName": "R5DEL05混勾A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92476,
+      "quoteCode": "PTF092476",
+      "quoteName": "R4ADD16v2",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92475,
+      "quoteCode": "PTF092475",
+      "quoteName": "R4ADD07v2",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92474,
+      "quoteCode": "PTF092474",
+      "quoteName": "R4W70基线",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92473,
+      "quoteCode": "PTF092473",
+      "quoteName": "R4DUP08前分离",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92472,
+      "quoteCode": "PTF092472",
+      "quoteName": "R4DUP06次日衔接",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92471,
+      "quoteCode": "PTF092471",
+      "quoteName": "R4DUP02费用维变",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92470,
+      "quoteCode": "PTF092470",
+      "quoteName": "R4DUP基准",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92469,
+      "quoteCode": "PTF092230",
+      "quoteName": "TEST_Q_穷举流",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92231,
+      "quoteCode": "PTF092231",
+      "quoteName": "TEST_Q_穷举流01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92465,
+      "quoteCode": "PTF092465",
+      "quoteName": "答复",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92229,
+      "quoteCode": "PTF092229",
+      "quoteName": "TEST_Q_穷举费02",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92228,
+      "quoteCode": "PTF092228",
+      "quoteName": "TEST_Q_穷举费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92227,
+      "quoteCode": "PTF092227",
+      "quoteName": "TEST_Q_组合04",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92226,
+      "quoteCode": "PTF092226",
+      "quoteName": "TEST_Q_组合03",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92225,
+      "quoteCode": "PTF092225",
+      "quoteName": "TEST_Q_组合02",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92224,
+      "quoteCode": "PTF092224",
+      "quoteName": "TEST_Q_组合01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92223,
+      "quoteCode": "PTF092223",
+      "quoteName": "TEST_Q_操02",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92222,
+      "quoteCode": "PTF092222",
+      "quoteName": "TEST_Q_操01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92221,
+      "quoteCode": "PTF092221",
+      "quoteName": "TEST_Q_仓01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92220,
+      "quoteCode": "PTF092220",
+      "quoteName": "TEST_Q_甲01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92219,
+      "quoteCode": "PTF092219",
+      "quoteName": "TEST_Q_流向锚",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92218,
+      "quoteCode": "PTF092218",
+      "quoteName": "TEST_Q_属性02",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92217,
+      "quoteCode": "PTF092217",
+      "quoteName": "TEST_Q_属性01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92216,
+      "quoteCode": "PTF092216",
+      "quoteName": "TEST_Q_流向02",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92215,
+      "quoteCode": "PTF092215",
+      "quoteName": "TEST_Q_模糊其他01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92214,
+      "quoteCode": "PTF092214",
+      "quoteName": "TEST_Q_模糊锚",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92213,
+      "quoteCode": "PTF092213",
+      "quoteName": "TEST_Q_已失效01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92212,
+      "quoteCode": "PTF092212",
+      "quoteName": "TEST_Q_生效中02",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92211,
+      "quoteCode": "PTF092211",
+      "quoteName": "TEST_Q_生效中01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92210,
+      "quoteCode": "PTF092210",
+      "quoteName": "TEST_Q_未生效01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92209,
+      "quoteCode": "PTF092209",
+      "quoteName": "TEST_Q_驳回01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92208,
+      "quoteCode": "PTF092208",
+      "quoteName": "TEST_Q_通过01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92207,
+      "quoteCode": "PTF092207",
+      "quoteName": "TEST_Q_未审核01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92206,
+      "quoteCode": "PTF092206",
+      "quoteName": "TEST_LS_分页丙",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92205,
+      "quoteCode": "PTF092205",
+      "quoteName": "TEST_LS_分页批量丙",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92204,
+      "quoteCode": "PTF092204",
+      "quoteName": "TEST_LS_分页批量乙",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92203,
+      "quoteCode": "PTF092203",
+      "quoteName": "TEST_LS_分页甲",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92202,
+      "quoteCode": "PTF092202",
+      "quoteName": "TEST_LS_分页批量甲",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92201,
+      "quoteCode": "PTF092201",
+      "quoteName": "TEST_LS_序号",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92200,
+      "quoteCode": "PTF092200",
+      "quoteName": "TEST_LS_序号01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92199,
+      "quoteCode": "PTF092199",
+      "quoteName": "TEST_LS_角标03",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92198,
+      "quoteCode": "PTF092198",
+      "quoteName": "TEST_Q_穷举费01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92197,
+      "quoteCode": "PTF092197",
+      "quoteName": "TEST_Q_乙01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92196,
+      "quoteCode": "PTF092196",
+      "quoteName": "TEST_Q_模糊目标01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92195,
+      "quoteCode": "PTF092195",
+      "quoteName": "TEST_LS_分页乙",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92194,
+      "quoteCode": "PTF092194",
+      "quoteName": "TEST_LS_角标02",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92193,
+      "quoteCode": "PTF092193",
+      "quoteName": "TEST_HEALTH_1796801170319",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92172,
+      "quoteCode": "PTF092172",
+      "quoteName": "TEST_V3_1208",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92171,
+      "quoteCode": "PTF091337",
+      "quoteName": "0.2--陆潇雷上海青浦仓客户三",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92168,
+      "quoteCode": "PTF091368",
+      "quoteName": "0.1-流量管理费-兜底",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92166,
+      "quoteCode": "PTF091369",
+      "quoteName": "0.1-业务管理费-兜底",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92162,
+      "quoteCode": "PTF091335",
+      "quoteName": "0.25--北京直营仓",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92158,
+      "quoteCode": "PTF092158",
+      "quoteName": "TEST_CHK2_564445",
+      "costCode": "W70",
+      "settFlow": 360
+    },
+    {
+      "id": 92157,
+      "quoteCode": "PTF092157",
+      "quoteName": "TEST_CHK2_564152",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92156,
+      "quoteCode": "PTF092156",
+      "quoteName": "TEST_IM08_OK",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92155,
+      "quoteCode": "PTF092155",
+      "quoteName": "TEST_IM16_OK",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92154,
+      "quoteCode": "PTF092154",
+      "quoteName": "TEST_SEEDW80_792703",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 92153,
+      "quoteCode": "PTF092153",
+      "quoteName": "TEST_UICHG_988091",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92152,
+      "quoteCode": "PTF092152",
+      "quoteName": "TEST_CHG03_R16C401226",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 92151,
+      "quoteCode": "PTF092140",
+      "quoteName": "TEST_LG25_R16M963980",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92139,
+      "quoteCode": "PTF092138",
+      "quoteName": "TEST_LG15N_R16M963980",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92137,
+      "quoteCode": "PTF092137",
+      "quoteName": "TEST_LG14C_R16L755265",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92136,
+      "quoteCode": "PTF092136",
+      "quoteName": "TEST_LG14_R16L755265",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92135,
+      "quoteCode": "PTF092134",
+      "quoteName": "TEST_LG10_R16L755265",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92133,
+      "quoteCode": "PTF092133",
+      "quoteName": "TEST_LG09_R16L755265",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92132,
+      "quoteCode": "PTF092131",
+      "quoteName": "TEST_LG08_R16L755265",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92130,
+      "quoteCode": "PTF092129",
+      "quoteName": "TEST_LG07_R16L755265",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92128,
+      "quoteCode": "PTF092127",
+      "quoteName": "TEST_LG05N_R16L755265",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92126,
+      "quoteCode": "PTF092126",
+      "quoteName": "TEST_AU10_R16A230822",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92125,
+      "quoteCode": "PTF092124",
+      "quoteName": "TEST_AU09N_R16A230822",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92123,
+      "quoteCode": "PTF092123",
+      "quoteName": "TEST_AU02_R16A230822",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 92122,
+      "quoteCode": "PTF092122",
+      "quoteName": "TEST_R16_DIAG_003191",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91987,
+      "quoteCode": "PTF091987",
+      "quoteName": "TEST_LG13_233478",
+      "costCode": "W80",
+      "settFlow": 370
+    },
+    {
+      "id": 91839,
+      "quoteCode": "PTF091839",
+      "quoteName": "TEST_AU_06A_433776",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91838,
+      "quoteCode": "PTF091838",
+      "quoteName": "TEST_AU_05B_581715",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91837,
+      "quoteCode": "PTF091837",
+      "quoteName": "TEST_AU_05A_003524",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91836,
+      "quoteCode": "PTF091836",
+      "quoteName": "TEST_AU_03B_141773",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91835,
+      "quoteCode": "PTF091835",
+      "quoteName": "TEST_AU_03A_553272",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91834,
+      "quoteCode": "PTF091834",
+      "quoteName": "TEST_AU_01_858521",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91833,
+      "quoteCode": "PTF091833",
+      "quoteName": "TEST_AU_11A_8954110",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91832,
+      "quoteCode": "PTF091832",
+      "quoteName": "TEST_AU_08_328049",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91831,
+      "quoteCode": "PTF091831",
+      "quoteName": "TEST_AU_07_691018",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91830,
+      "quoteCode": "PTF091830",
+      "quoteName": "TEST_AU_06B_968057",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91829,
+      "quoteCode": "PTF091829",
+      "quoteName": "TEST_AU_06A_446196",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91828,
+      "quoteCode": "PTF091828",
+      "quoteName": "TEST_AU_05B_609115",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91827,
+      "quoteCode": "PTF091827",
+      "quoteName": "TEST_AU_05A_107044",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91825,
+      "quoteCode": "PTF091825",
+      "quoteName": "TEST_AU_01_575971",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91824,
+      "quoteCode": "PTF091824",
+      "quoteName": "TEST_DBG3_492848",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91823,
+      "quoteCode": "PTF091823",
+      "quoteName": "TEST_AU_01_215921",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91822,
+      "quoteCode": "PTF091822",
+      "quoteName": "TEST_DBG_728791",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91821,
+      "quoteCode": "PTF091821",
+      "quoteName": "TEST_AU01C_223789",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91820,
+      "quoteCode": "PTF091820",
+      "quoteName": "TEST_MS4_343316",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91777,
+      "quoteCode": "PTF091777",
+      "quoteName": "PP跳转探测",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91775,
+      "quoteCode": "PTF091775",
+      "quoteName": "PP编辑探测源",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91750,
+      "quoteCode": "PTF091750",
+      "quoteName": "PP段探测源",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91745,
+      "quoteCode": "PTF091745",
+      "quoteName": "TEST_DEL_11_仅删副本",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91743,
+      "quoteCode": "PTF091743",
+      "quoteName": "TEST_DEL_10B_通过生效中",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91742,
+      "quoteCode": "PTF091742",
+      "quoteName": "TEST_DEL_10A_未审核",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91741,
+      "quoteCode": "PTF091741",
+      "quoteName": "TEST_DEL_09_通过已失效",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91740,
+      "quoteCode": "PTF091740",
+      "quoteName": "TEST_DEL_08_通过生效中",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91732,
+      "quoteCode": "PTF091732",
+      "quoteName": "TEST_DEL_02_取消不删",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91729,
+      "quoteCode": "PTF091729",
+      "quoteName": "TEST_DEL_PROBE",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91728,
+      "quoteCode": "PTF091728",
+      "quoteName": "TEST_CP_10_仅改名称",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91727,
+      "quoteCode": "PTF091727",
+      "quoteName": "TEST_CP_09_已失效源",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91726,
+      "quoteCode": "PTF091726",
+      "quoteName": "TEST_CP_09_已失效源",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91725,
+      "quoteCode": "PTF091725",
+      "quoteName": "TEST_CP_08_同名",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91724,
+      "quoteCode": "PTF091724",
+      "quoteName": "TEST_CP_08_同名",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91723,
+      "quoteCode": "PTF091723",
+      "quoteName": "TEST_CP_07_驳回源",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91720,
+      "quoteCode": "PTF091720",
+      "quoteName": "TEST_CP_07_驳回源",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91719,
+      "quoteCode": "PTF091719",
+      "quoteName": "TEST_CP_06_未审核源",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91718,
+      "quoteCode": "PTF091718",
+      "quoteName": "TEST_CP_06_未审核源",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91716,
+      "quoteCode": "PTF091716",
+      "quoteName": "TEST_CP_05_通过源",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91715,
+      "quoteCode": "PTF091715",
+      "quoteName": "TEST_CP_05_通过源",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91714,
+      "quoteCode": "PTF091714",
+      "quoteName": "TEST_CP_04_错开区间",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91713,
+      "quoteCode": "PTF091713",
+      "quoteName": "TEST_CP_04_错开区间",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91712,
+      "quoteCode": "PTF091712",
+      "quoteName": "TEST_CP_03_判重",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91711,
+      "quoteCode": "PTF091711",
+      "quoteName": "TEST_CP_02_新编码",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91710,
+      "quoteCode": "PTF091710",
+      "quoteName": "TEST_CP_02_新编码",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91709,
+      "quoteCode": "PTF091709",
+      "quoteName": "TEST_CP_01_全字段",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91707,
+      "quoteCode": "PTF091707",
+      "quoteName": "TEST_ED_30_单价最低同空",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91705,
+      "quoteCode": "PTF091705",
+      "quoteName": "TEST_ED_29_最高小于最低",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91703,
+      "quoteCode": "PTF091703",
+      "quoteName": "TEST_ED_28_失效早于生效",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91702,
+      "quoteCode": "PTF091702",
+      "quoteName": "TEST_ED_27_段内结束小于开始",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91687,
+      "quoteCode": "PTF091687",
+      "quoteName": "TEST_ED_16_生效中编辑",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91682,
+      "quoteCode": "PTF091682",
+      "quoteName": "TEST_ED_17_并发",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91679,
+      "quoteCode": "PTF091679",
+      "quoteName": "TEST_ED_15_前缀展示",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91661,
+      "quoteCode": "PTF091661",
+      "quoteName": "TEST_ED_07_两行并存",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91658,
+      "quoteCode": "PTF091658",
+      "quoteName": "TEST_ED_06_驳回占位",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91656,
+      "quoteCode": "PTF091656",
+      "quoteName": "TEST_ED_05_占位验证",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91654,
+      "quoteCode": "PTF091654",
+      "quoteName": "TEST_ED_04_通过单",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91651,
+      "quoteCode": "PTF091651",
+      "quoteName": "TEST_ED_02_源单通过",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91577,
+      "quoteCode": "PTF091577",
+      "quoteName": "TEST_D_01_通过详情",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91576,
+      "quoteCode": "PTF091576",
+      "quoteName": "TEST_Q_属性01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91575,
+      "quoteCode": "PTF091575",
+      "quoteName": "TEST_Q_穷举流02",
+      "costCode": "W70",
+      "settFlow": 360
+    },
+    {
+      "id": 91574,
+      "quoteCode": "PTF091574",
+      "quoteName": "TEST_Q_穷举流01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91573,
+      "quoteCode": "PTF091573",
+      "quoteName": "TEST_Q_穷举费02",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91572,
+      "quoteCode": "PTF091572",
+      "quoteName": "TEST_Q_穷举费01",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91571,
+      "quoteCode": "PTF091571",
+      "quoteName": "TEST_Q_生效中01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91570,
+      "quoteCode": "PTF091570",
+      "quoteName": "TEST_Q_已失效01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91569,
+      "quoteCode": "PTF091569",
+      "quoteName": "TEST_Q_未生效02",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91568,
+      "quoteCode": "PTF091568",
+      "quoteName": "TEST_Q_未生效01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91567,
+      "quoteCode": "PTF091567",
+      "quoteName": "TEST_R15_API_001",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91338,
+      "quoteCode": "PTF091338",
+      "quoteName": "0.2--陆潇雷上海青浦仓客户三",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91336,
+      "quoteCode": "PTF091336",
+      "quoteName": "0.5--北京直营仓",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91332,
+      "quoteCode": "PTF091332",
+      "quoteName": "PT07-Y4B-R4G",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91331,
+      "quoteCode": "PTF091331",
+      "quoteName": "PT07-Y3-R4G",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91330,
+      "quoteCode": "PTF091330",
+      "quoteName": "PT14-F01!@#$%^&*()_+-=[]{};:,.<>?，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。、；：？！《》（）「」，。",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91328,
+      "quoteCode": "PTF091328",
+      "quoteName": "PT14-REL-R4E-A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91327,
+      "quoteCode": "PTF091327",
+      "quoteName": "PT14-REL-R4E-B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91321,
+      "quoteCode": "PTF091321",
+      "quoteName": "PT07-D02-R4E",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91320,
+      "quoteCode": "PTF091320",
+      "quoteName": "PT07-Y1-R4E",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91313,
+      "quoteCode": "PTF091313",
+      "quoteName": "PT05-A02-R4E-10",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91312,
+      "quoteCode": "PTF091312",
+      "quoteName": "PT05-A02-R4E-9",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91311,
+      "quoteCode": "PTF091311",
+      "quoteName": "PT05-A02-R4E-8",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91310,
+      "quoteCode": "PTF091310",
+      "quoteName": "PT05-A02-R4E-7",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91309,
+      "quoteCode": "PTF091309",
+      "quoteName": "PT05-A02-R4E-6",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91308,
+      "quoteCode": "PTF091308",
+      "quoteName": "PT05-A02-R4E-5",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91307,
+      "quoteCode": "PTF091307",
+      "quoteName": "PT05-A02-R4E-4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91306,
+      "quoteCode": "PTF091306",
+      "quoteName": "PT05-A02-R4E-3",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91305,
+      "quoteCode": "PTF091305",
+      "quoteName": "PT05-A02-R4E-2",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91304,
+      "quoteCode": "PTF091304",
+      "quoteName": "PT05-A02-R4E-1",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91303,
+      "quoteCode": "PTF091303",
+      "quoteName": "PT05-A03-R4E3",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91302,
+      "quoteCode": "PTF091302",
+      "quoteName": "PT05-A01-R4E3",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91301,
+      "quoteCode": "PTF091301",
+      "quoteName": "PT04-LOG-R4E",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91300,
+      "quoteCode": "PTF091300",
+      "quoteName": "PT07-D03G-R4",
+      "costCode": "W70",
+      "settFlow": 380
+    },
+    {
+      "id": 91299,
+      "quoteCode": "PTF091299",
+      "quoteName": "PT07-D03F-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91298,
+      "quoteCode": "PTF091298",
+      "quoteName": "PT07-D03D-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91297,
+      "quoteCode": "PTF091297",
+      "quoteName": "PT07-D03C-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91295,
+      "quoteCode": "PTF091295",
+      "quoteName": "PT14-E02-R4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91294,
+      "quoteCode": "PTF091294",
+      "quoteName": "PT14-E01-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91296,
+      "quoteCode": "PTF091296",
+      "quoteName": "PT14-E03-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91287,
+      "quoteCode": "PTF091287",
+      "quoteName": "PT05-A04B-R4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91286,
+      "quoteCode": "PTF091286",
+      "quoteName": "PT05-A04A-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91293,
+      "quoteCode": "PTF091293",
+      "quoteName": "PT12-EXP02B-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91292,
+      "quoteCode": "PTF091292",
+      "quoteName": "PT12-EXP02A-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91289,
+      "quoteCode": "PTF091289",
+      "quoteName": "PT07-D03B-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91285,
+      "quoteCode": "PTF091285",
+      "quoteName": "PT13-03-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91277,
+      "quoteCode": "PTF091277",
+      "quoteName": "PT06-R02B-R4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91284,
+      "quoteCode": "PTF091284",
+      "quoteName": "PT06-R06C-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91283,
+      "quoteCode": "PTF091283",
+      "quoteName": "PT06-R06B-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91282,
+      "quoteCode": "PTF091282",
+      "quoteName": "PT06-R06A-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91281,
+      "quoteCode": "PTF091281",
+      "quoteName": "PT06-R05-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91280,
+      "quoteCode": "PTF091280",
+      "quoteName": "PT06-R04-R4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91278,
+      "quoteCode": "PTF091278",
+      "quoteName": "PT06-R03A-R4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91276,
+      "quoteCode": "PTF091276",
+      "quoteName": "PT06-R02A-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91279,
+      "quoteCode": "PTF091279",
+      "quoteName": "PT06-R03B-R4",
+      "costCode": "W80",
+      "settFlow": 380
+    },
+    {
+      "id": 91194,
+      "quoteCode": "PTF091194",
+      "quoteName": "计费逻辑-陆潇雷上海金山仓客户二",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91193,
+      "quoteCode": "PTF091193",
+      "quoteName": "计费逻辑--陆潇雷上海金山仓客户二",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91192,
+      "quoteCode": "PTF091186",
+      "quoteName": "计费逻辑",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91191,
+      "quoteCode": "PTF091185",
+      "quoteName": "计费逻辑",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90786,
+      "quoteCode": "PTF090786",
+      "quoteName": "TEST_B_Q03B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90159,
+      "quoteCode": "PTF090159",
+      "quoteName": "TEST_W1IMP06-11",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91104,
+      "quoteCode": "PTF091104",
+      "quoteName": "测试",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91102,
+      "quoteCode": "PTF091083",
+      "quoteName": "(副本)7优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91101,
+      "quoteCode": "PTF091089",
+      "quoteName": "11优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91100,
+      "quoteCode": "PTF091088",
+      "quoteName": "10优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91099,
+      "quoteCode": "PTF091087",
+      "quoteName": "9优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91098,
+      "quoteCode": "PTF091086",
+      "quoteName": "8优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91096,
+      "quoteCode": "PTF091082",
+      "quoteName": "6优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91095,
+      "quoteCode": "PTF091080",
+      "quoteName": "5优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91094,
+      "quoteCode": "PTF091081",
+      "quoteName": "4优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91093,
+      "quoteCode": "PTF091079",
+      "quoteName": "3优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91092,
+      "quoteCode": "PTF091078",
+      "quoteName": "2优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91091,
+      "quoteCode": "PTF091077",
+      "quoteName": "1优先级流量管理费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91076,
+      "quoteCode": "PTF091065",
+      "quoteName": "11优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91075,
+      "quoteCode": "PTF091063",
+      "quoteName": "10优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91074,
+      "quoteCode": "PTF091062",
+      "quoteName": "9优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91073,
+      "quoteCode": "PTF091060",
+      "quoteName": "8优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91072,
+      "quoteCode": "PTF091059",
+      "quoteName": "7优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91071,
+      "quoteCode": "PTF091058",
+      "quoteName": "6优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91070,
+      "quoteCode": "PTF091057",
+      "quoteName": "5优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91069,
+      "quoteCode": "PTF091056",
+      "quoteName": "4优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91068,
+      "quoteCode": "PTF091055",
+      "quoteName": "3优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91067,
+      "quoteCode": "PTF091054",
+      "quoteName": "2优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91066,
+      "quoteCode": "PTF091053",
+      "quoteName": "1优先级业务管理费",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91041,
+      "quoteCode": "PTF091041",
+      "quoteName": "B2_R4H_W80_A43B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91040,
+      "quoteCode": "PTF091040",
+      "quoteName": "B2_R4H_W70_A43B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 91039,
+      "quoteCode": "PTF091039",
+      "quoteName": "B2_R4H_W80_A43",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 91038,
+      "quoteCode": "PTF091038",
+      "quoteName": "B2_R4H_W70_A43",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90993,
+      "quoteCode": "PTF090993",
+      "quoteName": "TEST_R_Q02V",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90992,
+      "quoteCode": "PTF090992",
+      "quoteName": "TEST_R_Q01V",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90991,
+      "quoteCode": "PTF090991",
+      "quoteName": "TEST_R_Q02V",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90802,
+      "quoteCode": "PTF090802",
+      "quoteName": "TEST_B_Q50A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90990,
+      "quoteCode": "PTF090990",
+      "quoteName": "TEST_R_Q01V",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90989,
+      "quoteCode": "PTF090989",
+      "quoteName": "TEST_R_Q04V",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90988,
+      "quoteCode": "PTF090988",
+      "quoteName": "TEST_R_Q02V",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90908,
+      "quoteCode": "PTF090908",
+      "quoteName": "TEST_R_Q04A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90907,
+      "quoteCode": "PTF090907",
+      "quoteName": "TEST_B_Q69B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90906,
+      "quoteCode": "PTF090906",
+      "quoteName": "TEST_B_Q69A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90905,
+      "quoteCode": "PTF090905",
+      "quoteName": "TEST_B_Q68B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90904,
+      "quoteCode": "PTF090904",
+      "quoteName": "TEST_B_Q68A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90902,
+      "quoteCode": "PTF090902",
+      "quoteName": "TEST_B_Q67A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90901,
+      "quoteCode": "PTF090901",
+      "quoteName": "TEST_B_Q66B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90900,
+      "quoteCode": "PTF090900",
+      "quoteName": "TEST_B_Q66A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90899,
+      "quoteCode": "PTF090899",
+      "quoteName": "TEST_B_Q65B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90898,
+      "quoteCode": "PTF090898",
+      "quoteName": "TEST_B_Q65A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90897,
+      "quoteCode": "PTF090897",
+      "quoteName": "TEST_B_Q64B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90896,
+      "quoteCode": "PTF090896",
+      "quoteName": "TEST_B_Q64A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90895,
+      "quoteCode": "PTF090895",
+      "quoteName": "TEST_B_Q63B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90894,
+      "quoteCode": "PTF090894",
+      "quoteName": "TEST_B_Q63A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90789,
+      "quoteCode": "PTF090789",
+      "quoteName": "TEST_B_Q04A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90813,
+      "quoteCode": "PTF090813",
+      "quoteName": "TEST_B_Q58B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90812,
+      "quoteCode": "PTF090812",
+      "quoteName": "TEST_B_Q58A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90811,
+      "quoteCode": "PTF090811",
+      "quoteName": "TEST_R_Q06A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90809,
+      "quoteCode": "PTF090809",
+      "quoteName": "TEST_R_Q03A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90810,
+      "quoteCode": "PTF090810",
+      "quoteName": "TEST_R_Q03A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90808,
+      "quoteCode": "PTF090808",
+      "quoteName": "TEST_R_Q02A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90807,
+      "quoteCode": "PTF090807",
+      "quoteName": "TEST_B_Q62B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90806,
+      "quoteCode": "PTF090806",
+      "quoteName": "TEST_B_Q62A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90805,
+      "quoteCode": "PTF090805",
+      "quoteName": "TEST_B_Q55A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90804,
+      "quoteCode": "PTF090804",
+      "quoteName": "TEST_B_Q51B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90803,
+      "quoteCode": "PTF090803",
+      "quoteName": "TEST_B_Q51A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90801,
+      "quoteCode": "PTF090801",
+      "quoteName": "TEST_B_Q23B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90800,
+      "quoteCode": "PTF090800",
+      "quoteName": "TEST_B_Q33A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90799,
+      "quoteCode": "PTF090799",
+      "quoteName": "TEST_B_Q32A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90798,
+      "quoteCode": "PTF090798",
+      "quoteName": "TEST_B_Q31A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90797,
+      "quoteCode": "PTF090797",
+      "quoteName": "TEST_B_Q23B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90796,
+      "quoteCode": "PTF090796",
+      "quoteName": "TEST_B_Q23A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90795,
+      "quoteCode": "PTF090795",
+      "quoteName": "TEST_B_Q15A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90794,
+      "quoteCode": "PTF090794",
+      "quoteName": "TEST_B_Q07B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90792,
+      "quoteCode": "PTF090792",
+      "quoteName": "TEST_B_Q05B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90791,
+      "quoteCode": "PTF090791",
+      "quoteName": "TEST_B_Q05A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90790,
+      "quoteCode": "PTF090790",
+      "quoteName": "TEST_B_Q04B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90788,
+      "quoteCode": "PTF090788",
+      "quoteName": "TEST_B_Q03D",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90787,
+      "quoteCode": "PTF090787",
+      "quoteName": "TEST_B_Q03C",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90785,
+      "quoteCode": "PTF090785",
+      "quoteName": "TEST_B_Q03A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90783,
+      "quoteCode": "PTF090783",
+      "quoteName": "TEST_B_Q02B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90781,
+      "quoteCode": "PTF090781",
+      "quoteName": "TEST_B_Q02A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89605,
+      "quoteCode": "PTF089605",
+      "quoteName": "TEST_B_Q59B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89604,
+      "quoteCode": "PTF089604",
+      "quoteName": "TEST_B_Q59A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90753,
+      "quoteCode": "PTF090753",
+      "quoteName": "TEST_B_Q01R2B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90752,
+      "quoteCode": "PTF090752",
+      "quoteName": "TEST_B_Q01R2A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90751,
+      "quoteCode": "PTF090751",
+      "quoteName": "TEST_B_Q01R2B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90750,
+      "quoteCode": "PTF090750",
+      "quoteName": "TEST_B_Q01R2A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90158,
+      "quoteCode": "PTF090158",
+      "quoteName": "TEST_B_WIDE2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90154,
+      "quoteCode": "PTF090153",
+      "quoteName": "TEST_B_CACH1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90152,
+      "quoteCode": "PTF090152",
+      "quoteName": "TEST_B_WIDE1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90106,
+      "quoteCode": "PTF090106",
+      "quoteName": "TEST_B_P16F_T16",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90105,
+      "quoteCode": "PTF090105",
+      "quoteName": "TEST_B_P16F_T15",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90104,
+      "quoteCode": "PTF090104",
+      "quoteName": "TEST_B_P16F_T14",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90103,
+      "quoteCode": "PTF090103",
+      "quoteName": "TEST_B_P16F_T13",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90111,
+      "quoteCode": "PTF090111",
+      "quoteName": "TEST_B_P16F_T12",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90110,
+      "quoteCode": "PTF090110",
+      "quoteName": "TEST_B_P16F_T11",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90119,
+      "quoteCode": "PTF090102",
+      "quoteName": "TEST_B_P16F_T10",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90118,
+      "quoteCode": "PTF090101",
+      "quoteName": "TEST_B_P16F_T9",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90117,
+      "quoteCode": "PTF090100",
+      "quoteName": "TEST_B_P16F_T8",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90116,
+      "quoteCode": "PTF090099",
+      "quoteName": "TEST_B_P16F_T7",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90115,
+      "quoteCode": "PTF090098",
+      "quoteName": "TEST_B_P16F_T6",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90114,
+      "quoteCode": "PTF090107",
+      "quoteName": "TEST_B_P16F_T5",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90109,
+      "quoteCode": "PTF090109",
+      "quoteName": "TEST_B_P16F_T4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90108,
+      "quoteCode": "PTF090108",
+      "quoteName": "TEST_B_P16F_T3",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90113,
+      "quoteCode": "PTF090096",
+      "quoteName": "TEST_B_P16F_T2",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90112,
+      "quoteCode": "PTF090095",
+      "quoteName": "TEST_B_P16F_T1",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90097,
+      "quoteCode": "PTF090097",
+      "quoteName": "TY_S2_流量_01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90050,
+      "quoteCode": "PTF090050",
+      "quoteName": "TY_S5_流量管理费_01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90049,
+      "quoteCode": "PTF090049",
+      "quoteName": "TY_S4_流量管理费_01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 90015,
+      "quoteCode": "PTF090015",
+      "quoteName": "TY_S2_流量_01",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89969,
+      "quoteCode": "PTF089969",
+      "quoteName": "TY_S5_业务管理费_02",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89968,
+      "quoteCode": "PTF089968",
+      "quoteName": "TY_S5_业务管理费_01",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89967,
+      "quoteCode": "PTF089967",
+      "quoteName": "TY_S4_业务管理费_01",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89966,
+      "quoteCode": "PTF089966",
+      "quoteName": "TY_S3_业务管理_01",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89949,
+      "quoteCode": "PTF089949",
+      "quoteName": "TY_S2_业务管理费_01",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89998,
+      "quoteCode": "PTF089981",
+      "quoteName": "TEST_B_P16_T16",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89997,
+      "quoteCode": "PTF089980",
+      "quoteName": "TEST_B_P16_T15",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90008,
+      "quoteCode": "PTF089979",
+      "quoteName": "TEST_B_P16_T14",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90007,
+      "quoteCode": "PTF089978",
+      "quoteName": "TEST_B_P16_T13",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89985,
+      "quoteCode": "PTF089985",
+      "quoteName": "TEST_B_P16_T12",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89984,
+      "quoteCode": "PTF089984",
+      "quoteName": "TEST_B_P16_T11",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90006,
+      "quoteCode": "PTF089977",
+      "quoteName": "TEST_B_P16_T10",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90005,
+      "quoteCode": "PTF089976",
+      "quoteName": "TEST_B_P16_T9",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90004,
+      "quoteCode": "PTF089975",
+      "quoteName": "TEST_B_P16_T8",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90003,
+      "quoteCode": "PTF089974",
+      "quoteName": "TEST_B_P16_T7",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90002,
+      "quoteCode": "PTF089973",
+      "quoteName": "TEST_B_P16_T6",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90001,
+      "quoteCode": "PTF089972",
+      "quoteName": "TEST_B_P16_T5",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89983,
+      "quoteCode": "PTF089983",
+      "quoteName": "TEST_B_P16_T4",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89982,
+      "quoteCode": "PTF089982",
+      "quoteName": "TEST_B_P16_T3",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 90000,
+      "quoteCode": "PTF089971",
+      "quoteName": "TEST_B_P16_T2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89999,
+      "quoteCode": "PTF089970",
+      "quoteName": "TEST_B_P16_T1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89932,
+      "quoteCode": "PTF089932",
+      "quoteName": "TEST_B_E9_T1",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89929,
+      "quoteCode": "PTF089929",
+      "quoteName": "TEST_B_C83D_T16",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89928,
+      "quoteCode": "PTF089928",
+      "quoteName": "TEST_B_C83D_T15",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89927,
+      "quoteCode": "PTF089927",
+      "quoteName": "TEST_B_C83D_T14",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89926,
+      "quoteCode": "PTF089926",
+      "quoteName": "TEST_B_C83D_T13",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89925,
+      "quoteCode": "PTF089925",
+      "quoteName": "TEST_B_C83D_T12",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89924,
+      "quoteCode": "PTF089924",
+      "quoteName": "TEST_B_C83D_T11",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89923,
+      "quoteCode": "PTF089923",
+      "quoteName": "TEST_B_C83D_T10",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89922,
+      "quoteCode": "PTF089922",
+      "quoteName": "TEST_B_C83D_T9",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89921,
+      "quoteCode": "PTF089921",
+      "quoteName": "TEST_B_C83D_T8",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89920,
+      "quoteCode": "PTF089920",
+      "quoteName": "TEST_B_C83D_T7",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89919,
+      "quoteCode": "PTF089919",
+      "quoteName": "TEST_B_C83D_T6",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89918,
+      "quoteCode": "PTF089918",
+      "quoteName": "TEST_B_C83D_T5",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89917,
+      "quoteCode": "PTF089917",
+      "quoteName": "TEST_B_C83D_T4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89916,
+      "quoteCode": "PTF089916",
+      "quoteName": "TEST_B_C83D_T3",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89915,
+      "quoteCode": "PTF089915",
+      "quoteName": "TEST_B_C83D_T2",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89914,
+      "quoteCode": "PTF089914",
+      "quoteName": "TEST_B_C83D_T1",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89829,
+      "quoteCode": "PTF089829",
+      "quoteName": "TEST_B_C16F_T16",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89828,
+      "quoteCode": "PTF089828",
+      "quoteName": "TEST_B_C16F_T15",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89827,
+      "quoteCode": "PTF089827",
+      "quoteName": "TEST_B_C16F_T14",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89826,
+      "quoteCode": "PTF089826",
+      "quoteName": "TEST_B_C16F_T13",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89825,
+      "quoteCode": "PTF089825",
+      "quoteName": "TEST_B_C16F_T12",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89824,
+      "quoteCode": "PTF089824",
+      "quoteName": "TEST_B_C16F_T11",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89823,
+      "quoteCode": "PTF089823",
+      "quoteName": "TEST_B_C16F_T10",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89822,
+      "quoteCode": "PTF089822",
+      "quoteName": "TEST_B_C16F_T9",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89821,
+      "quoteCode": "PTF089821",
+      "quoteName": "TEST_B_C16F_T8",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89820,
+      "quoteCode": "PTF089820",
+      "quoteName": "TEST_B_C16F_T7",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89819,
+      "quoteCode": "PTF089819",
+      "quoteName": "TEST_B_C16F_T6",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89818,
+      "quoteCode": "PTF089818",
+      "quoteName": "TEST_B_C16F_T5",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89817,
+      "quoteCode": "PTF089817",
+      "quoteName": "TEST_B_C16F_T4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89816,
+      "quoteCode": "PTF089816",
+      "quoteName": "TEST_B_C16F_T3",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89815,
+      "quoteCode": "PTF089815",
+      "quoteName": "TEST_B_C16F_T2",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89814,
+      "quoteCode": "PTF089814",
+      "quoteName": "TEST_B_C16F_T1",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89772,
+      "quoteCode": "PTF089772",
+      "quoteName": "TEST_B_C16D_T16",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89771,
+      "quoteCode": "PTF089771",
+      "quoteName": "TEST_B_C16D_T15",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89770,
+      "quoteCode": "PTF089770",
+      "quoteName": "TEST_B_C16D_T14",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89769,
+      "quoteCode": "PTF089769",
+      "quoteName": "TEST_B_C16D_T13",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89768,
+      "quoteCode": "PTF089768",
+      "quoteName": "TEST_B_C16D_T12",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89767,
+      "quoteCode": "PTF089767",
+      "quoteName": "TEST_B_C16D_T11",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89766,
+      "quoteCode": "PTF089766",
+      "quoteName": "TEST_B_C16D_T10",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89765,
+      "quoteCode": "PTF089765",
+      "quoteName": "TEST_B_C16D_T9",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89764,
+      "quoteCode": "PTF089764",
+      "quoteName": "TEST_B_C16D_T8",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89763,
+      "quoteCode": "PTF089763",
+      "quoteName": "TEST_B_C16D_T7",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89762,
+      "quoteCode": "PTF089762",
+      "quoteName": "TEST_B_C16D_T6",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89761,
+      "quoteCode": "PTF089761",
+      "quoteName": "TEST_B_C16D_T5",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89760,
+      "quoteCode": "PTF089760",
+      "quoteName": "TEST_B_C16D_T4",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89759,
+      "quoteCode": "PTF089759",
+      "quoteName": "TEST_B_C16D_T3",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89758,
+      "quoteCode": "PTF089758",
+      "quoteName": "TEST_B_C16D_T2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89757,
+      "quoteCode": "PTF089757",
+      "quoteName": "TEST_B_C16D_T1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88193,
+      "quoteCode": "PTF088193",
+      "quoteName": "TEST_B_Q59B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89965,
+      "quoteCode": "PTF089965",
+      "quoteName": "TEST_B_C83F_T16",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89964,
+      "quoteCode": "PTF089964",
+      "quoteName": "TEST_B_C83F_T15",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89963,
+      "quoteCode": "PTF089963",
+      "quoteName": "TEST_B_C83F_T14",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89962,
+      "quoteCode": "PTF089962",
+      "quoteName": "TEST_B_C83F_T13",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89961,
+      "quoteCode": "PTF089961",
+      "quoteName": "TEST_B_C83F_T12",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89960,
+      "quoteCode": "PTF089960",
+      "quoteName": "TEST_B_C83F_T11",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89959,
+      "quoteCode": "PTF089959",
+      "quoteName": "TEST_B_C83F_T10",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89958,
+      "quoteCode": "PTF089958",
+      "quoteName": "TEST_B_C83F_T9",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89957,
+      "quoteCode": "PTF089957",
+      "quoteName": "TEST_B_C83F_T8",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89956,
+      "quoteCode": "PTF089956",
+      "quoteName": "TEST_B_C83F_T7",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89955,
+      "quoteCode": "PTF089955",
+      "quoteName": "TEST_B_C83F_T6",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89954,
+      "quoteCode": "PTF089954",
+      "quoteName": "TEST_B_C83F_T5",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89953,
+      "quoteCode": "PTF089953",
+      "quoteName": "TEST_B_C83F_T4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89952,
+      "quoteCode": "PTF089952",
+      "quoteName": "TEST_B_C83F_T3",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89951,
+      "quoteCode": "PTF089951",
+      "quoteName": "TEST_B_C83F_T2",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89950,
+      "quoteCode": "PTF089950",
+      "quoteName": "TEST_B_C83F_T1",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89948,
+      "quoteCode": "PTF089948",
+      "quoteName": "TEST_B_C83D_T16",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89947,
+      "quoteCode": "PTF089947",
+      "quoteName": "TEST_B_C83D_T15",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89946,
+      "quoteCode": "PTF089946",
+      "quoteName": "TEST_B_C83D_T14",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89945,
+      "quoteCode": "PTF089945",
+      "quoteName": "TEST_B_C83D_T13",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89944,
+      "quoteCode": "PTF089944",
+      "quoteName": "TEST_B_C83D_T12",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89943,
+      "quoteCode": "PTF089943",
+      "quoteName": "TEST_B_C83D_T11",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89942,
+      "quoteCode": "PTF089942",
+      "quoteName": "TEST_B_C83D_T10",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89941,
+      "quoteCode": "PTF089941",
+      "quoteName": "TEST_B_C83D_T9",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89940,
+      "quoteCode": "PTF089940",
+      "quoteName": "TEST_B_C83D_T8",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89939,
+      "quoteCode": "PTF089939",
+      "quoteName": "TEST_B_C83D_T7",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89938,
+      "quoteCode": "PTF089938",
+      "quoteName": "TEST_B_C83D_T6",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89937,
+      "quoteCode": "PTF089937",
+      "quoteName": "TEST_B_C83D_T5",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89936,
+      "quoteCode": "PTF089936",
+      "quoteName": "TEST_B_C83D_T4",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89935,
+      "quoteCode": "PTF089935",
+      "quoteName": "TEST_B_C83D_T3",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89934,
+      "quoteCode": "PTF089934",
+      "quoteName": "TEST_B_C83D_T2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89933,
+      "quoteCode": "PTF089933",
+      "quoteName": "TEST_B_C83D_T1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89931,
+      "quoteCode": "PTF089931",
+      "quoteName": "TEST_B_E3FUT",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89930,
+      "quoteCode": "PTF089930",
+      "quoteName": "TEST_B_E2NOW",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89607,
+      "quoteCode": "PTF089607",
+      "quoteName": "TEST_B_Q59B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89606,
+      "quoteCode": "PTF089606",
+      "quoteName": "TEST_B_Q59A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89603,
+      "quoteCode": "PTF089603",
+      "quoteName": "TEST_B_V2F_T13",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89598,
+      "quoteCode": "PTF089598",
+      "quoteName": "TEST_B_V2F_T8",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89596,
+      "quoteCode": "PTF089596",
+      "quoteName": "TEST_B_V2D_T15",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89595,
+      "quoteCode": "PTF089595",
+      "quoteName": "TEST_B_V2D_T15",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89594,
+      "quoteCode": "PTF089594",
+      "quoteName": "TEST_B_V2D_T14",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89593,
+      "quoteCode": "PTF089593",
+      "quoteName": "TEST_B_V2D_T14",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89592,
+      "quoteCode": "PTF089592",
+      "quoteName": "TEST_B_V2D_T13",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89591,
+      "quoteCode": "PTF089591",
+      "quoteName": "TEST_B_V2D_T13",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89590,
+      "quoteCode": "PTF089590",
+      "quoteName": "TEST_B_V2D_T12",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89589,
+      "quoteCode": "PTF089589",
+      "quoteName": "TEST_B_V2D_T12",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89588,
+      "quoteCode": "PTF089588",
+      "quoteName": "TEST_B_V2D_T11",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89587,
+      "quoteCode": "PTF089587",
+      "quoteName": "TEST_B_V2D_T11",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89586,
+      "quoteCode": "PTF089586",
+      "quoteName": "TEST_B_V2D_T10",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89585,
+      "quoteCode": "PTF089585",
+      "quoteName": "TEST_B_V2D_T10",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89584,
+      "quoteCode": "PTF089584",
+      "quoteName": "TEST_B_V2D_T9",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89583,
+      "quoteCode": "PTF089583",
+      "quoteName": "TEST_B_V2D_T9",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89582,
+      "quoteCode": "PTF089582",
+      "quoteName": "TEST_B_V2D_T8",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89581,
+      "quoteCode": "PTF089581",
+      "quoteName": "TEST_B_V2D_T8",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89580,
+      "quoteCode": "PTF089580",
+      "quoteName": "TEST_B_V2D_T7",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89579,
+      "quoteCode": "PTF089579",
+      "quoteName": "TEST_B_V2D_T7",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89578,
+      "quoteCode": "PTF089578",
+      "quoteName": "TEST_B_V2D_T6",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89576,
+      "quoteCode": "PTF089576",
+      "quoteName": "TEST_B_V2D_T5",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89575,
+      "quoteCode": "PTF089575",
+      "quoteName": "TEST_B_V2D_T5",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89574,
+      "quoteCode": "PTF089574",
+      "quoteName": "TEST_B_V2D_T4",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89573,
+      "quoteCode": "PTF089573",
+      "quoteName": "TEST_B_V2D_T4",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89572,
+      "quoteCode": "PTF089572",
+      "quoteName": "TEST_B_V2D_T3",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89571,
+      "quoteCode": "PTF089571",
+      "quoteName": "TEST_B_V2D_T3",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89570,
+      "quoteCode": "PTF089570",
+      "quoteName": "TEST_B_V2D_T2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89569,
+      "quoteCode": "PTF089569",
+      "quoteName": "TEST_B_V2D_T2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89568,
+      "quoteCode": "PTF089568",
+      "quoteName": "TEST_B_V2D_T1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89519,
+      "quoteCode": "PTF089519",
+      "quoteName": "TEST_B_Q55A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89516,
+      "quoteCode": "PTF088267",
+      "quoteName": "TEST_B_Q54A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89510,
+      "quoteCode": "PTF089510",
+      "quoteName": "TEST_B_Q51B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89508,
+      "quoteCode": "PTF089508",
+      "quoteName": "TEST_B_Q50A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89507,
+      "quoteCode": "PTF089507",
+      "quoteName": "TEST_B_Q33A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89501,
+      "quoteCode": "PTF089500",
+      "quoteName": "TEST_B_Q27A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89494,
+      "quoteCode": "PTF089494",
+      "quoteName": "TEST_B_Q25B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89485,
+      "quoteCode": "PTF089485",
+      "quoteName": "TEST_B_Q61B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89484,
+      "quoteCode": "PTF089484",
+      "quoteName": "TEST_B_Q61A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89479,
+      "quoteCode": "PTF089479",
+      "quoteName": "TEST_B_Q61B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89478,
+      "quoteCode": "PTF089478",
+      "quoteName": "TEST_B_Q61A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89474,
+      "quoteCode": "PTF089474",
+      "quoteName": "TEST_B_Q61B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89473,
+      "quoteCode": "PTF089473",
+      "quoteName": "TEST_B_Q61A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89465,
+      "quoteCode": "PTF089465",
+      "quoteName": "TEST_B_Q61B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89461,
+      "quoteCode": "PTF089461",
+      "quoteName": "TEST_B_Q61A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89460,
+      "quoteCode": "PTF089460",
+      "quoteName": "TEST_B_Q61B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89459,
+      "quoteCode": "PTF089459",
+      "quoteName": "TEST_B_Q61A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89458,
+      "quoteCode": "PTF089458",
+      "quoteName": "TEST_B_Q61B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89457,
+      "quoteCode": "PTF089456",
+      "quoteName": "TEST_B_Q61A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89455,
+      "quoteCode": "PTF089455",
+      "quoteName": "TEST_B_Q61B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89454,
+      "quoteCode": "PTF089454",
+      "quoteName": "TEST_B_Q61A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89453,
+      "quoteCode": "PTF089453",
+      "quoteName": "TEST_B_Q22A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89452,
+      "quoteCode": "PTF089452",
+      "quoteName": "TEST_B_Q21A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89450,
+      "quoteCode": "PTF089450",
+      "quoteName": "TEST_B_Q20A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89448,
+      "quoteCode": "PTF089448",
+      "quoteName": "TEST_B_Q19A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89446,
+      "quoteCode": "PTF089446",
+      "quoteName": "TEST_B_Q18A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89445,
+      "quoteCode": "PTF089445",
+      "quoteName": "TEST_B_Q17A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89444,
+      "quoteCode": "PTF089444",
+      "quoteName": "TEST_B_Q16A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89443,
+      "quoteCode": "PTF089443",
+      "quoteName": "TEST_B_Q15A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89442,
+      "quoteCode": "PTF089442",
+      "quoteName": "TEST_B_Q14A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89441,
+      "quoteCode": "PTF089441",
+      "quoteName": "TEST_B_Q13A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89440,
+      "quoteCode": "PTF089440",
+      "quoteName": "TEST_B_Q12A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89439,
+      "quoteCode": "PTF089439",
+      "quoteName": "TEST_B_Q04B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89438,
+      "quoteCode": "PTF089438",
+      "quoteName": "TEST_B_Q04A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89437,
+      "quoteCode": "PTF089437",
+      "quoteName": "TEST_B_Q23B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89436,
+      "quoteCode": "PTF089436",
+      "quoteName": "TEST_B_Q23A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89435,
+      "quoteCode": "PTF089435",
+      "quoteName": "TEST_B_Q07B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89434,
+      "quoteCode": "PTF089434",
+      "quoteName": "TEST_B_Q07A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89433,
+      "quoteCode": "PTF089433",
+      "quoteName": "TEST_B_Q05B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89432,
+      "quoteCode": "PTF089432",
+      "quoteName": "TEST_B_Q05A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89431,
+      "quoteCode": "PTF089431",
+      "quoteName": "TEST_B_Q03B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89430,
+      "quoteCode": "PTF089430",
+      "quoteName": "TEST_B_Q03A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89427,
+      "quoteCode": "PTF089427",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89426,
+      "quoteCode": "PTF089426",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89425,
+      "quoteCode": "PTF089425",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89424,
+      "quoteCode": "PTF089424",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89423,
+      "quoteCode": "PTF089423",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89422,
+      "quoteCode": "PTF089422",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89382,
+      "quoteCode": "PTF089382",
+      "quoteName": "TEST_R_Q04R",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88690,
+      "quoteCode": "PTF088690",
+      "quoteName": "TEST_R_Q06B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88114,
+      "quoteCode": "PTF088114",
+      "quoteName": "TEST_B_Q15A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88091,
+      "quoteCode": "PTF088091",
+      "quoteName": "TEST_B_D35_T12",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88090,
+      "quoteCode": "PTF088090",
+      "quoteName": "TEST_B_D35_T11",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88083,
+      "quoteCode": "PTF088083",
+      "quoteName": "TEST_B_D35_T4",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88082,
+      "quoteCode": "PTF088082",
+      "quoteName": "TEST_B_D35_T3",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88068,
+      "quoteCode": "PTF088068",
+      "quoteName": "TEST_B_Q03D",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89421,
+      "quoteCode": "PTF089401",
+      "quoteName": "TEST_BV2P_P3_d25",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89420,
+      "quoteCode": "PTF089400",
+      "quoteName": "TEST_BV2P_P2_d10",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89419,
+      "quoteCode": "PTF089365",
+      "quoteName": "TEST_R_Q06H",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89418,
+      "quoteCode": "PTF088775",
+      "quoteName": "TEST_R_Q01Z",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89417,
+      "quoteCode": "PTF088699",
+      "quoteName": "TEST_R_Q06G",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89416,
+      "quoteCode": "PTF088695",
+      "quoteName": "TEST_R_Q06F",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89415,
+      "quoteCode": "PTF088691",
+      "quoteName": "TEST_R_Q06B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89413,
+      "quoteCode": "PTF088686",
+      "quoteName": "TEST_R_Q11B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89412,
+      "quoteCode": "PTF088614",
+      "quoteName": "TEST_B_Q55Z",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89411,
+      "quoteCode": "PTF088583",
+      "quoteName": "TEST_B_Q28A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89410,
+      "quoteCode": "PTF088135",
+      "quoteName": "TEST_B_Q30A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89409,
+      "quoteCode": "PTF088113",
+      "quoteName": "TEST_B_Q12A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89408,
+      "quoteCode": "PTF088089",
+      "quoteName": "TEST_B_D35_T10",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89407,
+      "quoteCode": "PTF088088",
+      "quoteName": "TEST_B_D35_T9",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89406,
+      "quoteCode": "PTF088081",
+      "quoteName": "TEST_B_D35_T2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89405,
+      "quoteCode": "PTF088080",
+      "quoteName": "TEST_B_D35_T1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89404,
+      "quoteCode": "PTF088070",
+      "quoteName": "TEST_B_Q04A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89403,
+      "quoteCode": "PTF088067",
+      "quoteName": "TEST_B_Q03C",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89402,
+      "quoteCode": "PTF089402",
+      "quoteName": "TEST_BV2P_P4_oldq",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89399,
+      "quoteCode": "PTF089399",
+      "quoteName": "TEST_BV2P_P1_aug",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89398,
+      "quoteCode": "PTF089398",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89397,
+      "quoteCode": "PTF089397",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89396,
+      "quoteCode": "PTF089396",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89395,
+      "quoteCode": "PTF089395",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 89394,
+      "quoteCode": "PTF089394",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 89393,
+      "quoteCode": "PTF089393",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88701,
+      "quoteCode": "PTF088701",
+      "quoteName": "TEST_R_Q03G",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88700,
+      "quoteCode": "PTF088700",
+      "quoteName": "TEST_R_Q01G",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88698,
+      "quoteCode": "PTF088698",
+      "quoteName": "TEST_R_Q03F",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88192,
+      "quoteCode": "PTF088192",
+      "quoteName": "TEST_B_Q59A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88697,
+      "quoteCode": "PTF088697",
+      "quoteName": "TEST_R_Q01F",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88696,
+      "quoteCode": "PTF088696",
+      "quoteName": "TEST_R_Q02F",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88694,
+      "quoteCode": "PTF088694",
+      "quoteName": "TEST_R_Q03M",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88693,
+      "quoteCode": "PTF088693",
+      "quoteName": "TEST_R_Q01M",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88692,
+      "quoteCode": "PTF088692",
+      "quoteName": "TEST_R_Q02M",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88689,
+      "quoteCode": "PTF088689",
+      "quoteName": "TEST_R_Q03A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88688,
+      "quoteCode": "PTF088688",
+      "quoteName": "TEST_R_Q02A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88687,
+      "quoteCode": "PTF088687",
+      "quoteName": "TEST_R_Q01A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88226,
+      "quoteCode": "PTF088226",
+      "quoteName": "TEST_B_Q59C",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88635,
+      "quoteCode": "PTF088635",
+      "quoteName": "TEST_R_Q07A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88320,
+      "quoteCode": "PTF088320",
+      "quoteName": "TEST_B_Q55Y",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88319,
+      "quoteCode": "PTF088319",
+      "quoteName": "TEST_B_Q55X",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88291,
+      "quoteCode": "PTF088291",
+      "quoteName": "TEST_B_Q55A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88169,
+      "quoteCode": "PTF088169",
+      "quoteName": "TEST_B_Q52A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88157,
+      "quoteCode": "PTF088157",
+      "quoteName": "TEST_B_Q51B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88156,
+      "quoteCode": "PTF088156",
+      "quoteName": "TEST_B_Q51A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88107,
+      "quoteCode": "PTF088107",
+      "quoteName": "TEST_B_DF_T12",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88106,
+      "quoteCode": "PTF088106",
+      "quoteName": "TEST_B_DF_T11",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88105,
+      "quoteCode": "PTF088105",
+      "quoteName": "TEST_B_DF_T10",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88104,
+      "quoteCode": "PTF088104",
+      "quoteName": "TEST_B_DF_T9",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88099,
+      "quoteCode": "PTF088099",
+      "quoteName": "TEST_B_DF_T4",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88098,
+      "quoteCode": "PTF088098",
+      "quoteName": "TEST_B_DF_T3",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88097,
+      "quoteCode": "PTF088097",
+      "quoteName": "TEST_B_DF_T2",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88141,
+      "quoteCode": "PTF088141",
+      "quoteName": "TEST_B_Q50A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88140,
+      "quoteCode": "PTF088140",
+      "quoteName": "TEST_B_Q33B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88139,
+      "quoteCode": "PTF088139",
+      "quoteName": "TEST_B_Q33A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88138,
+      "quoteCode": "PTF088138",
+      "quoteName": "TEST_B_Q32A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88111,
+      "quoteCode": "PTF088111",
+      "quoteName": "TEST_B_DF_T16",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88110,
+      "quoteCode": "PTF088110",
+      "quoteName": "TEST_B_DF_T15",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88109,
+      "quoteCode": "PTF088109",
+      "quoteName": "TEST_B_DF_T14",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88108,
+      "quoteCode": "PTF088108",
+      "quoteName": "TEST_B_DF_T13",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88103,
+      "quoteCode": "PTF088103",
+      "quoteName": "TEST_B_DF_T8",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88102,
+      "quoteCode": "PTF088102",
+      "quoteName": "TEST_B_DF_T7",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88101,
+      "quoteCode": "PTF088101",
+      "quoteName": "TEST_B_DF_T6",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88100,
+      "quoteCode": "PTF088100",
+      "quoteName": "TEST_B_DF_T5",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88137,
+      "quoteCode": "PTF088137",
+      "quoteName": "TEST_B_Q31A",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88134,
+      "quoteCode": "PTF088134",
+      "quoteName": "TEST_B_Q29A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88133,
+      "quoteCode": "PTF088133",
+      "quoteName": "TEST_B_Q27A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88129,
+      "quoteCode": "PTF088129",
+      "quoteName": "TEST_B_Q26A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88095,
+      "quoteCode": "PTF088095",
+      "quoteName": "TEST_B_D35_T16",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88094,
+      "quoteCode": "PTF088094",
+      "quoteName": "TEST_B_D35_T15",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88093,
+      "quoteCode": "PTF088093",
+      "quoteName": "TEST_B_D35_T14",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88092,
+      "quoteCode": "PTF088092",
+      "quoteName": "TEST_B_D35_T13",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88087,
+      "quoteCode": "PTF088087",
+      "quoteName": "TEST_B_D35_T8",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88086,
+      "quoteCode": "PTF088086",
+      "quoteName": "TEST_B_D35_T7",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88085,
+      "quoteCode": "PTF088085",
+      "quoteName": "TEST_B_D35_T6",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88084,
+      "quoteCode": "PTF088084",
+      "quoteName": "TEST_B_D35_T5",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88128,
+      "quoteCode": "PTF088128",
+      "quoteName": "TEST_B_Q25B",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88127,
+      "quoteCode": "PTF088127",
+      "quoteName": "TEST_B_Q25A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88126,
+      "quoteCode": "PTF088126",
+      "quoteName": "TEST_B_Q24A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88125,
+      "quoteCode": "PTF088125",
+      "quoteName": "TEST_B_Q23B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88124,
+      "quoteCode": "PTF088124",
+      "quoteName": "TEST_B_Q23A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88123,
+      "quoteCode": "PTF088123",
+      "quoteName": "TEST_B_Q22P2",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88122,
+      "quoteCode": "PTF088122",
+      "quoteName": "TEST_B_Q22P1",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88121,
+      "quoteCode": "PTF088121",
+      "quoteName": "TEST_B_Q22A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88120,
+      "quoteCode": "PTF088120",
+      "quoteName": "TEST_B_Q21A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88119,
+      "quoteCode": "PTF088119",
+      "quoteName": "TEST_B_Q20A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88118,
+      "quoteCode": "PTF088118",
+      "quoteName": "TEST_B_Q19A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88117,
+      "quoteCode": "PTF088117",
+      "quoteName": "TEST_B_Q18A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88116,
+      "quoteCode": "PTF088116",
+      "quoteName": "TEST_B_Q17A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88115,
+      "quoteCode": "PTF088115",
+      "quoteName": "TEST_B_Q16A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88096,
+      "quoteCode": "PTF088096",
+      "quoteName": "TEST_B_DF_T1",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88077,
+      "quoteCode": "PTF088077",
+      "quoteName": "TEST_B_Q05D",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88076,
+      "quoteCode": "PTF088076",
+      "quoteName": "TEST_B_Q05C",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88075,
+      "quoteCode": "PTF088075",
+      "quoteName": "TEST_B_Q05B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88074,
+      "quoteCode": "PTF088074",
+      "quoteName": "TEST_B_Q05A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88073,
+      "quoteCode": "PTF088073",
+      "quoteName": "TEST_B_Q04D",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88072,
+      "quoteCode": "PTF088072",
+      "quoteName": "TEST_B_Q04C",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88071,
+      "quoteCode": "PTF088071",
+      "quoteName": "TEST_B_Q04B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88066,
+      "quoteCode": "PTF088066",
+      "quoteName": "TEST_B_Q03B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88064,
+      "quoteCode": "PTF088062",
+      "quoteName": "TEST_B_Q02A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88063,
+      "quoteCode": "PTF088063",
+      "quoteName": "TEST_B_Q02B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88065,
+      "quoteCode": "PTF088065",
+      "quoteName": "TEST_B_Q03A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 88061,
+      "quoteCode": "PTF087794",
+      "quoteName": "TEST_B_Q01B",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 88060,
+      "quoteCode": "PTF087796",
+      "quoteName": "TEST_B_Q01A",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 87700,
+      "quoteCode": "PTF087699",
+      "quoteName": "演示-测试1",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 87453,
+      "quoteCode": "PTF087436",
+      "quoteName": "(副本)bellaTest111101",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 87285,
+      "quoteCode": "PTF087285",
+      "quoteName": "测试",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 86085,
+      "quoteCode": "PTF086085",
+      "quoteName": "云仓仓计费",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 86091,
+      "quoteCode": "PTF086091",
+      "quoteName": "测洒出",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 86090,
+      "quoteCode": "PTF086090",
+      "quoteName": "测试 ",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 86087,
+      "quoteCode": "PTF086087",
+      "quoteName": "测试1131355",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 85748,
+      "quoteCode": "PTF085748",
+      "quoteName": "bellaTest110",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 85747,
+      "quoteCode": "PTF085747",
+      "quoteName": "bellaTest110",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 85746,
+      "quoteCode": "PTF085746",
+      "quoteName": "bellaTest110",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 85745,
+      "quoteCode": "PTF085745",
+      "quoteName": "bellaTest110",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 85744,
+      "quoteCode": "PTF085744",
+      "quoteName": "bellaTest110",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 85743,
+      "quoteCode": "PTF085743",
+      "quoteName": "bellaTest110",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 85037,
+      "quoteCode": "PTF085037",
+      "quoteName": "cev13",
+      "costCode": "W80",
+      "settFlow": 360
+    },
+    {
+      "id": 85034,
+      "quoteCode": "PTF085034",
+      "quoteName": "测试1131355",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 85033,
+      "quoteCode": "PTF085029",
+      "quoteName": "(副本)测试1131355",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 85028,
+      "quoteCode": "PTF085027",
+      "quoteName": "测试1131355",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 85026,
+      "quoteCode": "PTF085026",
+      "quoteName": "测试11313",
+      "costCode": "W70",
+      "settFlow": 370
+    },
+    {
+      "id": 85024,
+      "quoteCode": "PTF085024",
+      "quoteName": "测试11313",
+      "costCode": "W70",
+      "settFlow": 370
+    }
+  ]
+}

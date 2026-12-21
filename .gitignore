@@ -93,3 +93,13 @@ _exec_artifacts/
 # 2026-12-15：Chrome 用户配置目录（含 Cookies / Login Data / Local Storage 登录态），
 # 由 launch_chrome_9333.ps1 / launch_chrome_9333_mac.sh --user-data-dir 生成，永不入仓
 .chrome-cdp/
+
+# 2026-12-18：需求用例库并入仓库（用户拍板）。其内计时/为需求耗时底账，随册入库；
+# 上面「计时/」边界规则针对仓根旧布局（仓根 计时/ 6 个旧文件已于 2026-12-18 清理，
+# 归档到仓外 ../_backup_计时_旧布局_20261218），此处开窄口仍保留。
+!/需求用例库/用例文件/计时/
+
+# 2026-12-18：ztocc/ = 外部业务代码检出（7.7G，含 20 个嵌套 .git 仓库，其中一个无 commit），
+# 非本仓资产且导致 git add -A 失败（autosync 自 12-17 起全挂）；永不入本仓。
+ztocc/
+!/需求用例库/用例文件/*/evidence/*.log

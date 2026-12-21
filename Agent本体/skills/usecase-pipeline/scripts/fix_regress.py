@@ -80,18 +80,43 @@ def check_counts(text):
         actual = len(re.findall(r"(?m)^####\s+TC-", text[m.end():end]))
         if int(m.group(3)) != actual:
             errs.append("章 %s 声明 %s 条、实际 %d 条" % (m.group(1), m.group(3), actual))
-    sections = list(re.finditer(r"(?m)^###\s+(\d{2}\.\d+)", text))
+    sections = list(re.finditer(r"(?m)^###\s+(\d{2}\.\d+(?:\.\d+)?)", text))
+    # 章范围（用于判断小节是否在"索引/回归集/非用例"章内）
+    chapter_spans = []
+    for cm_ in re.finditer(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*)$", text):
+        nxt = re.search(r"(?m)^##\s+", text[cm_.end():])
+        chapter_spans.append((cm_.start(), cm_.end() + nxt.start() if nxt else len(text),
+                              cm_.group(1), cm_.group(2)))
     for i, m in enumerate(sections):
-        end = sections[i + 1].start() if i + 1 < len(sections) else len(text)
+        num = m.group(1)  # 如 14.1 / 14.1.1
+        # 2026-12-17：父节（14.1）的实际条数应包含子节（14.1.1/14.1.2…）——
+        # 两段号父节范围到下一个非子节（14.2）；子节范围到下一个节
+        end = len(text)
+        for j in range(i + 1, len(sections)):
+            nxt_num = sections[j].group(1)
+            if nxt_num == num or nxt_num.startswith(num + "."):
+                continue
+            end = sections[j].start()
+            break
         nxt_ch = re.search(r"(?m)^##\s+", text[m.end():end])
         if nxt_ch:
             end = m.end() + nxt_ch.start()
         line_end = text.find("\n", m.start())
         line = text[m.start():line_end]
+        # 2026-12-17：索引/统计类小节（非用例，如 12.24 优化回归集 17.x）跳过条数核对——
+        # 节头声明的"（N 条）"是索引计数、不是本小节 TC 数（配送 888 册 6 处假失败实证）；
+        # 判定两级：①章标题含 索引/回归集/非用例/统计 ②节标题含索引类关键词
+        chap_title = next((t for (s, e, _, t) in chapter_spans if s <= m.start() < e), "")
+        if re.search(r"索引|回归集|非用例|统计", chap_title) or \
+           re.search(r"索引|总表|统计|版本归属|执行顺序|边界|口径|待补", line):
+            continue
         cm = re.search(r"（(\d+)\s*条", line)
         if not cm:
             continue
-        actual = len(re.findall(r"(?m)^####\s+TC-", text[m.end():end]))
+        tc_lines = re.findall(r"(?m)^####\s+TC-.*$", text[m.end():end])
+        if "有效" in line:   # 声明「N 条有效」时排除墓碑条（~~ 失效）
+            tc_lines = [x for x in tc_lines if "~~" not in x]
+        actual = len(tc_lines)
         if int(cm.group(1)) != actual:
             errs.append("节 %s 声明 %s 条、实际 %d 条" % (m.group(1), cm.group(1), actual))
     return errs
@@ -189,7 +214,9 @@ def main(argv=None):
     files = [a.book, a.pre, a.intro, a.footer] + chapters
     bom = check_bom(files)
     # 成册由组装脚本生成（现已写 LF）；CRLF 只查分章源与随行文件
-    crlf = check_crlf([a.pre, a.intro, a.footer] + chapters)
+    # 2026-12-17：质疑/报告/BRIEF 等非分章源文件不参与 CRLF 检查（工具产物，非用例源）
+    crlf_chapters = [c for c in chapters if not re.search(r"质疑|报告|BRIEF|_导语|_PRE|_修改记录", os.path.basename(c))]
+    crlf = check_crlf([a.pre, a.intro, a.footer] + crlf_chapters)
     text = _read(a.book)
     hard, warn = check_text(text)
     for p in bom:

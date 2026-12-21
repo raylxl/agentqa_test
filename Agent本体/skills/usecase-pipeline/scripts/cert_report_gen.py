@@ -13,7 +13,8 @@
       [--dry-run] [--selftest]
 
 安全：输出文件已存在→先备份 .bak_<时间戳>（--dry-run 不写盘）。
-退出码：0=成功；2=输入错误。
+       生成结果若仍有 {待填}/{ n } 占位符，默认拒绝落盘（exit 1）并提示；--allow-placeholders 才允许半成品。
+退出码：0=成功；1=仍有占位符拒绝落盘；2=输入错误。
 """
 import argparse
 import datetime as _dt
@@ -30,6 +31,17 @@ PHASE_LABEL = {"lanhu": "蓝湖采集", "locate": "定位", "qa": "需求答疑"
                "challenge": "用例质疑", "deliver": "交付准备"}
 TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*〔.*〕)?\s*$")
 CH_RE = re.compile(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*?)（(\d+)\s*条）\s*$")
+PLACEHOLDER_RE = re.compile(r"\{[^{}\n]*待填[^{}\n]*\}|\{\s*n\s*\}")
+
+
+def placeholder_hits(text):
+    """→ 未填占位符列表（去重保序）"""
+    out = []
+    for m in PLACEHOLDER_RE.finditer(text or ""):
+        s = m.group(0)
+        if s not in out:
+            out.append(s)
+    return out
 
 
 def _read(p):
@@ -321,12 +333,18 @@ def selftest():
     t = timeline_stats(tl)
     cert = build_cert(b, g, t, argparse.Namespace(book=book, governance=gov, understanding=None, checklist=None, domain_std=None))
     rep = build_report(b, g, t, argparse.Namespace(book=book))
+    strict_rc = main(["--book", book, "--governance", gov, "--timeline-file", tl,
+                      "--out-cert", os.path.join(tmp, "cert.md"), "--dry-run"])
+    loose_rc = main(["--book", book, "--governance", gov, "--timeline-file", tl,
+                     "--out-cert", os.path.join(tmp, "cert.md"), "--dry-run", "--allow-placeholders"])
+    ph_ok = bool(placeholder_hits(cert)) and not placeholder_hits("已补全，无占位符")
     ok = (b["total"] == 2 and b["prio"]["P0"] == 1 and b["pre"] == 1
           and g["risks"] == 1 and t["rounds"] and t["rounds"][0]["round"] == "质疑轮1"
-          and "2 条" in cert and "16 分钟" in rep and "样例需求" in rep)
-    print("  %s 样例：total=%d（应2）P0=%d（应1）PRE=%d（应1）风险=%d（应1）轮次=%s；预估16分钟"
+          and "2 条" in cert and "16 分钟" in rep and "样例需求" in rep
+          and ph_ok and strict_rc == 1 and loose_rc == 0)
+    print("  %s 样例：total=%d（应2）P0=%d（应1）PRE=%d（应1）风险=%d（应1）轮次=%s；预估16分钟；strict=%d（应1）allow=%d（应0）"
           % ("✓" if ok else "✗", b["total"], b["prio"]["P0"], b["pre"], g["risks"],
-             t["rounds"][0]["round"] if t["rounds"] else "无"))
+             t["rounds"][0]["round"] if t["rounds"] else "无", strict_rc, loose_rc))
     print("[%s] cert_report_gen selftest %s" % ("GREEN" if ok else "RED", "全过" if ok else "有失败项"))
     return 0 if ok else 1
 
@@ -344,6 +362,8 @@ def main(argv=None):
     ap.add_argument("--checklist")
     ap.add_argument("--domain-std")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--allow-placeholders", action="store_true",
+                    help="允许 {待填}/{ n } 占位符未补全就落盘（默认 strict 拒绝）")
     ap.add_argument("--first-version", action="store_true",
                     help="首版无基线：证书『覆盖等价』节写『首版无基线』（配 cert_gate --first-version）")
     ap.add_argument("--selftest", action="store_true")
@@ -370,10 +390,24 @@ def main(argv=None):
         cand = sorted(glob.glob(os.path.join(a.timeline_dir, a.timeline_id + "_timeline.jsonl")))
         tf = cand[-1] if cand else None
     t = timeline_stats(tf)
+    outputs = []
     if a.out_cert:
-        write_out(a.out_cert, build_cert(b, g, t, a), a.dry_run)
+        outputs.append((a.out_cert, build_cert(b, g, t, a)))
     if a.out_report:
-        write_out(a.out_report, build_report(b, g, t, a), a.dry_run)
+        outputs.append((a.out_report, build_report(b, g, t, a)))
+    pending = []
+    for p, text in outputs:
+        hits = placeholder_hits(text)
+        if hits:
+            pending.append((p, hits))
+    if pending and not a.allow_placeholders:
+        n = sum(len(h) for _, h in pending)
+        sample = "、".join(dict.fromkeys(x for _, h in pending for x in h))
+        print("[RED] 生成结果仍有 %d 处占位符（%s）——拒绝落盘；补全后重跑，或加 --allow-placeholders 接受半成品。"
+              % (n, sample[:240]))
+        return 1
+    for path, text in outputs:
+        write_out(path, text, a.dry_run)
     return 0
 
 

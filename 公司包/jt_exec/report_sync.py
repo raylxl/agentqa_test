@@ -63,6 +63,13 @@ def _norm_row(x):
 
 
 r = [_norm_row(x) for x in _load_ledger(ledger)]
+# 2026-12-17 修（质检 Q5）：JSONL 账本里的批次行 run_start/run_end（kind/type=run_start，无 id）经 _load_ledger
+# 读出后无 id，见下循环 x['id'] 直接 KeyError 崩掉（此前生产方跑在 JSON 数组上未暴露）。
+# 批次行不是用例行：过滤掉并显式打印行数，避免「跑不起来=校验等于没做」。
+_batch_rows = [x for x in r if not (x.get('id') or x.get('tc') or x.get('tc_id') or x.get('case_id'))]
+r = [x for x in r if (x.get('id') or x.get('tc') or x.get('tc_id') or x.get('case_id'))]
+if _batch_rows:
+    print(f'（账本批次行 {len(_batch_rows)} 条无 TC 编号，已跳过不计入用例行）')
 seen = {}
 for x in r: seen[x['id']] = x
 # R 后缀复验证据条归并：仅当 R 条与基条**双 PASS**（纯复验确认，无四态信息损失）才不计数
@@ -299,11 +306,17 @@ def _runner_root():
 _RUNNER_ROOT = _runner_root()
 _runner_ledger = os.path.join(_RUNNER_ROOT, 'ledger.jsonl')
 RULE_TS = '2026-11-16 12:00'   # 批次行纪律生效时刻（本节落地时点，北京时间）
-if not os.path.exists(_runner_ledger):
-    print(f'  ⚠ 未找到 {_runner_ledger}（非正本运行位？软跳过）')
+# 2026-12-17 修（质检 Q5·硬⑤软跳过）：原硬⑤只看 pw_layered/ledger.jsonl（回归器运行位），
+# 本机环境无该文件 → 永远打一行 ⚠ 软跳过、判定区仍报「批次行 ✓ 配对齐」——等于没验。
+# 兜底：运行位不存在时，改验「本次账本自身」的批次行（kind=run_start/run_end，run_id 配对），
+# 并在输出里显式写明验的是哪份账本，不再以「软跳过」充数。
+_runner_src = _runner_ledger if os.path.exists(_runner_ledger) else ledger
+print(f'  （批次行校验数据源：{_runner_src}' + ('；回归器运行位 ledger.jsonl 不在本机，改验本次账本自身批次行）' if _runner_src == ledger else '）'))
+if not os.path.exists(_runner_src):
+    print(f'  ⚠ 未找到 {_runner_src}（非正本运行位？软跳过）')
 else:
     starts, ends, item_dt = {}, {}, {}
-    for line in io.open(_runner_ledger, encoding='utf-8'):
+    for line in io.open(_runner_src, encoding='utf-8'):
         line = line.strip()
         if not line:
             continue
@@ -311,15 +324,15 @@ else:
             row = json.loads(line)
         except Exception:
             continue
-        if row.get('type') == 'run_start':
-            starts[row['runId']] = row
-        elif row.get('type') == 'run_end':
-            ends[row['runId']] = row
-        elif row.get('runId') and row.get('ts'):
+        if row.get('type') == 'run_start' or row.get('kind') == 'run_start':
+            starts[row.get('runId') or row.get('run_id')] = row
+        elif row.get('type') == 'run_end' or row.get('kind') == 'run_end':
+            ends[row.get('runId') or row.get('run_id')] = row
+        elif (row.get('runId') or row.get('run_id')) and (row.get('ts') or row.get('at')):
             try:   # 逐条 ts=UTC ISO → 北京时刻（与批次行同口径）
-                dt = datetime.datetime.fromisoformat(str(row['ts']).replace('Z', '+00:00'))
+                dt = datetime.datetime.fromisoformat(str(row.get('ts') or row.get('at')).replace('Z', '+00:00'))
                 bj = (dt + datetime.timedelta(hours=8)).strftime('%Y-%m-%d %H:%M')
-                item_dt.setdefault(row['runId'], bj)
+                item_dt.setdefault(row.get('runId') or row.get('run_id'), bj)
             except ValueError:
                 pass
     no_end = [k for k in starts if k not in ends]

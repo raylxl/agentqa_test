@@ -237,8 +237,8 @@ export default Plugin.define({
         })) {
           const eid = String((ev as any)?.id ?? "")
           if (!armed) continue
-          if (eid && !firstOf(eid)) continue
           armed = false
+          if (eid && !firstOf(eid)) continue
           const sid = sidOf(ev) || lastSid
           if (sid) lastSid = sid
           if (sid) CURRENT_SID = sid

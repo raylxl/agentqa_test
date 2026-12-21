@@ -14,12 +14,16 @@
       → 交深采（collect_lanhu_req.js 全流程 + 四道闸门）。
   ERROR（退出码 2）：输入缺失（无快检 meta / 无采集缓存）→ 按深采处理。
 
+清单自动选择：按 menu 字段匹配后，优先取带非空 imageMd5 的最新清单；都没有则退回最新清单并降级。
+
 用法：
   # ① 先跑快检（池化租实例）：
   bash ../jt_exec/pool_run.sh lanhu_quickcheck.js --menu "<树内菜单名>"
   # ② 再比对（--live-meta 省略时取 out/quickcheck/<菜单>/ 最新一份）：
   python -X utf8 lanhu_quickcheck.py --menu "<树内菜单名>" [--live-meta <meta.json>] \
       [--cache-root out/collect_cache] [--manifest out/manifests/<文档>.json] [--json]
+  # 旧清单缺 imageMd5：用本次快检 meta 回填（先备份 .bak_<时间戳>）后重判
+  python -X utf8 lanhu_quickcheck.py --menu "<树内菜单名>" --backfill-md5
   python -X utf8 lanhu_quickcheck.py --selftest
 
 边界：
@@ -32,8 +36,10 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 try:
@@ -84,23 +90,37 @@ def latest_dir(root: Path, menu: str):
 
 
 def find_manifest(menu: str, manifest_root: Path):
-    """按 menu 字段在清单目录里找对应清单（找不到返回 None）"""
+    """按 menu 字段在清单目录里找对应清单（找不到返回 None）
+
+    优先带非空 imageMd5 的清单，其次版本号/mtime 最新的；都没有 md5 时退回最新清单，
+    由 compare 按 ZERO_DIFF_TEXT 降级。
+    """
     if not manifest_root.is_dir():
         return None
-    for f in sorted(manifest_root.glob("*.json")):
+    hits = []
+    for f in manifest_root.glob("*.json"):
         try:
             d = json.loads(read_text(f))
         except Exception:
             continue
-        if (d.get("menu") or "").strip() == (menu or "").strip():
-            return f, d
-    return None
+        if (d.get("menu") or "").strip() != (menu or "").strip():
+            continue
+        md5 = d.get("imageMd5")
+        has_md5 = isinstance(md5, list) and bool(md5) and all(isinstance(x, str) and x.strip() for x in md5)
+        m = re.search(r"_v(\d+)", f.stem)
+        try:
+            mtime = f.stat().st_mtime
+        except OSError:
+            mtime = 0
+        hits.append(((1 if has_md5 else 0, int(m.group(1)) if m else -1, mtime, f.name), f, d))
+    if not hits:
+        return None
+    _key, f, d = max(hits, key=lambda x: x[0])
+    return f, d
 
 
-def compare(menu: str, live_meta_path=None, cache_root=DEFAULT_CACHE_ROOT,
-            manifest_path=None, qc_root=DEFAULT_QC_ROOT):
-    """→ dict（verdict/text/img/sections 明细）；异常抛 ValueError"""
-    # 快检 meta
+def load_live_meta(menu: str, live_meta_path=None, qc_root=DEFAULT_QC_ROOT):
+    """→ (meta 路径, meta dict)；--live-meta 省略时取快检目录最新一份"""
     if live_meta_path:
         mp = Path(live_meta_path)
         if not mp.is_file():
@@ -112,7 +132,38 @@ def compare(menu: str, live_meta_path=None, cache_root=DEFAULT_CACHE_ROOT,
         mp = d / "meta.json"
         if not mp.is_file():
             raise ValueError("快检目录缺 meta.json：%s" % mp)
-    meta = json.loads(read_text(mp))
+    return mp, json.loads(read_text(mp))
+
+
+def backfill_md5(menu: str, live_meta_path=None, manifest_path=None, qc_root=DEFAULT_QC_ROOT):
+    """把本次快检 meta 的可见图 md5 回填进清单（原文件先备份 .bak_<时间戳>）"""
+    mp, meta = load_live_meta(menu, live_meta_path, qc_root)
+    live_imgs = [i for i in (meta.get("imgs") or []) if not i.get("hidden")]
+    md5s = [str(i.get("md5") or "").strip() for i in live_imgs]
+    if not live_imgs or not all(md5s):
+        raise ValueError("快检 meta 无可见图片 md5（%s），无法回填；先重跑 lanhu_quickcheck.js" % mp)
+    if manifest_path:
+        mf = Path(manifest_path)
+        if not mf.is_file():
+            raise ValueError("清单不存在：%s" % mf)
+    else:
+        found = find_manifest(menu, DEFAULT_MANIFEST_ROOT)
+        if not found:
+            raise ValueError("未找到 menu=%s 的清单，无法回填 imageMd5" % menu)
+        mf = found[0]
+    data = json.loads(read_text(mf))
+    backup = mf.with_name(mf.name + ".bak_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
+    shutil.copy2(mf, backup)
+    data["imageMd5"] = sorted(md5s)
+    mf.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return mf, backup, sorted(md5s)
+
+
+def compare(menu: str, live_meta_path=None, cache_root=DEFAULT_CACHE_ROOT,
+            manifest_path=None, qc_root=DEFAULT_QC_ROOT):
+    """→ dict（verdict/text/img/sections 明细）；异常抛 ValueError"""
+    # 快检 meta
+    mp, meta = load_live_meta(menu, live_meta_path, qc_root)
     live_txt_path = Path(meta.get("outDir") or mp.parent) / "leaves_text.txt"
     if not live_txt_path.is_file():
         live_txt_path = mp.parent / "leaves_text.txt"
@@ -150,16 +201,25 @@ def compare(menu: str, live_meta_path=None, cache_root=DEFAULT_CACHE_ROOT,
             manifest_src = None
 
     img_ok = sec_ok = None
+    live_imgs = [i for i in (meta.get("imgs") or []) if not i.get("hidden")]
+    hidden_imgs = [i for i in (meta.get("imgs") or []) if i.get("hidden")]
+    hidden_ok = None
     if manifest is not None:
         base_imgs = int(manifest.get("realImgs") or 0)
         base_secs = int(manifest.get("sections") or 0)
-        img_ok = int(meta.get("imgCount") or 0) == base_imgs
+        # 2026-12-17 修：meta.imgCount 含隐藏图，manifest.realImgs 只算可见图——
+        # 税务（4 vs 3）/销项（8 vs 2）因此假报 DIFF；有 imgs 明细时按 non-hidden 数量比
+        if meta.get("imgs"):
+            img_ok = len(live_imgs) == base_imgs
+        else:
+            img_ok = int(meta.get("imgCount") or 0) == base_imgs
         sec_ok = len(meta.get("headings") or []) == base_secs
+        if manifest.get("hiddenImgs") is not None and meta.get("imgs"):
+            hidden_ok = len(hidden_imgs) == int(manifest.get("hiddenImgs") or 0)
 
     # 图片 md5 集合比对（2026-12-17 加固）：清单 imageMd5 与快检 meta.imgs(non-hidden).md5 排序后须相等；
     # 任一侧缺 md5（旧清单/图 URL 非内容寻址）→ None 降级，不得判 ZERO_DIFF
     base_md5 = manifest.get("imageMd5") if manifest is not None else None
-    live_imgs = [i for i in (meta.get("imgs") or []) if not i.get("hidden")]
     live_md5 = sorted(str(i.get("md5") or "") for i in live_imgs)
     if (isinstance(base_md5, list) and len(base_md5) == len(live_imgs)
             and all(str(x or "") for x in base_md5) and all(live_md5)):
@@ -169,7 +229,7 @@ def compare(menu: str, live_meta_path=None, cache_root=DEFAULT_CACHE_ROOT,
 
     if md5_ok is False:
         verdict = "DIFF"          # md5 明确不一致=有差异，不是降级
-    elif text_equal and (img_ok is None or (img_ok and sec_ok)):
+    elif text_equal and (img_ok is None or (img_ok and sec_ok and (hidden_ok is None or hidden_ok))):
         verdict = "ZERO_DIFF" if (img_ok is not None and md5_ok is True) else "ZERO_DIFF_TEXT"
     else:
         verdict = "DIFF"
@@ -182,9 +242,10 @@ def compare(menu: str, live_meta_path=None, cache_root=DEFAULT_CACHE_ROOT,
         "manifest": manifest_src,
         "text": {"equal": text_equal, "live_lines": live_lines, "cache_lines": cache_lines,
                  "live_sha256": sha256(live_txt), "cache_sha256": sha256(cache_txt)},
-        "img": {"live": meta.get("imgCount"), "baseline": (manifest or {}).get("realImgs"),
-                "equal": img_ok, "hidden_live": meta.get("hiddenImgs"),
-                "hidden_baseline": (manifest or {}).get("hiddenImgs"),
+        "img": {"live": len(live_imgs) if meta.get("imgs") else meta.get("imgCount"),
+                "baseline": (manifest or {}).get("realImgs"),
+                "equal": img_ok, "hidden_live": len(hidden_imgs) if meta.get("imgs") else meta.get("hiddenImgs"),
+                "hidden_baseline": (manifest or {}).get("hiddenImgs"), "hidden_equal": hidden_ok,
                 "md5_equal": md5_ok, "live_md5_count": len(live_md5)},
         "sections": {"live": len(meta.get("headings") or []), "baseline": (manifest or {}).get("sections"),
                      "equal": sec_ok},
@@ -216,7 +277,7 @@ def render(res) -> str:
     if res["verdict"] == "ZERO_DIFF":
         L.append("  → 快路径：只登记「确认+改名/文档头更新」＋差异报告（零差异证据），不深采")
     elif res["verdict"] == "ZERO_DIFF_TEXT":
-        L.append("  → 文本零差异；图片 md5/章节未核对（降级）——不得直接免深采；需深采回填清单(imageMd5)后再判")
+        L.append("  → 文本零差异；图片 md5/章节未核对（降级）——先用 --backfill-md5 回填清单后重判，仍降级则不得免深采")
     else:
         L.append("  → 交深采（collect_lanhu_req.js 全流程 + 四道闸门）")
     return "\n".join(L)
@@ -306,6 +367,59 @@ def selftest():
     finally:
         mf_doc.write_text(json.dumps({"menu": menu, "realImgs": 3, "hiddenImgs": 0, "sections": 1,
                                       "imageMd5": ["h1", "h2", "h3"]}, ensure_ascii=False), encoding="utf-8")
+    # 10) 2026-12-17：meta.imgCount 含隐藏图不得对 realImgs 误报 DIFF（3 可见 + 1 隐藏）
+    d10 = qc_root / sm / "2026-12-15T10-05-00"
+    d10.mkdir(parents=True)
+    (d10 / "leaves_text.txt").write_text(src + "\n", encoding="utf-8")
+    (d10 / "meta.json").write_text(json.dumps({
+        "menu": menu, "outDir": str(d10), "imgCount": 4, "hiddenImgs": 1,
+        "imgs": [{"md5": "h1", "hidden": False}, {"md5": "h2", "hidden": False},
+                 {"md5": "h3", "hidden": False}, {"md5": "hh", "hidden": True}],
+        "headings": ["一、配送价格（配送费、快递费）"]}, ensure_ascii=False), encoding="utf-8")
+    mf_doc.write_text(json.dumps({"menu": menu, "realImgs": 3, "hiddenImgs": 1, "sections": 1,
+                                  "imageMd5": ["h1", "h2", "h3"]}, ensure_ascii=False), encoding="utf-8")
+    r = compare(menu, d10 / "meta.json", cache_root, mf_doc, qc_root)
+    cases.append(("隐藏图不误报（3可见+1隐藏）",
+                   r["verdict"] == "ZERO_DIFF" and r["img"]["equal"] is True and r["img"]["hidden_equal"] is True))
+    # 11) 清单自动选择：旧版带 imageMd5 优先于新版无 md5（都无则退回最新）
+    mf_pref = tmp / "manifests_pref"
+    mf_pref.mkdir()
+    (mf_pref / "doc_v9.json").write_text(json.dumps({"menu": menu, "realImgs": 3, "sections": 1},
+                                                    ensure_ascii=False), encoding="utf-8")
+    (mf_pref / "doc_v2.json").write_text(json.dumps({"menu": menu, "realImgs": 3, "sections": 1,
+                                                     "imageMd5": ["h1", "h2", "h3"]},
+                                                    ensure_ascii=False), encoding="utf-8")
+    found = find_manifest(menu, mf_pref)
+    cases.append(("清单优先带 imageMd5", found is not None and found[0].name == "doc_v2.json"))
+    # 12) --backfill-md5：回填后 ZERO_DIFF_TEXT → ZERO_DIFF，且原清单有 .bak_ 备份
+    mf_bf = tmp / "backfill.json"
+    mf_bf.write_text(json.dumps({"menu": menu, "realImgs": 3, "hiddenImgs": 0, "sections": 1},
+                                ensure_ascii=False), encoding="utf-8")
+    try:
+        mf2, bak, md5s = backfill_md5(menu, m1, mf_bf, qc_root)
+        r = compare(menu, m1, cache_root, str(mf2), qc_root)
+        ok_bf = (r["verdict"] == "ZERO_DIFF" and bak.is_file()
+                 and json.loads(read_text(mf_bf)).get("imageMd5") == md5s == ["h1", "h2", "h3"])
+    except ValueError:
+        ok_bf = False
+    cases.append(("回填 md5 → ZERO_DIFF（留备份）", ok_bf))
+    # 13) 快检图无 md5 且不可回填 → 仍降级 ZERO_DIFF_TEXT
+    d_no = qc_root / sm / "2026-12-15T10-06-00"
+    d_no.mkdir(parents=True)
+    (d_no / "leaves_text.txt").write_text(src + "\n", encoding="utf-8")
+    (d_no / "meta.json").write_text(json.dumps({
+        "menu": menu, "outDir": str(d_no), "imgCount": 1, "hiddenImgs": 0,
+        "imgs": [{"md5": "", "hidden": False}],
+        "headings": ["一、配送价格（配送费、快递费）"]}, ensure_ascii=False), encoding="utf-8")
+    mf_no = tmp / "no_md5.json"
+    mf_no.write_text(json.dumps({"menu": menu, "realImgs": 1, "sections": 1}, ensure_ascii=False), encoding="utf-8")
+    r = compare(menu, d_no / "meta.json", cache_root, mf_no, qc_root)
+    try:
+        backfill_md5(menu, d_no / "meta.json", mf_no, qc_root)
+        blocked = False
+    except ValueError:
+        blocked = True
+    cases.append(("缺 md5 不可回填仍降级", r["verdict"] == "ZERO_DIFF_TEXT" and blocked))
 
     bad = 0
     for name, okk in cases:
@@ -321,6 +435,8 @@ def main():
     ap.add_argument("--live-meta", help="快检 meta.json（省略取 out/quickcheck/<菜单>/ 最新）")
     ap.add_argument("--cache-root", default=str(DEFAULT_CACHE_ROOT))
     ap.add_argument("--manifest", help="结构化清单（省略按 menu 字段在 out/manifests 自动找）")
+    ap.add_argument("--backfill-md5", action="store_true",
+                    help="用本次快检 meta 的可见图 md5 回填清单（先备份）后重判")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
@@ -329,7 +445,13 @@ def main():
     if not a.menu:
         ap.error("需 --menu（或 --selftest）")
     try:
-        res = compare(a.menu, a.live_meta, Path(a.cache_root), a.manifest)
+        if a.backfill_md5:
+            mf, bak, md5s = backfill_md5(a.menu, a.live_meta, a.manifest)
+            print("[lanhu_quickcheck] 已回填 imageMd5 %d 张 → %s（备份 %s）"
+                  % (len(md5s), mf, bak), file=sys.stderr)
+            res = compare(a.menu, a.live_meta, Path(a.cache_root), str(mf))
+        else:
+            res = compare(a.menu, a.live_meta, Path(a.cache_root), a.manifest)
     except ValueError as e:
         print("[lanhu_quickcheck] ERROR：%s" % e)
         sys.exit(2)

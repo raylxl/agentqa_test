@@ -1,0 +1,119 @@
+{
+  "at": "2026-12-14T06:38:42.361Z",
+  "org": "总部",
+  "ts": "307898",
+  "evidence_for": "TC-AUD-02 真副本链 B11 补证",
+  "steps": {
+    "s1_create": {
+      "name": "B11副主307898",
+      "code": "200",
+      "id": 92891
+    },
+    "s1_before": {
+      "id": 92891,
+      "f": {
+        "id": 92891,
+        "quoteCode": "PTF092891",
+        "quoteName": "B11副主307898",
+        "auditStatus": 0,
+        "auditBy": null,
+        "auditTime": null,
+        "modifyBy": null,
+        "modifyTime": null,
+        "createBy": "房耀华",
+        "createTime": 1797230322863,
+        "costCode": "W80",
+        "settFlow": 360,
+        "startDate": 1849017600000,
+        "endDate": 1849881600000
+      }
+    },
+    "s2_main_audited": {
+      "code": "200",
+      "msg": "操作成功",
+      "f": {
+        "id": 92891,
+        "quoteCode": "PTF092891",
+        "quoteName": "B11副主307898",
+        "auditStatus": 1,
+        "auditBy": "房耀华",
+        "auditTime": 1797230323135,
+        "modifyBy": null,
+        "modifyTime": null,
+        "createBy": "房耀华",
+        "createTime": 1797230322863,
+        "costCode": "W80",
+        "settFlow": 360,
+        "startDate": 1849017600000,
+        "endDate": 1849881600000
+      }
+    },
+    "s3_edit": {
+      "code": "200",
+      "msg": "操作成功"
+    },
+    "s3_rows_after_edit": [
+      {
+        "id": 92892,
+        "code": "PTF092891",
+        "name": "(副本)B11副主307898",
+        "audit": 0
+      },
+      {
+        "id": 92891,
+        "code": "PTF092891",
+        "name": "B11副主307898",
+        "audit": 1
+      }
+    ],
+    "s4_copy_before": {
+      "id": 92892,
+      "name": "(副本)B11副主307898",
+      "f": {
+        "id": 92892,
+        "quoteCode": "PTF092891",
+        "quoteName": "B11副主307898",
+        "auditStatus": 0,
+        "auditBy": null,
+        "auditTime": null,
+        "modifyBy": "房耀华",
+        "modifyTime": 1797230324880,
+        "createBy": "房耀华",
+        "createTime": 1797230322863,
+        "costCode": "W80",
+        "settFlow": 360,
+        "startDate": 1849017600000,
+        "endDate": 1850745600000
+      }
+    },
+    "s5_copy_audited": {
+      "code": "200",
+      "msg": "操作成功",
+      "f": {
+        "id": 92892,
+        "quoteCode": "PTF092891",
+        "quoteName": "B11副主307898",
+        "auditStatus": 1,
+        "auditBy": "房耀华",
+        "auditTime": 1797230327138,
+        "modifyBy": "房耀华",
+        "modifyTime": 1797230324880,
+        "createBy": "房耀华",
+        "createTime": 1797230322863,
+        "costCode": "W80",
+        "settFlow": 360,
+        "startDate": 1849017600000,
+        "endDate": 1850745600000
+      }
+    }
+  },
+  "verdict": {
+    "modifyBy_before_audit": "房耀华",
+    "modifyBy_after_audit": "房耀华",
+    "modifyTime_before": 1797230324880,
+    "modifyTime_after": 1797230324880,
+    "auditTime": 1797230327138,
+    "audit_overwrote_modify": false,
+    "conclusion": "审核未改写 modifyBy/modifyTime（B11 口径成立）"
+  }
+}

@@ -1,0 +1,531 @@
+{
+  "schema_version": "1.0",
+  "requirement": {
+    "id": "REQ-FIN-KY-SETTLEMENT-REC-8.11",
+    "name": "财务需求2026-快运-结算交易记录 8.11",
+    "version": "v1",
+    "intake_tier": "full"
+  },
+  "phase": "execution",
+  "policy": {
+    "require_all_tc_risk": true
+  },
+  "full_spectrum": {
+    "functional": {
+      "decision": "test",
+      "reason": "开户机构/产品类型多选、模糊搜索、端点与跨温层匹配、查询/重置、结果集与汇总（Q1/Q2/Q2b）"
+    },
+    "ui": {
+      "decision": "test",
+      "reason": "下拉多选控件形态、已选项展示、清空/收起、列与原型一致性（Q1）"
+    },
+    "export": {
+      "decision": "test",
+      "reason": "需求明确按产品类型/多机构导出，数据出口；全量跨页与列序一致（Q1/Q5）"
+    },
+    "security": {
+      "decision": "test",
+      "reason": "机构多选涉及跨省公司数据边界，导出=数据出口；三处同源过滤+混合整单否决（Q4/Q6，P0）"
+    },
+    "performance": {
+      "decision": "observe",
+      "reason": "多机构+大批量导出触发治理标准性能/容量条件；观测样本量/耗时，无硬指标（Q1 轻量）"
+    },
+    "reliability": {
+      "decision": "test",
+      "reason": "多选无命中/全选/失效机构、空结果集、导出失败降级（Q1 轻量）"
+    },
+    "availability": {
+      "decision": "test",
+      "reason": "多选+模糊搜索交互效率与提示可理解性（Q1 轻量，L0 纪律 2）"
+    },
+    "compatibility": {
+      "decision": "not_test",
+      "reason": "无浏览器/分辨率特殊要求，沿用现有菜单形态（Q1）"
+    },
+    "accessibility": {
+      "decision": "not_test",
+      "reason": "无键盘/颜色依赖变更（Q1）"
+    }
+  },
+  "risks": [
+    {
+      "risk_id": "RISK-PERM",
+      "description": "清单/查询/导出三处机构权限过滤失效，或混合有权+无权编码未按 Q6 整单否决，导致跨省公司数据泄露",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 5,
+      "likelihood": 2,
+      "exposure": 10,
+      "minimum_priority": "P0",
+      "test_depth": "清单可见性/单项无权/混合否决/条件交集/导出排除/接口直调三通道隔离断言（Q4/Q6）",
+      "nfr_dimensions": [
+        "security"
+      ],
+      "execution_set": "smoke",
+      "tc_ids": [
+        "TC-SEC-01",
+        "TC-SEC-02",
+        "TC-SEC-03",
+        "TC-SEC-04",
+        "TC-SEC-05",
+        "TC-SEC-06",
+        "TC-SEC-07",
+        "TC-SEC-08",
+        "TC-SEC-09",
+        "TC-IMP-02"
+      ],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-FILTER-MATCH",
+      "description": "开户机构未按编码端点匹配（误当层级树）或产品类型未按主体跨温层匹配，导致筛选/统计口径错",
+      "level": "high",
+      "risk_owner": "测试组",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 12,
+      "minimum_priority": "P1",
+      "test_depth": "端点命中正向+跨温层全命中+他主体/他机构不命中（Q2/Q2b）",
+      "nfr_dimensions": [],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-QRY-01",
+        "TC-QRY-02",
+        "TC-QRY-03",
+        "TC-QRY-04"
+      ],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-QUERY",
+      "description": "同字段 OR/跨字段 AND 组合口径或模糊搜索行为与预期不符",
+      "level": "high",
+      "risk_owner": "测试组",
+      "impact": 3,
+      "likelihood": 3,
+      "exposure": 9,
+      "minimum_priority": "P1",
+      "test_depth": "并集/交集正负向+搜索命中与无结果+清空恢复（转测校准①②）",
+      "nfr_dimensions": [],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-QRY-05",
+        "TC-QRY-06",
+        "TC-QRY-07",
+        "TC-QRY-08",
+        "TC-IMP-01"
+      ],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-RESULT",
+      "description": "结果列产品类型文案被误改成下拉去温层值，或收入/支出汇总口径错误",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 6,
+      "minimum_priority": "P2",
+      "test_depth": "结果列原值断言（Q2b）+汇总联动观察（转测校准⑧）",
+      "nfr_dimensions": [],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-LST-01",
+        "TC-LST-02",
+        "TC-LST-03",
+        "TC-LST-04"
+      ],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-EXPORT",
+      "description": "导出非全量跨页/列序错/产品类型非原值/含无权机构数据/汇总不一致",
+      "level": "high",
+      "risk_owner": "测试组",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 12,
+      "minimum_priority": "P1",
+      "test_depth": "集合/行数/列序/原值/汇总一致四步断言+权限排除（Q5）",
+      "nfr_dimensions": [],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-EXP-01",
+        "TC-EXP-02",
+        "TC-EXP-03",
+        "TC-EXP-04",
+        "TC-EXP-05",
+        "TC-EXP-06"
+      ],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-UI",
+      "description": "下拉多选控件形态/已选项展示/清空收起/结果列与原型不符影响信息可读",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 6,
+      "minimum_priority": "P2",
+      "test_depth": "多选控件形态+已选项+清空收起+列一致性（通用§21）",
+      "nfr_dimensions": [
+        "ui"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-UI-01",
+        "TC-UI-02",
+        "TC-UI-03",
+        "TC-UI-04"
+      ],
+      "residual_risk": null,
+      "risk_acceptor": null
+    },
+    {
+      "risk_id": "RISK-RELIABILITY",
+      "description": "空结果集/多选无命中/全选/已清算机构/大批量导出降级与性能表现异常",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "转测校准③④观察+性能样本量/耗时轻量观测（Q1）",
+      "nfr_dimensions": [
+        "performance",
+        "availability"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-REL-01",
+        "TC-REL-02",
+        "TC-REL-03",
+        "TC-REL-04"
+      ],
+      "residual_risk": null,
+      "risk_acceptor": null
+    }
+  ],
+  "tc_risk_map": {
+    "TC-QRY-01": [
+      "RISK-FILTER-MATCH"
+    ],
+    "TC-QRY-02": [
+      "RISK-FILTER-MATCH"
+    ],
+    "TC-QRY-03": [
+      "RISK-FILTER-MATCH"
+    ],
+    "TC-QRY-04": [
+      "RISK-FILTER-MATCH"
+    ],
+    "TC-QRY-05": [
+      "RISK-QUERY"
+    ],
+    "TC-QRY-06": [
+      "RISK-QUERY"
+    ],
+    "TC-QRY-07": [
+      "RISK-QUERY"
+    ],
+    "TC-QRY-08": [
+      "RISK-QUERY"
+    ],
+    "TC-LST-01": [
+      "RISK-RESULT"
+    ],
+    "TC-LST-02": [
+      "RISK-RESULT"
+    ],
+    "TC-LST-03": [
+      "RISK-RESULT"
+    ],
+    "TC-LST-04": [
+      "RISK-RESULT"
+    ],
+    "TC-EXP-01": [
+      "RISK-EXPORT"
+    ],
+    "TC-EXP-02": [
+      "RISK-EXPORT"
+    ],
+    "TC-EXP-03": [
+      "RISK-EXPORT"
+    ],
+    "TC-EXP-04": [
+      "RISK-EXPORT"
+    ],
+    "TC-EXP-05": [
+      "RISK-EXPORT"
+    ],
+    "TC-EXP-06": [
+      "RISK-EXPORT"
+    ],
+    "TC-UI-01": [
+      "RISK-UI"
+    ],
+    "TC-UI-02": [
+      "RISK-UI"
+    ],
+    "TC-UI-03": [
+      "RISK-UI"
+    ],
+    "TC-UI-04": [
+      "RISK-UI"
+    ],
+    "TC-SEC-01": [
+      "RISK-PERM"
+    ],
+    "TC-SEC-02": [
+      "RISK-PERM"
+    ],
+    "TC-SEC-03": [
+      "RISK-PERM"
+    ],
+    "TC-SEC-04": [
+      "RISK-PERM"
+    ],
+    "TC-SEC-05": [
+      "RISK-PERM"
+    ],
+    "TC-SEC-06": [
+      "RISK-PERM"
+    ],
+    "TC-SEC-07": [
+      "RISK-PERM"
+    ],
+    "TC-SEC-08": [
+      "RISK-PERM"
+    ],
+    "TC-SEC-09": [
+      "RISK-PERM"
+    ],
+    "TC-REL-01": [
+      "RISK-RELIABILITY"
+    ],
+    "TC-REL-02": [
+      "RISK-RELIABILITY"
+    ],
+    "TC-REL-03": [
+      "RISK-RELIABILITY"
+    ],
+    "TC-REL-04": [
+      "RISK-RELIABILITY"
+    ],
+    "TC-IMP-01": [
+      "RISK-QUERY"
+    ],
+    "TC-IMP-02": [
+      "RISK-PERM"
+    ]
+  },
+  "readiness": {
+    "status": "ready",
+    "note": "9335 无头实例登录态就绪；接口通道+UI 通道双通；PRE 落实见 module_config.json；jt_login_2 为空→双账号对照类按 BLOCKED/manual_only 登记"
+  },
+  "execution_sets": {
+    "smoke": {
+      "description": "P0 权限隔离冒烟集（三处同源+混合否决+接口直调+模糊搜索无权不命中+汇总不含无权）",
+      "tc_ids": [
+        "TC-SEC-01",
+        "TC-SEC-02",
+        "TC-SEC-03",
+        "TC-SEC-04",
+        "TC-SEC-05",
+        "TC-SEC-06",
+        "TC-SEC-07",
+        "TC-SEC-08",
+        "TC-SEC-09"
+      ]
+    },
+    "full": {
+      "description": "全量执行集（全部 35 条）",
+      "tc_ids": [
+        "TC-QRY-01",
+        "TC-QRY-02",
+        "TC-QRY-03",
+        "TC-QRY-04",
+        "TC-QRY-05",
+        "TC-QRY-06",
+        "TC-QRY-07",
+        "TC-QRY-08",
+        "TC-LST-01",
+        "TC-LST-02",
+        "TC-LST-03",
+        "TC-LST-04",
+        "TC-EXP-01",
+        "TC-EXP-02",
+        "TC-EXP-03",
+        "TC-EXP-04",
+        "TC-EXP-05",
+        "TC-EXP-06",
+        "TC-UI-01",
+        "TC-UI-02",
+        "TC-UI-03",
+        "TC-UI-04",
+        "TC-SEC-01",
+        "TC-SEC-02",
+        "TC-SEC-03",
+        "TC-SEC-04",
+        "TC-SEC-05",
+        "TC-SEC-06",
+        "TC-SEC-07",
+        "TC-SEC-08",
+        "TC-SEC-09",
+        "TC-REL-01",
+        "TC-REL-02",
+        "TC-REL-03",
+        "TC-REL-04",
+        "TC-IMP-01",
+        "TC-IMP-02"
+      ]
+    }
+  },
+  "execution_plan": {
+    "selected_set": "full",
+    "rationale": "完整档；35 条全量覆盖七维（功能/UI/导出/安全P0/可靠性/性能轻量/可用性轻量）；权限 9 条进 smoke 冒烟集先行；发布放行与上线观察休眠登记",
+    "owner": "测试组",
+    "planned_tc_ids": [
+      "TC-QRY-01",
+      "TC-QRY-02",
+      "TC-QRY-03",
+      "TC-QRY-04",
+      "TC-QRY-05",
+      "TC-QRY-06",
+      "TC-QRY-07",
+      "TC-QRY-08",
+      "TC-LST-01",
+      "TC-LST-02",
+      "TC-LST-03",
+      "TC-LST-04",
+      "TC-EXP-01",
+      "TC-EXP-02",
+      "TC-EXP-03",
+      "TC-EXP-04",
+      "TC-EXP-05",
+      "TC-EXP-06",
+      "TC-UI-01",
+      "TC-UI-02",
+      "TC-UI-03",
+      "TC-UI-04",
+      "TC-SEC-01",
+      "TC-SEC-02",
+      "TC-SEC-03",
+      "TC-SEC-04",
+      "TC-SEC-05",
+      "TC-SEC-06",
+      "TC-SEC-07",
+      "TC-SEC-08",
+      "TC-SEC-09",
+      "TC-REL-01",
+      "TC-REL-02",
+      "TC-REL-03",
+      "TC-REL-04",
+      "TC-IMP-01",
+      "TC-IMP-02"
+    ],
+    "dispatched_tc_ids": [
+      "TC-EXP-01",
+      "TC-EXP-02",
+      "TC-EXP-03",
+      "TC-EXP-04",
+      "TC-EXP-05",
+      "TC-EXP-06",
+      "TC-LST-01",
+      "TC-LST-02",
+      "TC-LST-03",
+      "TC-LST-04",
+      "TC-QRY-01",
+      "TC-QRY-02",
+      "TC-QRY-03",
+      "TC-QRY-04",
+      "TC-QRY-05",
+      "TC-QRY-06",
+      "TC-QRY-07",
+      "TC-QRY-08",
+      "TC-REL-01",
+      "TC-REL-02",
+      "TC-REL-03",
+      "TC-REL-04",
+      "TC-SEC-01",
+      "TC-SEC-02",
+      "TC-SEC-03",
+      "TC-SEC-04",
+      "TC-SEC-05",
+      "TC-SEC-06",
+      "TC-SEC-07",
+      "TC-SEC-08",
+      "TC-SEC-09",
+      "TC-UI-01",
+      "TC-UI-02",
+      "TC-UI-03",
+      "TC-UI-04",
+      "TC-IMP-01",
+      "TC-IMP-02"
+    ],
+    "manual_only_tc_ids": [
+      "TC-QRY-03",
+      "TC-QRY-05",
+      "TC-QRY-06",
+      "TC-QRY-07",
+      "TC-LST-03",
+      "TC-EXP-04",
+      "TC-EXP-06",
+      "TC-SEC-08",
+      "TC-SEC-09",
+      "TC-SEC-07",
+      "TC-REL-02",
+      "TC-REL-03",
+      "TC-REL-04"
+    ],
+    "ledger_ref": "用例文件/结算交易记录分章/exec_ledger/ledger.jsonl",
+    "report_ref": "用例文件/财务需求2026_快运_结算交易记录_11.23_测试报告_v1.md",
+    "execution_id": "RUN-SETTLE-8.11-R1-20261123",
+    "manual_only_excluded": [
+      "TC-EXP-04",
+      "TC-EXP-06",
+      "TC-LST-03",
+      "TC-QRY-03",
+      "TC-QRY-05",
+      "TC-QRY-06",
+      "TC-QRY-07",
+      "TC-REL-02",
+      "TC-REL-03",
+      "TC-REL-04",
+      "TC-SEC-07",
+      "TC-SEC-08",
+      "TC-SEC-09"
+    ],
+    "exclusion_reason": "manual_only=预期含「转测校准：观察」的人工件（交付规范§19 执行方式三态：manual_only 不进执行池，单列排除态非裁剪）；按 Excel 执行方式列为正本分流",
+    "set_note": "册级 full(35)；执行分流 dispatch 22 + manual_only 13（排除态登记见 manual_only_excluded）",
+    "imp_carriers": {
+      "source": "执行期发现（B2/B5，2026-11-23 拍板固化）",
+      "items": [
+        {
+          "tc": "TC-IMP-01",
+          "decision": "B2a 立 IMP",
+          "finding": "开户机构编码搜索 0 命中、名称搜索正常"
+        },
+        {
+          "tc": "TC-IMP-02",
+          "decision": "B5a 立 IMP",
+          "finding": "机构视角下拉清单含无权机构（数据不泄露）"
+        }
+      ]
+    }
+  },
+  "traceability": {
+    "execution_id": "RUN-SETTLE-8.11-R1-20261123",
+    "ledger_ref": "用例文件/结算交易记录分章/exec_ledger/ledger.jsonl",
+    "report_ref": "用例文件/财务需求2026_快运_结算交易记录_11.23_测试报告_v1.md",
+    "rounds": "R1 主跑(11:18~11:41)/R2 复测(11:43~11:48)/R3 真实无权复现(12:45~12:50)/R4 B1 拍板回写(12:52~12:56)",
+    "review_ref": "用例文件/结算交易记录分章/evidence/复核结果_settle.md（质疑门 22/22 全量）"
+  }
+}

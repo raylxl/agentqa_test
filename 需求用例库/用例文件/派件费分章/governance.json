@@ -1,0 +1,521 @@
+{
+ "schema_version": "1.0",
+ "requirement": {
+  "id": "REQ-FIN-KY-PAIJIAN-3.31",
+  "name": "财务需求2026-快运-派件费（常规基础价格） 3.31",
+  "version": "v1",
+  "intake_tier": "standard"
+ },
+ "phase": "design",
+ "phase_note": "初版生成（12 问拍板全闭环）；风险→TC 映射 37 条全回填",
+ "policy": {
+  "require_all_tc_risk": true
+ },
+ "full_spectrum": {
+  "functional": {
+   "decision": "test",
+   "reason": "维护/列表/导入/匹配/回刷全链+判重+城配判断+时序（Q1 标准档+计费重点）"
+  },
+  "ui": {
+   "decision": "test",
+   "reason": "控件形态/列位置/计算页带出链路（Q1；计算页空值手选挂转测校准①）"
+  },
+  "export": {
+   "decision": "test",
+   "reason": "导出与列表同位同序同格式+权限外行不入文件（Q1/Q7）"
+  },
+  "security": {
+   "decision": "test",
+   "reason": "族基线 smoke：行级隔离+导出同源过滤（Q1；本需求无新增越权入口）"
+  },
+  "performance": {
+   "decision": "observe",
+   "reason": "仅回刷任务量级观察（Q1 拍板；转测校准⑤不立硬断言）"
+  },
+  "reliability": {
+   "decision": "test",
+   "reason": "导入非法值整行报错不静默+回刷不覆盖已维护值（Q7/Q12，数据安全闸）"
+  },
+  "availability": {
+   "decision": "test",
+   "reason": "报错提示含行号+原因可理解（Q7）"
+  },
+  "compatibility": {
+   "decision": "not_test",
+   "reason": "字段级加列无端形态变化（Q1）"
+  },
+  "accessibility": {
+   "decision": "not_test",
+   "reason": "无键盘/颜色依赖变更（Q1）"
+  },
+  "optimization_point_2": {
+   "decision": "not_test",
+   "reason": "优化点二（鲸确达/鲸速达/鲸惠达三产品类型）不在本次范围（2026-12-08 10:33 用户拍板，需求文档原样存档）"
+  }
+ },
+ "risks": [
+  {
+   "risk_id": "R-01",
+   "description": "匹配矩阵分流错误导致计费错（是/否/空三态任一路配错=资损）",
+   "level": "critical",
+   "risk_owner": "测试组",
+   "impact": 5,
+   "likelihood": 3,
+   "exposure": 15,
+   "minimum_priority": "P1",
+   "test_depth": "判定表全格（3 运单态×2 报价在位态）+金额级断言=命中报价单价（Q3/Q3b；域标准 §二矩阵唯一正本）",
+   "nfr_dimensions": [],
+   "notes": "空→否兼容历史运单为原文重点格（TC-MATCH-05/06）",
+   "tc_ids": [
+    "TC-MATCH-01",
+    "TC-MATCH-02",
+    "TC-MATCH-03",
+    "TC-MATCH-04",
+    "TC-MATCH-05",
+    "TC-MATCH-06",
+    "TC-MATCH-07",
+    "TC-MATCH-09",
+    "TC-UI-01",
+    "TC-UI-02"
+   ],
+   "execution_set": "auto_ui",
+   "residual_risk": "兜底形态未定型（PRE-04 观测）",
+   "risk_acceptor": "待执行段复核"
+  },
+  {
+   "risk_id": "R-02",
+   "description": "判重键未含该字段导致「是」路报价无法建立（并存失败=专属价不可配）",
+   "level": "critical",
+   "risk_owner": "测试组",
+   "impact": 5,
+   "likelihood": 3,
+   "exposure": 15,
+   "minimum_priority": "P1",
+   "test_depth": "正向保存+同维度两路并存+同标识仍判重（Q2；若被拦=真缺陷资损级如实报）",
+   "nfr_dimensions": [],
+   "notes": "编辑路径不撞判重归 TC-EDIT-02",
+   "tc_ids": [
+    "TC-ADD-02",
+    "TC-DUP-01",
+    "TC-DUP-02",
+    "TC-EDIT-02",
+    "TC-IMP-05"
+   ],
+   "execution_set": "auto_ui",
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-03",
+   "description": "回刷覆盖已维护值导致业务配置静默丢失",
+   "level": "critical",
+   "risk_owner": "测试组",
+   "impact": 5,
+   "likelihood": 2,
+   "exposure": 10,
+   "minimum_priority": "P1",
+   "test_depth": "只刷空值负向断言+三状态全覆盖（Q4/Q12；上线前一次性不重跑）",
+   "nfr_dimensions": [
+    "performance"
+   ],
+   "notes": "回刷量级性能挂转测校准⑤只观察",
+   "tc_ids": [
+    "TC-BACK-01",
+    "TC-BACK-02",
+    "TC-BACK-03",
+    "TC-BACK-04"
+   ],
+   "execution_set": "auto_ui",
+   "residual_risk": "回刷脚本实际执行窗口执行期核对",
+   "risk_acceptor": "待执行段复核"
+  },
+  {
+   "risk_id": "R-04",
+   "description": "导入非法值静默纠错导致脏数据入库",
+   "level": "high",
+   "risk_owner": "测试组",
+   "impact": 4,
+   "likelihood": 3,
+   "exposure": 12,
+   "minimum_priority": "P1",
+   "test_depth": "整行报错断言（提示行号+原因、不入库）+空值默认否+旧模板兼容观察（Q7；转测校准⑦）",
+   "nfr_dimensions": [
+    "reliability"
+   ],
+   "notes": "空=默认否与「默认显示为否」自洽",
+   "tc_ids": [
+    "TC-ADD-01",
+    "TC-ADD-03",
+    "TC-IMP-01",
+    "TC-IMP-02",
+    "TC-IMP-03",
+    "TC-IMP-05"
+   ],
+   "execution_set": "auto_ui",
+   "residual_risk": "旧模板形态未定型（转测校准⑦）",
+   "risk_acceptor": "待执行段复核"
+  },
+  {
+   "risk_id": "R-05",
+   "description": "城配边界口径错导致标识错进而匹配错",
+   "level": "critical",
+   "risk_owner": "测试组",
+   "impact": 5,
+   "likelihood": 3,
+   "exposure": 15,
+   "minimum_priority": "P0",
+   "test_depth": "边界值四点（30kg=是/30.01=否/29.99=是/0=否）+三条件缺一即否判定表（Q6 左开右闭纯 AND）",
+   "nfr_dimensions": [],
+   "notes": "围栏粒度/来源/取数兜底挂转测校准②③④",
+   "tc_ids": [
+    "TC-CALC-01",
+    "TC-CALC-02"
+   ],
+   "execution_set": "mock",
+   "residual_risk": "围栏主数据执行期取真实值（PRE-02）",
+   "risk_acceptor": "待执行段复核"
+  },
+  {
+   "risk_id": "R-06",
+   "description": "时序重算缺失导致结算取旧值（改派/重量修正/改价生效）",
+   "level": "high",
+   "risk_owner": "测试组",
+   "impact": 4,
+   "likelihood": 2,
+   "exposure": 8,
+   "minimum_priority": "P1",
+   "test_depth": "双向时序对（改派出围栏/重量跨边界/改价审核生效）断言结算取结算时点最新值（Q9/Q10）",
+   "nfr_dimensions": [],
+   "notes": "双侧取结算时点=Q9+Q10 成对口径",
+   "tc_ids": [
+    "TC-EDIT-01",
+    "TC-SEQ-01",
+    "TC-SEQ-02"
+   ],
+   "execution_set": "mock",
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-07",
+   "description": "层级过滤误改优先级导致跨层错配",
+   "level": "high",
+   "risk_owner": "测试组",
+   "impact": 4,
+   "likelihood": 3,
+   "exposure": 12,
+   "minimum_priority": "P1",
+   "test_depth": "降层命中低层「是」+全链落空走兜底（Q11 层内过滤不改降层）",
+   "nfr_dimensions": [],
+   "notes": "与 R-01 的分工=矩阵格内分流归 R-01、层间行为归本风险",
+   "tc_ids": [
+    "TC-MATCH-02",
+    "TC-MATCH-07",
+    "TC-MATCH-08",
+    "TC-MATCH-09"
+   ],
+   "execution_set": "mock",
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-08",
+   "description": "权限隔离回归（族基线）",
+   "level": "medium",
+   "risk_owner": "测试组",
+   "impact": 3,
+   "likelihood": 2,
+   "exposure": 6,
+   "minimum_priority": "P2",
+   "test_depth": "族基线 smoke 2 条：行级隔离+导出同源过滤（Q1；本需求无新增越权入口）；形态观察条三条（P2，转测校准①⑦与候选集封闭）",
+   "nfr_dimensions": [
+    "security"
+   ],
+   "notes": "账号取真实主数据（PRE-06）；含形态观察条（ADD-04 候选集封闭/IMP-04 旧模板兼容/UI-03 空值形态，均转测校准承载）",
+   "tc_ids": [
+    "TC-ADD-04",
+    "TC-EXP-01",
+    "TC-IMP-04",
+    "TC-LST-01",
+    "TC-LST-02",
+    "TC-SEC-01",
+    "TC-SEC-02",
+    "TC-UI-03"
+   ],
+   "execution_set": "auto_ui",
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  },
+  {
+   "risk_id": "R-09",
+   "description": "四报价页同源改码不一致（营销/网点/代理点页字段缺失或形态漂移）",
+   "level": "medium",
+   "risk_owner": "测试组",
+   "impact": 3,
+   "likelihood": 3,
+   "exposure": 9,
+   "minimum_priority": "P1",
+   "test_depth": "每页存在性 smoke（控件+列+导出+非派件费行不显示）+回刷范围抽查（Q1/Q4/Q8；用户拍板方案A 2026-12-08）",
+   "nfr_dimensions": [],
+   "notes": "单页深测=常规基础价格（01~11章），跨页一致性由本章承载",
+   "tc_ids": [
+    "TC-XPAGE-01",
+    "TC-XPAGE-02",
+    "TC-XPAGE-03",
+    "TC-XPAGE-04"
+   ],
+   "execution_set": "auto_ui",
+   "residual_risk": "无",
+   "risk_acceptor": ""
+  }
+ ],
+ "tc_risk_map": {
+  "TC-ADD-01": [
+   "R-04"
+  ],
+  "TC-ADD-02": [
+   "R-02"
+  ],
+  "TC-ADD-03": [
+   "R-04"
+  ],
+  "TC-ADD-04": [
+   "R-08"
+  ],
+  "TC-EDIT-01": [
+   "R-06"
+  ],
+  "TC-EDIT-02": [
+   "R-02"
+  ],
+  "TC-DUP-01": [
+   "R-02"
+  ],
+  "TC-DUP-02": [
+   "R-02"
+  ],
+  "TC-LST-01": [
+   "R-08"
+  ],
+  "TC-LST-02": [
+   "R-08"
+  ],
+  "TC-EXP-01": [
+   "R-08"
+  ],
+  "TC-IMP-01": [
+   "R-04"
+  ],
+  "TC-IMP-02": [
+   "R-04"
+  ],
+  "TC-IMP-03": [
+   "R-04"
+  ],
+  "TC-MATCH-01": [
+   "R-01"
+  ],
+  "TC-MATCH-02": [
+   "R-01",
+   "R-07"
+  ],
+  "TC-MATCH-03": [
+   "R-01"
+  ],
+  "TC-MATCH-04": [
+   "R-01"
+  ],
+  "TC-MATCH-05": [
+   "R-01"
+  ],
+  "TC-MATCH-06": [
+   "R-01"
+  ],
+  "TC-MATCH-07": [
+   "R-01",
+   "R-07"
+  ],
+  "TC-MATCH-08": [
+   "R-07"
+  ],
+  "TC-MATCH-09": [
+   "R-07",
+   "R-01"
+  ],
+  "TC-CALC-01": [
+   "R-05"
+  ],
+  "TC-CALC-02": [
+   "R-05"
+  ],
+  "TC-SEQ-01": [
+   "R-06"
+  ],
+  "TC-SEQ-02": [
+   "R-06"
+  ],
+  "TC-BACK-01": [
+   "R-03"
+  ],
+  "TC-BACK-02": [
+   "R-03"
+  ],
+  "TC-BACK-03": [
+   "R-03"
+  ],
+  "TC-BACK-04": [
+   "R-03"
+  ],
+  "TC-UI-01": [
+   "R-01"
+  ],
+  "TC-UI-02": [
+   "R-01"
+  ],
+  "TC-SEC-01": [
+   "R-08"
+  ],
+  "TC-SEC-02": [
+   "R-08"
+  ],
+  "TC-IMP-04": [
+   "R-08"
+  ],
+  "TC-UI-03": [
+   "R-08"
+  ],
+  "TC-IMP-05": [
+   "R-02",
+   "R-04"
+  ],
+  "TC-XPAGE-01": [
+   "R-09"
+  ],
+  "TC-XPAGE-02": [
+   "R-09"
+  ],
+  "TC-XPAGE-03": [
+   "R-09"
+  ],
+  "TC-XPAGE-04": [
+   "R-09"
+  ]
+ },
+ "readiness": {
+  "status": "awaiting_environment",
+  "note": "生成阶段登记：PRE-01~06 未实测（执行段前须升 ready）；mock 通道依赖 PRE-03 运单三态造数就绪"
+ },
+ "execution_sets": {
+  "auto_ui": {
+   "description": "UI 通道：维护/列表/导入/计算页/判重/权限（P0 冒烟=DUP-01/02+IMP-03+MATCH 不可 UI 的留 mock）",
+   "tc_ids": [
+    "TC-ADD-01",
+    "TC-ADD-02",
+    "TC-ADD-03",
+    "TC-ADD-04",
+    "TC-DUP-01",
+    "TC-DUP-02",
+    "TC-EDIT-01",
+    "TC-EDIT-02",
+    "TC-EXP-01",
+    "TC-IMP-01",
+    "TC-IMP-02",
+    "TC-IMP-03",
+    "TC-IMP-04",
+    "TC-IMP-05",
+    "TC-LST-01",
+    "TC-LST-02",
+    "TC-SEC-01",
+    "TC-SEC-02",
+    "TC-UI-01",
+    "TC-UI-02",
+    "TC-UI-03",
+    "TC-XPAGE-01",
+    "TC-XPAGE-02",
+    "TC-XPAGE-03",
+    "TC-XPAGE-04"
+   ]
+  },
+  "mock": {
+   "description": "Mock 通道：匹配/城配/时序（经 PRE-03 运单三态通道；回刷观察辅助）",
+   "tc_ids": [
+    "TC-MATCH-01",
+    "TC-MATCH-02",
+    "TC-MATCH-03",
+    "TC-MATCH-04",
+    "TC-MATCH-05",
+    "TC-MATCH-06",
+    "TC-MATCH-07",
+    "TC-MATCH-08",
+    "TC-MATCH-09",
+    "TC-CALC-01",
+    "TC-CALC-02",
+    "TC-SEQ-01",
+    "TC-SEQ-02",
+    "TC-BACK-01",
+    "TC-BACK-02",
+    "TC-BACK-03",
+    "TC-BACK-04"
+   ]
+  }
+ },
+ "execution_plan": {
+  "channels": [
+   "UI（快运租户）",
+   "Mock（运单三态通道）",
+   "人工（回刷窗口观察）"
+  ],
+  "notes": "全量批（用户 2026-12-08 15:33 指令=开始执行）：auto_ui 25 条（UI 通道）+ mock 17 条（匹配/城配/时序/回刷，依赖 PRE-03 运单三态通道——造数通道缺失时按判定标准记 BLOCKED 不得伪造 PASS）",
+  "selected_set": "auto_ui+mock",
+  "planned_tc_ids": [
+   "TC-ADD-01",
+   "TC-ADD-02",
+   "TC-ADD-03",
+   "TC-ADD-04",
+   "TC-BACK-01",
+   "TC-BACK-02",
+   "TC-BACK-03",
+   "TC-BACK-04",
+   "TC-CALC-01",
+   "TC-CALC-02",
+   "TC-DUP-01",
+   "TC-DUP-02",
+   "TC-EDIT-01",
+   "TC-EDIT-02",
+   "TC-EXP-01",
+   "TC-IMP-01",
+   "TC-IMP-02",
+   "TC-IMP-03",
+   "TC-IMP-04",
+   "TC-IMP-05",
+   "TC-LST-01",
+   "TC-LST-02",
+   "TC-MATCH-01",
+   "TC-MATCH-02",
+   "TC-MATCH-03",
+   "TC-MATCH-04",
+   "TC-MATCH-05",
+   "TC-MATCH-06",
+   "TC-MATCH-07",
+   "TC-MATCH-08",
+   "TC-MATCH-09",
+   "TC-SEC-01",
+   "TC-SEC-02",
+   "TC-SEQ-01",
+   "TC-SEQ-02",
+   "TC-UI-01",
+   "TC-UI-02",
+   "TC-UI-03",
+   "TC-XPAGE-01",
+   "TC-XPAGE-02",
+   "TC-XPAGE-03",
+   "TC-XPAGE-04"
+  ]
+ },
+ "traceability": {
+  "requirement_doc": "需求文档/财务需求2026_快运_派件费（常规基础价格） 3.31_v1.md",
+  "understanding_doc": "需求文档/财务需求2026_快运_派件费（常规基础价格） 3.31_需求理解说明_v1.md",
+  "domain_standard": "需求文档/派件费（常规基础价格）_用例编写标准_v1.md",
+  "brief": "用例文件/派件费分章/BRIEF.md"
+ }
+}

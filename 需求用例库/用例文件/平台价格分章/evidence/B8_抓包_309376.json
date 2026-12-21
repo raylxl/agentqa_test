@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-11T03:05:55.053Z",
+  "ts": "309376",
+  "org": "总部",
+  "A": {
+    "id": 92816,
+    "code": "PTF092816",
+    "name": "B8CAP_A_309376",
+    "auditStatus": 0,
+    "expect": "可删"
+  },
+  "B": {
+    "id": 92503,
+    "code": "PTF092503",
+    "name": "R7DEL05混Ac",
+    "auditStatus": 1,
+    "expect": "不可删"
+  },
+  "checkedCount": 21,
+  "uiMessages": [
+    "报价【R7DEL05混Ac】已生效且审核通过，不允许删除"
+  ],
+  "mixed": {
+    "requests": [],
+    "responses": []
+  },
+  "after": {
+    "A": "exists",
+    "B": "exists"
+  }
+}

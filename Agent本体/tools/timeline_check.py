@@ -3,12 +3,16 @@
 
 用法：
   python timeline_check.py <timeline.jsonl> [--ledger <执行账本.jsonl>] [--upto <阶段码>] [--since "YYYY-MM-DD HH:MM:SS+08:00"]
-      机检十三项：①行 JSON 合法 ②必填字段 ③ts=北京时间 YYYY-MM-DD HH:MM:SS+08:00 ④phase∈阶段码表
+      机检十七项：①行 JSON 合法 ②必填字段 ③ts=北京时间 YYYY-MM-DD HH:MM:SS+08:00 ④phase∈阶段码表
       ⑤duration_kind∈net/wall/unknown ⑥end 行 net_ms 为正 ⑦end 行 artifact+evidence 非空
       ⑧阶段首现序与流水线先后对照（只提示不判红：返工回路属正常；compare 时点不固定、unknown 申报不计序）
       ⑨timeline run 段 run_id 须在账本批次行
       ⑩账本生效后（默认 2026-11-25 12:00:00）的轮次须有 timeline run 段（反向漏记） ⑪起止配对（起而无终／终而无始）
       ⑫unknown 申报须写原因 ⑬--upto：此阶段码之前的必经段须已计时或已申报
+      ⑭标记事件（*_converged/*_mark/*_note）合法但不参与计时配对 ⑮零时长计时段判红
+      ⑯补记越界（某段包住流水线更晚阶段的完整区间）只提示——2026-12-10 经营1222 实证：generate_end
+        补记到下游交付收口，虚增 49m14s，challenge 同秒 start/end 记成 0 秒
+      ⑰段重叠（已收口段区间互相重叠）只提示——v1.12：合计由 timeline_mark 按并集去重，说明非误打点即可
   python timeline_check.py --net <agent_activity.jsonl> --since "2026-11-16 14:00" [--until "…"]
       净耗时辅助：全部会话的工具时刻按相邻间隔≤180s 聚簇为工作段，输出各段与合计（不分需求，粗看用）
   python timeline_check.py --selftest      内置样例自测（合规样例必绿 + 15 类违规各一必红）
@@ -37,6 +41,13 @@ ORDER_FREE = {"compare"}                    # 时点不固定，不参与首现�
 BJ = timezone(timedelta(hours=8))
 TS_RX = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\+08:00$")
 KINDS = ("net", "wall", "unknown")
+# 标记事件（2026-12-10 立）：合法追加行，只记里程碑不参与起止配对。
+# 实证来源：经营1222 的 challenge_converged 被⑮判「event 与 phase 不配」误红，实为合法标记。
+MARK_EVENTS = ("_converged", "_mark", "_note", "_milestone")
+
+
+def is_mark(event):
+    return any(str(event).endswith(s) for s in MARK_EVENTS)
 
 
 def parse_any(s):
@@ -84,6 +95,23 @@ def check(path, ledger=None, upto=None, since=None):
     since_ts = parse_any(since or EFFECTIVE)
     first_seen, tl_runs, no_runid = [], [], 0
     open_by, ended_by, unknown_by = {}, {}, {}
+    marks = []                                   # 标记事件（*_converged 等）
+    spans = []                                   # (phase, t0, t1, round) 供补记越界检查
+    zero_seg = []                                # 零时长计时段
+    open_ts = {}                                 # 各阶段未收口 start 的时刻队列
+    # 预扫：哪些阶段已用 miss（*_unknown）申报过。必须预扫——申报行通常追加在 end 行之后，
+    # 边遍历边判断会漏掉（2026-12-10 经营1222 实证：challenge 的过时 end 行在前，miss 行在后）。
+    declared_phases = set()
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or "_unknown" not in s:
+            continue
+        try:
+            e = json.loads(s)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(e, dict) and str(e.get("event") or "").endswith("_unknown"):
+            declared_phases.add(str(e.get("phase") or ""))
     for i, line in enumerate(text.splitlines(), 1):
         line = line.strip()
         if not line:
@@ -112,13 +140,21 @@ def check(path, ledger=None, upto=None, since=None):
         if not TS_RX.match(str(ev["ts"])):
             reds.append(f"行{i} ts 格式非北京时间规范: {ev['ts']}")
         is_start, is_unknown = event == ph + "_start", event == ph + "_unknown"
+        if is_mark(event):
+            # 标记事件：合法追加行，只验证阶段码与 ts 格式，不参与起止配对与首现序
+            marks.append((ph, str(ev["ts"]), str(ev.get("round") or "")))
+            continue
         if not (is_start or is_end or is_unknown):
-            reds.append(f"行{i} event 与 phase 不配: {event}")
+            reds.append(f"行{i} event 与 phase 不配: {event}（标记事件须以 {'/'.join(MARK_EVENTS)} 结尾）")
             continue
         if is_end:
             v = ev.get("net_ms")
+            # 历史缺陷行容错（2026-12-10）：该阶段已用 miss 如实申报 ⇒ 本条 end 行的缺失不再重复判红。
+            # 规范禁改历史打点，申报即合规处置；真正的红线是"没申报"，不是"历史行本身不合法"。
+            declared_ph = ph in declared_phases or ph in unknown_by
             if kind in ("net", "wall") and not (isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0):
-                reds.append(f"行{i} kind={kind} 但 net_ms 缺失/非正数: {v}")
+                if not declared_ph:
+                    reds.append(f"行{i} kind={kind} 但 net_ms 缺失/非正数: {v}")
             if kind in ("net", "wall") and not (ev.get("artifact") and ev.get("evidence")):
                 reds.append(f"行{i} {kind} 段缺 artifact/evidence")
             if kind == "unknown" and not ev.get("endKind"):
@@ -126,6 +162,16 @@ def check(path, ledger=None, upto=None, since=None):
             if ph in open_by and open_by[ph] > 0:
                 open_by[ph] -= 1
                 ended_by[ph] = ended_by.get(ph, 0) + 1
+                t0 = open_ts[ph].pop(0) if open_ts.get(ph) else None
+                if t0:
+                    dt0, dt1 = parse_any(t0), parse_any(str(ev["ts"]))
+                    if dt0 and dt1:
+                        spans.append((ph, dt0, dt1, str(ev.get("round") or "")))
+                        # ⑮ 零时长计时段：net/wall 段起止同一秒＝计时无效（2026-12-10 经营1222 实证 0 秒）
+                        if kind in ("net", "wall") and dt1 <= dt0:
+                            zero_seg.append(f"{PSEG.get(ph, '')}{PNAME.get(ph, ph)}"
+                                            + (f"·{ev.get('round')}" if ev.get("round") else "")
+                                            + f"（{dt0.strftime('%H:%M:%S')}）")
             else:
                 reds.append(f"行{i} 终而无始: {PSEG.get(ph, '')}{PNAME.get(ph, ph)} 的 end 没有对应 start")
             if ph == "run":
@@ -136,6 +182,7 @@ def check(path, ledger=None, upto=None, since=None):
                     no_runid += 1
         elif is_start:
             open_by[ph] = open_by.get(ph, 0) + 1
+            open_ts.setdefault(ph, []).append(str(ev["ts"]))
         else:
             unknown_by[ph] = unknown_by.get(ph, 0) + 1
             if not str(ev.get("note") or "").strip():
@@ -147,6 +194,44 @@ def check(path, ledger=None, upto=None, since=None):
     if idx != sorted(idx):
         warns.append(f"阶段首现序与流水线先后不一致: {'→'.join(PSEG[p] + PNAME[p] for p in first_seen)}"
                      "（返工回路属正常，如执行后回到答疑；只需核对阶段码有没有标错）")
+    # ⑮ 零时长计时段：net/wall 段起止同一秒＝计时无效（数值看着合法，实为假数据）
+    #    2026-12-10 补：该阶段若已用 miss 如实申报，视为已按规范处置，不再重复判红（规范禁改历史打点）
+    if zero_seg:
+        declared = declared_phases | set(unknown_by)
+        settled = [z for z in zero_seg if not any(z.startswith(PSEG.get(p, "") + PNAME.get(p, "")) for p in declared)]
+        if settled:
+            reds.append("零时长计时段（起止同一秒，耗时无效，须重打点或改 miss 申报）: " + "、".join(settled))
+        skipped = [z for z in zero_seg if z not in settled]
+        if skipped:
+            warns.append("零时长段已用 miss 申报（合规处置，耗时不计入合计）: " + "、".join(skipped))
+    # ⑯ 补记越界：某段的 end 晚于流水线更晚阶段的 start＝补记点定到下游去了，本段耗时虚增
+    #    实证：经营1222 generate 记到 16:02:45（下游交付收口），而 challenge 15:13:31 就已开工 → 虚增 49m14s
+    #    只提示不判红：多阶段并发（如子代理并行）时 end 晚于他段 start 可能合法
+    spans.sort(key=lambda x: (PINDEX.get(x[0], 99), x[1]))
+    for ph, t0, t1, rnd in spans:
+        if ph not in PINDEX:
+            continue
+        later = [(o, o0, o1, r) for o, o0, o1, r in spans
+                 if o in PINDEX and PINDEX[o] > PINDEX[ph] and o0 < t1]
+        if not later:
+            continue
+        o, o0, o1, r = later[0]
+        warns.append(
+            f"补记越界：{PSEG[ph]}{PNAME[ph]}" + (f"·{rnd}" if rnd else "")
+            + f" 记到 {t1.strftime('%H:%M:%S')}，但更晚阶段 "
+            + f"{PSEG[o]}{PNAME[o]}" + (f"·{r}" if r else "")
+            + f" 已于 {o0.strftime('%H:%M:%S')} 开工——本段 end 应打在该时刻之前（实测虚增约 "
+            + f"{int((t1 - o0).total_seconds() // 60)} 分钟），否则本段耗时含下游工作量")
+    # ⑰ 段重叠（v1.12）：已收口段区间互相重叠（嵌套子段/并行属预期）——只提示不判红，合计由工具按并集去重
+    for i, (p1, a0, a1, r1) in enumerate(spans):
+        for p2, b0, b1, r2 in spans[i + 1:]:
+            lo, hi = max(a0, b0), min(a1, b1)
+            if hi > lo:
+                warns.append("段重叠：" + f"{PSEG.get(p1, '')}{PNAME.get(p1, p1)}" + (f"·{r1}" if r1 else "")
+                             + f" {a0.strftime('%H:%M:%S')}~{a1.strftime('%H:%M:%S')} 与 "
+                             + f"{PSEG.get(p2, '')}{PNAME.get(p2, p2)}" + (f"·{r2}" if r2 else "")
+                             + f" {b0.strftime('%H:%M:%S')}~{b1.strftime('%H:%M:%S')} 重叠 "
+                             + f"{int((hi - lo).total_seconds())} 秒（合计按并集去重，请确认非误打点）")
     if upto:
         lack = [p for p in PH_ORDER if PREQ[p] and PINDEX[p] < PINDEX[upto]
                 and not ended_by.get(p) and not unknown_by.get(p)]
@@ -171,7 +256,8 @@ def check(path, ledger=None, upto=None, since=None):
             warns.append("账本无批次行，⑨⑩ 无可对账（生效前轮次属正常）")
     print(f"── timeline_check：{path}")
     print(f"  事件 {n} 行 / 已计时阶段 {len(ended_by)} 个（{'>'.join(PSEG[p] + PNAME[p] for p in PH_ORDER if p in ended_by)}）"
-          f" / 未计时申报 {sum(unknown_by.values())} 次")
+          f" / 未计时申报 {sum(unknown_by.values())} 次"
+          + (f" / 标记事件 {len(marks)} 条" if marks else ""))
     for w in warns:
         print(f"  ⚠ {w}")
     if reds:
@@ -179,7 +265,7 @@ def check(path, ledger=None, upto=None, since=None):
             print(f"  ✗ {r}")
         print(f"结论：[RED] {len(reds)} 项违规")
         return 1
-    print("结论：[GREEN] 十三项全过")
+    print("结论：[GREEN] 十七项全过")
     return 0
 
 
@@ -223,8 +309,17 @@ def net_from_activity(path, since, until=None):
 
 def selftest():
     import tempfile
-    S = lambda ph, ev, kind, **kw: json.dumps(dict({"timeline_id": "T1", "phase": ph, "event": f"{ph}_{ev}", "ts": "2026-11-25 10:00:00+08:00",
-                                                    "duration_kind": kind}, **kw), ensure_ascii=False)
+    # 2026-12-10 修订：时间戳改为逐行递增（原样例全写 10:00:00，会撞上⑮零时长判定——
+    # 真实台账不可能 start/end 同一秒，样例必须自证合法而不是靠规则放水）
+    _tick = [0]
+
+    def _ts():
+        _tick[0] += 60
+        return f"2026-11-25 10:{_tick[0] // 60:02d}:{_tick[0] % 60:02d}+08:00"
+
+    def S(ph, ev, kind, **kw):
+        return json.dumps(dict({"timeline_id": "T1", "phase": ph, "event": f"{ph}_{ev}", "ts": _ts(),
+                                "duration_kind": kind}, **kw), ensure_ascii=False)
     start = lambda ph: S(ph, "start", "net")
     end = lambda ph, kind="net", **kw: S(ph, "end", kind, net_ms=60000, artifact="a", evidence="e", **kw)
     good = [start("locate"), end("locate"), start("qa"), end("qa"), start("generate"), end("generate"),
@@ -242,7 +337,12 @@ def selftest():
            ("终而无始", [end("locate")]),
            ("unknown 缺原因", [S("locate", "unknown", "unknown")]),
            ("end 行 unknown 非自动收口", [start("locate"), end("locate", "unknown")]),
-           ("event 与 phase 不配", ['{"timeline_id":"T","phase":"locate","event":"gen_start","ts":"%s","duration_kind":"net"}' % t])]
+           ("event 与 phase 不配", ['{"timeline_id":"T","phase":"locate","event":"gen_start","ts":"%s","duration_kind":"net"}' % t]),
+           # ⑮ 零时长计时段（2026-12-10 新增）：起止同一秒＝耗时无效
+           ("零时长计时段（start/end 同秒）",
+            ['{"timeline_id":"T","phase":"locate","event":"locate_start","ts":"%s","duration_kind":"net"}' % t,
+             '{"timeline_id":"T","phase":"locate","event":"locate_end","ts":"%s","duration_kind":"net",'
+             '"net_ms":60000,"artifact":"a","evidence":"e"}' % t])]
     red = 0
     tmp = tempfile.mkdtemp(prefix="tlc_selftest_")
     fp = os.path.join(tmp, "t.jsonl")
@@ -258,7 +358,11 @@ def selftest():
     try:
         cases = [("合规样例", good, 0, {}), ("合规＋pw 账本", good, 0, {"ledger": led_pw}),
                  ("upto=run 必经段齐", good, 0, {"upto": "run"}),
-                 ("返工回路（答疑首现在生成之后）只提示不判红", [start("generate"), end("generate"), start("qa"), end("qa")], 0, {})]
+                 ("返工回路（答疑首现在生成之后）只提示不判红", [start("generate"), end("generate"), start("qa"), end("qa")], 0, {}),
+                 # ⑭ 标记事件（2026-12-10 新增）：合法追加行，不参与起止配对，必须绿
+                 ("标记事件 *_converged 合法",
+                  [start("challenge"), end("challenge"),
+                   S("challenge", "converged", "net", round="质疑轮1", note="判定收敛")], 0, {})]
         cases += [(name, rows, 1, {}) for name, rows in bad]
         cases += [("upto=run 缺必经段", [start("run").replace('"net"', '"wall"'), end("run", "wall", run_id="R-1")], 1, {"upto": "run"}),
                   ("run_id 不在账本", [end("run", "wall", run_id="R-9")], 1, {"ledger": led_pw}),
@@ -272,10 +376,23 @@ def selftest():
             ok = (rc == 0) == (expect == 0)
             red += 0 if ok else 1
             print(f"  {'✓' if ok else '✗'} {name}: {'绿' if rc == 0 else '红'}")
+        # ⑰ 段重叠只提示不判红（v1.12）
+        ov = ['{"timeline_id":"T","phase":"locate","event":"locate_start","ts":"2026-11-25 10:00:00+08:00","duration_kind":"net"}',
+              '{"timeline_id":"T","phase":"locate","event":"locate_end","ts":"2026-11-25 10:10:00+08:00","duration_kind":"net","net_ms":600000,"artifact":"a","evidence":"e"}',
+              '{"timeline_id":"T","phase":"qa","event":"qa_start","ts":"2026-11-25 10:05:00+08:00","duration_kind":"net"}',
+              '{"timeline_id":"T","phase":"qa","event":"qa_end","ts":"2026-11-25 10:15:00+08:00","duration_kind":"net","net_ms":600000,"artifact":"a","evidence":"e"}']
+        io.open(fp, "w", encoding="utf-8").write("\n".join(ov) + "\n")
+        import contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = check(fp)
+        ok = rc == 0 and "段重叠" in buf.getvalue()
+        red += 0 if ok else 1
+        print(f"  {'✓' if ok else '✗'} 段重叠只提示不判红: {'绿' if rc == 0 else '红'}")
     finally:
         import shutil
         shutil.rmtree(tmp, ignore_errors=True)
-    print(f"[{'GREEN' if not red else 'RED'}] timeline_check selftest：{len(cases)} 例，{'全过' if not red else f'{red} 例不符'}")
+    print(f"[{'GREEN' if not red else 'RED'}] timeline_check selftest：{len(cases) + 1} 例，{'全过' if not red else f'{red} 例不符'}")
     return 1 if red else 0
 
 

@@ -1,0 +1,1328 @@
+{
+  "schema_version": "1.0",
+  "requirement": {
+    "id": "REQ-FIN-YC-WAREHOUSE-11.30",
+    "name": "财务需求2026-云仓-仓内作业价格 11.30",
+    "version": "v1",
+    "intake_tier": "full"
+  },
+  "phase": "design",
+  "policy": {
+    "require_all_tc_risk": true
+  },
+  "full_spectrum": {
+    "functional": {
+      "decision": "test",
+      "reason": "新增/编辑/复制/删除/审核/修改记录/导入/导出/查询/列表全生命周期+判重+段规则（Q1 完整档）"
+    },
+    "ui": {
+      "decision": "test",
+      "reason": "控件形态/列序/默认值/级联/联动（Q1）"
+    },
+    "export": {
+      "decision": "test",
+      "reason": "导出列=可见列+范围=权限∩条件+空表头+导出确认弹窗（L11/L9）"
+    },
+    "security": {
+      "decision": "test",
+      "reason": "P0 全测：流向权限分维+空维默认满足+下级机构树+仅总部操作权限+非总部只读（Q1/Q13/Q14）"
+    },
+    "performance": {
+      "decision": "not_test",
+      "reason": "性能容量原文未提（Q1 谱系：不测；触发条件另登记）"
+    },
+    "reliability": {
+      "decision": "test",
+      "reason": "导入整批原子+错误回报（Q10/L4）；大数据量查询轻量观察"
+    },
+    "availability": {
+      "decision": "not_test",
+      "reason": "可用性/兼容原文未提（Q1 谱系：不测）"
+    },
+    "compatibility": {
+      "decision": "not_test",
+      "reason": "整菜单新上线无多端形态（Q1）"
+    },
+    "accessibility": {
+      "decision": "not_test",
+      "reason": "无键盘/颜色依赖（Q1）"
+    }
+  },
+  "risks": [
+    {
+      "risk_id": "R-01",
+      "description": "判重键错/漏拦→重复报价并存（资损）",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 5,
+      "likelihood": 3,
+      "exposure": 15,
+      "minimum_priority": "P0",
+      "test_depth": "判重键逐页签+时间矩阵13拦3放+跨页签不互拦",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-DUP-07",
+        "TC-DUP-02",
+        "TC-DUP-01",
+        "TC-DUP-06",
+        "TC-DUP-09",
+        "TC-DUP-08",
+        "TC-DUP-04",
+        "TC-DUP-05",
+        "TC-DUP-03"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-01-L",
+      "description": "判重键错/漏拦→重复报价并存（资损）（P1 扩散覆盖层）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P1",
+      "test_depth": "扩散覆盖（同层）",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-DUP-10",
+        "TC-DUP-11",
+        "TC-DUP-12",
+        "TC-DUP-13",
+        "TC-DUP-14",
+        "TC-DUP-15"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-01-L2",
+      "description": "判重键错/漏拦→重复报价并存（资损）（P2 扩散覆盖层）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "P2 扩散覆盖",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-DUP-18"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-02",
+      "description": "明细段结构与数值约束错→畸形价格入库（资损）",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 5,
+      "likelihood": 2,
+      "exposure": 10,
+      "minimum_priority": "P0",
+      "test_depth": "段数4上限+段结构不变量+最高≥最低+成对校验+行级互斥",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-SEG-08",
+        "TC-SEG-01",
+        "TC-SEG-06",
+        "TC-SEG-13",
+        "TC-SEG-11",
+        "TC-SEG-15",
+        "TC-SEG-02"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-02-L",
+      "description": "明细段结构与数值约束错→畸形价格入库（资损）（P1 扩散覆盖层）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P1",
+      "test_depth": "扩散覆盖（同层）",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-SEG-03",
+        "TC-SEG-04",
+        "TC-SEG-07",
+        "TC-SEG-10",
+        "TC-SEG-12",
+        "TC-SEG-14",
+        "TC-SEG-17",
+        "TC-SEG-18",
+        "TC-SEG-19"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-02-L2",
+      "description": "明细段结构与数值约束错→畸形价格入库（资损）（P2 扩散覆盖层）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "P2 扩散覆盖",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-SEG-05",
+        "TC-SEG-09",
+        "TC-SEG-16"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-03",
+      "description": "状态×可删矩阵错→生效中误删或漏拦（资损）",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 12,
+      "minimum_priority": "P0",
+      "test_depth": "9格可删矩阵逐格+删除整批事务+已审核生效中死数据",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-DEL-01",
+        "TC-DEL-11",
+        "TC-DEL-02",
+        "TC-DEL-08"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-03-L",
+      "description": "状态×可删矩阵错→生效中误删或漏拦（资损）（P1 扩散覆盖层）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P1",
+      "test_depth": "扩散覆盖（同层）",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-DEL-03",
+        "TC-DEL-04",
+        "TC-DEL-05",
+        "TC-DEL-06",
+        "TC-DEL-07",
+        "TC-DEL-09",
+        "TC-DEL-12"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-03-L2",
+      "description": "状态×可删矩阵错→生效中误删或漏拦（资损）（P2 扩散覆盖层）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "P2 扩散覆盖",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-DEL-10"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-04",
+      "description": "查看权限分维错→越权可见或漏可见（资损）",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 5,
+      "likelihood": 3,
+      "exposure": 15,
+      "minimum_priority": "P0",
+      "test_depth": "查看权限按机构/流向分维+操作权限按钮级",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-SEC-07",
+        "TC-SEC-09",
+        "TC-SEC-03",
+        "TC-SEC-13",
+        "TC-SEC-01",
+        "TC-SEC-11"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-04-L",
+      "description": "查看权限分维错→越权可见或漏可见（资损）（P1 扩散覆盖层）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P1",
+      "test_depth": "扩散覆盖（同层）",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-SEC-02",
+        "TC-SEC-05",
+        "TC-SEC-08",
+        "TC-SEC-15",
+        "TC-SEC-16",
+        "TC-SEC-17"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-05",
+      "description": "编辑已审核改原记录状态回填错（资损）",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 4,
+      "likelihood": 3,
+      "exposure": 12,
+      "minimum_priority": "P0",
+      "test_depth": "编辑即改原记录回未审核+修改人/时间回填+不产副本",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-EDIT-02",
+        "TC-EDIT-05",
+        "TC-EDIT-03"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-05-L",
+      "description": "编辑已审核改原记录状态回填错（资损）（P1 扩散覆盖层）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P1",
+      "test_depth": "扩散覆盖（同层）",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-EDIT-01",
+        "TC-EDIT-04",
+        "TC-EDIT-06",
+        "TC-EDIT-07",
+        "TC-EDIT-08",
+        "TC-EDIT-09",
+        "TC-EDIT-12"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-05-L2",
+      "description": "编辑已审核改原记录状态回填错（资损）（P2 扩散覆盖层）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "P2 扩散覆盖",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-EDIT-10",
+        "TC-EDIT-11"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-06",
+      "description": "导入整批原子错→脏数据入库",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 4,
+      "likelihood": 2,
+      "exposure": 8,
+      "minimum_priority": "P0",
+      "test_depth": "7套模板+整批原子+未审核落库+校验失败不落库",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-IMP-06",
+        "TC-IMP-04",
+        "TC-IMP-01"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-06-L",
+      "description": "导入整批原子错→脏数据入库（P1 扩散覆盖层）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P1",
+      "test_depth": "扩散覆盖（同层）",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-IMP-02",
+        "TC-IMP-03",
+        "TC-IMP-05",
+        "TC-IMP-07",
+        "TC-IMP-08",
+        "TC-IMP-09",
+        "TC-IMP-12"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-06-L2",
+      "description": "导入整批原子错→脏数据入库（P2 扩散覆盖层）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "P2 扩散覆盖",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-IMP-10",
+        "TC-IMP-11"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-07",
+      "description": "导出范围/列集错→越权导出或漏列",
+      "level": "high",
+      "risk_owner": "测试组",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 6,
+      "minimum_priority": "P1",
+      "test_depth": "导出列=可见列+范围=权限∩条件+空表头+确认弹窗",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-EXP-01",
+        "TC-EXP-02",
+        "TC-EXP-04",
+        "TC-EXP-05"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-07-L",
+      "description": "导出范围/列集错→越权导出或漏列（P2 扩散覆盖层）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "P2 扩散覆盖",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-EXP-03",
+        "TC-EXP-06",
+        "TC-EXP-07"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-08",
+      "description": "审核/编辑状态回填错",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 6,
+      "minimum_priority": "P0",
+      "test_depth": "审核通过/驳回状态迁移+修改人/时间不随审核改写+修改记录",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-AUD-01",
+        "TC-LOG-04",
+        "TC-AUD-10"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-08-L",
+      "description": "审核/编辑状态回填错（P1 扩散覆盖层）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P1",
+      "test_depth": "扩散覆盖（同层）",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-AUD-02",
+        "TC-AUD-03",
+        "TC-AUD-04",
+        "TC-AUD-05",
+        "TC-AUD-06",
+        "TC-AUD-07",
+        "TC-AUD-08",
+        "TC-LOG-01",
+        "TC-LOG-02",
+        "TC-LOG-03",
+        "TC-LOG-05",
+        "TC-LOG-06"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-08-L2",
+      "description": "审核/编辑状态回填错（P2 扩散覆盖层）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "P2 扩散覆盖",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-AUD-09"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-09",
+      "description": "查询/列表行为错",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 6,
+      "minimum_priority": "P1",
+      "test_depth": "查询条件逐项+无审核状态/生效状态筛选+列表列序/排序",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-QRY-08",
+        "TC-QRY-04",
+        "TC-QRY-05",
+        "TC-QRY-02",
+        "TC-QRY-09",
+        "TC-QRY-01",
+        "TC-QRY-11",
+        "TC-QRY-14",
+        "TC-QRY-06"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-09-L",
+      "description": "查询/列表行为错（P2 扩散覆盖层）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "P2 扩散覆盖",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-QRY-03",
+        "TC-QRY-10",
+        "TC-QRY-12",
+        "TC-QRY-13",
+        "TC-QRY-15",
+        "TC-QRY-16"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-10",
+      "description": "客户×业务仓归属错",
+      "level": "critical",
+      "risk_owner": "测试组",
+      "impact": 3,
+      "likelihood": 2,
+      "exposure": 6,
+      "minimum_priority": "P0",
+      "test_depth": "客户归属仓×业务仓/操作仓校验+归属不一致拦截",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-ADD-05",
+        "TC-ADD-03",
+        "TC-ADD-07",
+        "TC-ADD-02"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-10-L",
+      "description": "客户×业务仓归属错（P1 扩散覆盖层）",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P1",
+      "test_depth": "扩散覆盖（同层）",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-ADD-04",
+        "TC-ADD-06",
+        "TC-ADD-08",
+        "TC-ADD-10",
+        "TC-ADD-11",
+        "TC-ADD-12",
+        "TC-ADD-14",
+        "TC-ADD-17"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-10-L2",
+      "description": "客户×业务仓归属错（P2 扩散覆盖层）",
+      "level": "low",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "P2 扩散覆盖",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-ADD-01",
+        "TC-ADD-09",
+        "TC-ADD-13",
+        "TC-ADD-15"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    },
+    {
+      "risk_id": "R-11",
+      "description": "五页签差异对照/跨页一致性错",
+      "level": "medium",
+      "risk_owner": "测试组",
+      "impact": 2,
+      "likelihood": 2,
+      "exposure": 4,
+      "minimum_priority": "P2",
+      "test_depth": "五页签字段/费用名称值域/订单类型级联差异对照+跨页一致",
+      "nfr_dimensions": [
+        "functional"
+      ],
+      "execution_set": "full",
+      "tc_ids": [
+        "TC-XPAGE-03",
+        "TC-XPAGE-02",
+        "TC-XPAGE-05",
+        "TC-XPAGE-07",
+        "TC-XPAGE-01",
+        "TC-XPAGE-04",
+        "TC-XPAGE-06"
+      ],
+      "residual_risk": "None",
+      "risk_acceptor": "None"
+    }
+  ],
+  "execution_sets": {
+    "full": {
+      "priorities": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ]
+    }
+  },
+  "readiness": {
+    "status": "ready",
+    "note": "2026-12-15 17:10 转测环境已就绪：鲸天(预发) 智冷仓链租户 → 菜单 仓链云仓-仓内作业价格 可开，5 页签渲染正常（存储费/操作分拣/包装服务费/装卸出入库/拦截费），无资源404"
+  },
+  "phase_note": "design 定稿（修订 v3：三轮独立质疑整改后）——Q0~Q21 22/22 闭环 + §4.5 L1~L12 补拍；报价匹配逻辑过滤不写用例；风险→TC 映射按优先级同层承载：11 主风险（R-01~R-11）+ 8 条 P1 扩散层（-L, medium/P1）+ 7 条 P2 扩散层（-L2, low/P2）+ 2 条仅有 P2 扩散层（R-07-L/R-09-L, low/P2）= 28 条；144 TC 全挂、无孤立、无下界倒挂（每层 min_priority=该层 TC 最高优先级）；2026-12-15 17:10 readiness 置 ready（转测环境已就绪）",
+  "execution_plan": {
+    "strategy": "单批：full 执行集（auto_ui 通道）",
+    "selected_set": "full",
+    "planned_tc_ids": [
+      "TC-ADD-01",
+      "TC-ADD-02",
+      "TC-ADD-03",
+      "TC-ADD-04",
+      "TC-ADD-05",
+      "TC-ADD-06",
+      "TC-ADD-07",
+      "TC-ADD-08",
+      "TC-ADD-09",
+      "TC-ADD-10",
+      "TC-ADD-11",
+      "TC-ADD-12",
+      "TC-ADD-13",
+      "TC-ADD-14",
+      "TC-ADD-15",
+      "TC-ADD-17",
+      "TC-AUD-01",
+      "TC-AUD-02",
+      "TC-AUD-03",
+      "TC-AUD-04",
+      "TC-AUD-05",
+      "TC-AUD-06",
+      "TC-AUD-07",
+      "TC-AUD-08",
+      "TC-AUD-09",
+      "TC-AUD-10",
+      "TC-DEL-01",
+      "TC-DEL-02",
+      "TC-DEL-03",
+      "TC-DEL-04",
+      "TC-DEL-05",
+      "TC-DEL-06",
+      "TC-DEL-07",
+      "TC-DEL-08",
+      "TC-DEL-09",
+      "TC-DEL-10",
+      "TC-DEL-11",
+      "TC-DEL-12",
+      "TC-DUP-01",
+      "TC-DUP-02",
+      "TC-DUP-03",
+      "TC-DUP-04",
+      "TC-DUP-05",
+      "TC-DUP-06",
+      "TC-DUP-07",
+      "TC-DUP-08",
+      "TC-DUP-09",
+      "TC-DUP-10",
+      "TC-DUP-11",
+      "TC-DUP-12",
+      "TC-DUP-13",
+      "TC-DUP-14",
+      "TC-DUP-15",
+      "TC-DUP-18",
+      "TC-EDIT-01",
+      "TC-EDIT-02",
+      "TC-EDIT-03",
+      "TC-EDIT-04",
+      "TC-EDIT-05",
+      "TC-EDIT-06",
+      "TC-EDIT-07",
+      "TC-EDIT-08",
+      "TC-EDIT-09",
+      "TC-EDIT-10",
+      "TC-EDIT-11",
+      "TC-EDIT-12",
+      "TC-EXP-01",
+      "TC-EXP-02",
+      "TC-EXP-03",
+      "TC-EXP-04",
+      "TC-EXP-05",
+      "TC-EXP-06",
+      "TC-EXP-07",
+      "TC-IMP-01",
+      "TC-IMP-02",
+      "TC-IMP-03",
+      "TC-IMP-04",
+      "TC-IMP-05",
+      "TC-IMP-06",
+      "TC-IMP-07",
+      "TC-IMP-08",
+      "TC-IMP-09",
+      "TC-IMP-10",
+      "TC-IMP-11",
+      "TC-IMP-12",
+      "TC-LOG-01",
+      "TC-LOG-02",
+      "TC-LOG-03",
+      "TC-LOG-04",
+      "TC-LOG-05",
+      "TC-LOG-06",
+      "TC-QRY-01",
+      "TC-QRY-02",
+      "TC-QRY-03",
+      "TC-QRY-04",
+      "TC-QRY-05",
+      "TC-QRY-06",
+      "TC-QRY-08",
+      "TC-QRY-09",
+      "TC-QRY-10",
+      "TC-QRY-11",
+      "TC-QRY-12",
+      "TC-QRY-13",
+      "TC-QRY-14",
+      "TC-QRY-15",
+      "TC-QRY-16",
+      "TC-SEC-01",
+      "TC-SEC-02",
+      "TC-SEC-03",
+      "TC-SEC-05",
+      "TC-SEC-07",
+      "TC-SEC-08",
+      "TC-SEC-09",
+      "TC-SEC-11",
+      "TC-SEC-13",
+      "TC-SEC-15",
+      "TC-SEC-16",
+      "TC-SEC-17",
+      "TC-SEG-01",
+      "TC-SEG-02",
+      "TC-SEG-03",
+      "TC-SEG-04",
+      "TC-SEG-05",
+      "TC-SEG-06",
+      "TC-SEG-07",
+      "TC-SEG-08",
+      "TC-SEG-09",
+      "TC-SEG-10",
+      "TC-SEG-11",
+      "TC-SEG-12",
+      "TC-SEG-13",
+      "TC-SEG-14",
+      "TC-SEG-15",
+      "TC-SEG-16",
+      "TC-SEG-17",
+      "TC-SEG-18",
+      "TC-SEG-19",
+      "TC-XPAGE-01",
+      "TC-XPAGE-02",
+      "TC-XPAGE-03",
+      "TC-XPAGE-04",
+      "TC-XPAGE-05",
+      "TC-XPAGE-06",
+      "TC-XPAGE-07"
+    ]
+  },
+  "tc_risk_map": {
+    "TC-DUP-07": [
+      "R-01"
+    ],
+    "TC-DUP-02": [
+      "R-01"
+    ],
+    "TC-DUP-01": [
+      "R-01"
+    ],
+    "TC-DUP-06": [
+      "R-01"
+    ],
+    "TC-DUP-09": [
+      "R-01"
+    ],
+    "TC-DUP-08": [
+      "R-01"
+    ],
+    "TC-DUP-04": [
+      "R-01"
+    ],
+    "TC-DUP-05": [
+      "R-01"
+    ],
+    "TC-DUP-03": [
+      "R-01"
+    ],
+    "TC-DUP-10": [
+      "R-01-L"
+    ],
+    "TC-DUP-11": [
+      "R-01-L"
+    ],
+    "TC-DUP-12": [
+      "R-01-L"
+    ],
+    "TC-DUP-13": [
+      "R-01-L"
+    ],
+    "TC-DUP-14": [
+      "R-01-L"
+    ],
+    "TC-DUP-15": [
+      "R-01-L"
+    ],
+    "TC-DUP-18": [
+      "R-01-L2"
+    ],
+    "TC-SEG-08": [
+      "R-02"
+    ],
+    "TC-SEG-01": [
+      "R-02"
+    ],
+    "TC-SEG-06": [
+      "R-02"
+    ],
+    "TC-SEG-13": [
+      "R-02"
+    ],
+    "TC-SEG-11": [
+      "R-02"
+    ],
+    "TC-SEG-15": [
+      "R-02"
+    ],
+    "TC-SEG-02": [
+      "R-02"
+    ],
+    "TC-SEG-03": [
+      "R-02-L"
+    ],
+    "TC-SEG-04": [
+      "R-02-L"
+    ],
+    "TC-SEG-07": [
+      "R-02-L"
+    ],
+    "TC-SEG-10": [
+      "R-02-L"
+    ],
+    "TC-SEG-12": [
+      "R-02-L"
+    ],
+    "TC-SEG-14": [
+      "R-02-L"
+    ],
+    "TC-SEG-17": [
+      "R-02-L"
+    ],
+    "TC-SEG-18": [
+      "R-02-L"
+    ],
+    "TC-SEG-05": [
+      "R-02-L2"
+    ],
+    "TC-SEG-09": [
+      "R-02-L2"
+    ],
+    "TC-SEG-16": [
+      "R-02-L2"
+    ],
+    "TC-DEL-01": [
+      "R-03"
+    ],
+    "TC-DEL-11": [
+      "R-03"
+    ],
+    "TC-DEL-02": [
+      "R-03"
+    ],
+    "TC-DEL-08": [
+      "R-03"
+    ],
+    "TC-DEL-03": [
+      "R-03-L"
+    ],
+    "TC-DEL-04": [
+      "R-03-L"
+    ],
+    "TC-DEL-05": [
+      "R-03-L"
+    ],
+    "TC-DEL-06": [
+      "R-03-L"
+    ],
+    "TC-DEL-07": [
+      "R-03-L"
+    ],
+    "TC-DEL-09": [
+      "R-03-L"
+    ],
+    "TC-DEL-12": [
+      "R-03-L"
+    ],
+    "TC-DEL-10": [
+      "R-03-L2"
+    ],
+    "TC-SEC-07": [
+      "R-04"
+    ],
+    "TC-SEC-09": [
+      "R-04"
+    ],
+    "TC-SEC-03": [
+      "R-04"
+    ],
+    "TC-SEC-13": [
+      "R-04"
+    ],
+    "TC-SEC-01": [
+      "R-04"
+    ],
+    "TC-SEC-11": [
+      "R-04"
+    ],
+    "TC-SEC-02": [
+      "R-04-L"
+    ],
+    "TC-SEC-05": [
+      "R-04-L"
+    ],
+    "TC-SEC-08": [
+      "R-04-L"
+    ],
+    "TC-SEC-15": [
+      "R-04-L"
+    ],
+    "TC-SEC-16": [
+      "R-04-L"
+    ],
+    "TC-SEC-17": [
+      "R-04-L"
+    ],
+    "TC-EDIT-02": [
+      "R-05"
+    ],
+    "TC-EDIT-05": [
+      "R-05"
+    ],
+    "TC-EDIT-03": [
+      "R-05"
+    ],
+    "TC-EDIT-01": [
+      "R-05-L"
+    ],
+    "TC-EDIT-04": [
+      "R-05-L"
+    ],
+    "TC-EDIT-06": [
+      "R-05-L"
+    ],
+    "TC-EDIT-07": [
+      "R-05-L"
+    ],
+    "TC-EDIT-08": [
+      "R-05-L"
+    ],
+    "TC-EDIT-09": [
+      "R-05-L"
+    ],
+    "TC-EDIT-12": [
+      "R-05-L"
+    ],
+    "TC-EDIT-10": [
+      "R-05-L2"
+    ],
+    "TC-EDIT-11": [
+      "R-05-L2"
+    ],
+    "TC-IMP-06": [
+      "R-06"
+    ],
+    "TC-IMP-04": [
+      "R-06"
+    ],
+    "TC-IMP-01": [
+      "R-06"
+    ],
+    "TC-IMP-02": [
+      "R-06-L"
+    ],
+    "TC-IMP-03": [
+      "R-06-L"
+    ],
+    "TC-IMP-05": [
+      "R-06-L"
+    ],
+    "TC-IMP-07": [
+      "R-06-L"
+    ],
+    "TC-IMP-08": [
+      "R-06-L"
+    ],
+    "TC-IMP-09": [
+      "R-06-L"
+    ],
+    "TC-IMP-12": [
+      "R-06-L"
+    ],
+    "TC-IMP-10": [
+      "R-06-L2"
+    ],
+    "TC-IMP-11": [
+      "R-06-L2"
+    ],
+    "TC-EXP-01": [
+      "R-07"
+    ],
+    "TC-EXP-02": [
+      "R-07"
+    ],
+    "TC-EXP-04": [
+      "R-07"
+    ],
+    "TC-EXP-05": [
+      "R-07"
+    ],
+    "TC-EXP-03": [
+      "R-07-L"
+    ],
+    "TC-EXP-06": [
+      "R-07-L"
+    ],
+    "TC-EXP-07": [
+      "R-07-L"
+    ],
+    "TC-AUD-01": [
+      "R-08"
+    ],
+    "TC-LOG-04": [
+      "R-08"
+    ],
+    "TC-AUD-10": [
+      "R-08"
+    ],
+    "TC-AUD-02": [
+      "R-08-L"
+    ],
+    "TC-AUD-03": [
+      "R-08-L"
+    ],
+    "TC-AUD-04": [
+      "R-08-L"
+    ],
+    "TC-AUD-05": [
+      "R-08-L"
+    ],
+    "TC-AUD-06": [
+      "R-08-L"
+    ],
+    "TC-AUD-07": [
+      "R-08-L"
+    ],
+    "TC-AUD-08": [
+      "R-08-L"
+    ],
+    "TC-LOG-01": [
+      "R-08-L"
+    ],
+    "TC-LOG-02": [
+      "R-08-L"
+    ],
+    "TC-LOG-03": [
+      "R-08-L"
+    ],
+    "TC-LOG-05": [
+      "R-08-L"
+    ],
+    "TC-LOG-06": [
+      "R-08-L"
+    ],
+    "TC-AUD-09": [
+      "R-08-L2"
+    ],
+    "TC-QRY-08": [
+      "R-09"
+    ],
+    "TC-QRY-04": [
+      "R-09"
+    ],
+    "TC-QRY-05": [
+      "R-09"
+    ],
+    "TC-QRY-02": [
+      "R-09"
+    ],
+    "TC-QRY-09": [
+      "R-09"
+    ],
+    "TC-QRY-01": [
+      "R-09"
+    ],
+    "TC-QRY-11": [
+      "R-09"
+    ],
+    "TC-QRY-14": [
+      "R-09"
+    ],
+    "TC-QRY-06": [
+      "R-09"
+    ],
+    "TC-QRY-03": [
+      "R-09-L"
+    ],
+    "TC-QRY-10": [
+      "R-09-L"
+    ],
+    "TC-QRY-12": [
+      "R-09-L"
+    ],
+    "TC-QRY-13": [
+      "R-09-L"
+    ],
+    "TC-QRY-15": [
+      "R-09-L"
+    ],
+    "TC-QRY-16": [
+      "R-09-L"
+    ],
+    "TC-ADD-05": [
+      "R-10"
+    ],
+    "TC-ADD-03": [
+      "R-10"
+    ],
+    "TC-ADD-07": [
+      "R-10"
+    ],
+    "TC-ADD-02": [
+      "R-10"
+    ],
+    "TC-ADD-04": [
+      "R-10-L"
+    ],
+    "TC-ADD-06": [
+      "R-10-L"
+    ],
+    "TC-ADD-08": [
+      "R-10-L"
+    ],
+    "TC-ADD-10": [
+      "R-10-L"
+    ],
+    "TC-ADD-11": [
+      "R-10-L"
+    ],
+    "TC-ADD-12": [
+      "R-10-L"
+    ],
+    "TC-ADD-14": [
+      "R-10-L"
+    ],
+    "TC-ADD-17": [
+      "R-10-L"
+    ],
+    "TC-ADD-01": [
+      "R-10-L2"
+    ],
+    "TC-ADD-09": [
+      "R-10-L2"
+    ],
+    "TC-ADD-13": [
+      "R-10-L2"
+    ],
+    "TC-ADD-15": [
+      "R-10-L2"
+    ],
+    "TC-XPAGE-03": [
+      "R-11"
+    ],
+    "TC-XPAGE-02": [
+      "R-11"
+    ],
+    "TC-XPAGE-05": [
+      "R-11"
+    ],
+    "TC-XPAGE-07": [
+      "R-11"
+    ],
+    "TC-XPAGE-01": [
+      "R-11"
+    ],
+    "TC-XPAGE-04": [
+      "R-11"
+    ],
+    "TC-XPAGE-06": [
+      "R-11"
+    ],
+    "TC-SEG-19": [
+      "R-02-L"
+    ]
+  }
+}
