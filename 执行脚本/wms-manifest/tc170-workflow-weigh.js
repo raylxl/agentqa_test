@@ -18,6 +18,16 @@
  *   不带 --fix 只核对并输出当前状态，不改任何配置。
  *   带 --fix 才走页面把「称重」关掉，改完必定回读复验。
  *
+ * ★ 「选择流程节点」是 li 步骤条，不是 switch（2026-12-21 实测）
+ *   DOM：`ul.process-component > li`，7 个 li 依次是
+ *        预处理 / 波次 / 拣货 / 复核 / 打包 / 称重 / 发运
+ *   点亮判定：`class` 含 `active`（青底 rgb(0,190,190)）；
+ *            未点亮 `class` 为空（灰底 rgb(204,204,204)）
+ *   ⚠️ 踩过的坑：曾按 `.ant-switch / input[type=checkbox]` 找控件，
+ *      一个都找不到 → 误判「称重本来就未启用」→ 直接点保存 →
+ *      白白重建了一版流程（91056→91057）却什么都没改。
+ *      所以现在必须**先断言找到了 li，再读 active**，找不到就抛错。
+ *
  * 用法：
  *   node tc170-workflow-weigh.js              # 只读核对
  *   node tc170-workflow-weigh.js --fix        # 核对 + 改回 + 复验
@@ -157,39 +167,60 @@ async function fixByUi(out, log) {
     out.modalText = (await modal.innerText().catch(() => '')).slice(0, 2000);
     log('编辑页已打开');
 
-    // 定位「称重」这一项，读它的开关状态，必要时关掉
-    const weighItem = modal.locator('.ant-form-item, .ant-row').filter({ hasText: /称\s*重/ }).first();
-    if (!await weighItem.count()) throw new Error('编辑页未找到「称重」节点项');
-
-    const state = await weighItem.evaluate((el) => {
-      const sw = el.querySelector('.ant-switch, input[type=checkbox], .ant-checkbox-input');
-      if (sw) {
-        if (sw.classList && sw.classList.contains('ant-switch')) {
-          return { kind: 'switch', checked: sw.classList.contains('ant-switch-checked') || sw.getAttribute('aria-checked') === 'true' };
-        }
-        return { kind: 'checkbox', checked: !!sw.checked };
-      }
-      // 退化：看有没有点亮样式的图标
-      return { kind: 'unknown', checked: null };
-    });
-    out.weighSwitcherBefore = state;
-    log(`称重开关（改前）= ${JSON.stringify(state)}`);
-
-    if (state.checked === true) {
-      const sw = weighItem.locator('.ant-switch, input[type=checkbox]').first();
-      await sw.click({ timeout: 8000 }).catch(async () => {
-        await sw.click({ force: true, timeout: 5000 }).catch(() => {});
-      });
-      await page.waitForTimeout(800);
-      out.weighSwitcherAfterClick = await weighItem.evaluate((el) => {
-        const sw = el.querySelector('.ant-switch');
-        if (sw) return { checked: sw.classList.contains('ant-switch-checked') };
-        const cb = el.querySelector('input[type=checkbox]');
-        return cb ? { checked: !!cb.checked } : { checked: null };
-      });
-      log(`称重开关（点击后）= ${JSON.stringify(out.weighSwitcherAfterClick)}`);
+    // 定位「称重」li 并读点亮状态
+    //   结构：ul.process-component > li（7 个，按固定顺序）
+    //   点亮 = class 含 active（青底）；未点亮 = class 为空（灰底）
+    const nodes = modal.locator('ul.process-component li');
+    const nodeCount = await nodes.count();
+    out.nodeCount = nodeCount;
+    if (!nodeCount) {
+      // 兜底：万一 ul 的 class 改名，用「7 个连续节点文案」的父 ul 找
+      const alt = modal.locator('ul').filter({ hasText: /预处理/ }).filter({ hasText: /发运/ }).first();
+      if (!await alt.count()) throw new Error('编辑页未找到「选择流程节点」步骤条（ul.process-component 不存在）');
+      out.nodeFallbackUsed = true;
+      out.nodeTexts = (await alt.locator('li').allInnerTexts()).map((s) => s.trim());
     } else {
-      log('称重本来就未启用，无需改动');
+      out.nodeTexts = (await nodes.allInnerTexts()).map((s) => s.trim());
+    }
+    log(`节点步骤条 ${out.nodeTexts.length} 个：${out.nodeTexts.join(' / ')}`);
+
+    const weighIdx = out.nodeTexts.findIndex((t) => /^称\s*重$/.test(t));
+    if (weighIdx < 0) throw new Error(`步骤条里没有「称重」节点，实际节点=${JSON.stringify(out.nodeTexts)}`);
+    out.weighIndex = weighIdx;
+
+    const readLit = (i) => nodes.nth(i).evaluate((el) => ({
+      lit: el.classList.contains('active'),
+      cls: el.className,
+      bg: getComputedStyle(el).backgroundColor,
+    }));
+
+    const beforeLit = await readLit(weighIdx);
+    out.weighSwitcherBefore = beforeLit;
+    // 全节点状态一起记，便于对照「只有称重变了」
+    out.nodesBefore = [];
+    for (let i = 0; i < out.nodeTexts.length; i++) {
+      const s = await readLit(i);
+      out.nodesBefore.push({ name: out.nodeTexts[i], lit: s.lit, bg: s.bg });
+      log(`  [改前] ${out.nodeTexts[i]} = ${s.lit ? '点亮' : '未点亮'} (${s.bg})`);
+    }
+
+    if (beforeLit.lit === true) {
+      log('称重当前已点亮 → 点击关闭');
+      await nodes.nth(weighIdx).click({ timeout: 8000 });
+      await page.waitForTimeout(900);
+      const afterClick = await readLit(weighIdx);
+      out.weighSwitcherAfterClick = afterClick;
+      log(`称重开关（点击后）= ${afterClick.lit ? '点亮' : '未点亮'} (${afterClick.bg})`);
+      if (afterClick.lit === true) {
+        throw new Error('点击「称重」节点后仍未取消点亮，页面可能拦截或组件需其它交互方式');
+      }
+    } else {
+      log('称重本来就未点亮 → 无需改动，**不点保存**（避免白重建版本）');
+      out.noChangeNeeded = true;
+      // 直接关闭编辑页，不保存
+      await page.keyboard.press('Escape').catch(() => {});
+      await page.waitForTimeout(600);
+      return false;
     }
 
     // 保存
@@ -265,14 +296,14 @@ async function fixByUi(out, log) {
 
   /* W-5 执行改回（仅 --fix） */
   const weighBefore = before.nodeMap.weigh;
-  let fixedOk = null;
+  let fixState = 'skipped';   // 'changed' 改了 | 'nochange' 本来就没开 | 'failed' 改失败 | 'skipped' 没进 fix 分支
   if (FIX && weighBefore === 1) {
     log('\n--- 称重已启用，开始改回 ---');
     try {
-      await fixByUi(out, log);
-      fixedOk = true;
+      const did = await fixByUi(out, log);
+      fixState = did === false ? 'nochange' : 'changed';
     } catch (e) {
-      fixedOk = false;
+      fixState = 'failed';
       out.fixError = e.message;
       log(`改回失败：${e.message}`);
     }
@@ -289,10 +320,12 @@ async function fixByUi(out, log) {
     push('W-6', `称重节点改回为 0 并落库（${FLOW_TYPE_LABEL}）`,
       weighAfter === 0,
       `改前 flow_id=${before.flow.id} weigh=${weighBefore} → 改后 flow_id=${after.flow ? after.flow.id : '-'} weigh=${weighAfter}`
+      + `（fixState=${fixState}）`
       + (after.flow && after.flow.id !== before.flow.id
         ? `（版本重建：${before.flow.id} → ${after.flow.id}，属页面保存的正常语义）`
-        : '（版本未变，节点已就地更新）')
-      + (fixedOk === false ? ` | 页面操作异常：${out.fixError}` : ''));
+        : '（版本未变）')
+      + (fixState === 'failed' ? ` | 页面操作异常：${out.fixError}` : '')
+      + (fixState === 'nochange' ? ' | 页面读到的称重节点本已未点亮，与库不一致，需人工确认' : ''));
   } else {
     push('W-6', `称重节点当前应为 0（与 TOB 一致）`,
       weighAfter === 0,
