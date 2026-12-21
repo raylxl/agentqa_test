@@ -37,7 +37,11 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 
 const LIB = 'C:/Users/User/.workbuddy/skills/wms-pc-ops/scripts/lib';
-const OUT = path.resolve(__dirname, '../../reports/tc170-workflow-weigh.json');
+// ★ 产物必须落 automation/reports（与 box-recon-final / plan-export-compare 等分析脚本一致）。
+//   踩过的坑（2026-12-21）：原写 '../../reports/' = 项目根 reports，
+//   而 run-manifest 的 analyzeVerdict 读的是 E2E/../reports = automation/reports，
+//   两边差一层 → 执行器报「未找到分析产物 tc170-workflow-weigh.json」→ 判 ERROR。
+const OUT = path.resolve(__dirname, '../reports/tc170-workflow-weigh.json');
 
 const OWNER_NAME = '北京测试货主2号';
 const OWNER_ID = 64029;
