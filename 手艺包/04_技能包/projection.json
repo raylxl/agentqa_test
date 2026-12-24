@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-18",
+  "updated": "2026-12-24",
   "note": "source_commit = 该技能副本最后一次人工复核时的本体 commit；本体该目录在此后有提交即提示重新投影。excluded = 有意不投影的技能（绑定具体工具/公司层接线）。",
   "skills": {
     "requirement-qa-loop": {
@@ -9,9 +9,9 @@
       "note": "2026-12-18 重投影：增「定位/答疑先跑数据机检」（locate_qa_check 出骨架、清单 0 待答口径）；公司举例沿用既有泛化（内部系统名→被测系统、业务线A），未逐字同步；source_commit 盖章 755f133"
     },
     "usecase-challenger": {
-      "source_commit": "755f133",
-      "projected_at": "2026-12-18",
-      "note": "2026-12-18 重投影：预检16项/告警当轮定性/零硬性轮次抽样/检查员可写启动＋骨架先落盘/闭包复核单代理/分片按时间阈值与超时按条数/round_drive·assertion_fix_apply·challenge_focus_gen 用法/cert_report_gen 严格落盘/交付必跑 cert_audit；公司案例泛化（业务名→某需求/某政策需求、TC 号与线名去掉）；precheck·challenger_preflight·cert_report_gen 属内部未随包；source_commit 盖章 755f133"
+      "source_commit": "6366826",
+      "projected_at": "2026-12-24",
+      "note": "2026-12-18 重投影基线（755f133）；2026-12-24 复核 6366826：SKILL.md 版本模块门/预检17项已同步（同提交），既有泛化措辞（某政策需求/内部运行手册未随包等）保留不逐字；precheck·challenger_preflight·cert_report_gen 属内部未随包；盖章 6366826"
     },
     "usecase-defect-challenger": {
       "source_commit": "bc9bb31",
@@ -24,9 +24,9 @@
       "note": "12-07 竖排/横排双形态已同步"
     },
     "usecase-executor": {
-      "source_commit": "6e650c6",
-      "projected_at": "2026-12-17",
-      "note": "2026-12-17 复核远端 0d161ce + 本地 12-17：已同步 0.0 菜单逻辑/cert_audit(0.7)；远端新增 6.75 虚假PASS禁令等公司化内容留在本体，通用副本既有通用化差异保留（diff≈155行），不逐字同步"
+      "source_commit": "1ecaeb4",
+      "projected_at": "2026-12-24",
+      "note": "2026-12-17 复核远端 0d161ce + 本地 12-17：已同步 0.0 菜单逻辑/cert_audit(0.7)；远端新增 6.75 虚假PASS禁令等公司化内容留在本体，通用副本既有通用化差异保留（diff≈155行），不逐字同步；2026-12-24 复核 1ecaeb4：12-23 逐节点计时打点/硬⑨节已同步（同提交），盖章 1ecaeb4"
     },
     "usecase-external-compare": {
       "source_commit": "bc9bb31",
@@ -39,9 +39,9 @@
       "note": "总库 publish 门禁属内部接线，不投影；其余方法已同步；2026-12-24 投影新增「缺陷单创建与后续跟进」通用节（创建/只读状态跟进/修复回归与关闭退回；公司适配器与非通用细节不投影）"
     },
     "usecase-generator": {
-      "source_commit": "755f133",
-      "projected_at": "2026-12-18",
-      "note": "2026-12-18 重投影：起段增量指纹判/gen_fingerprint·brief_card 口径卡/分批按体量均衡/迁移重审分片/覆盖种子与断言强度两门/risk-id-align/生成段收段口径/单章 >20 条拆章；公司举例已泛化（行业政策词→某政策需求、充值→某需求）；precheck·brief_card·gen_fingerprint 属内部未随包；source_commit 盖章 755f133"
+      "source_commit": "6366826",
+      "projected_at": "2026-12-24",
+      "note": "2026-12-18 重投影基线（755f133）；2026-12-24 复核 6366826：SKILL.md 同提交已同步；补同步漏项 scripts/md_casebook_lint.py（CN 二十一~三十）与 scripts/assemble_universal.py（CN 二十一~三十 + AUTO_TIMELINE_ID 自动收口 _auto_timeline_end，注释去公司词）；precheck·brief_card·gen_fingerprint 属内部未随包；盖章 6366826"
     },
     "usecase-history-cleanup": {
       "source_commit": "bc9bb31",
@@ -49,14 +49,14 @@
       "note": "11-26 统一同步基线"
     },
     "usecase-orchestrator": {
-      "source_commit": "3dffc81",
-      "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：验门增 cert_audit；副本与本体一致"
+      "source_commit": "0f0ee13",
+      "projected_at": "2026-12-24",
+      "note": "2026-12-17 重投影：验门增 cert_audit；2026-12-24 复核 0f0ee13：12-21 技能改动本体与手艺包同提交同步，盖章 0f0ee13"
     },
     "usecase-pipeline": {
-      "source_commit": "755f133",
-      "projected_at": "2026-12-18",
-      "note": "2026-12-18 重投影：预检16项＋增量重审（gen_fingerprint）/零风险档改由内部运行手册承载（runbook 未随包）；随包脚本补 18 件（selftest 样例与注释里的公司举例已泛化：行业词→某示例/某需求，gate_all·snapshot 的内部组装脚本提示改为通用注记）；precheck·challenger_preflight·gen_fingerprint·brief_card·cert_report_gen 绑定内部物流词或内部绝对路径，未随包；source_commit 盖章 755f133"
+      "source_commit": "43c5626",
+      "projected_at": "2026-12-24",
+      "note": "2026-12-18 重投影基线（755f133）；2026-12-24 复核 6366826 + 43c5626：6366826 版本模块门已同步；43c5626 校验脚本批次修正已同步（本体17个 + 手艺包镜像7个：TC 标题正则兼容尾标〔〕/【】/version_module_check 失效TC排除/round_drive session id 支持下划线）；precheck·challenger_preflight·gen_fingerprint·brief_card·cert_report_gen 绑定内部物流词或内部绝对路径，未随包；盖章 43c5626"
     },
     "usecase-qc": {
       "source_commit": "99b8d8b",
@@ -69,9 +69,9 @@
       "note": "12-07 竖排/横排双形态已同步"
     },
     "menu-logic-organize": {
-      "source_commit": "3dffc81",
-      "projected_at": "2026-12-17",
-      "note": "2026-12-17 重投影：副本与本体一致（90882a8 菜单逻辑标准化后复核）"
+      "source_commit": "dcef831",
+      "projected_at": "2026-12-24",
+      "note": "2026-12-17 重投影：副本与本体一致（90882a8 菜单逻辑标准化后复核）；2026-12-24 复核 dcef831：§五数据表清单 DB_TABLE 机检（menu_logic_lint.py +51）同提交已同步，副本一致；盖章 dcef831"
     }
   },
   "excluded": {
