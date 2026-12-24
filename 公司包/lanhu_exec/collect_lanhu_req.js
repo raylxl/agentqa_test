@@ -86,8 +86,14 @@ function parseExpect(s) {
 // 优先复用已打开的蓝湖页签（池化任务式：复用=同实例上次残留页签）；无则新开并 goto 邀请链接
 // （地址四层解析：--url / LANHU_URL / 本机 lanhu_config.json；被拦降级到项目页时自动点 rp 文件进原型）
 async function getPage(browser, openedPages, logger) {
+  const { enterPrototype } = require('./browser_utils');
+  const rpName = (process.argv.includes('--rp') ? process.argv[process.argv.indexOf('--rp') + 1] : '财务需求2026');
   const lanhuPages = await getLanhuPages(browser);
-  if (lanhuPages.length > 0) { logger.info(`复用蓝湖页签 ${lanhuPages[0].url().slice(0, 60)}`); return lanhuPages[0]; }
+  if (lanhuPages.length > 0) {
+    logger.info(`复用蓝湖页签 ${lanhuPages[0].url().slice(0, 60)}`);
+    await enterPrototype(lanhuPages[0], logger, rpName);
+    return lanhuPages[0];
+  }
   const { resolveLanhuUrl, missingUrlHelp } = require('./config_loader');
   const url = resolveLanhuUrl();
   if (!url) { console.error(missingUrlHelp()); throw new Error('无蓝湖页签且未获得地址，无法开新页签'); }
@@ -96,8 +102,6 @@ async function getPage(browser, openedPages, logger) {
   openedPages.push(page); // 池化收尾必关（防 IDLE_URL_RE 判忙锁死实例）
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(e => logger.warn('goto 邀请链接异常(继续): ' + e.message));
   await page.waitForTimeout(3500);
-  const { enterPrototype } = require('./browser_utils');
-  const rpName = (process.argv.includes('--rp') ? process.argv[process.argv.indexOf('--rp') + 1] : '财务需求2026');
   await enterPrototype(page, logger, rpName);
   return page;
 }

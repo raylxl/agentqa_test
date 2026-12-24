@@ -32,11 +32,12 @@ const { resolveLanhuUrl, missingUrlHelp } = require('./config_loader');
 
 function parseArgs() {
   const args = process.argv.slice(2);
-  const o = { menu: '', outdir: path.join(__dirname, 'out', 'visual_out'), cache: '' };
+  const o = { menu: '', outdir: path.join(__dirname, 'out', 'visual_out'), cache: '', rp: '' };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--menu') o.menu = args[++i];
     else if (args[i] === '--outdir') o.outdir = args[++i];
     else if (args[i] === '--cache') o.cache = args[++i];
+    else if (args[i] === '--rp') o.rp = args[++i];
   }
   return o;
 }
@@ -202,6 +203,18 @@ async function main() {
     else logger.info('无蓝湖页签，开新无痕 context 进访客态');
     page = await enterInvite();
   }
+  // 2026-12-21: optional rp selection for visual extraction (default project may be 2026 while target is 2025).
+  if (opt.rp) {
+    const rpLabel = opt.rp.endsWith('.rp') ? opt.rp : opt.rp + '.rp';
+    try {
+      const rpLoc = page.getByText(rpLabel, { exact: true }).first();
+      if (await rpLoc.count() && await rpLoc.isVisible()) {
+        await rpLoc.click({ timeout: 5000 });
+        await page.waitForTimeout(5000);
+        logger.info(`已点击/切换 rp 文件「${rpLabel}」`);
+      } else { logger.warn(`未找到可点击 rp 文件「${rpLabel}」，沿用当前文件`); }
+    } catch (e) { logger.warn('切换 rp 文件异常: ' + e.message); }
+  }
   if (!(await isReady(page))) {
     logger.error('蓝湖页面未就绪（内容帧 axure iframe 未加载），无法采集。请先确保蓝湖原型已正常渲染后重试。');
     process.exit(1);
@@ -212,8 +225,13 @@ async function main() {
 
   // v3.2：先点菜单导航到目标需求，再找内容 frame（兼容「从项目总览页起始」的场景）
   const sigOk = async () => {
-    const t = await page.evaluate(() => (document.body ? document.body.innerText : '')).catch(() => '');
-    return t.includes('汇总账单') || t.includes(opt.menu) || t.includes('配送价格') || t.includes('通用计费');
+    // 2026-12-21 fix: verify the CONTENT frame title/text, not page body (sidebar always contains every menu name).
+    const f = await findContentFrame(page, logger).catch(() => null);
+    if (!f) return false;
+    const title = await f.title().catch(() => '');
+    const txt = await f.evaluate(() => (document.body ? document.body.innerText : '')).catch(() => '');
+    const norm = x => (x || '').replace(/\s+/g, ' ').trim();
+    return norm(title).includes(norm(opt.menu)) || norm(txt).includes(norm(opt.menu));
   };
   try {
     // 蓝湖 SPA：Playwright 的 force click 在菜单项落在视口外时会失效（"outside of the viewport"）。
@@ -225,6 +243,8 @@ async function main() {
     if (!(await sigOk())) { logger.error('无法确认已在目标菜单'); process.exit(1); }
     logger.info('当前frame已是目标菜单内容，跳过点击继续');
   }
+  // 2026-12-21 gate: even after click returns, prove content frame title/text is the requested menu.
+  if (!(await sigOk())) { logger.error(`目标校验失败：内容frame标题/可见文字均不含「${opt.menu}」，拒绝截图落盘`); process.exit(1); }
 
   const frame = await findContentFrame(page, logger);
   if (!frame) { logger.error('未找到内容frame'); process.exit(1); }

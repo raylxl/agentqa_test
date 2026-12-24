@@ -68,7 +68,7 @@ async function waitTextStable(page, target, logger, fallbackMs, label) {
 // 优先复用已打开的蓝湖页签；无则新开并 goto（地址四层解析，同采集器）
 async function getPage(browser, openedPages, logger, rpName) {
   const lanhuPages = await getLanhuPages(browser);
-  if (lanhuPages.length > 0) { logger.info(`复用蓝湖页签 ${lanhuPages[0].url().slice(0, 60)}`); return lanhuPages[0]; }
+  if (lanhuPages.length > 0) { logger.info(`复用蓝湖页签 ${lanhuPages[0].url().slice(0, 60)}`); await enterPrototype(lanhuPages[0], logger, rpName); return lanhuPages[0]; }
   const url = resolveLanhuUrl();
   if (!url) { console.error(missingUrlHelp()); throw new Error('无蓝湖页签且未获得地址，无法开新页签'); }
   const ctx = browser.contexts()[0] || await browser.newContext();

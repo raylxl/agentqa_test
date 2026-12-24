@@ -196,7 +196,24 @@ async function enterPrototype(page, logger, rpName = '财务需求2026') {
   const log = logger || new Logger('browser_utils');
   for (let i = 0; i < 12; i++) {
     const tree = await page.evaluate(() => document.querySelectorAll('.tree-item-wrapper').length).catch(() => 0);
-    if (tree > 0) { log.info(`原型树已就绪（${tree} 节点）`); return true; }
+    if (tree > 0) {
+      // 2026-12-21 fix: existing tree does not mean the requested rp file is active. Click exact rp filename to switch/confirm.
+      let clicked = false;
+      try {
+        const rpLoc = page.getByText(rpName, { exact: true }).first();
+        if (await rpLoc.count() && await rpLoc.isVisible()) {
+          await rpLoc.click({ timeout: 5000 });
+          await page.waitForTimeout(3000);
+          clicked = true;
+          log.info(`当前已有原型树；已点击 rp 文件「${rpName}」切换/确认`);
+        } else {
+          log.warn(`已有原型树但未见可点击 rp 文件「${rpName}」，无法确认当前文件`);
+        }
+      } catch (e) { log.warn(`已有树时切换 rp 文件失败: ${e.message}`); }
+      const treeNow = await page.evaluate(() => document.querySelectorAll('.tree-item-wrapper').length).catch(() => 0);
+      if (!treeNow) { log.warn('点击 rp 文件后暂无树，继续等待'); }
+      else { log.info(`原型树已就绪（${treeNow} 节点，rp=${rpName}，clicked=${clicked}）`); return true; }
+    }
     if (i === 3) { // 等了 ~3 轮仍无树，尝试点击 rp 文件（项目总览页形态）
       try {
         const clicked = await page.evaluate((name) => {

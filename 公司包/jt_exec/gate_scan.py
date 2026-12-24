@@ -1,79 +1,86 @@
 # -*- coding: utf-8 -*-
-"""gate_scan.py — 质疑门开工巡检闸（2026-11-20 立 · 质疑门补账整改③）
+"""gate_scan.py — 质疑门开工巡检闸（2026-11-20 立 · 质疑门补账整改③；2026-12-21 改按册/按线判定）
 原则：任何会话开工（executor 开批/orchestrator 调度/手写轮动账本前）先跑本脚本——
-扫全部在途册的报告，凡生效时刻（2026-11-18 02:00）后收尾的轮次缺质疑门覆盖即红，
-红=先补账再开工，禁带病开新轮。只认机器事实（报告轮次块/覆盖声明/降级声明），零依赖自觉。
-用法：python gate_scan.py   （exit 0=全绿可开工；exit 1=有漏门轮，先补账）
+只按本线/本册判定：本线现行册生效时刻（2026-11-18）后收尾的轮次缺质疑门覆盖即红；
+跨线历史欠账只作告警、不再连坐本线（2026-12-21 用户拍板「按册判定，跨线告警」）。
+只认机器事实（报告轮次块/覆盖声明/降级声明），零依赖自觉。
+用法：
+  python gate_scan.py --line <需求名/关键词>      # 推荐：只判本线现行报告，跨线缺账仅告警
+  python gate_scan.py --book <报告名/路径子串>    # 指定单册（可多次），该册缺门才红
+  python gate_scan.py --all（或无参数）            # 全局判定（审计用；任一漏门即红）
+  python gate_scan.py --verbose                   # 附加跨线明细
+退出码：0=判定范围内无漏门可开工；1=有漏门 / 报告根不可达 / 指定范围未匹配到报告
 """
-import io, os, re, sys, json, glob
-sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+import io, os, re, sys, json, argparse, subprocess
 
-# 2026-12-02：BASE 配置优先（AGENT_COMPANY_CONFIG → 公司包/agent-company.json，机器级 local 覆盖），
-# 取不到按包布局反推（jt_exec→公司包→agentqa_test→workspace），不再写死发起机路径；
-# 报告根不可达=红（防扫 0 份报告假绿）。BOOKS 仅作兜底登记，实际扫目录内全部 *_测试报告_*.md
-# （根治"登记名失效"反复红：报告升版改名后登记表滞后）。
-_BASE_DEFAULT = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-    '需求用例库', '用例文件')
-try:
-    _cfg_path = os.environ.get('AGENT_COMPANY_CONFIG') or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), '..', 'agent-company.json')
-    _cfg = json.load(io.open(_cfg_path, encoding='utf-8'))
-    _local = os.path.join(os.path.dirname(_cfg_path), 'agent-company.local.json')
-    if os.path.isfile(_local):
-        _lc = json.load(io.open(_local, encoding='utf-8'))
-        for _k, _v in _lc.items():
-            if isinstance(_v, dict) and isinstance(_cfg.get(_k), dict):
-                _cfg.setdefault(_k, {}).update(_v)
-            else:
-                _cfg[_k] = _v
-    BASE = _cfg.get('paths', {}).get('用例文件') or _BASE_DEFAULT
-except Exception:
-    BASE = _BASE_DEFAULT
-# 跨机路径适配（2026-11-26 复核保留）：公司配置存发起机 Windows 正本路径；Mac 工作区按脚本位置反推真实根。
-# 不修改 agent-company.json，避免本机路径污染正本（filter.agentpath=cat 恒等时尤其重要）。
-if os.name != 'nt' and (BASE.startswith('D:') or BASE.startswith('d:') or not os.path.isdir(BASE)):
-    _script_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))  # .../aiagentqa_test
-    _workspace_parent = os.path.dirname(_script_root)  # .../ai测试agent
-    _mac_candidates = [
-        os.path.join(_workspace_parent, '需求用例库', '用例文件'),
-        os.path.join(_script_root, '需求用例库', '用例文件'),
+def _load_company_cfg():
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = []
+    env = os.environ.get('AGENT_COMPANY_CONFIG')
+    if env:
+        cands.append(env)
+    cands += [
+        os.path.join(here, '..', 'agent-company.json'),
+        os.path.join(here, '..', '..', '..', 'agentqa_test', '公司包', 'agent-company.json'),
+        os.path.join(here, '..', 'agentqa_test', '公司包', 'agent-company.json'),
     ]
-    for _candidate in _mac_candidates:
-        if os.path.isdir(_candidate):
-            BASE = _candidate
-            print(f'[i] 已将公司正本路径映射到本机：{BASE}')
-            break
-BASE = os.path.normpath(BASE) if BASE != _BASE_DEFAULT else BASE
-if not os.path.isdir(BASE):
-    print(f'[红] 报告根不可达：{BASE}（配置 paths.用例文件 / 包布局反推均失败，禁扫 0 份假绿）')
-    sys.exit(1)
-_BOOKS_DEFAULT = [
-    '财务需求2026_云仓_云仓账单_11.30_测试报告_v2.md',
-    '财务需求2026_云仓_存储账单_11.30_测试报告_v2.md',
-    '财务需求2026_云仓_通用计费规则调整_11.30_测试报告_v2.md',
-    '财务需求2026_云仓_平台价格_11.30_测试报告_v4.md',
-    '财务需求2026_云仓_对客报价_11.30_测试报告_v2.md',
-    '财务需求2026_云仓_仓内作业价格_11.30_测试报告_v3.md',
-    '财务需求2026_云仓_客户特定结算规则配置_11.30_测试报告_v2.md',
-    '财务需求2026_云仓_配送价格_11.30_测试报告_v2.md',
-]
-_discovered = sorted(os.path.basename(p) for p in glob.glob(os.path.join(BASE, '*_测试报告_v*.md')))
-if _discovered:
-    BOOKS = _discovered          # 目录实际在途册为准（含升版改名），登记表滞后不再误红
-    print(f'[i] 扫描目录：{BASE}（自动发现 {len(BOOKS)} 份报告）')
-else:
-    BOOKS = _BOOKS_DEFAULT        # 目录无报告（或路径不可达）→ 按原登记表报缺
-    print(f'[i] 扫描目录：{BASE}（未发现报告，按登记表 {len(BOOKS)} 项核对）')
-RULE_TS = '2026-11-18'
+    for p in cands:
+        if p and os.path.isfile(p):
+            try:
+                cfg = json.load(io.open(p, encoding='utf-8'))
+                local = os.path.join(os.path.dirname(p), 'agent-company.local.json')
+                if os.path.isfile(local):
+                    lc = json.load(io.open(local, encoding='utf-8'))
+                    for k, v in lc.items():
+                        if isinstance(v, dict) and isinstance(cfg.get(k), dict):
+                            cfg.setdefault(k, {}).update(v)
+                        else:
+                            cfg[k] = v
+                return cfg
+            except Exception:
+                pass
+    return {}
 
-bad = 0
-for name in BOOKS:
-    p = os.path.join(BASE, name)
-    if not os.path.exists(p):
-        print(f'⚠ 缺报告文件：{name}（登记名失效，修 BOOKS）'); bad += 1; continue
-    md = io.open(p, encoding='utf-8').read()
-    # 报告级⑦：须有质疑门/双账本节
+def _resolve_base():
+    here = os.path.dirname(os.path.abspath(__file__))
+    cfg = _load_company_cfg()
+    cfg_base = cfg.get('paths', {}).get('用例文件')
+    if cfg_base and os.path.isdir(cfg_base):
+        return os.path.normpath(cfg_base)
+    # 跨机/包布局反推（不写回配置，避免正本路径污染）
+    cands = [
+        os.path.join(here, '..', '需求用例库', '用例文件'),              # jt_chrome 同级
+        os.path.join(here, '..', '..', '..', '需求用例库', '用例文件'),    # agentqa_test/公司包/jt_exec
+        os.path.join(here, '..', '..', '需求用例库', '用例文件'),
+        os.path.join(here, '..', '..', '..', '..', '需求用例库', '用例文件'),
+    ]
+    for c in cands:
+        if os.path.isdir(c):
+            return os.path.normpath(c)
+    return os.path.normpath(cfg_base) if cfg_base else ''
+
+BASE = _resolve_base()
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+if not BASE or not os.path.isdir(BASE):
+    print(f'[红] 报告根不可达：{BASE or "(未解析)"}（配置 paths.用例文件 / 包布局反推均失败，禁扫 0 份假绿）')
+    sys.exit(1)
+RULE_TS = '2026-11-18'
+SKIP_DIRS = {'历史版本', '__pycache__', '_snap', 'locks', '.git'}
+SKIP_DIR_PREFIX = ('_勘误备份',)
+
+def discover(base):
+    found = []
+    for root, dirs, files in os.walk(base):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(SKIP_DIR_PREFIX)]
+        for f in files:
+            if not f.endswith('.md') or '测试报告' not in f or f.endswith('_data.md'):
+                continue
+            found.append(os.path.join(root, f))
+    return sorted(found)
+
+def evaluate(path):
+    """返回 (has_gate, uncovered, bad_dg, nodate)"""
+    md = io.open(path, encoding='utf-8', errors='ignore').read()
     has_gate = bool(re.search(r'双账本|质疑门', md))
     blocks = re.split(r'(?m)^###\s+', md)
     cov = ' '.join(re.findall(r'质疑门覆盖[：:][^\n]{0,120}', md))
@@ -98,27 +105,112 @@ for name in BOOKS:
         if '质疑门降级' in blk and '抽验' in blk:
             continue
         uncovered.append(f'第{rn}轮({rd})')
-    if nodate:
-        print(f'  ⚠ 无日期轮次（人工核对生效期）：{"、".join(nodate[:8])}')
-    prob = (not has_gate) or uncovered or bad_dg
-    tag = '✗' if prob else '✓'
-    print(f'{tag} {name}' + ('' if not prob else '：'))
-    if not has_gate:
-        print('    报告无质疑门/双账本结论节'); bad += 1
-    if uncovered:
-        print('    漏门轮次：' + '、'.join(uncovered) + '——先补账（质疑门覆盖声明/逐轮双账本）再开工'); bad += len(uncovered)
-    if bad_dg:
-        print('    降级不合规：' + '、'.join(bad_dg) + '——降级须同块附抽验记录'); bad += len(bad_dg)
+    return has_gate, uncovered, bad_dg, nodate
 
-print('\n=== 在途锁状态（book_lock · 并发互踩防护）===')
-import subprocess
-try:
-    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'book_lock.py'), 'status'])
-except Exception as e:
-    print('  ⚠ 锁状态读取失败：', e)
+def group_key(path):
+    b = os.path.basename(path)
+    return b.split('_测试报告')[0]
 
-print('\n=== 巡检判定 ===')
-if bad:
-    print(f'✗ {bad} 处漏门/不合规——禁开新轮，先补账（executor §0.8 开工第 0 步）')
-    sys.exit(1)
-print('✓ 全部在途册生效后轮次质疑门覆盖在案——可开工（锁状态见上：🟢在途册勿动）')
+def main():
+    ap = argparse.ArgumentParser(add_help=True)
+    ap.add_argument('--line', action='append', default=[], help='按线判定：报告路径/文件名含此关键词')
+    ap.add_argument('--book', action='append', default=[], help='按册判定：报告路径/文件名含此子串')
+    ap.add_argument('--all', action='store_true', help='全局判定（审计用）')
+    ap.add_argument('--verbose', action='store_true')
+    args = ap.parse_args()
+
+    all_files = discover(BASE)
+    target_map = {}   # path -> 说明
+    skipped_note = []
+
+    if args.book:
+        mode = '按册（--book）'
+        for p in all_files:
+            rel = os.path.relpath(p, BASE)
+            if any(k in rel or k in os.path.basename(p) for k in args.book):
+                target_map[p] = '指定册'
+        if not target_map:
+            print(f'[红] --book 未匹配到任何报告：{args.book}（发现 {len(all_files)} 份）')
+            sys.exit(1)
+    elif args.line:
+        mode = '按线（--line）'
+        matched = {}
+        for p in all_files:
+            rel = os.path.relpath(p, BASE)
+            if any(k in rel for k in args.line):
+                matched.setdefault(group_key(p), []).append(p)
+        if not matched:
+            print(f'[红] --line 未匹配到任何报告：{args.line}（发现 {len(all_files)} 份；关键词须出现在报告文件名/路径中）')
+            sys.exit(1)
+        for g, ps in matched.items():
+            ps_sorted = sorted(ps, key=lambda x: (os.path.getmtime(x), len(os.path.basename(x))), reverse=True)
+            target_map[ps_sorted[0]] = f'本线现行（组 {g}）'
+            for old in ps_sorted[1:]:
+                skipped_note.append((old, ps_sorted[0]))
+    else:
+        mode = '全局（--all/无参数）'
+        for p in all_files:
+            target_map[p] = '全局'
+
+    print(f'[i] 扫描目录：{BASE}（发现 {len(all_files)} 份报告；模式：{mode}，判定 {len(target_map)} 份）')
+    if args.line:
+        print(f'[i] 本线关键词：{args.line}')
+
+    bad_targets = 0
+    bad_cross = 0
+    cross_lines = []
+    for p in sorted(target_map, key=lambda x: os.path.relpath(x, BASE)):
+        has_gate, uncovered, bad_dg, nodate = evaluate(p)
+        rel = os.path.relpath(p, BASE)
+        prob = (not has_gate) or uncovered or bad_dg
+        if nodate:
+            print(f'  ⚠ 无日期轮次（人工核对生效期）：{"、".join(nodate[:8])}（{rel}）')
+        print(f'{"✗" if prob else "✓"} {rel}' + ('：' if prob else ''))
+        if not has_gate:
+            print('    报告无质疑门/双账本结论节'); bad_targets += 1
+        if uncovered:
+            print('    漏门轮次：' + '、'.join(uncovered) + '——先补账（质疑门覆盖声明/逐轮双账本）再开工'); bad_targets += len(uncovered)
+        if bad_dg:
+            print('    降级不合规：' + '、'.join(bad_dg) + '——降级须同块附抽验记录'); bad_targets += len(bad_dg)
+
+    # 跨线（/非目标）报告：只告警，不参与退出码
+    for p in all_files:
+        if p in target_map:
+            continue
+        has_gate, uncovered, bad_dg, nodate = evaluate(p)
+        if (not has_gate) or uncovered or bad_dg:
+            bad_cross += 1
+            cross_lines.append(os.path.relpath(p, BASE))
+
+    if skipped_note:
+        print(f'[i] 本线同组旧版报告 {len(skipped_note)} 份未判（以最新版为准）：')
+        for old, new in skipped_note[:10]:
+            print(f'    - {os.path.relpath(old, BASE)}（现行：{os.path.basename(new)}）')
+
+    if bad_cross and not mode.startswith('全局'):
+        print(f'\n⚠ 跨线告警（非本次判定范围，不阻本线开工）：{bad_cross} 份报告存在漏门/不合规')
+        if args.verbose:
+            for x in cross_lines:
+                print(f'    - {x}')
+        else:
+            print('    （明细加 --verbose；本线开工时仍按本线判定，跨线欠账由各自线补账）')
+
+    print('\n=== 在途锁状态（book_lock · 并发互踩防护）===')
+    lock_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'book_lock.py')
+    if os.path.isfile(lock_py):
+        try:
+            subprocess.run([sys.executable, lock_py, 'status'])
+        except Exception as e:
+            print('  ⚠ 锁状态读取失败：', e)
+    else:
+        print('  （本目录无 book_lock.py，跳过锁查询）')
+
+    print('\n=== 巡检判定 ===')
+    if bad_targets:
+        print(f'✗ 判定范围（{mode}）内 {bad_targets} 处漏门/不合规——禁开新轮，先补账（executor §0.8 开工第 0 步）')
+        sys.exit(1)
+    scope_txt = '全局' if mode.startswith('全局') else '本线/本册'
+    print(f'✓ {scope_txt}生效后轮次质疑门覆盖在案——可开工（跨线欠账 {bad_cross} 份仅告警，不阻本线）')
+
+if __name__ == '__main__':
+    main()
