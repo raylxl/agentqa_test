@@ -1,19 +1,37 @@
 # -*- coding: utf-8 -*-
 """report_sync.py — 执行账本 → 测试报告自动汇总/校验脚本（交付物规范 v1.17 §20.2/§20.3/§20.10 落地工具）
-用法: python report_sync.py <账本.json> <报告.md> [轮次名]
+用法: python report_sync.py <账本.json> <报告.md> [轮次名] [--timeline <timeline.jsonl> | --timeline-id <册名>]
 自动生成/校验：1.2 四态数字、模块表、环比辅助（按账本 ts 日期分桶）；结构校验（三段式四关键节+轮次块12字段）。
 硬校验：①文件时间戳 ②收尾声明行 ④回写台账 ⑤批次行配对（细则§十五） ⑥失败用例专项报告存在性+逐条对账（交付物§20.10，2026-11-17 立）⑦质疑门节存在性（执行质疑标准 v1.3，2026-11-18 立：双账本节或降级声明，生效后新轮适用）。
 ⑧PASS 即沉淀（分层执行模式·细则§十四，2026-11-09 拍板；2026-11-26 第三次违反后立机检）：账本每个终态 PASS 的 TC 须有 spec，或在报告「沉淀清单」的不沉淀表里逐条写明原因；生效后新轮适用。
 复测行（细则§十七）：同 TC id 末次覆盖=终态对账不双计；retest 标记条目额外披露 PASS(复测)/挂起待复验数。
 每轮测试收尾必跑本脚本（usecase-executor §6.9 收尾工序）；数字不一致或结构缺节均禁止收尾。
+硬⑨ 时间线机检（2026-12-23 用户拍板·《计时与时间线规范》§十二.4 挂点）：给出 --timeline <时间线jsonl> 或 --timeline-id <册名> 时调 timeline_check.py <时间线> --ledger <本轮账本> --upto run，退出码非 0 即红（生效时刻 2026-12-23 13:30，此前历史轮豁免）。
 """
 import json, sys, io, re, os, datetime
 from collections import Counter
 try: sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 except Exception: pass
 
+_argv = list(sys.argv[1:])
+_timeline_arg = ''
+_timeline_id = ''
+_keep_argv = []
+_ai = 0
+while _ai < len(_argv):
+    _a = _argv[_ai]
+    if _a == '--timeline' and _ai + 1 < len(_argv):
+        _timeline_arg = _argv[_ai + 1]; _ai += 2; continue
+    if _a.startswith('--timeline='):
+        _timeline_arg = _a.split('=', 1)[1]; _ai += 1; continue
+    if _a == '--timeline-id' and _ai + 1 < len(_argv):
+        _timeline_id = _argv[_ai + 1]; _ai += 2; continue
+    if _a.startswith('--timeline-id='):
+        _timeline_id = _a.split('=', 1)[1]; _ai += 1; continue
+    _keep_argv.append(_a); _ai += 1
+sys.argv = [sys.argv[0]] + _keep_argv
 if len(sys.argv) < 3:
-    print('用法: python report_sync.py <账本.json> <报告.md> [轮次名]')
+    print('用法: python report_sync.py <账本.json> <报告.md> [轮次名] [--timeline <timeline.jsonl> | --timeline-id <册名>]')
     sys.exit(2)
 
 ledger = sys.argv[1]
@@ -515,14 +533,86 @@ else:
         if dep_ok:
             print(f'  ✓ PASS {len(_passed)} 条：已沉淀 {len(_passed) - len(_no_spec)} 条、不沉淀并写明原因 {len(_no_spec)} 条')
 
+# ===== 硬⑨：时间线机检（《计时与时间线规范》§十二.4 执行收尾挂点；2026-12-23 用户拍板）=====
+# 每轮收尾调 timeline_check.py <时间线> --ledger <本轮账本> --upto run，退出码非 0 即红（禁收尾）。
+# 时间线定位优先级：--timeline <path> → --timeline-id <册名>（{用例文件}/计时/<册名>_timeline.jsonl，自账本目录向上找 计时/）
+# → 自动探测（仅当 计时/ 下恰有 1 个 *_timeline.jsonl 才采用，防误伤历史调用）。
+# 生效时刻 2026-12-23 13:30；此前收尾的历史轮豁免不追溯（历史不补录）；生效后新轮未给出时间线文件=软提示不拦但必须显式带入。
+print('\n=== 时间线机检（硬⑨ · 计时与时间线规范 §十二.4；2026-12-23 立）===')
+tl_ok = True
+RULE9_TS = '2026-12-23 05:30'   # 硬⑨生效时刻＝2026-12-23 13:30 北京时间（_norm_max 对 Z 结尾 UTC 行直接比字符串，故写 UTC 等值）
+_tl_path = _timeline_arg
+if not _tl_path and _timeline_id:
+    _d9 = os.path.dirname(os.path.abspath(ledger))
+    for _ in range(5):
+        _cand = os.path.join(_d9, '计时', _timeline_id + '_timeline.jsonl')
+        if os.path.exists(_cand):
+            _tl_path = _cand; break
+        _p9 = os.path.dirname(_d9)
+        if _p9 == _d9: break
+        _d9 = _p9
+if not _tl_path:
+    _d9 = os.path.dirname(os.path.abspath(ledger))
+    for _ in range(5):
+        _td9 = os.path.join(_d9, '计时')
+        if os.path.isdir(_td9):
+            _c9 = [os.path.join(_td9, f) for f in os.listdir(_td9) if f.endswith('_timeline.jsonl')]
+            if len(_c9) == 1:
+                _tl_path = _c9[0]
+            break
+        _p9 = os.path.dirname(_d9)
+        if _p9 == _d9: break
+        _d9 = _p9
+if _norm_max < RULE9_TS:
+    print(f'  ⚠ 生效前历史轮（账本最新落账 {_norm_max} < {RULE9_TS}；依据＝{_TS_SRC}）→ 豁免不追溯（历史不补录）')
+elif not _tl_path or not os.path.exists(_tl_path):
+    print('  ⚠ 未给出/未定位到时间线文件（--timeline <path> 或 --timeline-id <册名>）→ 硬⑨ 未执行，软提示不拦（生效后新轮须显式带入）')
+else:
+    _tc9 = ''
+    _here9 = os.path.dirname(os.path.abspath(__file__))
+    try:
+        _cfg9 = None
+        _env9 = os.environ.get('AGENT_COMPANY_JSON')
+        if _env9 and os.path.isfile(_env9):
+            _cfg9 = io.open(_env9, encoding='utf-8').read()
+        if _cfg9 is None:
+            for _cc in (os.path.join(_here9, 'agent-company.json'), os.path.join(os.path.dirname(_here9), 'agent-company.json')):
+                if os.path.isfile(_cc):
+                    _cfg9 = io.open(_cc, encoding='utf-8').read(); break
+        if _cfg9:
+            _ab9 = (json.loads(_cfg9).get('paths') or {}).get('Agent本体')
+            if _ab9:
+                _c9 = os.path.join(_ab9, 'tools', 'timeline_check.py')
+                if os.path.exists(_c9): _tc9 = _c9
+    except Exception:
+        pass
+    if not _tc9:
+        for _c9 in (os.path.join(_here9, '..', '..', 'Agent本体', 'tools', 'timeline_check.py'),
+                    os.path.join(_here9, '..', 'Agent本体', 'tools', 'timeline_check.py')):
+            if os.path.exists(_c9):
+                _tc9 = os.path.abspath(_c9); break
+    if not _tc9:
+        print('  ⚠ 未找到 timeline_check.py → 硬⑨ 软跳过（人工跑 timeline_check --ledger --upto run 核对）')
+    else:
+        import subprocess as _sp9
+        _pr9 = _sp9.run([sys.executable, '-X', 'utf8', _tc9, _tl_path, '--ledger', ledger, '--upto', 'run'], capture_output=True)
+        _out9 = (_pr9.stdout or b'').decode('utf-8', 'replace') + (_pr9.stderr or b'').decode('utf-8', 'replace')
+        if _pr9.returncode != 0:
+            tl_ok = False
+            print(f'  ✗ timeline_check 红（exit {_pr9.returncode}）：{os.path.basename(_tl_path)} ↔ {os.path.basename(ledger)}（--upto run）')
+            for _ln9 in _out9.strip().split('\n')[-12:]:
+                print('    ' + _ln9)
+        else:
+            print(f'  ✓ timeline_check 绿（exit 0）：{os.path.basename(_tl_path)} ↔ {os.path.basename(ledger)}（--upto run）')
+
 print(f'''
 === 判定 ===
-数字 {"✓ 一致" if ok_all else "✗ 不一致，禁收尾"} ／ 结构 {"✓ 合规" if struct_ok else "✗ 缺节/缺字段，禁收尾"} ／ 收尾状态 {"✓ 已同步" if close_ok else "✗ 报告落后，禁开新轮"} ／ 回写台账 {"✓ 清零" if not wb_pending_n else "✗ 残留，禁收尾"} ／ 批次行 {"✓ 配对齐" if batch_ok else "✗ 漏配对/漏记，禁收尾"} ／ 失败报告 {"✓ 对上/不适用" if fr_ok else "✗ 缺失/缺卡片，禁收尾"} ／ 质疑门 {"✓ 在案/豁免" if gate_ok else "✗ 缺结论节，禁收尾"} ／ 沉淀 {"✓ 齐/豁免" if dep_ok else "✗ PASS 未沉淀，禁收尾"}
+数字 {"✓ 一致" if ok_all else "✗ 不一致，禁收尾"} ／ 结构 {"✓ 合规" if struct_ok else "✗ 缺节/缺字段，禁收尾"} ／ 收尾状态 {"✓ 已同步" if close_ok else "✗ 报告落后，禁开新轮"} ／ 回写台账 {"✓ 清零" if not wb_pending_n else "✗ 残留，禁收尾"} ／ 批次行 {"✓ 配对齐" if batch_ok else "✗ 漏配对/漏记，禁收尾"} ／ 失败报告 {"✓ 对上/不适用" if fr_ok else "✗ 缺失/缺卡片，禁收尾"} ／ 质疑门 {"✓ 在案/豁免" if gate_ok else "✗ 缺结论节，禁收尾"} ／ 沉淀 {"✓ 齐/豁免" if dep_ok else "✗ PASS 未沉淀，禁收尾"} ／ 时间线 {"✓ 通过/豁免" if tl_ok else "✗ 未过/缺段，禁收尾"}
 
 === 收尾三件事检查（usecase-executor §6.9；开工第 0 步=先跑本脚本验上轮）===
 1. 账本落定 ✓（{N} 条）
 2. 报告三段式更新 → 1.1~1.4 总进度（每轮必更）＋新增轮次块 12 字段（只增）＋头部「最后收尾」声明行＋附A 余项清单（每轮必更）＋失败用例专项报告（有 FAIL 时，§20.10）＋质疑门/双账本结论节（生效后新轮，硬⑦）＋A3 沉淀清单（不沉淀的逐条写原因，硬⑧）→ 更新后重跑本脚本须全绿
 3. memory 更新（关键拍板/新教训）
 ''')
-if not (ok_all and struct_ok and close_ok and batch_ok and fr_ok and gate_ok and dep_ok): sys.exit(1)
+if not (ok_all and struct_ok and close_ok and batch_ok and fr_ok and gate_ok and dep_ok and tl_ok): sys.exit(1)
 if wb_pending_n: sys.exit(1)
