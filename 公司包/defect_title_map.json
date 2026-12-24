@@ -1,0 +1,41 @@
+{
+ "_说明": "缺陷标题/平台字段映射表（公司包·《缺陷模板与提单接入规范》§五；onestop_defect.py 读取）。releaseDates=迭代批次→【版本日】；bizLines=需求产品线→【业务线】；menus=菜单→【菜单】；severityToPriority=缺陷严重度→平台 priority；platformDefaults=首次配置档建议值（须用户确认后写 defect_profiles.json）。历史已建缺陷标题不回改。",
+ "schema": 1,
+ "updated": "2026-12-24",
+ "releaseDates": {
+  "12.24": "20261229",
+  "11.30": "20261130"
+ },
+ "bizLines": {
+  "云仓": "冷链云仓",
+  "快运": "冷链快运"
+ },
+ "menus": {
+  "平台价格": "平台价格",
+  "配送价格": "配送价格",
+  "仓内作业价格": "仓内作业价格",
+  "货量考核政策": "货量考核政策",
+  "空仓政策": "空仓政策",
+  "客户特定结算规则": "客户特定结算规则",
+  "通用计费规则": "通用计费规则"
+ },
+ "severityToPriority": {
+  "P0": "HIGH",
+  "P1": "HIGH",
+  "P2": "MIDDLE",
+  "P3": "LOW"
+ },
+ "platformDefaults": {
+  "product_code": "PRO2307058000",
+  "product_name": "中通冷链-财金产品",
+  "find_version_code": "VER26102000102",
+  "find_version_name": "phecda-20261201 云仓重构",
+  "find_env": "FAT_EVN",
+  "find_stage": "TEST_STAGE",
+  "application_type": "SERVER",
+  "type": "FUNCTION_BUG",
+  "root_cause": "FUNCTIONAL_DEVELOPMENT_BUG",
+  "test_method": "FUNCTION_TEST",
+  "repetition_rate": "INEVITABLE"
+ }
+}

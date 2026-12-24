@@ -175,10 +175,15 @@
       "data_classification": "公司内部"
     },
     "defect_platform": {
-      "enabled": false,
-      "provider": "未接入（模板正本=standards.L6_缺陷模板；接入时任写一个适配器即可：一站式devops/PM中心/其他缺陷平台，随时可换）",
+      "enabled": true,
+      "provider": "一站式研发平台（luban.dev.ztoeco.com）适配器（复用本机已登录 Chrome CDP；不存账密）",
+      "adapter": "{paths.公司包}/adapters/onestop_defect.py",
       "adapter_dir": "{paths.公司包}/adapters",
-      "contract": "缺陷模板与提单接入规范 §二（create/update/query/字段映射表四能力，装不下的字段拼描述区禁丢弃）",
+      "base_url": "https://luban.dev.ztoeco.com",
+      "cdp_port": 9334,
+      "title_map": "{paths.公司包}/defect_title_map.json",
+      "profiles": "{paths.公司包}/defect_profiles.json",
+      "contract": "缺陷模板与提单接入规范 §二/§五（create/update/query/字段映射 + 配置档首次确认/标题映射/只读状态跟进；写操作默认 dry-run，--execute 才调用平台）",
       "required": false,
       "data_classification": "公司内部"
     }

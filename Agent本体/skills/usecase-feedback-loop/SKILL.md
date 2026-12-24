@@ -1,6 +1,6 @@
 ---
 name: usecase-feedback-loop
-description: 执行反馈闭环——含执行收尾后的 SYS/DEF/IMP/CHG 四源盘点、差异分流、呈报、用户拍板后的增量修订、回归与销账。执行发现用例与系统不一致、观察项或转测校准事项时使用。
+description: 执行反馈闭环——含执行收尾后的 SYS/DEF/IMP/CHG 四源盘点、差异分流、呈报、用户拍板后的增量修订、回归与销账；并含缺陷单创建与后续跟进（配置档/查重/落单/只读状态跟进/修复回归/关闭退回）。执行发现用例与系统不一致、观察项、转测校准事项或已建缺陷待跟进时使用。
 ---
 
 # 执行反馈闭环（反馈工序）
@@ -67,7 +67,28 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 
 **修码形态铁则（执行反馈闭环标准 §13.3）**：用例修改禁原地改写或删正文留空位，采用“原文不动+新载体承载”：被推翻条目标失效标识并给替代指针，修正断言落 SYS/DEF/IMP/CHG 对应载体；增强型/适配型保留原条并挂关联注记。CHG 只承载需求范围变化及其派生回归，不替代 SYS/DEF/IMP。恢复源、失效形式、回归扫描和证据要求以反馈闭环正本为准；原 checklist 与例子在下文保留。
 
-修码 → assemble 结构门禁复跑全绿 → 受影响时 **XMind 三步重出＋md2xlsx 重出**（双格式同 stem）→ 文内修改记录加拍板行＋证书版本行 → **影响面回归集（闭环§十二）**：按拍板编号/口径关键词 grep 全册反查引用面，受影响条目＋同机制兄弟场景＋其正向对照条全部复跑并记入修改记录行 → 缺陷线另跟进缺陷单状态（修复→按单内"修复回归要求"关联+影响面回归→关单附证据）；落单与状态跟进全工序=`{standards.L6_缺陷模板}` §四（适配器未接入时降级=呈报附完整模板内容、人工落单后回填单号）。
+修码 → assemble 结构门禁复跑全绿 → 受影响时 **XMind 三步重出＋md2xlsx 重出**（双格式同 stem）→ 文内修改记录加拍板行＋证书版本行 → **影响面回归集（闭环§十二）**：按拍板编号/口径关键词 grep 全册反查引用面，受影响条目＋同机制兄弟场景＋其正向对照条全部复跑并记入修改记录行 → 缺陷线另跟进缺陷单状态（修复→按单内"修复回归要求"关联+影响面回归→关单附证据）；落单与状态跟进全工序=`{standards.L6_缺陷模板}` §四/§五＋下文“缺陷单创建与后续跟进”节（适配器未接入时降级=呈报附完整模板内容、人工落单后回填单号）。
+
+## 缺陷单创建与后续跟进（一站式·2026-12-24 立·规范§五）
+
+**触发**：用户拍板“建缺陷/提缺陷/去一站式提单”、收到开发交付或修复消息、用户问缺陷状态/还挂着什么、每轮执行收尾盘余项。
+**工具**：`{paths.公司包}/adapters/onestop_defect.py`（`integrations.defect_platform` 已接入；配置档 `{paths.公司包}/defect_profiles.json`，标题映射 `{paths.公司包}/defect_title_map.json`；**写操作默认 dry-run，必须用户拍板后加 `--execute`**）。
+
+### 创建缺陷
+1. **前置**：判定四闸门 + `usecase-defect-challenger` D1~D6 放行；准备 `input.json`：`version_batch`/`version_date`、`biz_line`、`menu`、`tc`/`tcs`、`severity`、`phenomenon`、`sections`（问题 / 用例与预期 / 复现步骤（含造数）/ 实际结果 / 规则依据 / 判定过程（四闸门+D1~D6）/ 影响面 / 修复回归要求 / 证据 / 备注；缺必填段适配器拒绝落单）；可带 `overrides`（本单换开发/调优先级）。
+2. **配置档（版本+菜单首次确认、后续复用）**：`profile get --batch 12.24 --biz-line 云仓 --menu 配送价格 --input input.json` → 返回 `NEED_CONFIRM` 时把 `suggested`＋`title_preview`（版本日/业务线/菜单/默认开发处理人/测试账号/产品/发现版本/环境阶段/类型根因/方法/优先级映射）呈报用户确认或修改 → 写 profile JSON → `profile set --key "20261229|配送价格" --file profile.json --confirmed-by 用户`；**同键后续单直接复用不再问**；单次换人/优先级走 `overrides` 不改档；新版本/新菜单重新确认；多个新菜单可合并一次确认；映射冲突或缺字段→停下问。
+3. **查重/同根合并**：`precheck --tcs "..." --keywords "..." --out hits.json`；`HIT_OPEN`→仅 `comment` 合并（拍板后 `--execute`），不新建；`HIT_CLOSED`→视为可新建（已关闭单号记入描述备注作参考）；`CLEAR`→进入落单。`append-desc` 已停用（edit 接口未实证）。
+4. **落单**：`create --input input.json --out-dir <evidence目录>` 先 dry-run 核对标题/payload/描述 → 用户已拍板才加 `--execute` → 回读 detail 存 `{code}_detail.json`。
+5. **回填与留档**：单号回填五处（报告失败条目缺陷锚点 / 附B 呈报-拍板台账 / 轮次块“缺陷单变化” / 失败报告卡 / 执行账本 `defect_code`）；写《缺陷创建记录》md 放 `提交开发/` 并追加 `提交开发/README.md` 索引行；证据 JSON 随单留档。
+
+### 状态跟进（只读）
+- 触发：每轮执行开工/收尾、写报告/报进度前、用户询问、收到开发交付；用户明确开启时可每日巡检。
+- `query --codes "ISS...,ISS..." --out <快照目录>/defect_status_YYYYMMDD.json [--diff 上次快照.json] [--with-comments]`：读 `status/statusDesc/责任人/fixVersion/closeTime/updateTime/operableEvents`；存快照并 diff 变化。
+- 分派：`TESTING`→进入修复回归；`CLOSED`→核对后销账；`RETURN/REOPEN`→记录原因并重测；`WAIT_FIX/FIXING`→继续等。追加流水册行、刷新报告「当前余项清单」；**不自动写平台、不自动催办/钉钉**。
+
+### 修复交付验证与关闭/退回
+- 收到交付：按缺陷单“修复回归要求”跑关联用例＋影响面用例（调 `usecase-executor`）留证据；PASS→呈报“验证通过关闭（附验证说明+fixVersion）”，用户拍板→`close --code ... --fix-version-code ... --fix-version-name ... --content "..." --execute`；FAIL→呈报退回原因+证据，用户拍板→`return --code ... --content "..." --execute`；写后回读 status/closeTime 留档；关单后销账：报告余项清单、流水册/台账同步、回归用例纳入回归集。
+- 平台状态机（实测）：`WAIT_FIX → FIXING(startFix) → TESTING(deliveryValidated，需 fixVersionCode/Name) → CLOSED(validatedAccessClosed)`；`TESTING → WAIT_FIX(backToRepair)`；`REOPEN` 接口未实证，走平台界面重开后用 detail/query 回读。
 
 **回写出口=qc 七查（2026-11-18 立·自动接线）**：拍板回写动作链走完后，须过 `usecase-qc`（含 Q7 回写语义复核：抽 ≥5 条拍板回写 vs 拍板原文逐句比对——锚点落没落是 Q1，**落的对不对是 Q7**）才算本轮回写闭环；qc 红=回写返工，禁以 writeback_check 机检绿单独声明回写完成。
 
