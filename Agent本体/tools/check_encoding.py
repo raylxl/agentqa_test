@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent_paths  # noqa: E402
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "_mig", "_归档区", "_git归档",
-             ".playwright-cli", "venv", ".venv"}
+             ".playwright-cli", "venv", ".venv", "临时文件"}
 SKIP_DIR_PREFIX = ("_backup", ".chrome-cdp", ".headless", "profile")
 # 2026-12-16：部分 Chrome profile 目录名是 "testerZCodetest.chrome-cdp-9340"（不以 .chrome-cdp 开头），用子串兜底
 SKIP_SUFFIX = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".rar",
