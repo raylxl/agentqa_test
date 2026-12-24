@@ -11,7 +11,7 @@ description: 冷链TMS网点录单自动化（品控全流程公共前置）。�
 
 ## 录单页核心事实（先记住这 7 条）
 
-1. **入口 URL 直达**：`http://jt-ll.test.ztoeco.com/app/#/Waybill/SiteRecord`（菜单路径：经营管理中心→云冷订单管理→网点录单；直达 URL 最稳）。页面就绪判据：`text=录运单` 出现 + 再等 6s（子应用慢加载）。
+1. **入口 URL 直达**：`http://jt-ll.test.ztoeco.com/app/#/Waybill/SiteRecord`（菜单路径：经营管理中心→云冷订单管理→网点录单；直达 URL 最稳）。页面就绪判据：`text=录运单` 出现 + 再等 6s（子应用慢加载）。子应用渲染在 iframe `#/Waybill/SiteRecord` 内，`evaluate` 必须在子帧上跑（脚本 `content(page)` 已定位子帧，找不到回退主页面）。
 2. **组织必须是「上海青浦一级网点」**（或目标申报网点）：录单组织=申报组织，组织不同后续发布不了申报。
 3. **页首「主单：9897xxx / 子单：9999xxx」是号段计数器，不是运单号！** 真实运单号=保存后弹窗/回填的 **12位、8开头**（如 800503235918）。子单号=运单号+4位序号（0001）。
 4. **必填字段比 SOP 多一个「路由方案」**（默认路由/上海全部）——不选保存必失败，SOP 未记载。
@@ -119,6 +119,7 @@ wb = page.evaluate("""()=>{const inp=document.querySelector('input[placeholder="
 | 抓到 98977xxx/9999xxx | 抓的是页首号段计数器 | 单号只在保存后「下单成功」弹窗/单号输入框回填，placeholder=`录单保存后生成单号` |
 | 页面一直「资源加载中」 | token 失效（网关403无提示） | 换 token；健康检查见 tms-arbitration-flow/01 |
 | 找不到「录运单」文本 | 子应用未加载完 | `wait_for_selector("text=录运单", timeout=60000)` + 固定等 6s |
+| 保存报「无可用路由」/ 目的网点搜不到 / `40001 未获取计划路由` | 寄件网点(登录机构)到目的网点没有计划路由 | 换有路由的流向，已实测流向见 `references/机构与路由实测台账.md` |
 | 保价选不上 | radio 被 label 包裹 | JS 点 `label.el-radio` 本体 |
 
 ## 与其他 skill 的关系
@@ -136,6 +137,17 @@ export TMS_TOKEN=<token>          # 取法见下「token 从哪来」，不要�
 python record_waybill.py            # 产出 ../current_waybill.txt + evidence/ 截图
 python record_waybill.py --sender "张三，13800000001，上海市..."   # 自定义寄件人
 ```
+
+### 按机构录单 + 自选目的网点（2026-12-21/23 实测能力，已并入脚本）
+
+```bash
+python record_waybill.py --org 220303 --sender-row 陆潇雷 --receiver-row 杭州测试收件 --dest 220309
+```
+
+- `--org <机构编码>`：录单前调 `POST gateway-ll/uas/auth/changeOrg/<code>` 切换登录组织（页面「寄件网点」= 登录组织，置灰不可改）；不传仍要求 `上海青浦一级网点`。账号须有该网点权限，否则脚本直接退出。
+- `--sender-row / --receiver-row <关键字>`：从地址簿下拉（vxe-table）选已有记录，不传走原「智能填写」。
+- `--dest <机构编码或名称关键字>`：收件卡片勾「自选」后在「目的网点」下拉选中；前提是有计划路由，否则报 40001 或搜不到。
+- 已实测机构/流向/计划路由与失败样例：`references/机构与路由实测台账.md`。
 
 ## token 从哪来（用户 2026-12-10 拍板：用登录接口，禁启本地浏览器）
 
