@@ -19,7 +19,7 @@ import os
 import re
 import sys
 
-TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）\s*$")
+TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*(?:〔[^〕]*〕|【[^】]*】))*\s*$")
 CH_RE = re.compile(r"(?m)^##\s+(\d{2})、")
 CELL_RE = re.compile(r"(?m)^\|\s*(判断依据)\s*\|\s*(.*?)\s*\|\s*$")
 PUNCT_RE = re.compile(r"[\s，。；：、（）()【】\[\]“”\"'!！?？\-—_/]+")

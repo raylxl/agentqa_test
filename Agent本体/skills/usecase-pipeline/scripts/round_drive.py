@@ -103,7 +103,7 @@ def subagent_rows(d, prefix=""):
     for fp in sorted(glob.glob(os.path.join(d, "_logs_*.txt"))):
         bn = os.path.basename(fp)
         body = read(fp)[:2000]
-        m = re.search(r"session id:\s*([0-9A-Za-z\-]+)", body)
+        m = re.search(r"session id:\s*([0-9A-Za-z_\-]+)", body)
         if not m:
             continue
         role = "closure" if "_closure" in bn else ("fix" if bn.startswith("_logs_fix") else

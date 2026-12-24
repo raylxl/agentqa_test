@@ -31,7 +31,7 @@ import re
 import sys
 
 POLICY_RE = re.compile(r"(TESTHL[-A-Z0-9]+)")
-TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）\s*$")
+TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*(?:〔[^〕]*〕|【[^】]*】))*\s*$")
 CELL_RE = re.compile(r"(?m)^\|\s*(前置条件|操作步骤|预期结果|判断依据|测试方法)\s*\|\s*(.*?)\s*\|\s*$")
 INTENT_RE = re.compile(r"判重|重复|副本|预置|拦截|不允许|上限")
 ABS_DATE_RE = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})")

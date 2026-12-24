@@ -222,7 +222,8 @@ def validate(manifest, book_text, chapter_dir):
             err('TC %s 声明原需求回归，但标题来源标记不符（new=%s rev=%s）' % (tid, has_new, has_rev))
         elif src == 'mixed' and (has_new == has_rev):
             err('TC %s 声明 mixed，应恰带一种来源标记（new=%s rev=%s）' % (tid, has_new, has_rev))
-    # 小节完整对账
+    # 小节完整对账（已失效 TC 保留在原章/原节留档，不纳入版本模块清单对账）
+    invalid_tcs = {t for t, rec in book_tcs.items() if '〔已失效' in rec['title_line']}
     for mod in modules:
         mchap = _norm_ch(mod.get('chapter', ''))
         if mchap not in ch_by_norm:
@@ -231,7 +232,7 @@ def validate(manifest, book_text, chapter_dir):
             sid = str(sec.get('section_id'))
             if sid not in ch_by_norm[mchap]['sections']:
                 continue
-            actual = set(ch_by_norm[mchap]['sections'][sid])
+            actual = set(ch_by_norm[mchap]['sections'][sid]) - invalid_tcs
             want = set(sec.get('tc_ids') or [])
             if actual != want:
                 err('小节 %s 成册 TC 与清单不一致: 缺=%s 多=%s'

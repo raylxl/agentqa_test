@@ -22,7 +22,7 @@ import re
 import sys
 from decimal import Decimal, InvalidOperation
 
-TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）\s*$")
+TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*(?:〔[^〕]*〕|【[^】]*】))*\s*$")
 CELL_RE = re.compile(r"(?m)^\|\s*(前置条件|操作步骤|预期结果|判断依据|测试方法)\s*\|\s*(.*?)\s*\|\s*$")
 ASSIGN_RE = re.compile(r"=\s*([0-9][0-9,]*\.?[0-9]*)")
 MATH_SUFFIX_RE = re.compile(r"([0-9()+\-*/. \t]+)$")

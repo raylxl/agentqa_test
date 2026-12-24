@@ -22,7 +22,7 @@ import tempfile
 import time
 
 TC_HEAD = re.compile(
-    r"(?m)^####\s+(?:~~)?(TC-[A-Za-z0-9-]+)(?:~~)?\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*〔.*〕)?\s*$"
+    r"(?m)^####\s+(?:~~)?(TC-[A-Za-z0-9-]+)(?:~~)?\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*(?:〔[^〕]*〕|【[^】]*】))*\s*$"
 )
 BASIS_LINE = re.compile(r"(?m)^\|\s*判断依据\s*\|\s*(.*?)\s*\|\s*$")
 PRE_LINE = re.compile(r"(?m)^\|\s*依据\s*\|\s*(.*?)\s*\|\s*$")

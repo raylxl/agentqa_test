@@ -29,7 +29,7 @@ import sys
 DEFAULT_TIMELINE_DIR = r"D:/tester/ZCodetest/需求用例库/用例文件/计时"
 PHASE_LABEL = {"lanhu": "蓝湖采集", "locate": "定位", "qa": "需求答疑", "generate": "用例生成",
                "challenge": "用例质疑", "deliver": "交付准备"}
-TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*〔.*〕)?\s*$")
+TC_RE = re.compile(r"(?m)^####\s+(TC-[A-Za-z0-9-]+)\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*(?:〔[^〕]*〕|【[^】]*】))*\s*$")
 CH_RE = re.compile(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*?)（(\d+)\s*条）\s*$")
 PLACEHOLDER_RE = re.compile(r"\{[^{}\n]*待填[^{}\n]*\}|\{\s*n\s*\}")
 

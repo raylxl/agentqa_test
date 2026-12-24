@@ -45,7 +45,7 @@ XREF_RE = re.compile(r"TC-[A-Za-z0-9-]+|(?:见|同|参照|参见|参考)\s*0[1-8
 MECH_RE = re.compile(r"（[^）]{0,80}(数值框|左开右闭|按段独立|按段|幂等|置历史|逻辑删除|不补零|四舍五入|机制|start<|≤end|按政策\+段)[^）]{0,80}）")
 EXPORT_RE = re.compile(r"(累计|扣款|使用记录)[^。；\n]{0,18}?(\d+)\s*列")
 EXPORT_EXPECT = {"累计": 18, "扣款": 29, "使用记录": 7}
-TC_SPLIT = re.compile(r"(?m)^####\s+(?:~~)?(TC-[A-Za-z0-9-]+)(?:~~)?\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*〔.*〕)?\s*$")
+TC_SPLIT = re.compile(r"(?m)^####\s+(?:~~)?(TC-[A-Za-z0-9-]+)(?:~~)?\s+(.*?)\s*（(P[0-3])）(?:~~)?(?:\s*(?:〔[^〕]*〕|【[^】]*】))*\s*$")
 CELL_RE = re.compile(r"(?m)^\|\s*(前置条件|操作步骤|预期结果|判断依据|测试方法)\s*\|\s*(.*?)\s*\|\s*$")
 
 
@@ -73,7 +73,7 @@ def iter_blocks(text):
 
 def check_counts(text):
     errs = []
-    chapters = list(re.finditer(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*?)（(\d+)\s*条）(?:\s*〔.*〕)?\s*$", text))
+    chapters = list(re.finditer(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*?)（(\d+)\s*条）(?:\s*(?:〔[^〕]*〕|【[^】]*】))*\s*$", text))
     for i, m in enumerate(chapters):
         nxt = re.search(r"(?m)^##\s+", text[m.end():])
         end = m.end() + nxt.start() if nxt else len(text)
@@ -141,7 +141,7 @@ def check_budget(brief_path, text):
     targets = {}
     for m in re.finditer(r"(?m)^\|\s*(\d{2})\s*\|[^|]*\|[^|]*\|[^|]*\|\s*(\d+)\s*[~\-]\s*(\d+)\s*\|", brief):
         targets[m.group(1)] = (int(m.group(2)), int(m.group(3)))
-    chapters = list(re.finditer(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*?)（(\d+)\s*条）(?:\s*〔.*〕)?\s*$", text))
+    chapters = list(re.finditer(r"(?m)^##\s+([一二三四五六七八九十百零〇\d]+)、(.*?)（(\d+)\s*条）(?:\s*(?:〔[^〕]*〕|【[^】]*】))*\s*$", text))
     for i, m in enumerate(chapters):
         end = chapters[i + 1].start() if i + 1 < len(chapters) else len(text)
         actual = len(re.findall(r"(?m)^####\s+TC-", text[m.end():end]))
