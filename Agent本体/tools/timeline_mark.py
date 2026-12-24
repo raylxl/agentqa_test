@@ -530,11 +530,12 @@ def sid_seen(sid):
     if not sid:
         return False
     needle = '"sid": "%s"' % sid
+    needle_tight = '"sid":"%s"' % sid
     for f in activity_files():
         try:
             with io.open(str(f), encoding="utf-8", errors="replace") as fh:
                 for line in fh:
-                    if needle in line:
+                    if needle in line or needle_tight in line:
                         return True
         except OSError:
             continue
