@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import html
 import json
 import os
 import sys
@@ -152,6 +153,11 @@ def base_url() -> str:
     return str(dp.get("base_url") or "https://luban.dev.ztoeco.com").rstrip("/")
 
 
+def _ensure_enabled() -> None:
+    if not _platform_cfg().get("enabled"):
+        raise SystemExit("✗ integrations.defect_platform.enabled=false，未接入缺陷平台")
+
+
 def load_title_map(path=None) -> dict:
     p = Path(path) if path else title_map_path()
     return _load_json(p)
@@ -201,6 +207,23 @@ def _resolve_menu(menu: str, tmap: dict) -> str:
     return str((tmap.get("menus") or {}).get(menu, menu))
 
 
+def _normalize_profile_key(raw: str, tmap: dict) -> str:
+    s = str(raw or "").strip()
+    if "|" not in s:
+        raise SystemExit(f"✗ profile key 格式应为 <8位版本日>|<菜单>，实际 {raw!r}")
+    vpart, mpart = [x.strip() for x in s.split("|", 1)]
+    if not (len(vpart) == 8 and vpart.isdigit()):
+        rd = tmap.get("releaseDates") or {}
+        if vpart in rd:
+            vpart = str(rd[vpart])
+        else:
+            raise SystemExit(f"✗ profile key 版本日非法：{vpart!r}（须 8 位日期或 releaseDates 批次，如 12.24）")
+    menu_tag = _resolve_menu(mpart, tmap)
+    if not menu_tag:
+        raise SystemExit("✗ profile key 缺少菜单")
+    return make_key(vpart, menu_tag)
+
+
 def compose_title(version_date: str, biz_line: str, menu: str, tcs, severity: str, phenomenon: str) -> str:
     if isinstance(tcs, str):
         tcs = [x.strip() for x in tcs.replace("，", ",").split(",") if x.strip()]
@@ -228,7 +251,7 @@ def render_description(sections: dict) -> str:
             continue
         items = val if isinstance(val, list) else [val]
         for item in items:
-            out.append(f"<li><strong>{label}</strong>：{item}</li>")
+            out.append(f"<li><strong>{label}</strong>：{html.escape(str(item))}</li>")
     out.append("</ul>")
     return "\n".join(out)
 
@@ -416,7 +439,8 @@ def cmd_profile(args):
     if args.profile_cmd == "set":
         profile = _load_json(args.file)
         _validate_profile(profile)
-        key = args.key or make_key(str(profile["version_date"]), _resolve_menu(str(profile["menu"]), tmap))
+        key = _normalize_profile_key(args.key, tmap) if args.key else make_key(
+            str(profile["version_date"]), _resolve_menu(str(profile["menu"]), tmap))
         d = load_profiles()
         rec = dict(profile)
         rec["confirmed_by"] = args.confirmed_by or "用户"
@@ -478,6 +502,7 @@ def cmd_precheck(args):
     terms = tcs + kws
     if not terms:
         raise SystemExit("✗ precheck 至少需要 --tcs 或 --keywords 之一")
+    _ensure_enabled()
     client = OneStopClient(cdp_port=args.port)
     hits = {}
     try:
@@ -509,6 +534,7 @@ def cmd_precheck(args):
 
 
 def cmd_detail(args):
+    _ensure_enabled()
     client = OneStopClient(cdp_port=args.port)
     try:
         d = client.detail(args.code)
@@ -532,6 +558,7 @@ def cmd_query(args):
     codes = list(dict.fromkeys(codes))
     if not codes:
         raise SystemExit("✗ query 需要 --codes 或 --file")
+    _ensure_enabled()
     client = OneStopClient(cdp_port=args.port)
     items = []
     try:
@@ -640,6 +667,23 @@ def _build_add_payload(profile: dict, data: dict, title: str, desc: str) -> dict
     return payload
 
 
+def _pick_created_issue(arr, title: str, tc: str, pre_codes) -> dict | None:
+    pre = set(pre_codes or ())
+    cands = [
+        x for x in (arr or [])
+        if isinstance(x, dict) and x.get("code") and x.get("code") not in pre
+        and ((x.get("title") or "") == title or tc in (x.get("title") or ""))
+    ]
+    if not cands:
+        return None
+
+    def _ts(x):
+        return str(x.get("updateTime") or x.get("updatedTime") or x.get("createTime") or "")
+
+    cands.sort(key=lambda x: ((x.get("title") or "") == title, _ts(x)), reverse=True)
+    return cands[0]
+
+
 def cmd_create(args):
     tmap = load_title_map()
     data = _load_json(args.input)
@@ -665,10 +709,15 @@ def cmd_create(args):
     if not args.execute:
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return 0
-    if not _platform_cfg().get("enabled"):
-        raise SystemExit("✗ integrations.defect_platform.enabled=false，未接入缺陷平台")
+    _ensure_enabled()
     client = OneStopClient(cdp_port=args.port)
     try:
+        pre_codes = set()
+        try:
+            pre_codes = {x.get("code") for x in client.page(str(tcs[0]))
+                         if isinstance(x, dict) and x.get("code")}
+        except Exception:
+            pre_codes = set()
         resp = client.post("/qc/issue/add", payload, 30000)
         code = None
         if isinstance(resp.get("data"), dict):
@@ -677,10 +726,7 @@ def cmd_create(args):
         if not code:
             for attempt in range(6):
                 time.sleep(1.5)
-                arr = client.page(str(tcs[0]))
-                found = next((x for x in arr if (x.get("title") or "") == title), None)
-                if not found:
-                    found = next((x for x in arr if str(tcs[0]) in (x.get("title") or "")), None)
+                found = _pick_created_issue(client.page(str(tcs[0])), title, str(tcs[0]), pre_codes)
                 if found:
                     code = found.get("code")
                     break
@@ -710,6 +756,7 @@ def cmd_comment(args):
     if not args.execute:
         print(json.dumps({"status": "DRY_RUN", "action": "comment", "payload": payload}, ensure_ascii=False, indent=1))
         return 0
+    _ensure_enabled()
     client = OneStopClient(cdp_port=args.port)
     try:
         resp = client.post("/qc/comment/add", payload, 30000)
@@ -746,6 +793,7 @@ def _transition(args, action: str, path: str, payload: dict, expect: str | None)
     if not args.execute:
         print(json.dumps({"status": "DRY_RUN", "action": action, "path": path, "payload": payload}, ensure_ascii=False, indent=1))
         return 0
+    _ensure_enabled()
     client = OneStopClient(cdp_port=args.port)
     try:
         d0 = client.detail(payload.get("code", args.code))
@@ -793,10 +841,13 @@ def cmd_reopen(args):
 # ---------------------------------------------------------------- selftest
 def selftest() -> int:
     fails = []
+    stats = {"ok": 0}
 
     def ck(name, cond):
         if cond is not True:
             fails.append(name)
+        else:
+            stats["ok"] += 1
 
     title = compose_title("20261229", "冷链云仓", "配送价格", ["TC-IMP-39"], "P0", "测试现象。")
     ck("title_slots", title == "【20261229】【冷链云仓】【配送价格】TC-IMP-39（P0）测试现象")
@@ -838,10 +889,19 @@ def selftest() -> int:
         ck("payload_priority", payload["priority"] == "HIGH" and payload["productCode"] == "PRO2307058000")
         ck("payload_title", payload["title"].startswith("【20261229】【冷链云仓】【配送价格】TC-IMP-39（P0）"))
 
+    desc_esc = render_description({**secs, "actual": "a<b & c"})
+    ck("desc_html_escape", "a&lt;b &amp; c" in desc_esc and "<b" not in desc_esc)
+    ck("key_normalize", _normalize_profile_key("12.24|配送价格", tmap) == make_key("20261229", "配送价格"))
+    ck("pick_created",
+       (_pick_created_issue([
+           {"code": "OLD", "title": "T", "updateTime": "2026-12-24 10:00:00"},
+           {"code": "NEW", "title": "T", "updateTime": "2026-12-24 11:00:00"},
+       ], "T", "TC-1", {"OLD"}) or {}).get("code") == "NEW")
+
     if fails:
         print("SELFTEST FAILED:", "; ".join(fails))
         return 1
-    print("selftest OK: 10 checks (+2 negative) (title/description/map/profile/payload)")
+    print(f"selftest OK: {stats['ok']} checks (+2 negative) (title/description/map/profile/payload/escape/key/pick)")
     return 0
 
 

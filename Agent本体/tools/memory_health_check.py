@@ -162,7 +162,9 @@ def all_entries(mem_md):
 def next_fold(text):
     """按折叠顺序找下一个还在总索引里的可折叠节 → 操作提示"""
     cnt = {}
-    for sec, _ in parse_sections(text):
+    for sec, ln in parse_sections(text):
+        if FOLD_PREFIX in ln:   # 分册指针行不算条目，避免折叠后仍推荐同一节
+            continue
         cnt[sec] = cnt.get(sec, 0) + 1
     for name in FOLD_ORDER:
         if cnt.get(name):
@@ -293,7 +295,7 @@ def _rw(mem_md, eol):
 
 
 def fold(mem_md, section):
-    """把总索引的一节整节折叠到分册索引：条目行原样搬过去（不压缩、不改内容），总索引留 1 行指针"""
+    """把总索引的一节整节折叠到分册索引：条目行原样搬过去（不压缩、不改内容；已存在的行不重复追加），总索引留 1 行指针"""
     p = Path(mem_md)
     if section == RULE_SECTION:
         print(f"  [fold] 拒绝：“{RULE_SECTION}”节永不折叠——用户给的规则必须每次会话在上下文里")
@@ -307,24 +309,30 @@ def fold(mem_md, section):
     a, b = span
     while b > a + 1 and lines[b - 1] == "":   # 节尾空行与文件末尾换行原地保留，不随条目搬走
         b -= 1
-    rows = [ln.rstrip() for ln in lines[a + 1:b] if ENTRY_RX.match(ln)]
-    if not rows:
+    all_rows = [ln.rstrip() for ln in lines[a + 1:b] if ENTRY_RX.match(ln) and FOLD_PREFIX not in ln]
+    if not all_rows:
         print(f"  [fold] “{section}”节在总索引里没有条目，不动")
         return False
     bk = p.parent / (FOLD_PREFIX + section + ".md")
     hint = FOLD_HINT.get(section, "需要时先读")
     if bk.exists():
-        body = io.open(bk, encoding="utf-8").read().replace("\r\n", "\n").rstrip("\n") + "\n" + "\n".join(rows) + "\n"
+        body = io.open(bk, encoding="utf-8").read().replace("\r\n", "\n").rstrip("\n")
+        existing = set(body.splitlines())
+        rows = [r for r in all_rows if r not in existing]
+        if rows:
+            body = body + "\n" + "\n".join(rows) + "\n"
+            io.open(bk, "w", encoding="utf-8", newline="\n").write(body)
     else:
+        rows = all_rows
         body = (f"# 分册索引：{section}\n\n"
                 f"> 本文件是记忆总索引 MEMORY.md 的分册：这一类记忆的索引行原样放在这里，**不随会话自动加载**。{hint}。\n"
                 f"> 折叠于 {time.strftime('%Y-%m-%d %H:%M')}；搬回总索引：memory_health_check.py --unfold \"{section}\"\n\n"
                 "## 条目\n\n" + "\n".join(rows) + "\n")
-    io.open(bk, "w", encoding="utf-8", newline="\n").write(body)
+        io.open(bk, "w", encoding="utf-8", newline="\n").write(body)
     total = len(parse_entries(body))
     lines[a + 1:b] = [f"- [{section}·分册]({bk.name}) — 本类 {total} 条记忆的索引行在分册里（不自动加载）；{hint}"]
     write(lines)
-    print(f"  [fold] “{section}” {len(rows)} 条 → {bk.name}（分册共 {total} 条）；总索引留 1 行指针")
+    print(f"  [fold] “{section}” {len(all_rows)} 条（新增 {len(rows)} 条） → {bk.name}（分册共 {total} 行）；总索引留 1 行指针")
     return True
 
 
