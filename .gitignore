@@ -103,3 +103,7 @@ _exec_artifacts/
 # 非本仓资产且导致 git add -A 失败（autosync 自 12-17 起全挂）；永不入本仓。
 ztocc/
 !/需求用例库/用例文件/*/evidence/*.log
+
+# 2026-12-24：技能运行产物不入库（tms-arbitration-flow 当前单号与证据截图）
+Agent本体/skills/tms-arbitration-flow/scripts/current_waybill.txt
+Agent本体/skills/tms-arbitration-flow/scripts/evidence/
