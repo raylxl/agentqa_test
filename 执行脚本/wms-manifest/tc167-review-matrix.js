@@ -60,11 +60,17 @@ function q(sql, db = DB_INSIDE) {
  *   而 C 场景（全整箱）是 `400 → 800 同为 14:01:44`，间隔 **0 秒**，才是系统自动放行。
  *
  *   旧判据把两者都算 SKIPPED → B 场景永远判「跳过」→ MF-12-11/12-14 必假红。
- *   正确区分：**停留时长**。≥ STOP_MIN_SEC 认为「真停住」（人接手后推进），
- *   < STOP_MIN_SEC 认为「同事务内自动放行」。
- *   阈值取 60s：自动放行是同一秒/同一事务，人工接手不可能在 1 分钟内完成。
+ *
+ *   第一版修法（2026-12-17）：按「停留 ≥60s = 真停住」判。方向对，但阈值选错了 ——
+ *   实测人工复核单 BH20261218071712 停留 **36s** 就完成（散件只有 3 件），
+ *   按 60s 判又变成「自动放行」，仍是假缺陷。
+ *
+ *   ★ 现在的判据（2026-12-18）：看「是否同事务」而不是「停了多久」。
+ *     自动放行 = 同一事务内连写 400/800 两行 ⇒ 两条 operate_time 同秒（≤AUTO_SKIP_MAX_SEC）。
+ *     人的复核最少也要几十秒（扫码 + 点提交），所以「超过 5 秒」就足以排除自动放行。
+ *     这样既不会把 36s 的人工复核误判成跳过，也不会把同秒自动放行误判成复核。
  */
-const STOP_MIN_SEC = Number(process.env.CHECK_STOP_MIN_SEC || 60);
+const AUTO_SKIP_MAX_SEC = Number(process.env.CHECK_AUTO_SKIP_MAX_SEC || 5);
 
 /** 解析 "2026-12-17 13:24:45" → 毫秒；不可解析返回 null */
 function tsMs(s) {
@@ -93,22 +99,26 @@ function judgeCheckTrace(planId) {
     const a = checkRows[idx400], b = checkRows[idx800];
     const ta = tsMs(a.operate_time), tb = tsMs(b.operate_time);
     const gapSec = ta != null && tb != null ? Math.round((tb - ta) / 1000) : null;
-    // 停留够久 → 真的停在待复核，后续是人推进的 → STOPPED
-    if (gapSec != null && gapSec >= STOP_MIN_SEC) {
+    // 判据（2026-12-18 校正）：
+    //   「自动放行」的本质是**同一事务内连写两行**，所以两条记录的 operate_time 同秒（gap≤2s）。
+    //   原先用 60s 阈值偏激进：人扫 3 件散件 + 点提交 30~40 秒就能完成，
+    //   实测人工复核单 BH20261218071712 停留 36s 被判成「自动放行」→ 假缺陷。
+    //   现在：≤AUTO_SKIP_MAX_SEC 判 SKIPPED；超过即认为人接手 → STOPPED。
+    if (gapSec != null && gapSec <= AUTO_SKIP_MAX_SEC) {
       return {
-        verdict: 'STOPPED',
+        verdict: 'SKIPPED',
         rows,
         stopSec: gapSec,
-        detail: `check 节点 400 停留 ${gapSec}s（≥${STOP_MIN_SEC}s 判真停住）后被推进到 ${b.plan_status}`
-          + `（${a.operate_time} → ${b.operate_time}）→ 复核真的发生`,
+        detail: `check 节点 400→${b.plan_status} 同事务自动放行（停留 ${gapSec}s ≤ ${AUTO_SKIP_MAX_SEC}s，`
+          + `${a.operate_time} → ${b.operate_time}）`,
       };
     }
     return {
-      verdict: 'SKIPPED',
+      verdict: 'STOPPED',
       rows,
       stopSec: gapSec,
-      detail: `check 节点 400→${b.plan_status} 同事务自动放行（停留 ${gapSec == null ? '?' : gapSec}s`
-        + ` < ${STOP_MIN_SEC}s，${a.operate_time} → ${b.operate_time}）`,
+      detail: `check 节点 400 停留 ${gapSec == null ? '?' : gapSec}s（> ${AUTO_SKIP_MAX_SEC}s，已超出自动放行范围）`
+        + ` 后被推进到 ${b.plan_status}（${a.operate_time} → ${b.operate_time}）→ 复核真的发生`,
     };
   }
   if (idx400 >= 0) {
@@ -117,7 +127,17 @@ function judgeCheckTrace(planId) {
   return { verdict: 'STOPPED', rows, detail: `check 节点存在但无 400 停留记录：${JSON.stringify(checkRows)}` };
 }
 
-/** 取某货主最近一条有轨迹的计划 */
+/** 取某货主最近一条有轨迹的计划
+ *
+ * ★ 2026-12-18 修：必须限定「近期」，否则会拿到几小时前人工操作留下的旧单。
+ *   实测 a 轮（15:47 起跑）拿到了 12:51 创建、12:52 就走完 250→300→400→800→900 的计划
+ *   BH20261218071712：它 400→800 只停 36s，被判 SKIPPED；
+ *   而那是**人工复核过的单**（36 秒扫 3 件散件完全够），并非自动放行。
+ *   判据看不看时间是一回事，**样本选错人**是另一回事 —— 选到别人的操作痕迹，
+ *   再精确的判据也只会得出错误结论。
+ */
+const PLAN_RECENT_MIN = Number(process.env.CHECK_PLAN_RECENT_MIN || 120);
+
 function latestPlanOfOwner(ownerId, onlyMode) {
   const modeCond =
     onlyMode === 'NONE'
@@ -129,6 +149,7 @@ function latestPlanOfOwner(ownerId, onlyMode) {
     `SELECT p.id,p.code,p.status,p.work_flow_id,p.allocation_mode_code,p.owner_id,p.create_time
      FROM shipment_plan p
      WHERE p.warehouse_id=${WH} AND p.owner_id=${ownerId} AND ${modeCond}
+       AND p.create_time >= DATE_SUB(NOW(), INTERVAL ${PLAN_RECENT_MIN} MINUTE)
        AND EXISTS (SELECT 1 FROM shipment_plan_process x WHERE x.shipment_plan_id=p.id AND x.deleted=0)
      ORDER BY p.create_time DESC LIMIT 1`
   );
@@ -331,14 +352,14 @@ function caseB() {
     const j = judgeCheckTrace(plan.id);
     // ★★★ 2026-12-17 第二轮修复（第一次只改 status 集合不够）：
     //   B 场景要验的是「有散件 + DP01 + 复核点亮 → **复核真的发生了**」。
-    //   这个事实的**唯一证据是轨迹**：check 节点在 400 停了 ≥60s 才被推进。
+    //   这个事实的**唯一证据是轨迹**：check 节点在 400 停住、随后被推进（且不是同秒自动放行）。
     //   status 只是「此刻流到哪儿」，随观测时刻变化，不能当判据：
     //     · 400 待复核   —— 刚进复核，人还没处理
     //     · 450 复核中   —— 人正在处理
     //     · 800/900      —— 复核已完成、已被放行（**复核发生过**，仍然成立！）
     //   12-17 全量实测就是第三种：B 单 13:24 进 400，13:59 被推进到 800。
     //   旧判据要求 status∈{400,450} → 观测时刻稍晚就永远判 FAIL → MF-12-11 假红。
-    //   **正确判据：j.verdict === 'STOPPED'**（= 存在 ≥60s 的 400 停留），
+    //   **正确判据：j.verdict === 'STOPPED'**（= 400 停住且非同一事务自动放行），
     //   status 仅作描述。SKIPPED（同秒放行）说明机制没生效 → 才是真 FAIL。
     const stopped = j.verdict === 'STOPPED';
     const statusTxt = plan.status === 450 ? '复核中'
@@ -348,7 +369,7 @@ function caseB() {
       : '非复核态';
     asserts.push({
       id: 'TC167B-1',
-      desc: '实测：有散件 + DP01 + 复核点亮 → 复核真的发生（check 400 停留 ≥60s 后才被推进）',
+      desc: '实测：有散件 + DP01 + 复核点亮 → 复核真的发生（check 400 停留 >5s 非自动放行，随后被推进）',
       pass: stopped,
       // 轨迹 NO_CHECK / NO_TRACE 说明这单没真正走到复核节点 → 样本不可用
       ...(j.verdict === 'NO_CHECK' || j.verdict === 'NO_TRACE' ? { skipped: true } : {}),
@@ -553,7 +574,7 @@ function caseAll() {
   const skip = (x) => !!x.skipped;
   const anySkip = skip(bMain) || skip(cMain) || skip(dMain);
   return [
-    { id: 'TC167ALL-0', desc: 'B 散件+复核点亮 → 复核真的发生（check 400 停留 ≥60s）', pass: bMain.pass, actual: bMain.actual, ...(skip(bMain) ? { skipped: true } : {}) },
+    { id: 'TC167ALL-0', desc: 'B 散件+复核点亮 → 复核真的发生（check 400 停留非自动放行）', pass: bMain.pass, actual: bMain.actual, ...(skip(bMain) ? { skipped: true } : {}) },
     { id: 'TC167ALL-1', desc: 'C 全整箱+复核点亮 → 必须跳过（自动放行）', pass: cMain.pass, actual: cMain.actual, ...(skip(cMain) ? { skipped: true } : {}) },
     { id: 'TC167ALL-2', desc: 'D 无配货模式 → 必须跳过（无 400）', pass: dMain.pass, actual: dMain.actual, ...(skip(dMain) ? { skipped: true } : {}) },
     {

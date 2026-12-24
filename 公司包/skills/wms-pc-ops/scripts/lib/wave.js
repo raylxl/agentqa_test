@@ -33,10 +33,16 @@ async function createWave(page, orderNo, ruleName) {
 
   await ui.checkRow(page, orderNo);
 
-  // 按 x 坐标排序取第 2 个「创建波次」
+  // 点「创建波次」——按语义定位，不按序号。
+  //
+  // ★ 2026-12-18 修：原实现「按 x 排序取第 2 个」，前提是页面有 2 个同名按钮。
+  //   实地探测（12-18）出库计划页可见按钮已只有 1 个「创建波次」(x=300)，
+  //   后面依次是 分配库存(377)/生成拣货任务(453)/交接发货(556)/…，
+  //   于是 `btnCount<2` 直接抛错，MF-12-05 / MF-12-06 双双变成「执行异常」。
+  //   改为：唯一就点唯一的；若有多个仍取最左（工具栏第一个），并记录几何便于复核。
   const btns = page.locator('button:visible:has-text("创建波次")');
   const btnCount = await btns.count();
-  if (btnCount < 2) throw new Error(`「创建波次」按钮只有 ${btnCount} 个，预期 2 个`);
+  if (btnCount < 1) throw new Error('出库计划页找不到「创建波次」按钮');
   const info = [];
   for (let i = 0; i < btnCount; i++) {
     const b = await btns.nth(i).boundingBox();
@@ -44,9 +50,9 @@ async function createWave(page, orderNo, ruleName) {
   }
   info.sort((a, b) => a.x - b.x);
   out.buttons = info;
-  await btns.nth(info[1].i).click();
+  await btns.nth(info[0].i).click();
   await page.waitForTimeout(ui.WAIT.normal);
-  log('点击从左到右第2个「创建波次」');
+  log(`点击「创建波次」（页面共 ${btnCount} 个，取最左一个 x=${Math.round(info[0].x)}）`);
 
   // 规则选择页
   out.rulePageTail = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(-1200);

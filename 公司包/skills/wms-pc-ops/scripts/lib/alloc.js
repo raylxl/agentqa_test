@@ -296,6 +296,14 @@ async function toggleState(page, code, target) {
   const hit2 = await findRow(page, code);
   out.stateAfter = hit2 ? hit2.state : '';
   out.status = out.stateAfter === want ? 'OK' : 'MISMATCH';
+
+  // ★ 2026-12-18：MISMATCH 要能说清是「我这边没点到确认」还是「产品真的没生效」。
+  //   之前一律归成同一句，导致「确认框没点掉」被当成产品缺陷排查了很久。
+  if (out.status === 'MISMATCH') {
+    out.diag = out.confirm && out.confirm.clicked
+      ? `已点确认（弹窗文案：${String(out.confirm.text || '').replace(/\s+/g, ' ').slice(0, 80)}），但状态仍为「${out.stateAfter}」→ 产品侧未生效`
+      : '未出现二次确认弹窗（或出现后未点到）→ 本次操作可能未真正提交，状态未变不代表产品问题';
+  }
   return out;
 }
 

@@ -5,6 +5,11 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
+// ★ 2026-12-17：凭据统一走 db-credential.js。
+//   原实现靠 `os.environ['WMS_DB_PASSWORD']`，但本脚本由 run-manifest 用 spawn 启动，
+//   子进程不继承 shell 里 export 的变量 → KeyError: 'WMS_DB_PASSWORD'（e 轮 MF-10-15 实测）。
+const _CFG = require('./db-credential').getDbConfig(__dirname);
+
 const REPORT = 'C:/Users/User/WorkBuddy/2026-11-26-13-33-16/automation/reports';
 const api = JSON.parse(fs.readFileSync(path.join(REPORT, 'api-plan-full.json'), 'utf8'));
 // ★ 2026-12-15：只核我方自造计划（同货主+仓有 4 个账号并发造数，混入即假差异）
@@ -142,7 +147,11 @@ const norm = (v) => {
 };
 
 const t0 = Date.now();
-const raw = execFileSync('python', ['-c', pyScript, JSON.stringify(apiRows.map(r => r.code))], { encoding: 'utf8', maxBuffer: 30 * 1024 * 1024 });
+const raw = execFileSync('python', ['-c', pyScript, JSON.stringify(apiRows.map(r => r.code))], {
+  encoding: 'utf8', maxBuffer: 30 * 1024 * 1024,
+  // 显式传凭据给子进程（spawn 出来的 python 不继承 shell 变量）
+  env: { ...process.env, WMS_DB_PASSWORD: _CFG.pass },
+});
 const db = JSON.parse(raw);
 const dbPlans = new Map(db.plans.map(p => [String(p.code), p]));
 const dbAgg = new Map(Object.entries(db.agg).map(([k, v]) => [String(k), v]));

@@ -312,6 +312,9 @@ const VERDICT_FILE = {
   'MF-00-01': 'db-checks.json',
   'MF-00-04': 'db-checks.json',
   'MF-00-05': 'db-checks.json',
+  // ★ 2026-12-21 新增。不显式指定时靠「脚本名精确匹配 tc170-workflow-weigh.json」也能命中，
+  //   但一旦产物改名/多版本并存就会静默退化。显式声明，语义更硬。
+  'MF-00-06': 'tc170-workflow-weigh.json',
   'MF-06-01': 'db-checks.json',
   'MF-06-04': 'db-checks.json',
   'MF-09-18': 'db-checks.json',
@@ -486,6 +489,11 @@ const ASSERT_SCRIPTS = new Set([
   //     · 原版 C3 要求两类导出同 templateId —— 两个模板本来就不同，要求相同是反的
   //   正确判据（用例册 12-14 定案）：只能数**最终导出文件的数据行数**。
   'tc143c.js',                 // MF-09-15 勾选 1 行 → 导出 1 行
+  // ★★ 2026-12-21 新增：MF-00-06 作业流程「称重」节点核对（B2C 应与 TOB 一致）。
+  //   为什么必须登记：它是**分析型**脚本（process.exit(0) 恒 0），
+  //   不登记就会被判 type='ui' → 只看退出码 → 永远 OK。
+  //   而它的核心断言 W-6 恰恰要判「weigh 是否被打开」——正是最需要被真正读到的结论。
+  'tc170-workflow-weigh.js',
 ]);
 
 /**
@@ -529,6 +537,9 @@ const VERDICT_FIELD = {
   'MF-11-05': 'asserts',     // 空格绕过唯一（DUP-2 记录，不判失败）
   'MF-11-11': 'asserts',     // MH-* 多命中裁决
   'MF-11-16': 'asserts',     // PAF-* 计划页只可看不可筛
+  // ★ 2026-12-21 新增：W-1~W-7 全部写进 asserts，必须显式绑字段，
+  //   否则落入「无可判定字段」→ 直接判 OK（假通过四条件 ④）。
+  'MF-00-06': 'asserts',
   // ★ MF-10-12 必须绑 missingReal，不是 missing（2026-12-16 修正，此前恒判 FAIL）：
   //   `missing` 是「接口有、导出里没有」的**原始差集**，未剔除「导出之后才推的单」。
   //   本轮实测 missing=18，而导出文件 mtime 是 09:58、跑批 14:xx，
