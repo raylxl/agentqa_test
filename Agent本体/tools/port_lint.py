@@ -33,7 +33,7 @@ CORE = [
     "pw_layered/cdp_pool.js",
     "ports.js",
 ]
-SKIP_DIRS = {"node_modules", ".chrome-cdp", ".headless", "profile9336", "pw_layered/apicap"}
+SKIP_DIRS = {"node_modules", ".chrome-cdp", ".headless", "profile9336", "pw_layered/apicap", "_archive"}
 COMMENT_PREFIX = ("//", "*", "/*", "#", "<!--", "--")
 # 一次性用例正文修复脚本：9333 只出现在用例文本（"9333 环境"），不是 CDP 端口调用；
 # 2026-12-08 收口 5 行误报，避免把真实新增硬编码一起合法化（故不抬高基线，只按文件白名单）。
