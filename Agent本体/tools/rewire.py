@@ -30,6 +30,8 @@ AGENT_ROOT = Path(__file__).resolve().parents[2]          # …\agentqa_test\Age
 WORKSPACE = AGENT_ROOT.parent                              # workspace 根（联接位所在）
 USER_ZCODE = Path(os.environ.get("ZCODE_HOME") or (Path(os.path.expanduser("~")) / ".zcode")).expanduser()
 CLI_CONFIG = USER_ZCODE / "cli" / "config.json"
+# WorkBuddy 宿主技能位：默认用户级 ~/.workbuddy/skills；本机可设 WORKBUDDY_SKILLS_DIR 指向 D 盘项目级目录（落 D 盘）
+WORKBUDDY_SKILLS = Path(os.environ.get("WORKBUDDY_SKILLS_DIR") or (Path(os.path.expanduser("~")) / ".workbuddy" / "skills")).expanduser()
 ENV_SKILLS = ["jingtian-login", "jingtian-org-switch", "jingtian-tenant-switch", "pm-center-login"]
 
 
@@ -91,7 +93,7 @@ def wiring(agent, company, workbuddy=False, claude=False, codex=False, codebuddy
                         continue
                     w.append((base / s.name, s, f"{tag} 宿主技能位：{s.name}"))
 
-    for flag, base, tag in ((workbuddy, Path(os.path.expanduser("~")) / ".workbuddy" / "skills", "WorkBuddy"),
+    for flag, base, tag in ((workbuddy, WORKBUDDY_SKILLS, "WorkBuddy"),
                             (claude, CLAUDE_HOME / "skills", "Claude Code"),
                             (codex, Path(os.path.expanduser("~")) / ".codex" / "skills", "Codex"),
                             (codebuddy, Path(os.path.expanduser("~")) / ".codebuddy" / "skills", "CodeBuddy")):
