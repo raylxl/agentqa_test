@@ -81,7 +81,7 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 ### 创建缺陷
 1. **前置**：判定四闸门 + `usecase-defect-challenger` D1~D6 放行；准备 `input.json`：`version_batch`/`version_date`、`biz_line`、`menu`、`tc`/`tcs`、`severity`、`phenomenon`、`sections`（问题 / 用例与预期 / 复现步骤（含造数）/ 实际结果 / 规则依据 / 判定过程（四闸门+D1~D6）/ 影响面 / 修复回归要求 / 证据 / 备注；缺必填段适配器拒绝落单）；可带 `overrides`（本单换开发/调优先级）。
 2. **配置档（版本+菜单首次确认、后续复用）**：`profile get --batch 12.24 --biz-line 云仓 --menu 配送价格 --input input.json` → 返回 `NEED_CONFIRM` 时把 `suggested`＋`title_preview`（版本日/业务线/菜单/默认开发处理人/测试账号/产品/发现版本/环境阶段/类型根因/方法/优先级映射）呈报用户确认或修改 → 写 profile JSON → `profile set --key "20261229|配送价格" --file profile.json --confirmed-by 用户`；**同键后续单直接复用不再问**；单次换人/优先级走 `overrides` 不改档；新版本/新菜单重新确认；多个新菜单可合并一次确认；映射冲突或缺字段→停下问。
-3. **查重/同根合并**：`precheck --tcs "..." --keywords "..." --out hits.json`；`HIT_OPEN`→仅 `comment` 合并（拍板后 `--execute`），不新建；`HIT_CLOSED`→视为可新建（已关闭单号记入描述备注作参考）；`CLEAR`→进入落单。`append-desc` 已停用（edit 接口未实证）。
+3. **查重/同根合并**：`precheck --tcs "..." --keywords "..." --out hits.json`；`HIT_OPEN`→仅 `comment` 合并（拍板后 `--execute`），不新建；`HIT_CLOSED`→视为可新建（已关闭单号记入描述备注作参考）；`CLEAR`→进入落单。追加描述（验证结论/补充证据）用 `append-desc`（走 `/qc/issue/edit`，已实证；格式见下“追加描述”节），同根合并仍用 `comment`。
 4. **落单**：`create --input input.json --out-dir <evidence目录>` 先 dry-run 核对标题/payload/描述 → 用户已拍板才加 `--execute` → 回读 detail 存 `{code}_detail.json`。
 5. **回填与留档**：单号回填五处（报告失败条目缺陷锚点 / 附B 呈报-拍板台账 / 轮次块“缺陷单变化” / 失败报告卡 / 执行账本 `defect_code`）；写《缺陷创建记录》md 放 `提交开发/` 并追加 `提交开发/README.md` 索引行；证据 JSON 随单留档。
 
@@ -93,6 +93,7 @@ python -X utf8 "{paths.Agent本体}/tools/timeline_mark.py" end   --id "<册名>
 ### 修复交付验证与关闭/退回
 - 收到交付：按缺陷单“修复回归要求”跑关联用例＋影响面用例（调 `usecase-executor`）留证据；PASS→呈报“验证通过关闭（附验证说明+fixVersion）”，用户拍板→`close --code ... --fix-version-code ... --fix-version-name ... --content "..." --execute`；FAIL→呈报退回原因+证据，用户拍板→`return --code ... --content "..." --execute`；写后回读 status/closeTime 留档；关单后销账：报告余项清单、流水册/台账同步、回归用例纳入回归集。
 - 平台状态机（实测）：`WAIT_FIX → FIXING(startFix) → TESTING(deliveryValidated，需 fixVersionCode/Name) → CLOSED(validatedAccessClosed)`；`TESTING → WAIT_FIX(backToRepair)`；`REOPEN` 接口未实证，走平台界面重开后用 detail/query 回读。
+- **追加描述（验证结论/补充证据）**：`append-desc --code ISS... --file <append.html>`（默认 dry-run，用户拍板后 `--execute`）。只追加不覆盖原文：追加块必须**单独一行下划线分隔**（`<p>________________________________________</p>`）＋`追加时间：<执行追加时的系统当前时间 YYYY-MM-DD HH:MM:SS>`＋事项标题＋结构化正文，与上下文区分；回读校验原描述前缀保留、追加标记仅 1 次、其他字段不变。**已关闭缺陷不追加**（2026-12-25 用户定）。
 
 **回写出口=qc 七查（2026-11-18 立·自动接线）**：拍板回写动作链走完后，须过 `usecase-qc`（含 Q7 回写语义复核：抽 ≥5 条拍板回写 vs 拍板原文逐句比对——锚点落没落是 Q1，**落的对不对是 Q7**）才算本轮回写闭环；qc 红=回写返工，禁以 writeback_check 机检绿单独声明回写完成。
 

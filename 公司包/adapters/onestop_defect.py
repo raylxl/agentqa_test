@@ -15,13 +15,13 @@
   query --codes "ISS...,ISS..." [--out snapshot.json] [--diff prev.json] [--with-comments]
   create --input defect_input.json [--execute] [--out-dir evidence_dir]
   comment --code ISS... --content "..." [--execute]
-  append-desc --code ISS... --file append.html [--execute]   # 已停用：/qc/issue/edit 未实证，同根合并改用 comment
+  append-desc --code ISS... --file append.html [--execute]   # 追加验证结论/证据到描述（/qc/issue/edit，已实证；自动加下划线分隔行+追加时间）
   start-fix --code ISS... [--execute]
   deliver --code ISS... --fix-version-code VER... --fix-version-name "..." [--content "..."] [--execute]
   close --code ISS... --fix-version-code VER... --fix-version-name "..." --content "..." [--execute]
   return --code ISS... --content "..." [--reason ISSUE_NOFIXED] [--execute]
 
-写操作（comment/start-fix/deliver/close/return/create）默认 dry-run 只打印将发送的内容，
+写操作（append-desc/comment/start-fix/deliver/close/return/create）默认 dry-run 只打印将发送的内容，
 加 `--execute` 才真正调用平台接口；技能侧必须在用户拍板后才加 `--execute`。
 `reopen` 平台接口尚未实证，不猜接口：请走平台界面重开后再用 detail 回读。
 
@@ -773,7 +773,7 @@ def cmd_comment(args):
 def _editable_payload(d: dict, new_desc: str) -> dict:
     out = {}
     for k in ("code", "id", "testUserId", "developUserId", "handleUserId", "tags"):
-        if k in d:
+        if d.get(k) is not None:
             out[k] = d[k]
     for k in ("title", "requirementName", "applicationType", "findVersionName", "findVersionCode",
               "testUserName", "repetitionRate", "priority", "type", "findEnv", "fixVersionName",
@@ -785,8 +785,60 @@ def _editable_payload(d: dict, new_desc: str) -> dict:
     return out
 
 
+APPEND_SEP = "<p>________________________________________</p>"
+
+
+def render_append_block(content: str, at: str) -> str:
+    """追加描述块：空行+单独一行下划线分隔+追加时间+正文（调用方传系统当前时间）。"""
+    body = (content or "").strip()
+    if not body:
+        raise SystemExit("✗ append-desc --file 内容为空")
+    return f"\n\n{APPEND_SEP}\n<p><strong>追加时间</strong>：{at}</p>\n{body}\n"
+
+
 def cmd_append_desc(args):
-    raise SystemExit("✗ append-desc 已停用（/qc/issue/edit 未实证，2026-12-24 拍板）：同根合并请改用 comment")
+    content = Path(args.file).read_text(encoding="utf-8-sig")
+    body = content.strip()
+    if not body:
+        raise SystemExit("✗ append-desc --file 内容为空")
+    now = _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    block = render_append_block(body, now)
+    if not args.execute:
+        print(json.dumps({"status": "DRY_RUN", "action": "append-desc", "code": args.code,
+                          "append_time": now, "path": "/qc/issue/edit", "block": block},
+                         ensure_ascii=False, indent=1))
+        return 0
+    _ensure_enabled()
+    client = OneStopClient(cdp_port=args.port)
+    try:
+        d0 = client.detail(args.code)
+        desc0 = d0.get("description") or ""
+        if d0.get("status") == "CLOSED":
+            print(json.dumps({"status": "SKIPPED", "action": "append-desc", "reason": "issue_closed",
+                              "code": args.code, "descLen": len(desc0)}, ensure_ascii=False, indent=1))
+            return 0
+        if body in desc0:
+            print(json.dumps({"status": "SKIPPED", "action": "append-desc", "reason": "content_exists",
+                              "code": args.code, "descLen": len(desc0)}, ensure_ascii=False, indent=1))
+            return 0
+        payload = _editable_payload(d0, desc0 + block)
+        resp = client.post("/qc/issue/edit", payload, 30000)
+        time.sleep(1.0)
+        d1 = client.detail(args.code)
+        desc1 = d1.get("description") or ""
+        prefix_ok = desc1.startswith(desc0)
+        once_ok = desc1.count(block) == 1
+        changed = [k for k in ("title", "status", "statusDesc", "handleUserName", "fixVersionCode",
+                               "fixVersionName", "deliverTime", "closeTime") if d0.get(k) != d1.get(k)]
+        ok = prefix_ok and once_ok and not changed
+        print(json.dumps({"status": "EXECUTED" if ok else "VERIFY_FAILED", "action": "append-desc",
+                          "code": args.code, "append_time": now, "response": resp,
+                          "descLenBefore": len(desc0), "descLenAfter": len(desc1),
+                          "prefixPreserved": prefix_ok, "appendedOnce": once_ok,
+                          "changedFields": changed}, ensure_ascii=False, indent=1))
+        return 0 if ok else 1
+    finally:
+        client.close()
 
 
 def _transition(args, action: str, path: str, payload: dict, expect: str | None):
@@ -958,7 +1010,7 @@ def main(argv=None) -> int:
     p_cm.add_argument("--execute", action="store_true"); p_cm.add_argument("--port", type=int)
     p_cm.set_defaults(func=cmd_comment)
 
-    p_ad = sub.add_parser("append-desc", help="追加描述（默认 dry-run）")
+    p_ad = sub.add_parser("append-desc", help="追加描述（自动加下划线分隔行+追加时间，默认 dry-run）")
     p_ad.add_argument("--code", required=True); p_ad.add_argument("--file", required=True)
     p_ad.add_argument("--execute", action="store_true"); p_ad.add_argument("--port", type=int)
     p_ad.set_defaults(func=cmd_append_desc)
