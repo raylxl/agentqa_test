@@ -2,11 +2,12 @@
 """report_sync.py — 执行账本 → 测试报告自动汇总/校验脚本（交付物规范 v1.17 §20.2/§20.3/§20.10 落地工具）
 用法: python report_sync.py <账本.json> <报告.md> [轮次名] [--timeline <timeline.jsonl> | --timeline-id <册名>]
 自动生成/校验：1.2 四态数字、模块表、环比辅助（按账本 ts 日期分桶）；结构校验（三段式四关键节+轮次块12字段）。
-硬校验：①文件时间戳 ②收尾声明行 ④回写台账 ⑤批次行配对（细则§十五） ⑥失败用例专项报告存在性+逐条对账（交付物§20.10，2026-11-17 立）⑦质疑门节存在性（执行质疑标准 v1.3，2026-11-18 立：双账本节或降级声明，生效后新轮适用）。
-⑧PASS 即沉淀（分层执行模式·细则§十四，2026-11-09 拍板；2026-11-26 第三次违反后立机检）：账本每个终态 PASS 的 TC 须有 spec，或在报告「沉淀清单」的不沉淀表里逐条写明原因；生效后新轮适用。
+硬校验：①文件时间戳 ②收尾声明行 ④回写台账 ⑤批次行配对（细则§十五） ⑥失败用例专项报告存在性+逐条对账（交付物§20.10，2026-11-17 立；2026-12-25 扩至 FAIL+SUSPEND）⑦质疑门节存在性（执行质疑标准 v1.3，2026-11-18 立：双账本节或降级声明，生效后新轮适用）。
+⑧PASS 即沉淀（分层执行模式·细则§十四，2026-11-09 拍板；2026-12-08 00:00 后新轮生效；2026-12-25 续轮3 门禁补口 B-2）：账本每个终态 PASS 的 TC 须同时满足「有 spec 文件 ∧ pw_layered/ledger.jsonl 有该 TC 实跑记录且末次=通过」才算已沉淀（壳/薄壳按不沉淀计）；不沉淀的须在报告 A3「不沉淀」表逐条登记并带有权方豁免「豁免：<复核人>（有权方）＋日期（YYYY-MM-DD）＋原因（≥4字）」——复核人＝实际复核/拍板该批的人（谁复核谁授权），日期＝其拍板日期；模板句/缺日期/原因空白＝红，禁整批一句话豁免。
 复测行（细则§十七）：同 TC id 末次覆盖=终态对账不双计；retest 标记条目额外披露 PASS(复测)/挂起待复验数。
 每轮测试收尾必跑本脚本（usecase-executor §6.9 收尾工序）；数字不一致或结构缺节均禁止收尾。
 硬⑨ 时间线机检（2026-12-23 用户拍板·《计时与时间线规范》§十二.4 挂点）：给出 --timeline <时间线jsonl> 或 --timeline-id <册名> 时调 timeline_check.py <时间线> --ledger <本轮账本> --upto run，退出码非 0 即红（生效时刻 2026-12-23 13:30，此前历史轮豁免）。
+硬⑩ 非 PASS 用户复核对账（2026-12-25 用户拍板·《执行反馈闭环标准》§十六）：全部非 PASS 终态逐 TC 须有测试报告附A-1《本轮待复核清单》固定 10 列行（序号/TC编号/标题/P级/终态/复核状态/复核材料/建议分流/复核记录/说明），且清单复核状态与附B互证：待复核条不得已有有效拍板行、非待复核条须有有效拍板行（`复核人：…｜日期：YYYY-MM-DD｜结论：…`，结论为§16.5 枚举且与终态匹配）；缺行/表头不符/状态不一致=红（生效时刻 2026-12-25 14:30，历史轮豁免）。
 """
 import json, sys, io, re, os, datetime
 from collections import Counter
@@ -78,6 +79,19 @@ def _norm_row(x):
         v = str(x['verdict'])
         x['status'] = v.split('（')[0].split('(')[0].strip()
     return x
+
+
+def _review_state(x):
+    """复核/对账用状态归一（不改原值）：去掉括注、兼容中文别名，PASS(复测) 归 PASS。"""
+    s = str(x.get('status') or x.get('verdict') or '').strip()
+    s = re.split(r'[（(]', s)[0].strip().upper()
+    return {
+        '未执行': 'NOT_EXECUTED', 'NOT_EXECUTED': 'NOT_EXECUTED', 'NOTEXECUTED': 'NOT_EXECUTED',
+        '受阻': 'BLOCKED', '阻塞': 'BLOCKED', 'BLOCKED': 'BLOCKED',
+        '挂起': 'SUSPEND', '待复验': 'SUSPEND', 'SUSPEND': 'SUSPEND',
+        '观察': 'OBSERVE', '观察项': 'OBSERVE', 'OBSERVE': 'OBSERVE',
+        '通过': 'PASS', '失败': 'FAIL',
+    }.get(s, s)
 
 
 r = [_norm_row(x) for x in _load_ledger(ledger)]
@@ -323,6 +337,23 @@ def _runner_root():
 
 _RUNNER_ROOT = _runner_root()
 _runner_ledger = os.path.join(_RUNNER_ROOT, 'ledger.jsonl')
+
+
+def _agent_root():
+    """定位 Agent本体：脚本在 jt_chrome / 公司包/jt_exec 两种运行位都能找到。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = here
+    for _ in range(6):
+        for cand in (os.path.join(d, 'Agent本体'), os.path.join(d, 'agentqa_test', 'Agent本体')):
+            if os.path.isdir(cand):
+                return cand
+        nd = os.path.dirname(d)
+        if nd == d:
+            break
+        d = nd
+    return ''
+
+
 RULE_TS = '2026-11-16 12:00'   # 批次行纪律生效时刻（本节落地时点，北京时间）
 # 2026-12-17 修（质检 Q5·硬⑤软跳过）：原硬⑤只看 pw_layered/ledger.jsonl（回归器运行位），
 # 本机环境无该文件 → 永远打一行 ⚠ 软跳过、判定区仍报「批次行 ✓ 配对齐」——等于没验。
@@ -379,8 +410,11 @@ print('\n=== 失败用例报告校验（硬⑥ · 交付物§20.10）===')
 fr_ok = True
 RULE6_TS = '2026-11-17 20:00'   # 硬⑥生效时刻（本节落码时点，北京时间）
 _norm_max = (max_ts or '')[:16].replace('T', ' ')
-if not tot['FAIL']:
-    print('  ✓ 本轮无终态 FAIL——失败用例报告不适用（无失败条不出，§20.10 第2条）')
+_fr_need = {k: x for k, x in seen.items() if _review_state(x) in ('FAIL', 'SUSPEND')}
+_fr_fail_n = sum(1 for x in seen.values() if _review_state(x) == 'FAIL')
+_fr_susp_n = sum(1 for x in seen.values() if _review_state(x) == 'SUSPEND')
+if not _fr_need:
+    print('  ✓ 本轮无终态 FAIL/SUSPEND——失败用例报告不适用（无失败条不出，§20.10 第2条）')
 elif _norm_max < RULE6_TS:
     print(f'  ⚠ 生效前历史轮（账本最新落账 {_norm_max} < {RULE6_TS}；依据＝{_TS_SRC}）→ 豁免不追溯（历史不补录）')
 elif '_测试报告_' not in os.path.basename(report):
@@ -390,21 +424,21 @@ else:
     fr_path = report.replace('_测试报告_', '_失败用例报告_')
     if not os.path.exists(fr_path):
         fr_ok = False
-        print(f'  ✗ 缺失败用例报告：{os.path.basename(fr_path)}（本轮终态 FAIL {tot["FAIL"]} 条，§20.10 要求生成，禁收尾）')
+        print(f'  ✗ 缺失败用例报告：{os.path.basename(fr_path)}（本轮终态 FAIL {_fr_fail_n} 条/SUSPEND {_fr_susp_n} 条，§20.10 要求生成，禁收尾）')
     else:
         fr_md = io.open(fr_path, encoding='utf-8').read()
         _missing = []
-        for x in seen.values():
-            if x['status'] != 'FAIL':
+        for tid, x in seen.items():
+            if _review_state(x) not in ('FAIL', 'SUSPEND'):
                 continue
-            if not re.search(re.escape(str(x['id'])) + r'(?!\d)', fr_md):   # TC 编号完整词匹配，防前缀误中
-                _missing.append(str(x['id']))
+            if not re.search(re.escape(str(tid)) + r'(?!\d)', fr_md):   # TC 编号完整词匹配，防前缀误中
+                _missing.append(str(tid))
         if _missing:
             fr_ok = False
             shown = ', '.join(_missing[:5]) + ('…' if len(_missing) > 5 else '')
-            print(f'  ✗ 失败用例报告缺 {len(_missing)}/{tot["FAIL"]} 个终态 FAIL 条目卡片：{shown}')
+            print(f'  ✗ 失败用例报告缺 {len(_missing)}/{len(_fr_need)} 个终态 FAIL/SUSPEND 条目卡片：{shown}')
         else:
-            print(f'  ✓ {os.path.basename(fr_path)} 存在，账本终态 FAIL {tot["FAIL"]} 条逐条对上（§20.10）')
+            print(f'  ✓ {os.path.basename(fr_path)} 存在，账本终态 FAIL {_fr_fail_n} 条/SUSPEND {_fr_susp_n} 条逐条对上（§20.10）')
 
 # ===== 硬校验⑦：质疑门节存在性（执行质疑标准 v1.3 · executor §6.95，2026-11-18 用户拍板"要"）=====
 # 生效时刻后收尾的轮次：报告必须含「双账本/质疑门」结论节（execution-challenger 输出），
@@ -468,70 +502,192 @@ if _norm_max >= RULE7_TS and re.search(r'双账本|质疑门', md):
             gate_ok = False
             print('  ✗ ⑦v3 gate_quality 红——质疑门内容质量不达下限（详见上方 gate_quality 输出）')
 
-# ===== 硬⑧：PASS 即沉淀（分层执行模式 · 执行操作细则§十四，2026-11-09 用户拍板；2026-11-26 第三次违反后立机检）=====
-# 规则原文：「PASS 即沉淀……AI 跑通的新条目收尾时同步沉淀 spec」。此前只有技能文案、无机器检查——
-# 2026-11-11（仓内 B/C/D 轮）、2026-11-26（快运税务信息维护 45 条）均靠用户发现。本查：账本每个终态 PASS 的 TC，
-# 须满足其一：a) 脚本池有以它为 id 的 spec；b) 报告「沉淀清单」的不沉淀表里列了它并写了原因（禁入清单/人工步骤/不可稳定复现等）。
-# 生效时刻后收尾的轮次适用；生效前历史轮不追溯。找不到脚本池（非本机运行位）＝黄提示不拦。
-print('\n=== 沉淀校验（硬⑧ · 分层执行模式 PASS 即沉淀）===')
+# ===== 硬⑧：PASS 即沉淀（分层执行模式 · 执行操作细则§十四，2026-11-09 用户拍板；2026-12-08 00:00 起生效）=====
+# 账本每个终态 PASS 的 TC 须有以其 id 命名的 spec；无 spec 的须在报告 A3「不沉淀」表逐条登记，
+# 并带有权方豁免「豁免：<复核人>（有权方）＋日期（YYYY-MM-DD）＋原因（≥4字）」；复核人＝实际复核/拍板该批的人（谁复核谁授权），日期＝其拍板日期。
+# 2026-12-24 整改单 B：只写模板句、缺日期、原因空白或缺豁免＝红；禁整批一句话豁免。
+print('\n=== spec 沉淀校验（硬⑧ · PASS 即沉淀）===')
 dep_ok = True
-RULE8_TS = '2026-11-27 00:00'   # 硬⑧生效时刻（本节落码时点，北京时间）
+RULE8_TS = '2026-12-08 00:00'
+_EXEMPT_RE = re.compile(r'豁免\s*[:：]\s*([^（(：:；;，,\r\n]{2,30}?)\s*[（(]\s*有权方\s*[)）]')
+_EXEMPT_DATE_RE = re.compile(r'20\d{2}(?:[-/.]\d{1,2}[-/.]\d{1,2}|年\d{1,2}月\d{1,2}日)')
+_EXEMPT_NAME_BAD = ('待定', '待补', '待填', '待批', '待确认', '暂无', '未知', 'tbd', 'todo', 'xxx', 'n/a', '复核人', '有权方')
+_EXEMPT_REASON_TEMPLATE = ('待回归轮沉淀', '待下轮沉淀', '待后续轮沉淀', '待补沉淀', '非永久豁免')
+
+
+def _exempt_reviewer(reason):
+    """返回豁免署名里的复核人；未署名/占位词返回 None（谁复核谁授权，不固定单个署名）。"""
+    m = _EXEMPT_RE.search(reason or '')
+    if not m:
+        return None
+    name = m.group(1).strip()
+    if not (2 <= len(name) <= 30):
+        return None
+    low = name.lower()
+    if low in _EXEMPT_NAME_BAD or any(x in low for x in ('待定', '待补', '待填', 'tbd', 'todo')):
+        return None
+    return name
+
+
+def _is_exempt_nodel(reason):
+    """不沉淀合规判据：复核人（有权方）署名＋日期＋真实原因（≥4字；模板句无效）。"""
+    r = (reason or '').strip()
+    if not _exempt_reviewer(r):
+        return False
+    m = _EXEMPT_RE.search(r)
+    rest = r[m.end():]
+    dm = _EXEMPT_DATE_RE.search(rest)
+    if not dm:
+        return False
+    why = rest[dm.end():].strip(' ，,；;。:：＋+·-—')
+    if len(why) < 4:
+        return False
+    if why in _EXEMPT_REASON_TEMPLATE:
+        return False
+    return True
+
+
 if _norm_max < RULE8_TS:
     print(f'  ⚠ 生效前历史轮（账本最新落账 {_norm_max} < {RULE8_TS}；依据＝{_TS_SRC}）→ 豁免不追溯')
 else:
-    _spec_dir = os.path.join(_RUNNER_ROOT, 'specs')
+    _spec_dir = os.environ.get('REPORT_SYNC_SPECS_DIR') or os.path.join(_RUNNER_ROOT, 'specs')
     _api_dir = os.path.join(_RUNNER_ROOT, 'api_specs')
+    # 2026-12-25 续轮3 门禁补口 B-2：已沉淀 = spec 存在 ∧ 实跑台账该 TC 末次=通过；壳/薄壳按不沉淀计。
+    _rledger = os.environ.get('REPORT_SYNC_RUNNER_LEDGER') or _runner_ledger
+    _run_last = {}
+    if os.path.exists(_rledger):
+        try:
+            for _ln in io.open(_rledger, encoding='utf-8'):
+                _ln = _ln.strip()
+                if not _ln:
+                    continue
+                try:
+                    _o = json.loads(_ln)
+                except ValueError:
+                    continue
+                _t = _o.get('tc') or _o.get('id')
+                if isinstance(_t, str) and _t.startswith('TC-'):
+                    _run_last[_t] = _o.get('status')
+        except Exception as _e:
+            dep_ok = False
+            print(f'  ✗ 实跑台账读取失败：{_rledger}（{_e}）→ 全部按未沉淀计')
+    else:
+        dep_ok = False
+        print(f'  ✗ 未找到实跑台账 {_rledger}（硬⑧ B-2：须 spec ∧ 台账末次=通过）→ 全部按未沉淀计')
+    _spec_files = []
     _have = set()
+    _idx = {}
+    _idx_path = os.path.join(_spec_dir, '_spec_index.json')
     _scanned = False
     if os.path.isdir(_spec_dir):
         _scanned = True
+        _spec_files = sorted(os.listdir(_spec_dir))
+        if os.path.exists(_idx_path):
+            try:
+                _idx = json.load(io.open(_idx_path, encoding='utf-8')) or {}
+            except Exception as _e:
+                dep_ok = False
+                print(f'  ✗ specs/_spec_index.json 解析失败：{_e}')
+        # 优先按 spec 对象声明的 id 建索引（跨文件名风格）；失败时退回文件名含 TC 编号
         _probe = "const fs=require('fs');const d=process.argv[1];const out=[];for(const f of fs.readdirSync(d)){if(!/^spec_.*\\.js$/.test(f))continue;try{const s=require(require('path').join(d,f));if(s&&s.id)out.push(String(s.id))}catch(_){}}console.log(JSON.stringify(out))"
         try:
             import subprocess as _sp2
             _ro = _sp2.run(['node', '-e', _probe, _spec_dir], capture_output=True, timeout=120)
-            _have.update(json.loads(_ro.stdout.decode('utf-8', 'replace').strip() or '[]'))
+            _have.update(str(x) for x in json.loads(_ro.stdout.decode('utf-8', 'replace').strip() or '[]'))
         except Exception as _e:
-            print(f'  ⚠ 脚本池扫描失败（{_e.__class__.__name__}）→ 按未沉淀处理')
+            print(f'  ⚠ 脚本池对象扫描失败（{_e.__class__.__name__}）→ 使用文件名/索引兜底')
+        for _f in _spec_files:
+            if _f.endswith('.js'):
+                _have.update(re.findall(r'TC-[A-Za-z0-9][A-Za-z0-9_-]*', _f))
     if os.path.isdir(_api_dir):
         _scanned = True
         for _root, _dirs, _files in os.walk(_api_dir):
             for _f in _files:
-                if _f.endswith('.api.spec.js'):
-                    _m = re.match(r'^(TC-[A-Za-z0-9\-_]+?)(?:\.api\.spec)?\.api\.spec\.js$', _f)
-                    if _m:
-                        _have.add(_m.group(1))
-                    else:
-                        try:
-                            _txt = io.open(os.path.join(_root, _f), encoding='utf-8').read()
-                            _m2 = re.search(r"id\s*:\s*['\"](TC-[A-Za-z0-9\-_]+)['\"]", _txt)
-                            if _m2:
-                                _have.add(_m2.group(1))
-                        except Exception:
-                            pass
+                if not _f.endswith('.api.spec.js'):
+                    continue
+                _m = re.match(r'^(TC-[A-Za-z0-9\-_]+?)(?:\.api\.spec)?\.api\.spec\.js$', _f)
+                if _m:
+                    _have.add(_m.group(1))
+                else:
+                    try:
+                        _txt = io.open(os.path.join(_root, _f), encoding='utf-8').read()
+                        _m2 = re.search(r"id\s*:\s*['\"](TC-[A-Za-z0-9\-_]+)['\"]", _txt)
+                        if _m2:
+                            _have.add(_m2.group(1))
+                    except Exception:
+                        pass
     if not _scanned:
         print('  ⚠ 未找到脚本池（pw_layered/specs、api_specs）——非本机运行位，软跳过（人工核对沉淀清单）')
     else:
-        # 报告里的不沉淀表：交付物规范 A3 沉淀清单。行格式「| TC-X | 不沉淀 | 原因 |」，或含「不沉淀」的表格行里带 TC 编号
-        _nd_txt = '\n'.join(l for l in md.split('\n') if '不沉淀' in l and l.strip().startswith('|'))
-        _nd = {}
-        for _l in _nd_txt.split('\n'):
-            for _t in re.findall(r'TC-[A-Za-z0-9\-_]+', _l):
-                _cells = [c.strip() for c in _l.strip().strip('|').split('|')]
-                _why = next((c for c in _cells if c and not c.startswith('TC-') and c not in ('不沉淀', '---', ':---', '不沉淀（AI 通道）')), '')
-                _nd[_t] = _why
-        _passed = sorted(str(x['id']) for x in seen.values() if x['status'] == 'PASS')
-        _no_spec = [t for t in _passed if t not in _have]
-        _undoc = [t for t in _no_spec if not _nd.get(t)]
-        _doc_bad = [t for t in _no_spec if t in _nd and not _nd[t]]
-        if _doc_bad:
+        _nodel = {m.group(1): m.group(2).strip() for m in re.finditer(
+            r'(?m)^\|\s*(TC-[A-Za-z0-9][A-Za-z0-9_-]*)\s*\|\s*不沉淀[^|]*\|\s*(.*?)\s*\|\s*$', md)}
+        _done = {m.group(1): m.group(2).strip() for m in re.finditer(
+            r'(?m)^\|\s*(TC-[A-Za-z0-9][A-Za-z0-9_-]*)\s*\|\s*已沉淀[^|]*\|\s*(.*?)\s*\|\s*$', md)}
+        _pass_ids = sorted(i for i, x in seen.items() if x.get('status') == 'PASS' and str(i).startswith('TC-'))
+        _skipped = sorted(i for i, x in seen.items() if x.get('status') == 'PASS' and not str(i).startswith('TC-'))
+        if _skipped:
+            print(f'  ⚠ 跳过 {len(_skipped)} 条非标准编号的 PASS（不在硬⑧口径内）：'
+                  + '、'.join(_skipped[:5]) + ('…' if len(_skipped) > 5 else ''))
+        _missing, _noreason, _badpath, _noexempt = [], [], [], []
+        _shell = []
+        _covered = _declared = 0
+        for _tc in _pass_ids:
+            _hit = None
+            _missing_idx = None
+            if _tc in _idx:
+                _bn = os.path.basename(str(_idx[_tc]))
+                if _bn in _spec_files:
+                    _hit = _bn
+                else:
+                    _missing_idx = str(_idx[_tc])
+            if not _hit and _tc in _have:
+                _hit = _tc
+            if not _hit and f'spec_{_tc}.js' in _spec_files:
+                _hit = f'spec_{_tc}.js'
+            if not _hit:
+                _hit = next((f for f in _spec_files if _tc in f and f.endswith('.js')), None)
+            if not _hit and _tc in _done:
+                _p = re.search(r'[A-Za-z0-9_.\-/\\]+\.js', _done.get(_tc) or '')
+                if _p and os.path.basename(_p.group(0)) in _spec_files:
+                    _hit = os.path.basename(_p.group(0))
+            _run_ok = (_run_last.get(_tc) == '通过')
+            if _hit and _run_ok:
+                _covered += 1
+                continue
+            if _hit and not _run_ok:
+                _shell.append(_tc)
+            if _missing_idx:
+                _badpath.append(f'{_tc}→{_missing_idx}')
+            if _tc in _nodel:
+                if not (_nodel[_tc] or '').strip():
+                    _noreason.append(_tc)
+                elif _is_exempt_nodel(_nodel[_tc]):
+                    _declared += 1
+                else:
+                    _noexempt.append(_tc)
+                continue
+            _missing.append(_tc)
+        print(f'  终态 PASS {len(_pass_ids)} 条；spec 池 {_spec_dir}（{len(_spec_files)} 个文件）；实跑台账 {_rledger}；'
+              f'已沉淀 {_covered}（spec∧台账末次=通过） ／ 壳/薄壳未沉淀 {len(_shell)} ／ 豁免不沉淀 {_declared} ／ 缺豁免 {len(_noexempt)} ／ 缺证 {len(_missing)}')
+        if _shell:
+            print(f'  壳/薄壳未沉淀（spec 存在但台账无末次通过）{len(_shell)}：' + '、'.join(_shell[:20]) + ('…' if len(_shell) > 20 else ''))
+        if _badpath:
             dep_ok = False
-            print(f'  ✗ {len(_doc_bad)} 条列入了不沉淀表但没写原因：{", ".join(_doc_bad[:8])}')
-        if _undoc:
+            print(f'  ✗ 索引指向的 spec 不存在（{len(_badpath)}）：' + '、'.join(_badpath[:10]))
+        if _missing:
             dep_ok = False
-            shown = ', '.join(_undoc[:8]) + ('…' if len(_undoc) > 8 else '')
-            print(f'  ✗ {len(_undoc)}/{len(_passed)} 条 PASS 未沉淀、也不在不沉淀表：{shown}——禁收尾（细则§十四：PASS 即沉淀；不沉淀须在 A3 沉淀清单逐条写明原因）')
+            print(f'  ✗ {len(_missing)} 条 PASS 既无有效沉淀（spec∧实跑台账末次=通过，含无 spec 或壳/薄壳）又未在 A3「不沉淀」表登记：'
+                  + '、'.join(_missing[:20]) + ('…' if len(_missing) > 20 else ''))
+        if _noreason:
+            dep_ok = False
+            print(f'  ✗ {len(_noreason)} 条在「不沉淀」表但未写原因：' + '、'.join(_noreason[:20]))
+        if _noexempt:
+            dep_ok = False
+            print(f'  ✗ {len(_noexempt)} 条「不沉淀」登记缺有权方豁免（含壳/薄壳未实跑；模板句无效，须'
+                  f'「豁免：<复核人>（有权方）＋日期（YYYY-MM-DD）＋原因（≥4字）」（复核人＝实际复核/拍板人，谁复核谁授权）；2026-12-24 整改单B）：'
+                  + '、'.join(_noexempt[:20]) + ('…' if len(_noexempt) > 20 else ''))
         if dep_ok:
-            print(f'  ✓ PASS {len(_passed)} 条：已沉淀 {len(_passed) - len(_no_spec)} 条、不沉淀并写明原因 {len(_no_spec)} 条')
+            print(f'  ✓ 全部终态 PASS 已沉淀或带有权方豁免（豁免不沉淀 {_declared} 条）')
 
 # ===== 硬⑨：时间线机检（《计时与时间线规范》§十二.4 执行收尾挂点；2026-12-23 用户拍板）=====
 # 每轮收尾调 timeline_check.py <时间线> --ledger <本轮账本> --upto run，退出码非 0 即红（禁收尾）。
@@ -587,8 +743,10 @@ else:
     except Exception:
         pass
     if not _tc9:
-        for _c9 in (os.path.join(_here9, '..', '..', 'Agent本体', 'tools', 'timeline_check.py'),
-                    os.path.join(_here9, '..', 'Agent本体', 'tools', 'timeline_check.py')):
+        _ar9 = _agent_root()
+        for _c9 in ([os.path.join(_ar9, 'tools', 'timeline_check.py')] if _ar9 else []) + [
+                    os.path.join(_here9, '..', '..', 'Agent本体', 'tools', 'timeline_check.py'),
+                    os.path.join(_here9, '..', 'Agent本体', 'tools', 'timeline_check.py')]:
             if os.path.exists(_c9):
                 _tc9 = os.path.abspath(_c9); break
     if not _tc9:
@@ -605,14 +763,153 @@ else:
         else:
             print(f'  ✓ timeline_check 绿（exit 0）：{os.path.basename(_tl_path)} ↔ {os.path.basename(ledger)}（--upto run）')
 
+# ===== 硬⑩：非 PASS 用户复核对账（《执行反馈闭环标准》§十六；2026-12-25 用户拍板）=====
+# 全部非 PASS 终态（FAIL/SUSPEND/NOT_EXECUTED/BLOCKED/OBSERVE 等）逐 TC 须：
+#   a) 在测试报告附A-1《本轮待复核清单》有固定 10 列行（§16.7）；
+#   b) 清单复核状态与附B互证：`待复核`=不得已有有效拍板行；`已拍板/退回补证/已闭环`=须有有效拍板行
+#      （附B行含 复核人/日期/结论齐全，结论为§16.5枚举且与终态匹配，复核记录写 `附B#<TC>`）。
+# 缺行/表头不符/终态或状态或记录不一致/结论非法 = 红（禁收尾）。生效时刻 2026-12-25 14:30，历史轮豁免不追溯。
+print('\n=== 非 PASS 用户复核对账（硬⑩ · 闭环标准§十六；2026-12-25 立）===')
+review_ok = True
+RULE10_TS = '2026-12-25 06:30'   # 硬⑩生效时刻＝2026-12-25 14:30 北京时间（_norm_max 对 Z 结尾 UTC 行直接比字符串，故写 UTC 等值）
+_REVIEW_CONCLUSIONS = ('建缺陷', '改用例口径', '需求变更转答疑', '退回补证', '转补测', '确认待复验', '确认环境阻塞', '确认观察项', '不测风险接受')
+_REVIEW_ALLOWED = {
+    'FAIL': ('建缺陷', '改用例口径', '需求变更转答疑', '退回补证', '不测风险接受'),
+    'SUSPEND': ('确认待复验', '建缺陷', '改用例口径', '退回补证', '不测风险接受'),
+    'NOT_EXECUTED': ('转补测', '改用例口径', '需求变更转答疑', '退回补证', '不测风险接受'),
+    'BLOCKED': ('确认环境阻塞', '转补测', '改用例口径', '退回补证', '不测风险接受'),
+    'OBSERVE': ('确认观察项', '改用例口径', '退回补证', '转补测', '不测风险接受'),
+}
+_nonpass = {str(k): x for k, x in seen.items() if _review_state(x) != 'PASS'}
+if not _nonpass:
+    print('  ✓ 无非 PASS 终态——用户复核不适用')
+elif _norm_max < RULE10_TS:
+    print(f'  ⚠ 生效前历史轮（账本最新落账 {_norm_max} < {RULE10_TS}；依据＝{_TS_SRC}）→ 豁免不追溯（历史不补录）')
+else:
+    def _appendix(letter):
+        m = re.search(r'(?ms)^##\s*附' + letter + r'[^\n]*\n(.*?)(?=^##\s|\Z)', md)
+        return m.group(1) if m else ''
+    _sec_a, _sec_b = _appendix('A'), _appendix('B')
+    if not _sec_a.strip():
+        review_ok = False
+        print('  ✗ 缺「## 附A」当前余项清单节——非 PASS 待复核项无处挂账（§16.2）')
+    if not _sec_b.strip():
+        review_ok = False
+        print('  ✗ 缺「## 附B」呈报-拍板台账节——复核拍板无从对账（§16.4）')
+    _b_rows = [ln for ln in _sec_b.splitlines() if ln.strip().startswith('|')]
+
+    def _parse_review(vline, st):
+        m = re.search(r'复核人\s*[：:]\s*([^|｜\n]+?)\s*[｜|]\s*日期\s*[：:]\s*(\d{4}-\d{2}-\d{2})\s*[｜|]\s*结论\s*[：:]\s*([^\s|｜；;，,。（(]+)', vline)
+        if not m:
+            return None, '缺复核人/日期/结论固定格式'
+        _nm, _cc = m.group(1).strip(), m.group(3).strip()
+        if (not _nm) or _nm in ('待定', 'TBD', 'tbd', '-', '—', '待补充', 'xxx', 'XXX', '某某', '复核人'):
+            return None, f'复核人无效：{_nm}'
+        if _cc not in _REVIEW_CONCLUSIONS:
+            return None, f'结论不在枚举内：{_cc}'
+        if _cc not in _REVIEW_ALLOWED.get(st, _REVIEW_CONCLUSIONS):
+            return None, f'结论{_cc}不适用于终态{st}'
+        return _cc, ''
+
+    # ===== 附A-1 本轮待复核清单（固定10列，§16.7）=====
+    _LIST_EXPECT = ['序号', 'TC编号', '标题', 'P级', '终态', '复核状态', '复核材料', '建议分流', '复核记录', '说明']
+    _list_rows = {}
+    _ml = re.search(r'(?ms)^###\s*附A-1[^\n]*\n(.*?)(?=^###\s|^##\s|\Z)', md)
+    if not _ml:
+        review_ok = False
+        print('  ✗ 缺「### 附A-1、本轮待复核清单」固定清单（§16.7；每轮必更）')
+    else:
+        _lines = [ln for ln in _ml.group(1).splitlines() if ln.strip().startswith('|')]
+        _hdr = None
+        for _li, ln in enumerate(_lines):
+            _cells = [c.strip() for c in ln.strip().strip('|').split('|')]
+            if 'TC编号' in [c.replace(' ', '') for c in _cells]:
+                _hdr = (_li, _cells)
+                break
+        if not _hdr:
+            review_ok = False
+            print('  ✗ 附A-1 待复核清单缺表头（固定10列：序号|TC 编号|标题|P 级|终态|复核状态|复核材料|建议分流|复核记录|说明）')
+        else:
+            _hi, _hc = _hdr
+            if [c.replace(' ', '') for c in _hc] != _LIST_EXPECT:
+                review_ok = False
+                print('  ✗ 附A-1 表头不符固定10列：' + '|'.join(_hc))
+            for ln in _lines[_hi + 1:]:
+                _cells = [c.strip() for c in ln.strip().strip('|').split('|')]
+                if len(_cells) < len(_LIST_EXPECT):
+                    continue
+                _tc = _cells[1]
+                if re.match(r'^TC-[A-Za-z0-9][A-Za-z0-9_-]*$', _tc):
+                    _list_rows[_tc] = _cells
+
+    _pending, _reviewed, _reds = [], [], []
+    for tid, x in sorted(_nonpass.items()):
+        st = _review_state(x)
+        rows = [ln for ln in _b_rows if re.search(r'(?<![A-Za-z0-9_-])' + re.escape(tid) + r'(?![A-Za-z0-9_-])', ln)]
+        valid = None
+        row_errs = []
+        for ln in rows:
+            cc, err = _parse_review(ln, st)
+            if cc:
+                valid = cc
+                break
+            if re.search(r'待拍板|待呈报|待复核|待用户|待确认|待复验', ln):
+                continue
+            row_errs.append(err)
+        lc = _list_rows.get(tid)
+        if lc is None:
+            _reds.append(f'{tid}({st})：附A-1 待复核清单缺行（§16.7）')
+            continue
+        if lc[4].strip().upper() != st:
+            _reds.append(f'{tid}({st})：清单终态写{lc[4].strip()!r}与账本{st}不符')
+            continue
+        lstatus = lc[5].strip()
+        lrec = lc[8].strip()
+        if lstatus not in ('待复核', '已拍板', '退回补证', '已闭环'):
+            _reds.append(f'{tid}({st})：清单复核状态非法({lstatus!r})，须为 待复核/已拍板/退回补证/已闭环')
+            continue
+        if lstatus == '待复核':
+            if valid:
+                _reds.append(f'{tid}({st})：附B已有有效拍板行但清单仍写待复核（未同步）')
+            elif row_errs:
+                _reds.append(f'{tid}({st})：附B行{row_errs[0]}')
+            else:
+                _pending.append(tid)
+        else:
+            if not valid:
+                if row_errs:
+                    _reds.append(f'{tid}({st})：附B行{row_errs[0]}')
+                else:
+                    _reds.append(f'{tid}({st})：清单写{lstatus}但附B无有效拍板行（复核人/日期/结论）')
+                continue
+            if lstatus == '退回补证' and valid != '退回补证':
+                _reds.append(f'{tid}({st})：清单写退回补证但附B结论为{valid}')
+                continue
+            if valid == '退回补证' and lstatus != '退回补证':
+                _reds.append(f'{tid}({st})：附B结论为退回补证但清单状态为{lstatus}')
+                continue
+            if not re.search(r'附B#\s*' + re.escape(tid) + r'(?![A-Za-z0-9_-])', lrec):
+                _reds.append(f'{tid}({st})：清单复核记录须写附B#{tid}，实为{lrec!r}')
+                continue
+            _reviewed.append(tid)
+    if _reds:
+        review_ok = False
+        print(f'  ✗ 非 PASS 复核对账红 {len(_reds)}/{len(_nonpass)} 条（附A-1待复核 {len(_pending)} 条／附B已拍板 {len(_reviewed)} 条）')
+        for _rr in _reds[:10]:
+            print('    - ' + _rr)
+        if len(_reds) > 10:
+            print(f'    …另 {len(_reds) - 10} 条')
+    else:
+        print(f'  ✓ 非 PASS {len(_nonpass)} 条全部可对账：附A-1待复核 {len(_pending)} 条／附B已拍板 {len(_reviewed)} 条（§十六）')
+
 print(f'''
 === 判定 ===
-数字 {"✓ 一致" if ok_all else "✗ 不一致，禁收尾"} ／ 结构 {"✓ 合规" if struct_ok else "✗ 缺节/缺字段，禁收尾"} ／ 收尾状态 {"✓ 已同步" if close_ok else "✗ 报告落后，禁开新轮"} ／ 回写台账 {"✓ 清零" if not wb_pending_n else "✗ 残留，禁收尾"} ／ 批次行 {"✓ 配对齐" if batch_ok else "✗ 漏配对/漏记，禁收尾"} ／ 失败报告 {"✓ 对上/不适用" if fr_ok else "✗ 缺失/缺卡片，禁收尾"} ／ 质疑门 {"✓ 在案/豁免" if gate_ok else "✗ 缺结论节，禁收尾"} ／ 沉淀 {"✓ 齐/豁免" if dep_ok else "✗ PASS 未沉淀，禁收尾"} ／ 时间线 {"✓ 通过/豁免" if tl_ok else "✗ 未过/缺段，禁收尾"}
+数字 {"✓ 一致" if ok_all else "✗ 不一致，禁收尾"} ／ 结构 {"✓ 合规" if struct_ok else "✗ 缺节/缺字段，禁收尾"} ／ 收尾状态 {"✓ 已同步" if close_ok else "✗ 报告落后，禁开新轮"} ／ 回写台账 {"✓ 清零" if not wb_pending_n else "✗ 残留，禁收尾"} ／ 批次行 {"✓ 配对齐" if batch_ok else "✗ 漏配对/漏记，禁收尾"} ／ 失败报告 {"✓ 对上/不适用" if fr_ok else "✗ 缺失/缺卡片，禁收尾"} ／ 质疑门 {"✓ 在案/豁免" if gate_ok else "✗ 缺结论节，禁收尾"} ／ 沉淀 {"✓ 齐/豁免" if dep_ok else "✗ PASS 未沉淀，禁收尾"} ／ 时间线 {"✓ 通过/豁免" if tl_ok else "✗ 未过/缺段，禁收尾"} ／ 非PASS复核 {"✓ 对账/豁免" if review_ok else "✗ 缺挂账/缺复核人，禁收尾"}
 
 === 收尾三件事检查（usecase-executor §6.9；开工第 0 步=先跑本脚本验上轮）===
 1. 账本落定 ✓（{N} 条）
-2. 报告三段式更新 → 1.1~1.4 总进度（每轮必更）＋新增轮次块 12 字段（只增）＋头部「最后收尾」声明行＋附A 余项清单（每轮必更）＋失败用例专项报告（有 FAIL 时，§20.10）＋质疑门/双账本结论节（生效后新轮，硬⑦）＋A3 沉淀清单（不沉淀的逐条写原因，硬⑧）→ 更新后重跑本脚本须全绿
+2. 报告三段式更新 → 1.1~1.4 总进度（每轮必更）＋新增轮次块 12 字段（只增）＋头部「最后收尾」声明行＋附A-1《本轮待复核清单》（固定10列逐TC，§16.7）＋附A 余项清单（每轮必更）＋失败用例专项报告（有 FAIL/SUSPEND 时，§20.10；硬⑥）＋非 PASS 复核清单与附B互证（硬⑩）＋质疑门/双账本结论节（生效后新轮，硬⑦）＋A3 沉淀清单（不沉淀的逐条写明原因并带有权方豁免，硬⑧）→ 更新后重跑本脚本须全绿
 3. memory 更新（关键拍板/新教训）
 ''')
-if not (ok_all and struct_ok and close_ok and batch_ok and fr_ok and gate_ok and dep_ok and tl_ok): sys.exit(1)
+if not (ok_all and struct_ok and close_ok and batch_ok and fr_ok and gate_ok and dep_ok and tl_ok and review_ok): sys.exit(1)
 if wb_pending_n: sys.exit(1)
