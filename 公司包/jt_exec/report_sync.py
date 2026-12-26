@@ -7,7 +7,7 @@
 复测行（细则§十七）：同 TC id 末次覆盖=终态对账不双计；retest 标记条目额外披露 PASS(复测)/挂起待复验数。
 每轮测试收尾必跑本脚本（usecase-executor §6.9 收尾工序）；数字不一致或结构缺节均禁止收尾。
 硬⑨ 时间线机检（2026-12-23 用户拍板·《计时与时间线规范》§十二.4 挂点）：给出 --timeline <时间线jsonl> 或 --timeline-id <册名> 时调 timeline_check.py <时间线> --ledger <本轮账本> --upto run，退出码非 0 即红（生效时刻 2026-12-23 13:30，此前历史轮豁免）。
-硬⑩ 非 PASS 用户复核对账（2026-12-25 用户拍板·《执行反馈闭环标准》§十六；v1.13 便利化扩校）：全部非 PASS 终态逐 TC 须有测试报告附A-1《本轮待复核清单》固定 10 列行（序号/TC编号/标题/P级/终态/复核状态/复核材料/建议分流/复核记录/说明），且清单复核状态与附B互证：待复核条不得已有有效拍板行、非待复核条须有有效拍板行（`复核人：…｜日期：YYYY-MM-DD｜结论：…`，结论为§16.5 枚举且与终态匹配）；**`建议分流` 必填＝枚举同词或 `待判`（待判须说明列写原因）、`复核材料` 指针前缀必对（FAIL/SUSPEND＝`失败用例报告#`，其余＝`A2-复核卡#`）**；缺行/表头不符/状态不一致=红（生效时刻 2026-12-25 14:30，历史轮豁免）。
+硬⑩ 非 PASS 用户复核对账（2026-12-25 用户拍板·《执行反馈闭环标准》§十六；v1.13 便利化扩校；v1.14 用例全量数据扩校；v1.15 顺序扩校）：全部非 PASS 终态逐 TC 须有测试报告附A-1《本轮待复核清单》固定 10 列行（序号/TC编号/标题/P级/终态/复核状态/复核材料/建议分流/复核记录/说明），且清单复核状态与附B互证：待复核条不得已有有效拍板行、非待复核条须有有效拍板行（`复核人：…｜日期：YYYY-MM-DD｜结论：…`，结论为§16.5 枚举且与终态匹配）；**`建议分流` 必填＝枚举同词或 `待判`（待判须说明列写原因）、`复核材料` 指针前缀必对（FAIL/SUSPEND＝`失败用例报告#`，其余＝`A2-复核卡#`）**；**v1.14/v1.15（2026-12-26 用户拍板「复核的数据中需要加上用例的所有数据」＋「先展示用例数据，再展示当前用例状态」）：非 FAIL/SUSPEND 的 A2-复核卡须含「用例全量数据」块（逐字取自用例册正本：前置条件/操作步骤/预期结果/判断依据/测试方法）且顺序须在「复核状态」之前（用例数据置顶→当前状态）；FAIL/SUSPEND 由硬⑥同口径校验失败卡（用例数据须在「缺陷归类」之前）**；缺行/表头不符/状态不一致=红（生效时刻 2026-12-25 14:30，历史轮豁免）。
 """
 import json, sys, io, re, os, datetime
 from collections import Counter
@@ -403,6 +403,25 @@ else:
         print(f'  ✓ {len(starts)} 对批次行全配对（endKind normal {len(ends)-_n_other}/其他 {_n_other}）；'
               f'生效前历史轮组 {sum(1 for d in item_dt.values() if d < RULE_TS)}（无批次行=合规，报告标"未计时"）')
 
+# ===== 用例全量数据块校验（闭环§16.8；2026-12-26 用户拍板「复核的数据中需要加上用例的所有数据」）=====
+_FC_KEYS = ('用例全量数据', '前置条件', '操作步骤', '预期结果', '判断依据', '测试方法')
+
+
+def _fullcase_missing(text, anchor_pat, later_key=None):
+    """卡片锚点定位到下一标题之间的块内，须含「用例全量数据」＋五字段，且先于 later_key（当前状态字段）；返回缺失说明（空=齐全）。"""
+    m = re.search(anchor_pat, text)
+    if not m:
+        return '缺卡片锚点'
+    nxt = re.search(r'(?m)^#{1,6}\s', text[m.end():])
+    blk = text[m.start():m.end() + nxt.start()] if nxt else text[m.start():]
+    lack = [k for k in _FC_KEYS if k not in blk]
+    if lack:
+        return '缺 ' + '/'.join(lack)
+    if later_key and later_key in blk and blk.find('用例全量数据') > blk.find(later_key):
+        return '顺序错（用例全量数据须在「%s」前）' % later_key
+    return ''
+
+
 # ===== 硬校验⑥：失败用例专项报告（交付物 §20.10，2026-11-17 立）=====
 # 生效时刻后收尾的轮次且账本含终态 FAIL → 失败用例报告必须存在（报告路径中缀替换派生），
 # 且账本每个终态 FAIL 的 TC 编号须在报告中有对应卡片；无 FAIL／生效前历史轮＝豁免（历史不补录）。
@@ -428,17 +447,25 @@ else:
     else:
         fr_md = io.open(fr_path, encoding='utf-8').read()
         _missing = []
+        _fc_bad = []
         for tid, x in seen.items():
             if _review_state(x) not in ('FAIL', 'SUSPEND'):
                 continue
             if not re.search(re.escape(str(tid)) + r'(?!\d)', fr_md):   # TC 编号完整词匹配，防前缀误中
                 _missing.append(str(tid))
+                continue
+            _lack = _fullcase_missing(fr_md, r'(?m)^#{2,6}\s[^\n]*' + re.escape(str(tid)) + r'(?![A-Za-z0-9_-])', '缺陷归类')
+            if _lack:
+                _fc_bad.append(f'{tid}（{_lack}）')
         if _missing:
             fr_ok = False
             shown = ', '.join(_missing[:5]) + ('…' if len(_missing) > 5 else '')
             print(f'  ✗ 失败用例报告缺 {len(_missing)}/{len(_fr_need)} 个终态 FAIL/SUSPEND 条目卡片：{shown}')
+        elif _fc_bad:
+            fr_ok = False
+            print(f'  ✗ 失败用例报告 {len(_fc_bad)}/{len(_fr_need)} 张失败卡缺「用例全量数据」块（闭环§16.8·v1.14）：' + '；'.join(_fc_bad[:5]) + ('…' if len(_fc_bad) > 5 else ''))
         else:
-            print(f'  ✓ {os.path.basename(fr_path)} 存在，账本终态 FAIL {_fr_fail_n} 条/SUSPEND {_fr_susp_n} 条逐条对上（§20.10）')
+            print(f'  ✓ {os.path.basename(fr_path)} 存在，账本终态 FAIL {_fr_fail_n} 条/SUSPEND {_fr_susp_n} 条逐条对上，失败卡「用例全量数据」置顶且五字段齐全（§20.10·§16.8 v1.15）')
 
 # ===== 硬校验⑦：质疑门节存在性（执行质疑标准 v1.3 · executor §6.95，2026-11-18 用户拍板"要"）=====
 # 生效时刻后收尾的轮次：报告必须含「双账本/质疑门」结论节（execution-challenger 输出），
@@ -874,6 +901,9 @@ else:
         else:
             if 'A2-复核卡#' not in _mat:
                 _reds.append(f'{tid}({st})：附A-1 复核材料须指向 测试报告 A2-复核卡#<TC>，实为 {_mat!r}')
+            _lack10 = _fullcase_missing(md, r'(?m)^#{2,6}\s[^\n]*A2-复核卡#' + re.escape(tid) + r'(?![A-Za-z0-9_-])', '复核状态')
+            if _lack10:
+                _reds.append(f'{tid}({st})：A2-复核卡#<TC> 的「用例全量数据」块不达标（{_lack10}；闭环§16.8·v1.14）')
         if lc[4].strip().upper() != st:
             _reds.append(f'{tid}({st})：清单终态写{lc[4].strip()!r}与账本{st}不符')
             continue
@@ -914,7 +944,7 @@ else:
         if len(_reds) > 10:
             print(f'    …另 {len(_reds) - 10} 条')
     else:
-        print(f'  ✓ 非 PASS {len(_nonpass)} 条全部可对账：附A-1待复核 {len(_pending)} 条／附B已拍板 {len(_reviewed)} 条／建议分流与复核材料指针 ✓（§十六·v1.13）')
+        print(f'  ✓ 非 PASS {len(_nonpass)} 条全部可对账：附A-1待复核 {len(_pending)} 条／附B已拍板 {len(_reviewed)} 条／建议分流与复核材料指针 ✓／A2-复核卡用例全量数据置顶＋五字段齐全 ✓（§十六·v1.15）')
 
 print(f'''
 === 判定 ===
@@ -922,7 +952,7 @@ print(f'''
 
 === 收尾三件事检查（usecase-executor §6.9；开工第 0 步=先跑本脚本验上轮）===
 1. 账本落定 ✓（{N} 条）
-2. 报告三段式更新 → 1.1~1.4 总进度（每轮必更）＋新增轮次块 12 字段（只增）＋头部「最后收尾」声明行＋附A-1《本轮待复核清单》（固定10列逐TC，§16.7；建议分流必填＝枚举或待判＋说明原因、复核材料指针必对）＋附A 余项清单（每轮必更）＋失败用例专项报告（有 FAIL/SUSPEND 时，§20.10；硬⑥）＋非 PASS 复核清单与附B互证（硬⑩）＋质疑门/双账本结论节（生效后新轮，硬⑦）＋A3 沉淀清单（不沉淀的逐条写明原因并带有权方豁免，硬⑧）→ 更新后重跑本脚本须全绿
+2. 报告三段式更新 → 1.1~1.4 总进度（每轮必更）＋新增轮次块 12 字段（只增）＋头部「最后收尾」声明行＋附A-1《本轮待复核清单》（固定10列逐TC，§16.7；建议分流必填＝枚举或待判＋说明原因、复核材料指针必对）＋附A 余项清单（每轮必更）＋失败用例专项报告（有 FAIL/SUSPEND 时，§20.10；硬⑥）＋非 PASS 复核清单与附B互证（硬⑩）＋复核卡「用例全量数据」块（硬⑥/硬⑩·v1.14）＋质疑门/双账本结论节（生效后新轮，硬⑦）＋A3 沉淀清单（不沉淀的逐条写明原因并带有权方豁免，硬⑧）→ 更新后重跑本脚本须全绿
 3. memory 更新（关键拍板/新教训）
 ''')
 if not (ok_all and struct_ok and close_ok and batch_ok and fr_ok and gate_ok and dep_ok and tl_ok and review_ok): sys.exit(1)
