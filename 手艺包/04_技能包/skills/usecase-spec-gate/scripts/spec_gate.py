@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """spec_gate.py — 规格保真门·组包+机检 lint（usecase-spec-gate 配套）
 输入：机器规格 json + 用例册 MD（#### TC- 块；竖排五行为规范形态、横排五列兼容——2026-12-07 起两种都认）
-输出：分路复核包 jsonl（含 lint 命中清单）+ 终端汇总
+输出：分路复核包 jsonl（含 lint 命中清单）+ 终端汇总 + specgate_lint_summary.json
 七检（L1~L7，溯源=某册 R2 五根因 E1~E5）：
 L1 预期金额核对（exp"金额=N" vs expects）/ L2 多报价计数 / L3 多订单计数 /
 L4 最低最高落位 / L5 编码-名称错配 / L6 同码劫持嫌疑 / L7 段值存在性
+退出码：0=机检零命中（可继续子代理/开批）；1=有 lint 命中（红清单未清零，禁开批）。
 用法：python spec_gate.py --specs X.json --md 册.md --out DIR [--group tab|prefix|flat]
 """
 import sys, io, os, re, json, argparse, collections
@@ -112,10 +113,14 @@ def lint(tc, md, spec):
 
 pkt = collections.defaultdict(list)
 n_hit = collections.Counter()
+n_spec = 0
+n_skip = 0
 for spec in json.load(io.open(A.specs, encoding='utf-8')):
+    n_spec += 1
     tc = spec.get('tc') or spec.get('TC')
     md = cases.get(tc, {})
     hits = [] if spec.get('skip_reason') else lint(tc, md, spec)
+    if spec.get('skip_reason'): n_skip += 1
     for h in hits: n_hit[h.split(' ')[0]] += 1
     grp = (spec.get('tab') if A.group == 'tab' and spec.get('tab') else (tc.split('-')[1] if A.group == 'prefix' and '-' in tc else 'all'))
     pkt[grp].append({'tc': tc, 'title': spec.get('title', ''), 'pre': md.get('pre', '')[:1200], 'step': md.get('step', '')[:600],
@@ -126,6 +131,16 @@ for k, rows in sorted(pkt.items()):
     with io.open(os.path.join(A.out, f'specgate_{k}.jsonl'), 'w', encoding='utf-8') as f:
         for r in rows: f.write(json.dumps(r, ensure_ascii=False) + '\n')
     stat[k] = {'n': len(rows), 'lint命中': sum(1 for r in rows if r['lint'])}
+hit_specs = sum(1 for rows in pkt.values() for r in rows if r['lint'])
+summary = {'specs': n_spec, 'skipped': n_skip, 'lint_hit_specs': hit_specs,
+           'lint_hits_by_rule': dict(n_hit), 'groups': stat,
+           'result': 'RED' if hit_specs else 'GREEN'}
+with io.open(os.path.join(A.out, 'specgate_lint_summary.json'), 'w', encoding='utf-8') as _sf:
+    json.dump(summary, _sf, ensure_ascii=False, indent=2)
 print('保真门组包+机检完成:', json.dumps(stat, ensure_ascii=False))
 print('lint 命中分布:', dict(n_hit) or '零命中')
+if hit_specs:
+    print(f'机检红：{hit_specs}/{n_spec} 条规格有 lint 命中（summary 已落 {A.out}）→ exit 1，红清单清零前禁开批')
+    sys.exit(1)
+print(f'机检绿：{n_spec} 条规格零命中（跳过 {n_skip} 条带 skip_reason）→ exit 0')
 print('下一步：分路派独立子代理六保真维度深查（见 SKILL.md 模板）——机检绿≠保真')

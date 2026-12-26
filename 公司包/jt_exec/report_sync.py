@@ -8,6 +8,8 @@
 每轮测试收尾必跑本脚本（usecase-executor §6.9 收尾工序）；数字不一致或结构缺节均禁止收尾。
 硬⑨ 时间线机检（2026-12-23 用户拍板·《计时与时间线规范》§十二.4 挂点）：给出 --timeline <时间线jsonl> 或 --timeline-id <册名> 时调 timeline_check.py <时间线> --ledger <本轮账本> --upto run，退出码非 0 即红（生效时刻 2026-12-23 13:30，此前历史轮豁免）。
 硬⑩ 非 PASS 用户复核对账（2026-12-25 用户拍板·《执行反馈闭环标准》§十六；v1.13 便利化扩校；v1.14 用例全量数据扩校；v1.15 顺序扩校）：全部非 PASS 终态逐 TC 须有测试报告附A-1《本轮待复核清单》固定 10 列行（序号/TC编号/标题/P级/终态/复核状态/复核材料/建议分流/复核记录/说明），且清单复核状态与附B互证：待复核条不得已有有效拍板行、非待复核条须有有效拍板行（`复核人：…｜日期：YYYY-MM-DD｜结论：…`，结论为§16.5 枚举且与终态匹配）；**`建议分流` 必填＝枚举同词或 `待判`（待判须说明列写原因）、`复核材料` 指针前缀必对（FAIL/SUSPEND＝`失败用例报告#`，其余＝`A2-复核卡#`）**；**v1.14/v1.15（2026-12-26 用户拍板「复核的数据中需要加上用例的所有数据」＋「先展示用例数据，再展示当前用例状态」）：非 FAIL/SUSPEND 的 A2-复核卡须含「用例全量数据」块（逐字取自用例册正本：前置条件/操作步骤/预期结果/判断依据/测试方法）且顺序须在「复核状态」之前（用例数据置顶→当前状态）；FAIL/SUSPEND 由硬⑥同口径校验失败卡（用例数据须在「缺陷归类」之前）**；缺行/表头不符/状态不一致=红（生效时刻 2026-12-25 14:30，历史轮豁免）。
+硬⑦v4 质疑门计时留痕（机检加固·2026-12-27 00:00 生效）：生效后收尾且非「质疑门降级」轮，时间线须带合法 exreview begin/end（actor=usecase-execution-challenger、时长>0、artifact 非空且 end 不早于账本最新落账）；缺失=红。
+硬⑪ 独立质检放行指针（机检加固·2026-12-27 00:00 生效）：报告宣称放行/质检绿/复检放行时，附C 须有 `**独立质检结论**：放行｜报告：`<质检报告>.md`｜红 0／黄 N／绿 N｜日期 YYYY-MM-DD` 机检行、报告文件存在且含阳性放行、时间线有合法 qc 段；缺失/红>0/不放行=红。未宣称放行不适用。
 """
 import json, sys, io, re, os, datetime
 from collections import Counter
@@ -38,6 +40,7 @@ if len(sys.argv) < 3:
 ledger = sys.argv[1]
 report = sys.argv[2]
 round_name = sys.argv[3] if len(sys.argv) > 3 else '本轮'
+HARDEN_TS = '2026-12-27 00:00'   # 机检加固（硬⑦v4/硬⑪/gate_quality Q4）生效时刻（北京时间；UTC 行按保守口径）
 
 
 def _load_ledger(p):
@@ -524,7 +527,10 @@ if _norm_max >= RULE7_TS and re.search(r'双账本|质疑门', md):
     import subprocess as _sp
     _gq = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate_quality.py')
     if os.path.exists(_gq):
-        _rc = _sp.run([sys.executable, _gq, ledger, report]).returncode
+        _gq_cmd = [sys.executable, _gq, ledger, report]
+        if _norm_max >= HARDEN_TS:
+            _gq_cmd.append('--q4')
+        _rc = _sp.run(_gq_cmd).returncode
         if _rc != 0:
             gate_ok = False
             print('  ✗ ⑦v3 gate_quality 红——质疑门内容质量不达下限（详见上方 gate_quality 输出）')
@@ -946,14 +952,181 @@ else:
     else:
         print(f'  ✓ 非 PASS {len(_nonpass)} 条全部可对账：附A-1待复核 {len(_pending)} 条／附B已拍板 {len(_reviewed)} 条／建议分流与复核材料指针 ✓／A2-复核卡用例全量数据置顶＋五字段齐全 ✓（§十六·v1.15）')
 
+# ===== 硬⑦v4：质疑门计时留痕校验（机检加固·2026-12-27 生效）=====
+# 生效后收尾、非「质疑门降级」的轮次：时间线须有合法 exreview begin/end（actor=usecase-execution-challenger、
+# 时长>0、artifact 非空，且 end 时刻不早于账本最新落账——旧轮 exreview 段不可复用）。
+print('\n=== 质疑门计时留痕校验（硬⑦v4 · 生效 2026-12-27）===')
+gate_tl_ok = True
+
+
+def _bj16(s):
+    s = str(s or '').strip()
+    if not s:
+        return ''
+    m = re.match(r'^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})', s)
+    if not m:
+        return ''
+    base = m.group(1) + ' ' + m.group(2)
+    if s.endswith('Z'):
+        try:
+            _d = datetime.datetime.strptime(base, '%Y-%m-%d %H:%M') + datetime.timedelta(hours=8)
+            return _d.strftime('%Y-%m-%d %H:%M')
+        except Exception:
+            return base
+    return base
+
+
+def _tl_read_rows(path):
+    rows = []
+    try:
+        for _ln in io.open(path, encoding='utf-8'):
+            _ln = _ln.strip()
+            if not _ln:
+                continue
+            try:
+                rows.append(json.loads(_ln))
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return rows
+
+
+def _tl_phase_pairs(rows, phase):
+    """返回 (phase) 的合法 end 行列表：成对 start/end、actor 命中、时长>0、artifact 非空。"""
+    open_map = {}
+    good = []
+    actor_need = {'exreview': 'usecase-execution-challenger', 'qc': 'usecase-qc'}.get(phase, '')
+    for r in rows:
+        if str(r.get('phase') or '') != phase:
+            continue
+        ev = str(r.get('event') or '')
+        rd = str(r.get('round') or '')
+        if ev.endswith('_start'):
+            open_map.setdefault(rd, []).append(r)
+        elif ev.endswith('_end'):
+            if open_map.get(rd):
+                open_map[rd].pop()
+                dur = r.get('net_ms') or r.get('elapsed_ms') or r.get('active_ms') or 0
+                act = str(r.get('actor') or '')
+                art = str(r.get('artifact') or '').strip()
+                if dur and dur > 0 and actor_need in act and art:
+                    good.append(r)
+    return good
+
+
+_ledger_bj16 = _bj16(max_ts or '')
+if _norm_max < HARDEN_TS:
+    print(f'  ⚠ 生效前历史轮（账本最新落账 {_norm_max} < {HARDEN_TS}；依据＝{_TS_SRC}）→ 豁免不追溯')
+elif re.search(r'质疑门降级', md) and not re.search(r'(?m)^#{2,3} [^\n]*双账本', md):
+    print('  ✓ 本轮为「质疑门降级」轮（同块附抽验）→ exreview 计时留痕不适用')
+elif not _tl_path or not os.path.exists(_tl_path):
+    gate_tl_ok = False
+    print('  ✗ 生效后新轮须带 --timeline / --timeline-id 以核 exreview 计时留痕（缺失=禁收尾）')
+else:
+    _tl_rows = _tl_read_rows(_tl_path)
+    _valid_ex = _tl_phase_pairs(_tl_rows, 'exreview')
+    _late_ex = [r for r in _valid_ex if _bj16(r.get('ts')) and _ledger_bj16 and _bj16(r.get('ts')) >= _ledger_bj16]
+    if _late_ex:
+        print(f'  ✓ exreview 计时留痕在案：{len(_valid_ex)} 段合法（其中 {len(_late_ex)} 段不早于账本最新落账 {_ledger_bj16}）')
+    elif _valid_ex:
+        gate_tl_ok = False
+        print(f'  ✗ exreview 合法段 {len(_valid_ex)} 条但均早于账本最新落账 {_ledger_bj16}——本轮判定缺 exreview 计时（旧轮段不可复用）')
+    else:
+        gate_tl_ok = False
+        print('  ✗ 时间线缺合法 exreview begin/end（actor=usecase-execution-challenger、时长>0、artifact 非空）——判定质疑门无计时留痕')
+
+# ===== 硬⑪：独立质检放行指针（机检加固·2026-12-27 生效）=====
+# 报告宣称放行/质检绿/复检放行时：附C 须有固定机检行 `**独立质检结论**：放行｜报告：`xxx_质检报告_vN.md`｜红 0／黄 N／绿 N｜日期 YYYY-MM-DD`，
+# 指向的质检报告存在且含阳性放行表述，时间线有合法 qc 段（actor=usecase-qc）。未宣称放行不适用（执行收尾阶段不受影响）。
+print('\n=== 独立质检放行指针校验（硬⑪ · 生效 2026-12-27）===')
+qc_ptr_ok = True
+
+
+def _qc_release_claim(text):
+    pats = [r'交付放行', r'复检放行', r'独立质检结论\s*[：:]\s*放行', r'质检结论\s*[：:]\s*放行',
+            r'放行判定\s*[：:=]\s*放行', r'已放行', r'允许交付', r'质检绿(?!\s*[=＝])']
+    for p in pats:
+        for mm in re.finditer(p, text):
+            pre = text[max(0, mm.start() - 16):mm.start()]
+            if re.search(r'(?:不|未|无|禁|非|待|尚|宣称|不可|免)[^。；\n]{0,12}$', pre):
+                continue
+            if re.search(r'[=＝＋+]\s*$', pre):
+                continue
+            return True
+    return False
+
+
+if _norm_max < HARDEN_TS:
+    print(f'  ⚠ 生效前历史轮（账本最新落账 {_norm_max} < {HARDEN_TS}；依据＝{_TS_SRC}）→ 豁免不追溯')
+elif not _qc_release_claim(md):
+    print('  ✓ 本轮未宣称「放行/质检绿」→ 放行指针校验不适用（宣称放行即须挂附C机检行）')
+else:
+    _mc = re.search(r'(?ms)^#{1,3}\s*附C[^\n]*\n(.*?)(?=^#{1,3}\s|\Z)', md)
+    if not _mc:
+        qc_ptr_ok = False
+        print('  ✗ 报告宣称放行但缺「附C、独立质检记录」节——放行指针无处落')
+    else:
+        _sec_c = _mc.group(1)
+        _lines = re.findall(r'[^\n]*独立质检结论[^\n]*', _sec_c)
+        if not _lines:
+            qc_ptr_ok = False
+            print('  ✗ 附C 缺机检可读「独立质检结论」行（固定格式：**独立质检结论**：放行｜报告：`xxx_质检报告_vN.md`｜红 0／黄 N／绿 N｜日期 YYYY-MM-DD）')
+        else:
+            _line = _lines[-1]
+            _verdict_ok = ('不放行' not in _line) and bool(re.search(r'放行', _line))
+            _red_m = re.search(r'红\s*[：:]?\s*(\d+)', _line)
+            _red_ok = bool(_red_m and int(_red_m.group(1)) == 0)
+            _file_m = re.search(r'报告\s*[：:]\s*`?([^`｜|\s]+?\.md)`?', _line)
+            _fpath = ''
+            if _file_m:
+                _fn = _file_m.group(1)
+                if os.path.isabs(_fn):
+                    if os.path.exists(_fn):
+                        _fpath = _fn
+                else:
+                    _base = os.path.dirname(os.path.abspath(report))
+                    for _i in range(4):
+                        _cand = os.path.join(_base, _fn)
+                        if os.path.exists(_cand):
+                            _fpath = _cand
+                            break
+                        _nb = os.path.dirname(_base)
+                        if _nb == _base:
+                            break
+                        _base = _nb
+            _qc_content = ''
+            if _fpath:
+                try:
+                    _qc_content = io.open(_fpath, encoding='utf-8', errors='ignore').read()
+                except Exception:
+                    _qc_content = ''
+            _qc_file_ok = bool(_fpath) and _qc_release_claim(_qc_content)
+            _qc_tl_ok = bool(_tl_path and os.path.exists(_tl_path)
+                             and _tl_phase_pairs(_tl_read_rows(_tl_path), 'qc'))
+            if _verdict_ok and _red_ok and _qc_file_ok and _qc_tl_ok:
+                print(f'  ✓ 附C 放行指针有效：质检报告 {os.path.basename(_fpath)} 在案含阳性放行；红 0；时间线 qc 段合法')
+            else:
+                qc_ptr_ok = False
+                if not _verdict_ok:
+                    print(f'  ✗ 附C 最后一条独立质检结论非「放行」：{_line[:120]}')
+                if not _red_ok:
+                    print('  ✗ 附C 独立质检结论缺「红 0」或红项>0（须写 红 0／黄 N／绿 N）')
+                if not _fpath:
+                    print('  ✗ 附C 独立质检结论引用的质检报告文件不存在（按报告目录及上溯 3 级查找）')
+                elif not _qc_file_ok:
+                    print(f'  ✗ 质检报告 {os.path.basename(_fpath)} 内未检出阳性放行表述（复检放行/交付放行/质检结论：放行）')
+                if not _qc_tl_ok:
+                    print('  ✗ 宣称放行但时间线缺合法 qc begin/end（actor=usecase-qc、时长>0、artifact 非空）')
+
 print(f'''
 === 判定 ===
-数字 {"✓ 一致" if ok_all else "✗ 不一致，禁收尾"} ／ 结构 {"✓ 合规" if struct_ok else "✗ 缺节/缺字段，禁收尾"} ／ 收尾状态 {"✓ 已同步" if close_ok else "✗ 报告落后，禁开新轮"} ／ 回写台账 {"✓ 清零" if not wb_pending_n else "✗ 残留，禁收尾"} ／ 批次行 {"✓ 配对齐" if batch_ok else "✗ 漏配对/漏记，禁收尾"} ／ 失败报告 {"✓ 对上/不适用" if fr_ok else "✗ 缺失/缺卡片，禁收尾"} ／ 质疑门 {"✓ 在案/豁免" if gate_ok else "✗ 缺结论节，禁收尾"} ／ 沉淀 {"✓ 齐/豁免" if dep_ok else "✗ PASS 未沉淀，禁收尾"} ／ 时间线 {"✓ 通过/豁免" if tl_ok else "✗ 未过/缺段，禁收尾"} ／ 非PASS复核 {"✓ 对账/豁免" if review_ok else "✗ 缺挂账/缺复核人，禁收尾"}
+数字 {"✓ 一致" if ok_all else "✗ 不一致，禁收尾"} ／ 结构 {"✓ 合规" if struct_ok else "✗ 缺节/缺字段，禁收尾"} ／ 收尾状态 {"✓ 已同步" if close_ok else "✗ 报告落后，禁开新轮"} ／ 回写台账 {"✓ 清零" if not wb_pending_n else "✗ 残留，禁收尾"} ／ 批次行 {"✓ 配对齐" if batch_ok else "✗ 漏配对/漏记，禁收尾"} ／ 失败报告 {"✓ 对上/不适用" if fr_ok else "✗ 缺失/缺卡片，禁收尾"} ／ 质疑门 {"✓ 在案/豁免" if gate_ok else "✗ 缺结论节，禁收尾"} ／ 沉淀 {"✓ 齐/豁免" if dep_ok else "✗ PASS 未沉淀，禁收尾"} ／ 时间线 {"✓ 通过/豁免" if tl_ok else "✗ 未过/缺段，禁收尾"} ／ 非PASS复核 {"✓ 对账/豁免" if review_ok else "✗ 缺挂账/缺复核人，禁收尾"} ／ 质疑门计时 {"✓ 在案/不适用" if gate_tl_ok else "✗ 缺 exreview 留痕，禁收尾"} ／ 质检放行指针 {"✓ 在案/不适用" if qc_ptr_ok else "✗ 放行指针缺失/无效，禁收尾"}
 
 === 收尾三件事检查（usecase-executor §6.9；开工第 0 步=先跑本脚本验上轮）===
 1. 账本落定 ✓（{N} 条）
 2. 报告三段式更新 → 1.1~1.4 总进度（每轮必更）＋新增轮次块 12 字段（只增）＋头部「最后收尾」声明行＋附A-1《本轮待复核清单》（固定10列逐TC，§16.7；建议分流必填＝枚举或待判＋说明原因、复核材料指针必对）＋附A 余项清单（每轮必更）＋失败用例专项报告（有 FAIL/SUSPEND 时，§20.10；硬⑥）＋非 PASS 复核清单与附B互证（硬⑩）＋复核卡「用例全量数据」块（硬⑥/硬⑩·v1.14）＋质疑门/双账本结论节（生效后新轮，硬⑦）＋A3 沉淀清单（不沉淀的逐条写明原因并带有权方豁免，硬⑧）→ 更新后重跑本脚本须全绿
 3. memory 更新（关键拍板/新教训）
 ''')
-if not (ok_all and struct_ok and close_ok and batch_ok and fr_ok and gate_ok and dep_ok and tl_ok and review_ok): sys.exit(1)
+if not (ok_all and struct_ok and close_ok and batch_ok and fr_ok and gate_ok and dep_ok and tl_ok and review_ok and gate_tl_ok and qc_ptr_ok): sys.exit(1)
 if wb_pending_n: sys.exit(1)

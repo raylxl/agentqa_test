@@ -27,7 +27,7 @@ import agent_paths  # noqa: E402
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "_mig", "_归档区", "_git归档",
              ".playwright-cli", "venv", ".venv"}
-SKIP_DIR_PREFIX = ("_backup", ".chrome-cdp", ".headless", "profile", "browser")
+SKIP_DIR_PREFIX = ("_backup", ".chrome-", ".headless", "profile", "browser", ".ego-cdp")
 # 2026-12-16：部分 Chrome profile 目录名是 "testerZCodetest.chrome-cdp-9340"（不以 .chrome-cdp 开头），用子串兜底
 SKIP_SUFFIX = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".rar",
                ".7z", ".exe", ".dll", ".pyd", ".so", ".pack", ".idx", ".jar", ".xlsx",
@@ -36,8 +36,26 @@ SKIP_SUFFIX = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip",
 WHITELIST = Path("D:/tester/ZCodetest/agentqa_test/公司包/tests/encoding_whitelist.json")
 
 
+def _check_text_file(root: Path, p: Path) -> dict | None:
+    try:
+        st = p.stat()
+        if st.st_size > 20 * 1024 * 1024:
+            return None
+        raw = p.read_bytes()
+        if b"\x00" in raw[:8192]:      # 内容含 NUL = 二进制，不属"文本编码"问题
+            return None
+        raw.decode("utf-8")
+    except UnicodeDecodeError as e:
+        return {"file": str(p), "rel": str(p.relative_to(root)).replace("\\", "/"),
+                "byte": f"0x{e.object[e.start]:02x}", "pos": e.start}
+    except (OSError, PermissionError):
+        return None
+    return None
+
+
 def scan(root: Path) -> list[dict]:
-    bad = []
+    from concurrent.futures import ThreadPoolExecutor
+    files: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames
                        if d not in SKIP_DIRS and not d.startswith(SKIP_DIR_PREFIX) and ".chrome-cdp" not in d]
@@ -45,20 +63,13 @@ def scan(root: Path) -> list[dict]:
             p = Path(dirpath) / fn
             if p.suffix.lower() in SKIP_SUFFIX:
                 continue
-            try:
-                st = p.stat()
-                if st.st_size > 20 * 1024 * 1024:
-                    continue
-                with p.open("rb") as fh:
-                    head = fh.read(8192)
-                if b"\x00" in head:      # 内容含 NUL = 二进制，不属"文本编码"问题
-                    continue
-                p.read_text(encoding="utf-8")
-            except UnicodeDecodeError as e:
-                bad.append({"file": str(p), "rel": str(p.relative_to(root)).replace("\\", "/"),
-                            "byte": f"0x{e.object[e.start]:02x}", "pos": e.start})
-            except (OSError, PermissionError):
-                continue
+            files.append(p)
+    bad: list[dict] = []
+    workers = min(16, max(4, (os.cpu_count() or 4) * 2))
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for r in ex.map(lambda p: _check_text_file(root, p), files, chunksize=64):
+            if r is not None:
+                bad.append(r)
     return bad
 
 

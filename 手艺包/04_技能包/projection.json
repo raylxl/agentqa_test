@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "note": "source_commit = 该技能副本最后一次人工复核时的本体 commit；本体该目录在此后有提交即提示重新投影。excluded = 有意不投影的技能（绑定具体工具/公司层接线）。",
   "skills": {
     "requirement-qa-loop": {
@@ -24,9 +24,9 @@
       "note": "12-07 竖排/横排双形态已同步"
     },
     "usecase-executor": {
-      "source_commit": "1ecaeb4",
-      "projected_at": "2026-12-24",
-      "note": "2026-12-17 复核远端 0d161ce + 本地 12-17：已同步 0.0 菜单逻辑/cert_audit(0.7)；远端新增 6.75 虚假PASS禁令等公司化内容留在本体，通用副本既有通用化差异保留（diff≈155行），不逐字同步；2026-12-24 复核 1ecaeb4：12-23 逐节点计时打点/硬⑨节已同步（同提交），盖章 1ecaeb4"
+      "source_commit": "476aa51",
+      "projected_at": "2026-12-26",
+      "note": "2026-12-17 复核远端 0d161ce + 本地 12-17：已同步 0.0 菜单逻辑/cert_audit(0.7)；远端新增 6.75 虚假PASS禁令等公司化内容留在本体，通用副本既有通用化差异保留（diff≈155行），不逐字同步；2026-12-24 复核 1ecaeb4：12-23 逐节点计时打点/硬⑨节已同步（同提交）；2026-12-26 重投影：补 4.6/4.6a/4.6b 非 PASS 用户复核＋复核便利化＋复核结束回写闸门、1.86 增 review_writeback_check 复核回写校验、② 报告同步增硬⑩对账；盖章 476aa51"
     },
     "usecase-external-compare": {
       "source_commit": "bc9bb31",
@@ -34,9 +34,9 @@
       "note": "11-26 统一同步基线"
     },
     "usecase-feedback-loop": {
-      "source_commit": "5414299",
-      "projected_at": "2026-12-24",
-      "note": "总库 publish 门禁属内部接线，不投影；其余方法已同步；2026-12-24 投影新增「缺陷单创建与后续跟进」通用节（创建/只读状态跟进/修复回归与关闭退回；公司适配器与非通用细节不投影）"
+      "source_commit": "476aa51",
+      "projected_at": "2026-12-26",
+      "note": "总库 publish 门禁属内部接线，不投影；其余方法已同步；2026-12-24 投影新增「缺陷单创建与后续跟进」通用节（创建/只读状态跟进/修复回归与关闭退回；公司适配器与非通用细节不投影）；2026-12-26 重投影：补非 PASS 全量用户复核、复核结束回写闸门、非 PASS 复核落账（硬⑩互证）、缺陷追加描述 append-desc；盖章 476aa51"
     },
     "usecase-generator": {
       "source_commit": "6366826",
@@ -49,9 +49,9 @@
       "note": "11-26 统一同步基线"
     },
     "usecase-orchestrator": {
-      "source_commit": "0f0ee13",
-      "projected_at": "2026-12-24",
-      "note": "2026-12-17 重投影：验门增 cert_audit；2026-12-24 复核 0f0ee13：12-21 技能改动本体与手艺包同提交同步，盖章 0f0ee13"
+      "source_commit": "476aa51",
+      "projected_at": "2026-12-26",
+      "note": "2026-12-17 重投影：验门增 cert_audit；2026-12-24 复核 0f0ee13：12-21 技能改动本体与手艺包同提交同步；2026-12-26 重投影：开工第 0 步第 3 条增 review_writeback_check --progress 校准、⑥反馈补非 PASS 全量用户复核/同类组预复测/回写闸门说明块；盖章 476aa51"
     },
     "usecase-pipeline": {
       "source_commit": "43c5626",
@@ -59,9 +59,9 @@
       "note": "2026-12-18 重投影基线（755f133）；2026-12-24 复核 6366826 + 43c5626：6366826 版本模块门已同步；43c5626 校验脚本批次修正已同步（本体17个 + 手艺包镜像7个：TC 标题正则兼容尾标〔〕/【】/version_module_check 失效TC排除/round_drive session id 支持下划线）；precheck·challenger_preflight·gen_fingerprint·brief_card·cert_report_gen 绑定内部物流词或内部绝对路径，未随包；盖章 43c5626"
     },
     "usecase-qc": {
-      "source_commit": "99b8d8b",
-      "projected_at": "2026-12-08",
-      "note": "12-07 竖排/横排双形态已同步"
+      "source_commit": "476aa51",
+      "projected_at": "2026-12-26",
+      "note": "12-07 竖排/横排双形态已同步；2026-12-26 重投影：补 Q2 非 PASS 用户复核对账（附A-1/附B/复核卡/同类组/§16.10）、Q4 复核回写行、Q9 有权方豁免与 12-08 生效边界、交付流硬⑪放行指针（2026-12-27 生效）；盖章 476aa51"
     },
     "usecase-spec-gate": {
       "source_commit": "99b8d8b",

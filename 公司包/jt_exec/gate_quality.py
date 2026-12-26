@@ -5,14 +5,21 @@
      确认+改判+无效 ≤ 账本判定面数（防把跳过条算进判定面）；
   Q2 逐条表对量：质疑节引用的复核结果文件必须存在，且 |TC-| 行总数 ≥ 分项和
      （每个被分类的 TC 必须在质疑方逐条表里有一行——抽查冒充全量=红）；
-  Q3 改判对账：声明改判条数 == 账本"复评改判"行数（口头改判没落账=红）。
+  Q3 改判对账：声明改判条数 == 账本"复评改判"行数（口头改判没落账=红；2026-12-24 质检Q5 补反向：声明>0 而账本无复评行亦红）。
 轮次级/部分覆盖的质疑节（分项和≠账本总数）走软模式：只验引用文件存在+含表。
-用法：python gate_quality.py <账本(.json/.jsonl)> <报告.md>   exit 0=过；1=红
+  Q4 逐条表 TC 集对齐（2026-12-27 生效；report_sync 以 --q4 启用）：全量模式下，
+     质疑节引用的复核结果逐条表 TC 集合必须覆盖账本全部 TC（只对行数不够，拦错位/漏条）。
+用法：python gate_quality.py <账本(.json/.jsonl)> <报告.md> [--q4]   exit 0=过；1=红
 """
 import io, json, os, re, sys, glob
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
-ledger_p, report_p = sys.argv[1], sys.argv[2]
+_args = [a for a in sys.argv[1:] if not a.startswith('--')]
+Q4_ON = '--q4' in sys.argv
+if len(_args) < 2:
+    print('用法: python gate_quality.py <账本(.json/.jsonl)> <报告.md> [--q4]')
+    sys.exit(2)
+ledger_p, report_p = _args[0], _args[1]
 
 
 def _exec_roots():
@@ -168,6 +175,8 @@ decl_re = re.search(r'复评行(?:披露)?[\s\S]{0,60}?(\d+)\s*条', sec)
 n_decl_rows = int(decl_re.group(1)) if decl_re else 0
 if declared == 0 and n_decl_rows == 0 and rejudge_rows > 0:
     print(f'  ✗ Q3 节内零改判声明但账本有复评行 {rejudge_rows} 条——口头改判未落账'); red += 1
+elif declared > 0 and rejudge_rows == 0:
+    print(f'  ✗ Q3 节内声明改判 {declared} 条但账本无复评行——改判未落账（2026-12-24 质检Q5反向规则）'); red += 1
 elif rejudge_rows > 0 and n_decl_rows:
     okd = n_decl_rows == rejudge_rows
     print(f'  {"✓" if okd else "⚠"} Q3 复评行披露：报告写 {n_decl_rows} 条 vs 账本 rejudge 行 {rejudge_rows} 条'
@@ -178,6 +187,31 @@ elif rejudge_rows > 0:
     print(f'  ⚠ Q3 改判对账宽松通过：声明 {declared} vs 账本复评行 {rejudge_rows}（措辞口径差，人工核对报告节）')
 else:
     print('  ✓ Q3 无改判声明，账本亦无复评行（一致）')
+
+# Q4 逐条表 TC 集对齐（机检加固·2026-12-27 生效；report_sync 以 --q4 启用）
+# Q1/Q2 只验「计数自洽+行数≥分项和」；本查补「逐条表 TC 集合 ⊇ 账本 TC 集合」——
+# 防止行数够但 TC 错位/漏条/复核的是别册（反复抽检冒充全量）。
+TC_RX = re.compile(r'TC-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+')
+if Q4_ON and full_mode:
+    row_tcs = set()
+    for p in refs:
+        if not os.path.exists(p):
+            continue
+        for l in io.open(p, encoding='utf-8'):
+            if l.lstrip().startswith('|'):
+                row_tcs.update(TC_RX.findall(l))
+    ledger_tcs = {str(k) for k in led.keys() if TC_RX.fullmatch(str(k) or '')}
+    missing = sorted(t for t in ledger_tcs if t not in row_tcs)
+    extra = sorted(t for t in row_tcs if t not in ledger_tcs)
+    if missing:
+        print(f'  ✗ Q4 逐条表 TC 集缺 {len(missing)}/{len(ledger_tcs)} 条：'
+              + '、'.join(missing[:8]) + ('…' if len(missing) > 8 else '') + '——复核未覆盖账本全量 TC')
+        red += 1
+    elif ledger_tcs:
+        print(f'  ✓ Q4 逐条表 TC 集对齐：{len(ledger_tcs)} 条全覆盖'
+              + (f'（表内额外提及不在账本 {len(extra)} 条，忽略）' if extra else ''))
+elif Q4_ON:
+    print(f'  ⚠ Q4 软模式（非全量，分项和≠账本 {N}）——不验 TC 集对齐')
 
 if red:
     print(f'=== ⑦v3 判定：✗ {red} 红——质疑门内容质量不达下限 ==='); sys.exit(1)

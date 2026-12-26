@@ -70,7 +70,7 @@ python <skill>/scripts/gen_review_packets.py --ledger <账本.jsonl> --specs <�
 - 子代理汇报"全部确认/复核通过"**必须附完整逐条表**，无表不可信。
 
 ### 5. 报告投影
-双账本表+复核发现（根因分类+系统差异实锤清单+整改清单）作为报告固定节；报告判定口径声明"确认/无效"双账本，禁只报执行面原始过/败数。
+双账本表+复核发现（根因分类+系统差异实锤清单+整改清单）作为报告固定节；报告判定口径声明"确认/无效"双账本，禁只报执行面原始过/败数。**exreview 计时留痕（2026-12-27 起硬⑦v4）**：本段 begin/end 必须落盘（actor=usecase-execution-challenger、时长>0、artifact 非空），且 `exreview_end` 不早于账本最新落账——`report_sync` 硬⑦v4 机检，旧轮 exreview 段不可复用。
 
 ## 首战校准（2026-11-18 某册 R2·固化参数）
 
